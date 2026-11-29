@@ -2,7 +2,7 @@ const express = require('express');
 const request = require('supertest');
 
 const { assert, auth_api, config_api, db_api } = require('./test-shared');
-const { optionalJwt, resolveJwtIfPresent } = require('../authentication/optional-jwt');
+const { optionalJwt, resolveJwtIfPresent, SHARED_LINK_PATHS } = require('../authentication/optional-jwt');
 
 /*************************************************
  * optionalJwt is what every guard depends on: it
@@ -143,7 +143,7 @@ describe('optionalJwt', function() {
         // '/api/getFileFormats' -- and '/api/getPlaylist' satisfied '/api/getPlaylists'.
         it('does not treat getFileFormats as a shareable path', async function() {
             await request(appUsing('/api/getFileFormats'))
-                .post('/api/getFileFormats').query({uuid: CALLER, uid: SHARED_FILE}).expect(401);
+                .post('/api/getFileFormats').send({uuid: CALLER, uid: SHARED_FILE}).expect(401);
         });
 
         /*************************************************
@@ -205,16 +205,51 @@ describe('optionalJwt', function() {
                 // No uid means the caller is asking for the playlist, which is the share.
                 const res = await request(appUsing('/api/getPlaylist'))
                     .post('/api/getPlaylist')
-                    .query({uuid: CALLER, playlist_id: PLAYLIST_ID})
+                    .send({uuid: CALLER, playlist_id: PLAYLIST_ID})
                     .expect(200);
 
                 assert.strictEqual(res.body.can_watch, true);
             });
         });
 
+        it('lets a valid share in the body of a POST through', async function() {
+            const res = await request(appUsing('/api/getFile'))
+                .post('/api/getFile').send({uuid: CALLER, uid: SHARED_FILE}).expect(200);
+
+            assert.strictEqual(res.body.can_watch, true);
+        });
+
+        // Checked from one and acted on from the other, a share for one file opened any file.
+        it('takes a share only from where the route reads, on every shareable path', async function() {
+            const share = {uuid: CALLER, uid: SHARED_FILE};
+            for (const route of SHARED_LINK_PATHS) {
+                await request(appUsing(route)).post(route).query(share).send({uid: 'somebody_elses_file'}).expect(401);
+                await request(appUsing(route)).get(route).query({uid: 'somebody_elses_file'}).send(share).expect(401);
+            }
+        });
+
+        it('takes ids only as strings, and needs a file or playlist named', async function() {
+            const bodies = [
+                {uuid: {$ne: null}, uid: SHARED_FILE},
+                {uuid: CALLER, uid: {$ne: null}},
+                {uuid: CALLER, uid: {$regex: '.'}},
+                {uuid: CALLER, playlist_id: {$ne: null}},
+                {uuid: CALLER, uid: SHARED_FILE, sub_id: {$ne: null}},
+                {uuid: [CALLER], uid: SHARED_FILE},
+                {uuid: CALLER},
+                {uuid: CALLER, sub_id: 'a_subscription'}
+            ];
+            for (const body of bodies) {
+                await request(appUsing('/api/getFile')).post('/api/getFile').send(body).expect(401);
+            }
+            // Ids left empty, as the app sends them, are not a refusal.
+            await request(appUsing('/api/getFile'))
+                .post('/api/getFile').send({uuid: CALLER, uid: SHARED_FILE, playlist_id: null}).expect(200);
+        });
+
         it('does not treat getPlaylists as a shareable path', async function() {
             await request(appUsing('/api/getPlaylists'))
-                .post('/api/getPlaylists').query({uuid: CALLER, uid: SHARED_FILE}).expect(401);
+                .post('/api/getPlaylists').send({uuid: CALLER, uid: SHARED_FILE}).expect(401);
         });
     });
 

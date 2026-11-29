@@ -40,6 +40,37 @@ const SHARED_LINK_PATHS = new Set([
 
 exports.SHARED_LINK_PATHS = SHARED_LINK_PATHS;
 
+// Everything a request on those routes can name a record with.
+const SHARE_FIELDS = ['uuid', 'uid', 'playlist_id', 'sub_id'];
+
+/*************************************************
+ * Where a request names a share: the query of a
+ * GET, the body of anything else, which is where
+ * each route's handler reads what it acts on.
+ *
+ * The check used to take whichever of the two named
+ * an owner, so a share named in one opened whatever
+ * the other asked for.
+ ************************************************/
+function getShareParams(req) {
+    const params = req.method === 'GET' || req.method === 'HEAD' ? req.query : req.body;
+    return params && params.uuid ? params : null;
+}
+
+/*************************************************
+ * Ids, given as strings. The database reads an
+ * object such as {"$ne": null} as an operator, which
+ * matches records whose ids the caller does not
+ * know, both here and in the handler.
+ *
+ * A share also has to name what it is for: a file,
+ * or a playlist.
+ ************************************************/
+function namesShare(params) {
+    const are_ids = SHARE_FIELDS.every(field => params[field] === undefined || params[field] === null || typeof params[field] === 'string');
+    return are_ids && !!(params.uid || params.playlist_id);
+}
+
 /*************************************************
  * Paths that must answer a caller who has no token
  * at all: you cannot require a session from someone
@@ -140,14 +171,14 @@ const resolveJwtIfPresent = async function (req, res, next) {
 
 const optionalJwt = async function (req, res, next) {
     const multiUserMode = config_api.getConfigItem('ytdl_multi_user_mode');
-    if (multiUserMode && ((req.body && req.body.uuid) || (req.query && req.query.uuid)) && SHARED_LINK_PATHS.has(req.path)) {
+    const share = multiUserMode && SHARED_LINK_PATHS.has(req.path) ? getShareParams(req) : null;
+    if (share) {
         // check if shared video
-        const using_body = req.body && req.body.uuid;
-        const uuid = using_body ? req.body.uuid : req.query.uuid;
-        const uid = using_body ? req.body.uid : req.query.uid;
-        const playlist_id = using_body ? req.body.playlist_id : req.query.playlist_id;
+        const {uuid, uid, playlist_id} = share;
         let authorized;
-        if (!playlist_id) {
+        if (!namesShare(share)) {
+            authorized = false;
+        } else if (!playlist_id) {
             authorized = !!await auth_api.getUserVideo(uuid, uid, true);
         } else {
             const playlist = await files_api.getPlaylist(playlist_id, uuid, true);
