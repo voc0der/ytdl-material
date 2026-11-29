@@ -162,7 +162,54 @@
     </label>
   }
 
-  @if (!hasTranscriptionOptions) {
+  @if (hasCommentOptions) {
+    <div class="settings-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" id="task-update-comments-title" i18n="Update existing comments option">Update existing comments</span>
+        <span class="settings-row-hint" i18n="Update existing comments option hint">Refreshes the text, likes, ranking and replies of saved comments.</span>
+      </span>
+      <mat-slide-toggle name="updateExistingComments" [ngModel]="options['update_existing']"
+        (ngModelChange)="setOption('update_existing', $event)" [disabled]="saving"
+        aria-labelledby="task-update-comments-title"></mat-slide-toggle>
+    </div>
+
+    <label class="settings-row settings-field-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" i18n="Max comments per video option">Max comments per video</span>
+        @if (commentLimitInvalid) {
+          <span class="settings-row-hint hint-invalid" i18n="Max comments per video invalid hint">Has to be a whole number from 1 to 10000.</span>
+        } @else {
+          <span class="settings-row-hint" i18n="Max comments per video option hint">YouTube's top comments first. Replies count toward it, up to 10 under each comment.</span>
+        }
+      </span>
+      <span class="kit-field threshold-field">
+        <input type="number" min="1" max="10000" step="1" inputmode="numeric" name="maxComments" [ngModel]="options['max_comments']"
+          (ngModelChange)="setOption('max_comments', $event)" [disabled]="saving">
+      </span>
+    </label>
+
+    <div class="settings-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" id="task-comment-threads-title" i18n="Include comment threads option">Include threads</span>
+        <span class="settings-row-hint" i18n="Include comment threads option hint">Saves the replies along with the comments.</span>
+      </span>
+      <mat-slide-toggle name="includeThreads" [ngModel]="options['include_threads'] !== false"
+        (ngModelChange)="setOption('include_threads', $event)" [disabled]="saving"
+        aria-labelledby="task-comment-threads-title"></mat-slide-toggle>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" id="task-delete-comments-title" i18n="Delete all comments option">Delete all comments</span>
+        <span class="settings-row-hint" [class.hint-invalid]="options['delete_all']" i18n="Delete all comments option hint">Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</span>
+      </span>
+      <mat-slide-toggle name="deleteAllComments" [ngModel]="options['delete_all']"
+        (ngModelChange)="setOption('delete_all', $event)" [disabled]="saving"
+        aria-labelledby="task-delete-comments-title"></mat-slide-toggle>
+    </div>
+  }
+
+  @if (!hasTranscriptionOptions && !hasCommentOptions) {
   <div class="settings-row">
     <span class="settings-row-text">
       <span class="settings-row-title" id="task-auto-confirm-title" i18n="Do not ask for confirmation">Act on findings on its own</span>
@@ -176,5 +223,5 @@
 
 <div class="settings-actions">
   <button type="button" class="kit-text-button" (click)="cancel()" [disabled]="saving" i18n="Cancel button">Cancel</button>
-  <button type="button" class="kit-chip kit-primary" (click)="save()" [disabled]="!changed || incomplete || thresholdInvalid || transcriptionLimitInvalid || alreadyPassed || saving" i18n="Save button">Save</button>
+  <button type="button" class="kit-chip kit-primary" (click)="save()" [disabled]="!changed || incomplete || thresholdInvalid || transcriptionLimitInvalid || commentLimitInvalid || alreadyPassed || saving" i18n="Save button">Save</button>
 </div>

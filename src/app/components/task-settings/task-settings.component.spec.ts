@@ -36,6 +36,37 @@ describe('TaskSettingsComponent', () => {
   const saveButton = (): HTMLButtonElement => [...fixture.nativeElement.querySelectorAll('button')]
     .find((button: HTMLButtonElement) => button.textContent.trim() === 'Save');
 
+  it('offers the comment options, keeping the limit in range', () => {
+    const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: false};
+    openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));
+    const text = fixture.nativeElement.textContent;
+    for (const label of ['Update existing comments', 'Max comments per video', 'Include threads', 'Delete all comments']) {
+      expect(text).toContain(label);
+    }
+    expect(text).toContain('Warning: the next run deletes every saved comment');
+    expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();
+
+    for (const max_comments of [0, 1.5, 10001, null]) {
+      component.setOption('max_comments', max_comments);
+      component.save();
+    }
+    expect(postsService.updateTaskOptions).not.toHaveBeenCalled();
+    component.setOption('max_comments', 250);
+    component.save();
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.RETRIEVE_COMMENTS, {...options, max_comments: 250});
+  });
+
+  it('does not save Delete all comments back on after a run switched it off', () => {
+    const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: true};
+    openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));
+
+    component.task = task({key: TaskType.RETRIEVE_COMMENTS, options: {...options, delete_all: false}});
+    component.ngOnChanges();
+
+    expect(component.options['delete_all']).toBe(false);
+    expect(component.changed).toBe(false);
+  });
+
   it('limits automatic transcription batches and hides irrelevant confirmation controls', () => {
     openOn(task({key: TaskType.AUTO_TRANSCRIBE, options: {max_files: 10}}));
     expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();

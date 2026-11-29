@@ -108,9 +108,21 @@ export class TaskSettingsComponent implements OnChanges {
   // The page polls, so the task object is replaced every few seconds. Re-reading on each of
   // those would wipe what is being typed, so the panel only loads when it opens on a new task.
   ngOnChanges(): void {
-    if (this.task?.key === this.loaded_key) return;
+    if (this.task?.key === this.loaded_key) {
+      this.syncDeleteAllSwitchedOff();
+      return;
+    }
     this.loaded_key = this.task?.key ?? null;
     this.readTask();
+  }
+
+  // A run switches Delete all comments off. A panel left open must not save it back on.
+  private syncDeleteAllSwitchedOff(): void {
+    if (!this.hasCommentOptions || this.task.options?.['delete_all'] !== false) return;
+    const saved = JSON.parse(this.saved_options);
+    if (saved['delete_all'] !== true) return;
+    this.saved_options = JSON.stringify({...saved, delete_all: false});
+    this.options = {...this.options, delete_all: false};
   }
 
   get timeZone(): string | null {
@@ -136,6 +148,16 @@ export class TaskSettingsComponent implements OnChanges {
 
   get hasTranscriptionOptions(): boolean {
     return this.task?.key === TaskType.AUTO_TRANSCRIBE;
+  }
+
+  get hasCommentOptions(): boolean {
+    return this.task?.key === TaskType.RETRIEVE_COMMENTS;
+  }
+
+  get commentLimitInvalid(): boolean {
+    if (!this.hasCommentOptions) return false;
+    const limit = Number(this.options['max_comments']);
+    return !Number.isSafeInteger(limit) || limit < 1 || limit > 10000;
   }
 
   // What the saved settings say can be heard and seen: speech by a Whisper server or by the
@@ -220,7 +242,8 @@ export class TaskSettingsComponent implements OnChanges {
   }
 
   save(): void {
-    if (this.saving || !this.task || this.incomplete || this.thresholdInvalid || this.transcriptionLimitInvalid || this.alreadyPassed) return;
+    if (this.saving || !this.task || this.incomplete || this.thresholdInvalid || this.transcriptionLimitInvalid || this.commentLimitInvalid
+      || this.alreadyPassed) return;
 
     const schedule = this.buildSchedule();
     const schedule_changed = JSON.stringify(schedule) !== this.saved_schedule;

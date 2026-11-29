@@ -54,11 +54,11 @@ const GUARDS = ['requireAdmin', 'requirePermission', 'requireAuthenticatedOrShar
 // The only routes a share link may reach. optionalJwt matches these exactly; it used to
 // match them as substrings, which also let a share reach /api/getFileFormats and
 // /api/getPlaylists.
-const SHARED_LINK_ROUTES = ['/api/getFile', '/api/stream', '/api/streamSubtitle', '/api/getPlaylist', '/api/downloadFileFromServer'];
+const SHARED_LINK_ROUTES = ['/api/getFile', '/api/stream', '/api/streamSubtitle', '/api/getPlaylist', '/api/downloadFileFromServer', '/api/getComments'];
 
 // The only routes that may answer from another user's shared library. Each one reads; a
 // shared library is shown, never changed, and downloading a copy is not part of it.
-const SHARED_LIBRARY_ROUTES = ['/api/getAllFiles', '/api/getFile', '/api/getPlaylists', '/api/getPlaylist', '/api/stream', '/api/streamSubtitle', '/api/thumbnail/:uid', '/api/resolvePlayerLink/:share_id'];
+const SHARED_LIBRARY_ROUTES = ['/api/getAllFiles', '/api/getFile', '/api/getPlaylists', '/api/getPlaylist', '/api/stream', '/api/streamSubtitle', '/api/thumbnail/:uid', '/api/resolvePlayerLink/:share_id', '/api/getComments'];
 
 function parseRoutes() {
     const routes = [];

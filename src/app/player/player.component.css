@@ -494,6 +494,75 @@
     transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
 }
 
+/* Without comments the wrapper is not there as far as layout goes. With them, they take the
+   space under the player, and a playlist sits to their right. */
+.player-lower {
+    display: contents;
+}
+
+.player-comments-section {
+    box-sizing: border-box;
+    margin: 0 0 24px;
+    min-width: 0;
+    padding: 0 12px;
+    width: 100%;
+}
+
+/* Side by side the two scroll with the page, as one, rather than the list on its own. */
+@media (min-width: 992px) {
+    .player-lower.split {
+        align-items: start;
+        display: grid;
+        grid-template-areas: "comments queue";
+        grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
+    }
+
+    .split .player-comments-section {
+        grid-area: comments;
+        margin-top: 16px;
+    }
+
+    .split .player-playlist-section {
+        container: player-queue / inline-size;
+        grid-area: queue;
+        min-width: 0;
+        padding-left: 0;
+    }
+
+    .split .queue-list {
+        max-height: none;
+        overflow: visible;
+    }
+}
+
+/* In a narrow column the playing row's controls would crowd out its title, as on a phone. */
+@container player-queue (max-width: 440px) {
+    .playlist-row {
+        flex-wrap: wrap;
+    }
+
+    .queue-item {
+        gap: 10px;
+        padding: 6px;
+    }
+
+    .queue-position {
+        width: 20px;
+    }
+
+    .queue-thumb {
+        border-radius: 8px;
+        height: 45px;
+        width: 80px;
+    }
+
+    .playlist-row-actions {
+        justify-content: flex-end;
+        padding: 0 6px 4px;
+        width: 100%;
+    }
+}
+
 /* On a phone the playing row's controls go under its title, which needs the width more. */
 @media (max-width: 575px) {
     .player-playlist-section {

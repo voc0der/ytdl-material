@@ -28,6 +28,8 @@ import { ConcurrentStreamComponent } from '../components/concurrent-stream/concu
 import { CastRequest, CastSource, MediaControlsComponent, TimeRange, attempt } from './media-controls/media-controls.component';
 import { AutoTheaterWatch, autoTheaterSupported } from './auto-theater';
 import { TwitchChatComponent as TwitchChatComponent_1 } from '../components/twitch-chat/twitch-chat.component';
+import { VideoCommentsComponent } from '../components/video-comments/video-comments.component';
+import { PlayerComments } from './player-comments';
 
 
 export interface IMedia {
@@ -97,7 +99,7 @@ const QUEUE_TOUCH_DRAG_DELAY_MS = 400;
     templateUrl: './player.component.html',
     styleUrls: ['./player.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, MatDrawerContainer, MediaControlsComponent, MatIcon, MatSlider, MatSliderRangeThumb, MatProgressBar, MatButton, MatTooltip, SeeMoreComponent, MatIconButton, MatProgressSpinner, CdkDropList, CdkDrag, ConcurrentStreamComponent, MatDrawer, TwitchChatComponent_1]
+    imports: [NgClass, MatDrawerContainer, MediaControlsComponent, MatIcon, MatSlider, MatSliderRangeThumb, MatProgressBar, MatButton, MatTooltip, SeeMoreComponent, MatIconButton, MatProgressSpinner, CdkDropList, CdkDrag, ConcurrentStreamComponent, MatDrawer, TwitchChatComponent_1, VideoCommentsComponent]
 })
 export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
 
@@ -227,6 +229,9 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   subtitlesEnabled = false;
   private destroyed = false;
 
+  readonly comments = new PlayerComments(this.postsService, message => this.postsService.openSnackBar(message));
+  readonly getCommentsLabel = $localize`Get comments`;
+
   @ViewChild('twitchchat') twitchChat: TwitchChatComponent;
   mediaElement?: ElementRef<HTMLVideoElement>;
   @ViewChild('media', {read: ElementRef}) set mediaRef(ref: ElementRef<HTMLVideoElement> | undefined) {
@@ -321,6 +326,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     this.clearTheaterToolbarHideTimer();
     this.clearSnipPoll();
     this.clearClipTimer();
+    this.comments.reset();
     if (this.subtitleTrackActivationTimer) {
       clearTimeout(this.subtitleTrackActivationTimer);
       this.subtitleTrackActivationTimer = null;
@@ -646,6 +652,28 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     this.syncCurrentChapters();
     this.syncCurrentSubtitles();
     this.updatePageTitleForCurrentItem();
+    this.syncCurrentComments();
+  }
+
+  // Comments of the file playing, while they are turned on. A URL streamed as it is has none.
+  private syncCurrentComments(): void {
+    const uid = this.currentItem?.uid;
+    if (!uid || this.url || this.postsService.config?.['Extra']?.['enable_comments'] !== true) {
+      this.comments.show(null);
+      return;
+    }
+    this.comments.show({uid, uuid: this.uuid, playlist_id: this.playlist_id, library: this.library});
+  }
+
+  // Without comments the page is laid out as it always was.
+  get hasComments(): boolean {
+    return this.comments.comments.length > 0;
+  }
+
+  // Whether the list under the player is more than the one file, and so takes a column of its
+  // own beside the comments.
+  get hasQueue(): boolean {
+    return !!this.db_playlist || !!this.sub_id || this.playlist.length > 1;
   }
 
   // Casting

@@ -191,6 +191,21 @@ describe('TasksComponent', () => {
     expect(postsService.runTask).toHaveBeenCalledWith(TaskType.REBUILD_DATABASE);
   });
 
+  it('confirms before a comment task set to delete them all, and not before one that retrieves', () => {
+    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: false}} as Task];
+    component.runTask(TaskType.RETRIEVE_COMMENTS);
+    expect(dialog.open).not.toHaveBeenCalled();
+
+    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: true}} as Task];
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+    postsService.runTask.mockClear();
+    component.runTask(TaskType.RETRIEVE_COMMENTS);
+
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(dialog.open.mock.lastCall[1].data.dialogTitle).toBe('Delete all comments');
+    expect(postsService.runTask).not.toHaveBeenCalled();
+  });
+
   it('opens the settings of one task at a time, and closes them on save', () => {
     const first = task();
     const second = task({ key: TaskType.DELETE_OLD_FILES });

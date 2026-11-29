@@ -1,0 +1,204 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.comments-header {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 0 4px 10px;
+}
+
+.comments-title {
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    margin: 0;
+}
+
+.comments-meta {
+    color: var(--kit-on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 0 4px;
+    line-height: 18px;
+    margin: 0;
+}
+
+.comment-list,
+.reply-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.comment-thread {
+    padding: 8px 4px;
+}
+
+.comment {
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+}
+
+/* A letter rather than the source's picture, which would have the viewer's browser fetch it
+   from the source. */
+.comment-avatar {
+    align-items: center;
+    background: hsl(var(--avatar-hue) 45% 40%);
+    border-radius: 50%;
+    color: #fff;
+    display: inline-flex;
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 500;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.comment-body {
+    min-width: 0;
+}
+
+.comment-pinned,
+.comment-byline,
+.comment-reactions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 0;
+}
+
+.comment-pinned {
+    color: var(--kit-on-surface-variant);
+    font-size: 12px;
+}
+
+.comment-pinned mat-icon,
+.comment-verified,
+.comment-reactions mat-icon {
+    font-size: 14px;
+    height: 14px;
+    width: 14px;
+}
+
+.comment-byline {
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.comment-author {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.comment-author.uploader {
+    background: var(--kit-tonal);
+    border-radius: 999px;
+    color: var(--kit-on-tonal);
+    padding: 0 8px;
+}
+
+.comment-verified,
+.comment-age {
+    color: var(--kit-on-surface-variant);
+}
+
+.comment-text {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+
+.comment-text.clamped {
+    -webkit-box-orient: vertical;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+}
+
+.comment-reactions {
+    color: var(--kit-on-surface-variant);
+    font-size: 12px;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.comment-likes {
+    align-items: center;
+    display: inline-flex;
+    gap: 4px;
+}
+
+.comment-reactions .comment-heart {
+    color: #ef5350;
+}
+
+.comment-link {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    color: var(--kit-accent);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    gap: 2px;
+    margin: 0;
+    padding: 4px 0;
+}
+
+.comment-link:focus-visible {
+    outline: 2px solid var(--kit-accent);
+}
+
+.comment-replies {
+    padding-left: 48px;
+}
+
+.comment-reply {
+    padding: 6px 0;
+}
+
+.comment-reply .comment-avatar {
+    font-size: 12px;
+    height: 24px;
+    width: 24px;
+}
+
+.comments-end {
+    align-items: center;
+    color: var(--kit-on-surface-variant);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 8px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 4px;
+}
+
+@media (max-width: 575px) {
+    .comment {
+        gap: 10px;
+    }
+
+    .comment-avatar {
+        height: 32px;
+        width: 32px;
+    }
+
+    .comment-replies {
+        padding-left: 32px;
+    }
+}

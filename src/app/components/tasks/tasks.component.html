@@ -53,6 +53,14 @@
             <p class="task-description" i18n>{{task.result.transcribed}} transcribed · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
           }
 
+          @if (task.key === 'retrieve_comments' && task.result) {
+            @if (task.result.deleted !== undefined) {
+              <p class="task-description" i18n="Retrieve comments deletion result">Deleted the comments of {{task.result.deleted}} files · {{task.result.failed}} failed</p>
+            } @else {
+              <p class="task-description" i18n="Retrieve comments result">{{task.result.retrieved}} retrieved · {{task.result.updated}} updated · {{task.result.empty}} without comments · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
+            }
+          }
+
           @if (task.error) {
             <div class="task-error-row">
               <button type="button" class="task-error kit-one-line" (click)="showError(task)" [matTooltip]="errorSummary(task)">

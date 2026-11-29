@@ -19,6 +19,7 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 | Delete old playback transcodes | Deletes copies made for transcoding playback links once they are over six hours old and no unexpired link, queued or running transcode uses them |
 | Codec discovery | Records the video and audio codec of files that have none; with a preferred codec set, converts other videos to it. See [codec discovery](#codec-discovery) |
 | Auto-transcribe | Has a Whisper server or the local AI model write up library audio and video in the style set in its options, with what is on screen when Vision is on, and saves it in metadata sidecars. Visible when AI integration is enabled; see [local AI transcription](#local-ai-transcription) |
+| Retrieve comments | Saves the top comments of library video and audio beside each file. Visible when comments are enabled; see [retrieve comments](#retrieve-comments) |
 | Fix audio sync after SponsorBlock cuts | Puts the audio back in sync in videos where it runs late after a SponsorBlock cut, without re-encoding. New downloads are fixed as they finish; this fixes older ones. Only MP4, M4V, MOV and WebM files are rewritten |
 
 ## Run and review
@@ -96,6 +97,23 @@ What the model writes is merged into `ytdl_material.transcript` in the existing 
 Open a file's **Info** dialog to read what was written, titled by style: Transcript, Summary, Notes, Story or Description, and with what wrote it: the model, the Whisper server's model, or both. It is served through the existing file access checks. AI output can contain mistakes. Disabling AI stops active work, hides the task, and prevents scheduled runs from contacting the server; saved write-ups remain readable, and the schedule is kept for when AI is enabled again. Completed files are kept if a run is interrupted; an unfinished file starts again on the next run. Include media sidecars in backups to retain them.
 
 To do one file now, use **Transcribe** in its **Info** dialog, or **Re-transcribe** once it has a write-up. It is offered while AI is enabled, on your own files, and needs the `tasks_manager` permission, as running the task does. It works like the task, with the task's options, but writes the file up again even when nothing has changed, and a file with nothing to hear or see fails with the reason instead of being skipped. The button shows how far it has got, including while the task is on that file. A file is never done twice at once, and at most three are done this way at a time.
+
+## Retrieve comments
+
+Available once **Enable comments** is on under **Settings → Extra → Interface**. It goes through the library one file at a time, and keeps running after the Tasks page is closed. Its options:
+
+- **Update existing comments**, off by default: refreshes files that already have comments, with the source's current text, likes, ranking and replies, each comment once. The refreshed list replaces the saved one, so a comment that has been removed at the source, or has dropped out of the top set, goes too. Off, files that already have comments are left alone.
+- **Max comments per video**, 100 by default, from 1 to 10,000: replies count toward it, with at most 10 kept under each comment.
+- **Include threads**, on by default: saves replies along with the comments.
+- **Delete all comments**, off by default: the next run deletes every saved comment, for every user, and retrieves nothing. **Run now** asks first. The option switches itself off as the run starts, so a schedule does not delete again.
+
+The same limit and thread options apply to comments retrieved for new downloads and with the player's **Get comments** button.
+
+Comments can be read from YouTube, SoundCloud, Bilibili, Instagram, Patreon, Rokfin, Game Jolt, Mixch, Niconico Channel Plus, PIA LIVE and banned.video, as far as yt-dlp supports each; other sources, Twitch included, are skipped. YouTube is asked for its **Top comments**, since yt-dlp would otherwise return the newest first. Some sites ignore the limit, so yt-dlp reads every comment and the app keeps up to the limit. Comments are always fetched with yt-dlp, whichever downloader is selected, using the uploaded cookies when cookies are enabled, and the proxy, source address, IP version and request spacing from the global custom args. Other custom args are not applied.
+
+They are saved in `ytdl_material.comments` in the file's `.info.json` sidecar, beside any transcript. If no sidecar exists, one is created. A retrieval that returns nothing, such as for a video that has since been removed or had comments turned off, leaves the saved comments as they are. Include media sidecars in backups to retain them. Turning comments off hides them and stops new retrievals; the saved ones stay.
+
+The card reports how many files were retrieved, updated, found without comments, skipped and failed. Removed and private videos are expected to fail; the task reports an error only when nothing could be retrieved at all.
 
 ## Retention
 

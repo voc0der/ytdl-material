@@ -18,4 +18,5 @@ export enum TaskType {
     CODEC_DISCOVERY = 'codec_discovery',
     AUTO_TRANSCRIBE = 'auto_transcribe',
     RESYNC_CUT_AUDIO = 'resync_cut_audio',
+    RETRIEVE_COMMENTS = 'retrieve_comments',
 }

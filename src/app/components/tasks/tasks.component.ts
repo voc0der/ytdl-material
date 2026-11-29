@@ -200,8 +200,19 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.refreshNow();
   }
 
+  // Set to delete, Retrieve comments asks first: what it deletes may be gone from the source.
+  private commentDeletionDialog(task_key: TaskType) {
+    if (task_key !== TaskType.RETRIEVE_COMMENTS || !this.tasks?.find(task => task.key === task_key)?.options?.['delete_all']) return null;
+    return {
+      dialogTitle: $localize`Delete all comments`,
+      dialogText: $localize`Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.`,
+      submitText: $localize`Delete comments`,
+      warnSubmitColor: true
+    };
+  }
+
   runTask(task_key: TaskType): void {
-    const taskToRequireDialog = this.TASKS_TO_REQUIRE_DIALOG[task_key];
+    const taskToRequireDialog = this.TASKS_TO_REQUIRE_DIALOG[task_key] ?? this.commentDeletionDialog(task_key);
     if (taskToRequireDialog) {
       const dialogRef = openConfirmDialog(this.dialog, {
         dialogTitle: taskToRequireDialog['dialogTitle'],

@@ -12,6 +12,7 @@ const playback_links = require('./playback-links');
 const codec_discovery = require('./codec-discovery');
 const cut_audio = require('./cut-audio');
 const ai_transcription = require('./ai-transcription');
+const comments_api = require('./comments');
 const utils = require('./utils');
 const logger = require('./logger');
 const CONSTS = require('./consts');
@@ -102,6 +103,13 @@ const TASKS = {
         title: 'Fix audio sync after SponsorBlock cuts',
         // Copying every affected video can take a while on a large library.
         runInBackground: true
+    },
+    retrieve_comments: {
+        run: comments_api.run,
+        title: 'Retrieve comments',
+        // Each video takes several seconds, so a library takes far longer than a request may.
+        runInBackground: true,
+        notifyOnFinish: false
     }
 }
 const TASK_JOBS = new Map();
@@ -176,7 +184,8 @@ const defaultOptions = {
         convert_to_preferred: true,
         // 0 means no limit
         max_conversions: 0
-    }
+    },
+    retrieve_comments: {...comments_api.DEFAULT_OPTIONS}
 }
 
 /*************************************************

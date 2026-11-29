@@ -64,6 +64,9 @@ JSON section: <code>YtdlMaterial.Extra</code>
 | <code>ytdl_allowed_notification_types</code> | <code>allowed_notification_types</code> | <code>[]</code> |
 | <code>ytdl_enable_rss_feed</code> | <code>enable_rss_feed</code> | <code>false</code> |
 | <code>ytdl_date_format</code> | <code>date_format</code> | Not set |
+| <code>ytdl_enable_comments</code> | <code>enable_comments</code> | <code>false</code> |
+| <code>ytdl_allow_interactive_comment_scroll</code> | <code>allow_interactive_comment_scroll</code> | <code>false</code> |
+| <code>ytdl_auto_retrieve_comments</code> | <code>auto_retrieve_comments</code> | <code>true</code> |
 
 ## API
 

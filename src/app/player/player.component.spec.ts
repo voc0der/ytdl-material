@@ -98,6 +98,84 @@ describe('PlayerComponent', () => {
     return row ? Array.from(row.nativeElement.querySelectorAll('button')) : [];
   }
 
+  describe('comments', () => {
+    const media = (uid: string): IMedia => ({uid, title: uid, label: uid, src: `/${uid}`, type: 'video/mp4', url: `/${uid}`});
+    const saved = (count: number, extra = {}) => of({success: true, supported: true, retrieving: false, can_retrieve: true,
+      comments: Array.from({length: count}, (_, i) => ({id: `c${i}`, text: `Comment ${i}`})), ...extra});
+    const query = (selector: string): HTMLElement => fixture.nativeElement.querySelector(selector);
+    const classes = () => [...query('.player-lower').classList];
+    const getCommentsButton = () => query('.get-comments-button');
+
+    function play(files: IMedia[], enabled = true) {
+      postsServiceStub.config.Extra = {enable_comments: enabled, allow_interactive_comment_scroll: false};
+      component.playlist = files;
+      component.db_file = {uid: files[0].uid, url: 'https://www.youtube.com/watch?v=x'} as DatabaseFile;
+      component.uid = files[0].uid;
+      component.show_player = true;
+      component.updateCurrentItem(files[0], 0);
+      fixture.detectChanges();
+    }
+
+    beforeEach(() => {
+      postsServiceStub.isShadowReadOnly = false;
+      postsServiceStub.hasPermission = () => true;
+      postsServiceStub.getComments = vi.fn().mockReturnValue(saved(2));
+    });
+
+    it('leaves the page as it was while comments are off', () => {
+      play([media('a'), media('b')], false);
+      expect(postsServiceStub.getComments).not.toHaveBeenCalled();
+      expect(classes()).toEqual(['player-lower']);
+      expect(query('.player-comments-section')).toBeNull();
+      expect(getCommentsButton()).toBeNull();
+    });
+
+    it('leaves the layout as it was for a file with none, and offers to get them', () => {
+      postsServiceStub.getComments.mockReturnValue(saved(0));
+      play([media('a'), media('b')]);
+      expect(classes()).toEqual(['player-lower']);
+      expect(query('.player-comments-section')).toBeNull();
+      expect(getCommentsButton().getAttribute('aria-label')).toBe('Get comments');
+      expect(actionBarButtons()).toContain(getCommentsButton() as HTMLButtonElement);
+    });
+
+    it('puts a playlist beside them', () => {
+      play([media('a'), media('b')]);
+      expect(classes()).toEqual(['player-lower', 'with-comments', 'split']);
+      expect(query('.player-comments-section app-video-comments')).not.toBeNull();
+      expect(getCommentsButton()).toBeNull();
+    });
+
+    it('gives them the full width when there is only the one file', () => {
+      play([media('a')]);
+      expect(classes()).toEqual(['player-lower', 'with-comments']);
+      expect(query('.player-comments-section')).not.toBeNull();
+    });
+
+    it('hides them in theater mode, as the playlist is', () => {
+      play([media('a')]);
+      component.toggleTheaterMode();
+      fixture.detectChanges();
+      expect(query('.player-comments-section').hidden).toBe(true);
+      component.toggleTheaterMode();
+    });
+
+    it('follows the file playing', () => {
+      play([media('a'), media('b')]);
+      postsServiceStub.getComments.mockReturnValue(saved(0));
+      component.updateCurrentItem(component.playlist[1], 1);
+      fixture.detectChanges();
+      expect(postsServiceStub.getComments).toHaveBeenLastCalledWith('b', null, null, null);
+      expect(query('.player-comments-section')).toBeNull();
+    });
+
+    it('offers nothing to a viewer who may only read them', () => {
+      postsServiceStub.getComments.mockReturnValue(saved(0, {can_retrieve: false}));
+      play([media('a')]);
+      expect(getCommentsButton()).toBeNull();
+    });
+  });
+
   describe('compact links and queue history', () => {
     const file = {uid: 'f1', share_id: 'FileLink123', title: 'A video', isAudio: false, url: 'https://example.com/video'};
 
