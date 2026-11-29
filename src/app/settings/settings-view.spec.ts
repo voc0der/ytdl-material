@@ -116,6 +116,24 @@ describe('Settings page controls', () => {
     });
   });
 
+  it('offers the comment settings at the end of Interface, once comments are on', async () => {
+    Object.assign(posts.config.Extra, {enable_comments: false, allow_interactive_comment_scroll: false, auto_retrieve_comments: true});
+    await render();
+    await switchTab('extra');
+    const titles = () => Array.from(root.querySelector('.settings-section').querySelectorAll('.settings-row-title'))
+      .map(title => title.textContent.trim());
+    const toggle = (id: string) => root.querySelector(`#${id}`).closest('.settings-row').querySelector<HTMLButtonElement>('button[role="switch"]');
+    expect(titles().at(-1)).toBe('Enable comments');
+
+    toggle('settings-enable-comments').click();
+    await render();
+
+    expect(titles().slice(-3)).toEqual(['Enable comments', 'Allow interactive comment scroll', 'Retrieve comments for new downloads']);
+    expect(root.textContent).toContain('Auto-paginates comments past your cache.');
+    expect(toggle('settings-comment-scroll').getAttribute('aria-checked')).toBe('false');
+    expect(toggle('settings-auto-comments').getAttribute('aria-checked')).toBe('true');
+  });
+
   it('checks a Whisper server once its address is saved, and shows what it runs', async () => {
     posts.config.Advanced.ai = { enabled: true, base_url: '', model: '', api_key: '', vision: false, audio: false, whisper_url: '' };
     await render();

@@ -353,6 +353,9 @@ const DEFAULT_CONFIG = {
         "enable_all_notifications": true,
         "allowed_notification_types": [],
         "enable_rss_feed": false,
+        "enable_comments": false,
+        "allow_interactive_comment_scroll": false,
+        "auto_retrieve_comments": true,
       },
       "API": {
         "enable_documentation_api": false,

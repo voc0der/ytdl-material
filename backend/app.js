@@ -47,6 +47,7 @@ const playback_transcode = require('./playback-transcode');
 const codec_discovery = require('./codec-discovery');
 const local_ai = require('./local-ai');
 const ai_transcription = require('./ai-transcription');
+const comments_api = require('./comments');
 const notifications_api = require('./notifications');
 const transcoding_api = require('./transcoding');
 const thumbnails_api = require('./thumbnails');
@@ -1837,6 +1838,63 @@ app.post('/api/getTranscriptionStatus', optionalJwt, requirePermission('tasks_ma
 
     const status = ai_transcription.getStatus(file_obj.uid);
     res.send({success: true, status: status?.status ?? null, percent: status?.percent ?? null, error: status?.error ?? null});
+});
+
+// The comments saved for a file, for whoever may watch it.
+app.post('/api/getComments', optionalJwt, requireAuthenticatedOrShared, resolveLibraryOwner, async function (req, res) {
+    if (!comments_api.isEnabled()) {
+        res.send({success: false, error: 'Comments are disabled.'});
+        return;
+    }
+    const multi_user_mode = config_api.getConfigItem('ytdl_multi_user_mode');
+    const uid = req.body.uid;
+    // A share link has no user, and names the file's owner in the body, beside its uid.
+    const owner_uid = !multi_user_mode ? null : (req.user ? libraryOwnerUid(req) : req.body.uuid);
+    if (typeof uid !== 'string' || !uid || (multi_user_mode && (typeof owner_uid !== 'string' || !owner_uid))) {
+        res.send({success: false, error: 'File could not be found'});
+        return;
+    }
+    const file_obj = await files_api.getVideo(uid, owner_uid);
+    if (!file_obj) {
+        res.send({success: false, error: 'File could not be found'});
+        return;
+    }
+
+    // Only the owner may ask the source for more, which also rewrites the file's metadata.
+    const can_retrieve = !multi_user_mode || (!!req.user && !req.library_owner && file_obj.user_uid === req.user.uid
+        && req.user.shadow_session?.access !== 'read_only');
+    const comments = await comments_api.describeFile(file_obj);
+    res.send({success: true, ...comments, can_retrieve});
+});
+
+// Starts retrieving a file's comments from its source. Page 1 is saved with the file, and each
+// later page reads further than that. Answers as soon as it has started.
+app.post('/api/retrieveComments', optionalJwt, requireAuthenticated, async function (req, res) {
+    const file_obj = await getCallerFile(req);
+    if (!file_obj) {
+        res.send({success: false, error: 'File could not be found'});
+        return;
+    }
+
+    try {
+        await comments_api.retrieve(file_obj, req.body.page ?? 1);
+    } catch (error) {
+        logger.warn(`Could not start retrieving the comments of file ${file_obj.uid}: ${error.message}`);
+        res.send({success: false, error: error.message});
+        return;
+    }
+    res.send({success: true});
+});
+
+app.post('/api/getCommentRetrievalStatus', optionalJwt, requireAuthenticated, async function (req, res) {
+    const file_obj = await getCallerFile(req);
+    if (!file_obj || !comments_api.isEnabled()) {
+        res.send({success: false, error: 'File could not be found'});
+        return;
+    }
+
+    const status = comments_api.getStatus(file_obj.uid, req.body.page ?? 1);
+    res.send({success: true, status: null, ...status});
 });
 
 app.post('/api/checkConcurrentStream', async (req, res) => {
@@ -3655,7 +3713,7 @@ function taskWithNextRun(task) {
 
 app.post('/api/getTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const tasks = await db_api.getRecords('tasks');
-    res.send({tasks: tasks.filter(task => task.key !== 'auto_transcribe' || local_ai.isEnabled()).map(taskWithNextRun)});
+    res.send({tasks: tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun)});
 });
 
 app.post('/api/resetTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
@@ -3675,6 +3733,13 @@ app.post('/api/getTask', optionalJwt, requirePermission('tasks_manager'), async 
     res.send({task: taskWithNextRun(task) || null});
 });
 
+// Tasks for a feature that is turned off are neither listed nor run by hand.
+function isTaskAvailable(task_key) {
+    if (task_key === 'auto_transcribe') return local_ai.isEnabled();
+    if (task_key === comments_api.TASK_KEY) return comments_api.isEnabled();
+    return true;
+}
+
 // A task this version does not have. Running or confirming one failed the request with a 500.
 async function getKnownTask(task_key) {
     if (typeof task_key !== 'string' || !Object.hasOwn(tasks_api.TASKS, task_key)) return null;
@@ -3686,7 +3751,7 @@ app.post('/api/runTask', optionalJwt, requirePermission('tasks_manager'), async 
     const task = await getKnownTask(task_key);
 
     let success = true;
-    if (!task || task['running'] || task['confirming'] || (task_key === 'auto_transcribe' && !local_ai.isEnabled())) success = false;
+    if (!task || task['running'] || task['confirming'] || !isTaskAvailable(task_key)) success = false;
     else if (tasks_api.TASKS[task_key] && tasks_api.TASKS[task_key]['runInBackground']) {
         // The tasks page polls, so it sees the run start and finish without waiting on this.
         tasks_api.executeRun(task_key).catch(err => logger.error(`Task '${task_key}' failed: ${err.message}`));

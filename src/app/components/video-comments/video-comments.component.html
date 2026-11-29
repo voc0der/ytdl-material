@@ -1,0 +1,94 @@
+<div class="comments-header">
+  <h2 class="comments-title" id="player-comments-title" i18n="Comments title">Comments</h2>
+  <p class="comments-meta">
+    <span>{{countLabel()}}</span>
+    @if (savedAge) {
+      <span aria-hidden="true">·</span>
+      <span i18n="Comments saved age">saved {{savedAge}}</span>
+    }
+  </p>
+</div>
+
+<ol class="comment-list">
+  @for (thread of threads; track thread.id) {
+    <li class="comment-thread">
+      <ng-container *ngTemplateOutlet="comment; context: {$implicit: thread}"></ng-container>
+      @if (thread.replies.length > 0) {
+        <div class="comment-replies">
+          <button type="button" class="comment-link replies-toggle" [attr.aria-expanded]="openReplies.has(thread.id)" (click)="toggle(openReplies, thread.id)">
+            <mat-icon>{{openReplies.has(thread.id) ? 'expand_less' : 'expand_more'}}</mat-icon>{{repliesLabel(thread)}}
+          </button>
+          @if (openReplies.has(thread.id)) {
+            <ol class="reply-list">
+              @for (reply of thread.replies; track reply.id) {
+                <li class="comment-reply">
+                  <ng-container *ngTemplateOutlet="comment; context: {$implicit: reply}"></ng-container>
+                </li>
+              }
+            </ol>
+          }
+        </div>
+      }
+    </li>
+  }
+</ol>
+
+@if (loadingMore) {
+  <div class="comments-end" role="status">
+    <mat-spinner [diameter]="20" [strokeWidth]="2"></mat-spinner>
+    <span i18n="Loading more comments">Loading more comments…</span>
+  </div>
+} @else if (error) {
+  <div class="comments-end" role="alert">
+    <span>{{error}}</span>
+    <button type="button" class="comment-link retry" (click)="loadMore.emit()" i18n="Retry loading comments">Try again</button>
+  </div>
+} @else if (canLoadMore) {
+  <!-- Scrolling down to it is enough. It is a button for a list too short to scroll past. -->
+  <div #end class="comments-end">
+    <button type="button" class="comment-link load-more" (click)="loadMore.emit()" i18n="Load more comments">Load more comments</button>
+  </div>
+}
+
+<ng-template #comment let-view>
+  <div class="comment">
+    <span class="comment-avatar" aria-hidden="true" [style.--avatar-hue]="view.hue">{{view.initial}}</span>
+    <div class="comment-body">
+      @if (view.pinned) {
+        <p class="comment-pinned"><mat-icon aria-hidden="true">push_pin</mat-icon><ng-container i18n="Pinned comment">Pinned</ng-container></p>
+      }
+      <p class="comment-byline">
+        <span class="comment-author" [class.uploader]="view.uploader">{{view.author}}</span>
+        @if (view.verified) {
+          <mat-icon class="comment-verified" role="img" aria-hidden="false" aria-label="Verified" i18n-aria-label="Verified commenter label">check_circle</mat-icon>
+        }
+        @if (view.age) {
+          <span class="comment-age">{{view.age}}</span>
+        }
+        @if (view.edited) {
+          <span class="comment-age" i18n="Edited comment">(edited)</span>
+        }
+      </p>
+      <div class="comment-text" [class.clamped]="view.long && !openText.has(view.id)" [innerHTML]="view.text | linkify"></div>
+      @if (view.long) {
+        <button type="button" class="comment-link" [attr.aria-expanded]="openText.has(view.id)" (click)="toggle(openText, view.id)">
+          @if (openText.has(view.id)) {
+            <ng-container i18n="Show less of a comment">Show less</ng-container>
+          } @else {
+            <ng-container i18n="Read more of a comment">Read more</ng-container>
+          }
+        </button>
+      }
+      @if (view.likes || view.favorited) {
+        <p class="comment-reactions">
+          @if (view.likes) {
+            <span class="comment-likes"><mat-icon role="img" aria-hidden="false" aria-label="Likes" i18n-aria-label="Comment likes label">thumb_up</mat-icon>{{view.likes}}</span>
+          }
+          @if (view.favorited) {
+            <mat-icon class="comment-heart" role="img" aria-hidden="false" aria-label="Liked by the uploader" i18n-aria-label="Comment liked by uploader label">favorite</mat-icon>
+          }
+        </p>
+      }
+    </div>
+  </div>
+</ng-template>

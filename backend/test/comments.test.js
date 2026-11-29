@@ -1,0 +1,435 @@
+const {assert, fs, path, db_api, youtubedl_api, downloader_api, useTemporaryMediaRoots} = require('./test-shared');
+const comments_api = require('../comments');
+const media_sidecar = require('../media-sidecar');
+const tasks_api = require('../tasks');
+
+const raw = (id, overrides = {}) => ({id, parent: 'root', text: `Comment ${id}`, author: `@${id}`, like_count: 1, ...overrides});
+const many = (count, prefix = 'c') => Array.from({length: count}, (_, i) => raw(`${prefix}${i}`));
+
+describe('Comments', function() {
+    let media, calls, respond, original_run;
+    // What yt-dlp prints for a video, answered in the shape runYoutubeDL resolves with.
+    const info = comments => ({parsed_output: [comments === undefined ? {id: 'video'} : {id: 'video', comments}], err: ''});
+    const settings = (overrides = {}) => {
+        media?.restore();
+        media = useTemporaryMediaRoots({ytdl_enable_comments: true, ytdl_allow_interactive_comment_scroll: true,
+            ytdl_auto_retrieve_comments: true, ytdl_use_cookies: false, ytdl_custom_args: '', ytdl_multi_user_mode: false, ...overrides});
+    };
+    const setOptions = async (options = {}) => {
+        await db_api.removeAllRecords('tasks', {key: 'retrieve_comments'});
+        await db_api.insertRecordIntoTable('tasks', {key: 'retrieve_comments', options: {...comments_api.DEFAULT_OPTIONS, ...options}});
+    };
+    const sidecar = file => `${file.path.slice(0, -4)}.info.json`;
+    const saved = async file => (await fs.readJSON(sidecar(file))).ytdl_material?.comments;
+    const ids = cache => cache.items.map(comment => comment.id);
+    const limitOf = call => Number(/max_comments=(\d+)/.exec(call.args.join(' '))[1]);
+
+    async function addFile(name = 'clip', overrides = {}) {
+        const file = {uid: name, id: name, title: 'A clip', isAudio: false, url: `https://www.youtube.com/watch?v=${name}`,
+            path: path.join(media.video, `${name}.mp4`), ...overrides};
+        await fs.writeFile(file.path, 'media');
+        await db_api.insertRecordIntoTable('files', {...file});
+        return file;
+    }
+
+    async function retrieve(file, page = 1) {
+        const {finished} = await comments_api.retrieve(file, page);
+        await finished;
+        return comments_api.getStatus(file.uid, page);
+    }
+
+    beforeEach(async function() {
+        settings();
+        calls = [];
+        respond = () => info(many(3));
+        original_run = youtubedl_api.runYoutubeDL;
+        youtubedl_api.runYoutubeDL = async (url, args, handler, fork) => {
+            const call = {url, args, fork};
+            calls.push(call);
+            return {child_process: null, callback: Promise.resolve(respond(call))};
+        };
+        await db_api.removeAllRecords('files');
+        await setOptions();
+    });
+
+    afterEach(async function() {
+        youtubedl_api.runYoutubeDL = original_run;
+        await db_api.removeAllRecords('files');
+        await db_api.removeAllRecords('tasks', {key: 'retrieve_comments'});
+        media?.restore();
+        media = null;
+    });
+
+    describe('asking yt-dlp', function() {
+        it('asks for Top comments, which yt-dlp does not do on its own', async function() {
+            const args = await comments_api.buildArgs({limit: 100, include_threads: true});
+
+            assert.strictEqual(args[args.indexOf('--extractor-args') + 1], 'youtube:comment_sort=top;max_comments=100,all,all,10');
+            for (const flag of ['--skip-download', '--write-comments', '--dump-single-json', '--no-playlist']) assert(args.includes(flag), flag);
+        });
+
+        it('leaves replies out when threads are not wanted', async function() {
+            const args = await comments_api.buildArgs({limit: 25, include_threads: false});
+
+            assert.strictEqual(args[args.indexOf('--extractor-args') + 1], 'youtube:comment_sort=top;max_comments=25,all,0,0,1');
+        });
+
+        it('takes only the global custom args that decide how the source is reached', async function() {
+            settings({ytdl_custom_args: '--proxy,,socks5://127.0.0.1:9050,,-4,,--embed-subs,,--exec,,rm,,--socket-timeout=5'});
+
+            const args = await comments_api.buildArgs({limit: 10, include_threads: true});
+
+            assert.deepStrictEqual(args.slice(args.indexOf('--proxy')), ['--proxy', 'socks5://127.0.0.1:9050', '-4', '--socket-timeout=5']);
+            assert(!args.includes('--exec') && !args.includes('--embed-subs') && !args.includes('rm'));
+        });
+
+        it('uses yt-dlp whichever downloader is the default', async function() {
+            const file = await addFile();
+
+            await retrieve(file);
+
+            assert.strictEqual(calls[0].fork, 'yt-dlp');
+            assert.strictEqual(calls[0].url, file.url);
+        });
+
+        it('knows which sources have comments to give', function() {
+            for (const url of ['https://www.youtube.com/watch?v=x', 'https://youtu.be/x', 'https://music.youtube.com/watch?v=x',
+                'https://soundcloud.com/a/b', 'https://www.bilibili.com/video/BV1']) {
+                assert(comments_api.supportsSource(url), url);
+            }
+            for (const url of ['https://www.twitch.tv/videos/1', 'https://example.com/youtube.com', 'https://notyoutube.com/watch',
+                'file:///etc/passwd', '', null, 'not a url']) {
+                assert(!comments_api.supportsSource(url), String(url));
+            }
+        });
+    });
+
+    describe('saving them', function() {
+        it('keeps the source\'s ranking and each comment once, beside the rest of the metadata', async function() {
+            const file = await addFile();
+            await fs.writeJSON(sidecar(file), {id: 'source-id', chapters: [{title: 'Original'}], ytdl_material: {transcript: {text: 'kept'}}});
+            respond = () => info([
+                raw('top', {is_pinned: true, like_count: 3, _time_text: '1 year ago (edited)', timestamp: 100}),
+                raw('top.reply', {parent: 'top', author_is_uploader: true, is_favorited: true}),
+                raw('second', {like_count: 900}),
+                raw('top', {text: 'listed again'}),
+                {text: 'no id'}
+            ]);
+
+            const status = await retrieve(file);
+
+            assert.strictEqual(status.status, 'complete');
+            const metadata = await fs.readJSON(sidecar(file));
+            assert.deepStrictEqual(metadata.chapters, [{title: 'Original'}]);
+            assert.deepStrictEqual(metadata.ytdl_material.transcript, {text: 'kept'});
+            const cache = metadata.ytdl_material.comments;
+            assert.deepStrictEqual([cache.version, cache.sort, cache.max_comments, cache.include_threads], [1, 'top', 100, true]);
+            assert.deepStrictEqual(ids(cache), ['top', 'top.reply', 'second']);
+            assert.deepStrictEqual(cache.items[0], {id: 'top', parent: null, text: 'Comment top', author: '@top', author_is_uploader: false,
+                author_is_verified: false, is_pinned: true, is_favorited: false, like_count: 3, timestamp: 100, edited: true});
+            assert.strictEqual(cache.items[1].parent, 'top');
+        });
+
+        it('creates a sidecar for a download that kept none', async function() {
+            const file = await addFile();
+
+            await retrieve(file);
+
+            const metadata = await fs.readJSON(sidecar(file));
+            assert.strictEqual(metadata.webpage_url, file.url);
+            assert.strictEqual(metadata.ytdl_material.comments.items.length, 3);
+        });
+
+        it('keeps to the limit for a source that ignores it', async function() {
+            const file = await addFile('song', {url: 'https://soundcloud.com/a/b'});
+            await setOptions({max_comments: 2});
+            respond = () => info(many(5));
+
+            await retrieve(file);
+
+            assert.deepStrictEqual(ids(await saved(file)), ['c0', 'c1']);
+        });
+
+        it('keeps what is saved when nothing comes back', async function() {
+            const file = await addFile();
+            await retrieve(file);
+            for (const nothing of [[], undefined]) {
+                respond = () => info(nothing);
+
+                const status = await retrieve(file);
+
+                assert.strictEqual(status.available, nothing !== undefined);
+                assert.deepStrictEqual(status.comments, []);
+                assert.deepStrictEqual(ids(await saved(file)), ['c0', 'c1', 'c2']);
+            }
+        });
+
+        it('says why yt-dlp could not get them, and writes nothing', async function() {
+            const file = await addFile();
+            respond = () => ({parsed_output: [], err: {stderr: 'WARNING: x\nERROR: [youtube] clip: Private video'}});
+
+            const status = await retrieve(file);
+
+            assert.deepStrictEqual(status, {status: 'failed', error: '[youtube] clip: Private video'});
+            assert(!await fs.pathExists(sidecar(file)));
+        });
+
+        it('does not show a password from a proxy address in what it says went wrong', async function() {
+            const file = await addFile();
+            respond = () => ({parsed_output: [], err: {stderr: 'ERROR: Unable to connect to socks5://user:hunter2@10.0.0.1:9050/'}});
+
+            const status = await retrieve(file);
+
+            assert.strictEqual(status.error, 'Unable to connect to socks5://***@10.0.0.1:9050/');
+        });
+
+        it('keeps the permissions a sidecar had', async function() {
+            const file = await addFile();
+            await fs.writeJSON(sidecar(file), {id: 'x'});
+            await fs.chmod(sidecar(file), 0o664);
+
+            await retrieve(file);
+
+            assert.strictEqual((await fs.stat(sidecar(file))).mode & 0o777, 0o664);
+        });
+
+        it('does not lose one write to another made at the same time', async function() {
+            const file = await addFile();
+            const add = (key, delay) => media_sidecar.updateMetadata(file, async metadata => {
+                await new Promise(resolve => setTimeout(resolve, delay));
+                metadata.ytdl_material = {...metadata.ytdl_material, [key]: true};
+            });
+
+            await Promise.all([add('first', 30), add('second', 0)]);
+
+            assert.deepStrictEqual((await fs.readJSON(sidecar(file))).ytdl_material, {first: true, second: true});
+        });
+    });
+
+    describe('paging past what is saved', function() {
+        it('reads from the top again, saving a fresh top and handing back the rest', async function() {
+            const file = await addFile();
+            await setOptions({max_comments: 30});
+            respond = () => info(many(30, 'old'));
+            await retrieve(file);
+            // The task options have changed since; what is saved keeps its own shape.
+            await setOptions({max_comments: 500, include_threads: false});
+            respond = call => info(many(limitOf(call), 'new'));
+
+            const status = await retrieve(file, 2);
+
+            assert.strictEqual(limitOf(calls[1]), 60);
+            assert(calls[1].args.join(' ').includes('max_comments=60,all,all,10'));
+            assert.strictEqual(status.comments.length, 60);
+            assert.strictEqual(status.has_more, true);
+            const cache = await saved(file);
+            assert.strictEqual(cache.items.length, 30);
+            assert.strictEqual(cache.items[0].id, 'new0');
+            assert.strictEqual(cache.max_comments, 30);
+        });
+
+        it('says when the source has no more', async function() {
+            const file = await addFile();
+            await setOptions({max_comments: 30});
+            respond = () => info(many(30));
+            await retrieve(file);
+            respond = () => info(many(41));
+
+            const status = await retrieve(file, 3);
+
+            assert.strictEqual(limitOf(calls[1]), 90);
+            assert.strictEqual(status.has_more, false);
+        });
+
+        it('adds at least a screenful past a small cache', async function() {
+            const file = await addFile();
+            await setOptions({max_comments: 5});
+            respond = call => info(many(limitOf(call)));
+            await retrieve(file);
+
+            await retrieve(file, 2);
+
+            assert.strictEqual(limitOf(calls[1]), 25);
+            assert.strictEqual((await saved(file)).items.length, 5);
+        });
+
+        it('is refused unless interactive scrolling is on', async function() {
+            const file = await addFile();
+            settings({ytdl_allow_interactive_comment_scroll: false});
+
+            await assert.rejects(comments_api.retrieve(file, 2), /Interactive comment scrolling is disabled/);
+            for (const page of [0, 1.5, 'two']) await assert.rejects(comments_api.retrieve(file, page), /Invalid comment page/);
+            assert.strictEqual(calls.length, 0);
+        });
+    });
+
+    describe('the Retrieve comments task', function() {
+        it('starts with the options asked for and is offered beside the other tasks', function() {
+            assert.strictEqual(tasks_api.TASKS.retrieve_comments.title, 'Retrieve comments');
+            assert.strictEqual(tasks_api.TASKS.retrieve_comments.runInBackground, true);
+            assert.deepStrictEqual(comments_api.DEFAULT_OPTIONS,
+                {update_existing: false, max_comments: 100, include_threads: true, delete_all: false});
+        });
+
+        it('retrieves for files without comments and skips the rest', async function() {
+            const fresh = await addFile('fresh');
+            const done = await addFile('done');
+            await retrieve(done);
+            const twitch = await addFile('stream', {url: 'https://www.twitch.tv/videos/1'});
+            await db_api.insertRecordIntoTable('files', {uid: 'missing', url: 'https://youtu.be/x', path: path.join(media.video, 'missing.mp4')});
+            calls = [];
+
+            const result = await comments_api.run();
+
+            assert.deepStrictEqual(calls.map(call => call.url), [fresh.url]);
+            assert.deepStrictEqual([result.retrieved, result.updated, result.failed], [1, 0, 0]);
+            assert.strictEqual(result.skipped, 3);
+            assert(!await fs.pathExists(sidecar(twitch)));
+            assert.deepStrictEqual((await db_api.getRecord('tasks', {key: 'retrieve_comments'})).result, result);
+            // Nothing is kept in memory for files nobody is looking at.
+            assert.strictEqual(comments_api.getStatus(fresh.uid, 1), null);
+        });
+
+        it('refreshes saved comments when asked to, in the new ranking', async function() {
+            const file = await addFile();
+            respond = () => info([raw('a', {like_count: 5}), raw('b')]);
+            await comments_api.run();
+            await setOptions({update_existing: true});
+            respond = () => info([raw('b', {text: 'edited'}), raw('a', {like_count: 50}), raw('a.1', {parent: 'a'}), raw('b')]);
+
+            const result = await comments_api.run();
+
+            assert.strictEqual(result.updated, 1);
+            const cache = await saved(file);
+            assert.deepStrictEqual(ids(cache), ['b', 'a', 'a.1']);
+            assert.strictEqual(cache.items[0].text, 'edited');
+            assert.strictEqual(cache.items[1].like_count, 50);
+        });
+
+        it('deletes every saved comment and then switches that off', async function() {
+            const file = await addFile();
+            await fs.writeJSON(sidecar(file), {id: 'x', ytdl_material: {transcript: {text: 'kept'}}});
+            const other = await addFile('other');
+            await comments_api.run();
+            await setOptions({delete_all: true, max_comments: 7});
+            calls = [];
+
+            const result = await comments_api.run();
+
+            assert.deepStrictEqual(result, {deleted: 2, failed: 0});
+            assert.strictEqual(calls.length, 0, 'a deleting run retrieves nothing');
+            assert.deepStrictEqual((await fs.readJSON(sidecar(file))).ytdl_material, {transcript: {text: 'kept'}});
+            assert.strictEqual((await fs.readJSON(sidecar(other))).ytdl_material, undefined);
+            const {options} = await db_api.getRecord('tasks', {key: 'retrieve_comments'});
+            assert.strictEqual(options.delete_all, false);
+            assert.strictEqual(options.max_comments, 7);
+        });
+
+        it('fails only when nothing at all could be retrieved', async function() {
+            await addFile('one');
+            await addFile('two');
+            respond = call => call.url.endsWith('one') ? info(many(1)) : {parsed_output: [], err: {stderr: 'ERROR: gone'}};
+            assert.deepStrictEqual([(await comments_api.run()).failed], [1]);
+
+            await setOptions({update_existing: true});
+            respond = () => ({parsed_output: [], err: {stderr: 'ERROR: no network'}});
+            await assert.rejects(comments_api.run(), /any of 2 file/);
+        });
+
+        it('refuses a limit it cannot use', async function() {
+            for (const max_comments of [0, -1, 1.5, 10001, 'lots']) {
+                await setOptions({max_comments});
+                await assert.rejects(comments_api.run(), /between 1 and 10000/, String(max_comments));
+            }
+        });
+
+        it('does nothing while comments are off', async function() {
+            const file = await addFile();
+            settings({ytdl_enable_comments: false});
+
+            assert.strictEqual(await comments_api.run(), null);
+            await assert.rejects(comments_api.retrieve(file), /Comments are disabled/);
+            assert.strictEqual(calls.length, 0);
+        });
+    });
+
+    describe('for new downloads', function() {
+        it('retrieves them one at a time, without holding up the caller', async function() {
+            const first = await addFile('first');
+            const second = await addFile('second');
+            let running = 0, most = 0;
+            youtubedl_api.runYoutubeDL = async () => ({child_process: null, callback: (async () => {
+                most = Math.max(most, ++running);
+                await new Promise(resolve => setTimeout(resolve, 10));
+                running--;
+                return info(many(2));
+            })()});
+
+            comments_api.queueForDownload(first);
+            const queue = comments_api.queueForDownload(second);
+            assert(comments_api.isRetrieving(second.uid), 'the player can see it is coming');
+            await queue;
+
+            assert.strictEqual(most, 1);
+            for (const file of [first, second]) assert.strictEqual((await saved(file)).items.length, 2);
+            assert(!comments_api.isRetrieving(second.uid));
+        });
+
+        it('is asked for by the download that registers a file', async function() {
+            const queue_for_download = comments_api.queueForDownload;
+            const queued = [];
+            comments_api.queueForDownload = file => queued.push(file);
+            // The real launcher, which hands a download to the handler given here.
+            youtubedl_api.runYoutubeDL = original_run;
+            const file_path = path.join(media.video, 'new.mp4');
+            const info = {id: 'new', title: 'New', extractor: 'youtube', webpage_url: 'https://www.youtube.com/watch?v=new',
+                duration: 1, _filename: file_path};
+            try {
+                await db_api.insertRecordIntoTable('download_queue', {uid: 'comment-download', url: info.webpage_url, type: 'video',
+                    title: 'New', args: [], options: {customFileFolderPath: media.video + path.sep}, user_uid: null, finished: false, paused: false});
+
+                const uids = await downloader_api.downloadQueuedFile('comment-download', async (url, args, options, callback) => {
+                    await fs.writeFile(file_path, 'media');
+                    await fs.writeJSON(path.join(media.video, 'new.info.json'), info);
+                    return await callback(null, [JSON.stringify(info)]);
+                });
+
+                assert.deepStrictEqual(queued.map(file => [file.uid, file.url]), [[uids[0], info.webpage_url]]);
+            } finally {
+                comments_api.queueForDownload = queue_for_download;
+                await db_api.removeAllRecords('download_queue', {uid: 'comment-download'});
+            }
+        });
+
+        it('lets the player jump the queue', async function() {
+            const first = await addFile('first');
+            const second = await addFile('second');
+            let release;
+            const held = new Promise(resolve => release = resolve);
+            youtubedl_api.runYoutubeDL = async url => {
+                calls.push({url});
+                return {child_process: null, callback: url === first.url ? held.then(() => info(many(1))) : Promise.resolve(info(many(1)))};
+            };
+            comments_api.queueForDownload(first);
+            const queue = comments_api.queueForDownload(second);
+
+            const status = await retrieve(second);
+            release();
+            await queue;
+
+            assert.strictEqual(status.status, 'complete');
+            assert.strictEqual(calls.filter(call => call.url === second.url).length, 1);
+        });
+
+        it('queues nothing unless both settings are on and the source has comments', async function() {
+            const file = await addFile();
+            for (const off of [{ytdl_enable_comments: false}, {ytdl_auto_retrieve_comments: false}]) {
+                settings(off);
+                assert.strictEqual(comments_api.queueForDownload(file), null);
+            }
+            settings();
+            assert.strictEqual(comments_api.queueForDownload({uid: 'x', url: 'https://example.com/v'}), null);
+            assert.strictEqual(calls.length, 0);
+        });
+    });
+});

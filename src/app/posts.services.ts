@@ -92,6 +92,10 @@ import {
     TestConnectionStringResponse,
     TranscribeFileRequest,
     TranscriptionStatusResponse,
+    GetCommentsRequest,
+    GetCommentsResponse,
+    RetrieveCommentsRequest,
+    CommentRetrievalStatusResponse,
     TransferDBRequest,
     TransferDBResponse,
     VersionInfoResponse,
@@ -613,6 +617,27 @@ export class PostsService {
     getTranscriptionStatus(uid: string) {
         const body: TranscribeFileRequest = {uid: uid};
         return this.http.post<TranscriptionStatusResponse>(this.path + 'getTranscriptionStatus', body, this.httpOptions);
+    }
+
+    // A share link names the file's owner, and the playlist it is watched through, as the
+    // other reads of a shared file do.
+    getComments(uid: string, uuid: string = null, playlist_id: string = null, library: string = null) {
+        const body: GetCommentsRequest = {uid: uid};
+        if (uuid) {
+            body.uuid = uuid;
+            if (playlist_id) body.playlist_id = playlist_id;
+        }
+        return this.http.post<GetCommentsResponse>(this.path + 'getComments', body, this.libraryOptions(library));
+    }
+
+    retrieveComments(uid: string, page = 1) {
+        const body: RetrieveCommentsRequest = {uid: uid, page: page};
+        return this.http.post<SuccessObject>(this.path + 'retrieveComments', body, this.httpOptions);
+    }
+
+    getCommentRetrievalStatus(uid: string, page = 1) {
+        const body: RetrieveCommentsRequest = {uid: uid, page: page};
+        return this.http.post<CommentRetrievalStatusResponse>(this.path + 'getCommentRetrievalStatus', body, this.httpOptions);
     }
 
     snipFile(uid: string, start: number, end: number) {

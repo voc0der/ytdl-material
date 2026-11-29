@@ -40,7 +40,10 @@
       "allowed_notification_types": [],
       "enable_rss_feed": false,
       "date_format": "",
-      "warn_on_duplicate": false
+      "warn_on_duplicate": false,
+      "enable_comments": false,
+      "allow_interactive_comment_scroll": false,
+      "auto_retrieve_comments": true
     },
     "API": {
       "use_youtube_API": false,

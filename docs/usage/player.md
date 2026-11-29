@@ -38,6 +38,23 @@ On desktop, the custom player's bar uses the browser's Remote Playback API to of
 
 The information dialog shows the file's metadata and available actions. Expand the description for longer source notes.
 
+## Comments
+
+Comments are off by default. Turn on **Enable comments** under **Settings → Extra → Interface**. That reveals two more settings:
+
+- **Allow interactive comment scroll**, off by default: auto-paginates comments past your cache.
+- **Retrieve comments for new downloads**, on by default: fetches them in the background once each download finishes, one file at a time. The download does not wait for it.
+
+A file with saved comments shows them under the player. On a wide screen, a playlist, subscription or Autoplay queue moves into a column to their right, with comments taking about 65% of the width, and both scroll with the page. A single file gets them at full width, and a narrow screen stacks them under the queue. Theater mode hides them. A file with no saved comments looks as it did before.
+
+A file without them has a **Get comments** button beside the download, share and details buttons. It is offered on your own files, not through a share link or another account's shared library, and not to a read-only shadow session. Those viewers can still read comments already saved.
+
+Comments are listed in the source's order; for YouTube that is **Top comments**. Replies are collapsed under the comment they answer. Authors are shown with a letter rather than their picture, so your browser does not contact the source to display them. Ages such as "2 years ago" are estimates, because the source only gives wording like that.
+
+With interactive scrolling on, reaching the end of the list reads further at the source. yt-dlp cannot start part way down, so each page reads from the top again: it first refreshes the saved comments, then adds the next batch below them. The batch is as large as the saved set, and at least 20. Only the saved set is kept; the batches past it are not written anywhere. Each page takes longer than the one before, so a few hundred comments takes tens of seconds and thousands take minutes. Reading stops at 10,000.
+
+How many comments to keep, and whether to include replies, come from the [Retrieve comments task](tasks.md#retrieve-comments).
+
 ## Save a snip
 
 A snip saves part of an existing file as a **new library item**, leaving the source intact.

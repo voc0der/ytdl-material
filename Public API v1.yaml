@@ -590,6 +590,87 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getComments:
+    post:
+      tags:
+        - files
+      summary: Get the saved comments of a file
+      description: >-
+        Returns the comments saved with a file, in the source's ranking, while comments are
+        turned on. A share link may read them. can_retrieve says whether the caller may ask the
+        source for more.
+      operationId: post-getComments
+      parameters:
+        - $ref: '#/components/parameters/Library'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetCommentsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetCommentsResponse'
+        '401':
+          description: User is not authorized to view the file.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+        - {}
+  /api/retrieveComments:
+    post:
+      tags:
+        - files
+      summary: Retrieve a file's comments from its source
+      description: >-
+        Starts retrieving the comments of one of the caller's files, with the Retrieve comments
+        task's options. Page 1 is saved with the file. Later pages need interactive comment
+        scrolling turned on, and read further than what is saved, refreshing the saved comments
+        on the way. Answers as soon as it has started, or with why it cannot. Poll
+        /api/getCommentRetrievalStatus for the same page to collect the result.
+      operationId: post-retrieveComments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrieveCommentsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessObject'
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/getCommentRetrievalStatus:
+    post:
+      tags:
+        - files
+      summary: Get how a comment retrieval is going
+      description: >-
+        Says how the retrieval of one page of a file's comments is going, and once it is
+        complete, returns every comment it read, saved or not.
+      operationId: post-getCommentRetrievalStatus
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrieveCommentsRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentRetrievalStatusResponse'
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/enableSharing:
     post:
       tags:
@@ -2939,6 +3020,119 @@ components:
         uid:
           type: string
           description: File UID
+    VideoComment:
+      required:
+        - id
+        - text
+      type: object
+      properties:
+        id:
+          type: string
+        parent:
+          description: The id of the comment this replies to, or null
+          type: string
+          nullable: true
+        text:
+          type: string
+        author:
+          type: string
+        author_is_uploader:
+          type: boolean
+        author_is_verified:
+          type: boolean
+        is_pinned:
+          type: boolean
+        is_favorited:
+          description: Marked by the uploader, such as with a heart on YouTube
+          type: boolean
+        like_count:
+          type: integer
+          nullable: true
+        timestamp:
+          description: Seconds since the epoch, estimated from wording such as "2 years ago"
+          type: number
+          nullable: true
+        edited:
+          type: boolean
+    GetCommentsRequest:
+      required:
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: File UID
+        uuid:
+          type: string
+          description: The owner of a share link's file
+        playlist_id:
+          type: string
+          description: The shared playlist the file is watched through
+    GetCommentsResponse:
+      required:
+        - success
+      type: object
+      properties:
+        success:
+          type: boolean
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoComment'
+        fetched_at:
+          type: string
+          nullable: true
+        supported:
+          description: Whether comments can be retrieved from the file's source
+          type: boolean
+        retrieving:
+          type: boolean
+        can_retrieve:
+          type: boolean
+        error:
+          type: string
+    RetrieveCommentsRequest:
+      required:
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: File UID
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+    CommentRetrievalStatusResponse:
+      required:
+        - success
+      type: object
+      properties:
+        success:
+          type: boolean
+        status:
+          description: Null when that page is not being retrieved and was not lately
+          type: string
+          nullable: true
+          enum:
+            - running
+            - complete
+            - failed
+        error:
+          type: string
+          nullable: true
+        available:
+          description: False when comments are turned off at the source
+          type: boolean
+        comments:
+          type: array
+          items:
+            $ref: '#/components/schemas/VideoComment'
+        fetched_at:
+          type: string
+          nullable: true
+        has_more:
+          type: boolean
     TranscriptionStatusResponse:
       required:
         - success
@@ -3922,7 +4116,7 @@ components:
         schedule:
           $ref: '#/components/schemas/Schedule'
         result:
-          description: Counts from the last Auto-transcribe run.
+          description: Counts from the last Auto-transcribe or Retrieve comments run.
           type: object
           properties:
             transcribed:
@@ -3930,6 +4124,14 @@ components:
             skipped:
               type: integer
             failed:
+              type: integer
+            retrieved:
+              type: integer
+            updated:
+              type: integer
+            empty:
+              type: integer
+            deleted:
               type: integer
         next_invocation:
           description: When the schedule next fires, in milliseconds since the epoch. Only set while the task is scheduled.
@@ -3954,6 +4156,7 @@ components:
       - codec_discovery
       - auto_transcribe
       - resync_cut_audio
+      - retrieve_comments
     Schedule:
       required:
         - type

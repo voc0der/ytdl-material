@@ -448,6 +448,29 @@
                   </span>
                   <mat-slide-toggle [(ngModel)]="new_config['Extra']['force_autoplay']" aria-labelledby="settings-force-autoplay"></mat-slide-toggle>
                 </div>
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-enable-comments" i18n="Enable comments setting">Enable comments</span>
+                    <span class="settings-row-hint" i18n="Enable comments setting hint">Shows saved comments below videos and audio, from sources that have them.</span>
+                  </span>
+                  <mat-slide-toggle [(ngModel)]="new_config['Extra']['enable_comments']" aria-labelledby="settings-enable-comments"></mat-slide-toggle>
+                </div>
+                @if (new_config['Extra']['enable_comments']) {
+                  <div class="settings-row">
+                    <span class="settings-row-text">
+                      <span class="settings-row-title" id="settings-comment-scroll" i18n="Interactive comment scroll setting">Allow interactive comment scroll</span>
+                      <span class="settings-row-hint" i18n="Interactive comment scroll setting hint">Auto-paginates comments past your cache.</span>
+                    </span>
+                    <mat-slide-toggle [(ngModel)]="new_config['Extra']['allow_interactive_comment_scroll']" aria-labelledby="settings-comment-scroll"></mat-slide-toggle>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-row-text">
+                      <span class="settings-row-title" id="settings-auto-comments" i18n="Retrieve comments for new downloads setting">Retrieve comments for new downloads</span>
+                      <span class="settings-row-hint" i18n="Retrieve comments for new downloads setting hint">Uses the options of the Retrieve comments task.</span>
+                    </span>
+                    <mat-slide-toggle [(ngModel)]="new_config['Extra']['auto_retrieve_comments']" aria-labelledby="settings-auto-comments"></mat-slide-toggle>
+                  </div>
+                }
               </div>
             </div>
           </section>

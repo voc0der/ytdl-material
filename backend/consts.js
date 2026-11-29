@@ -152,6 +152,18 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_date_format',
         'path': 'YtdlMaterial.Extra.date_format'
     },
+    'ytdl_enable_comments': {
+        'key': 'ytdl_enable_comments',
+        'path': 'YtdlMaterial.Extra.enable_comments'
+    },
+    'ytdl_allow_interactive_comment_scroll': {
+        'key': 'ytdl_allow_interactive_comment_scroll',
+        'path': 'YtdlMaterial.Extra.allow_interactive_comment_scroll'
+    },
+    'ytdl_auto_retrieve_comments': {
+        'key': 'ytdl_auto_retrieve_comments',
+        'path': 'YtdlMaterial.Extra.auto_retrieve_comments'
+    },
 
     // API
     'ytdl_enable_documentation_api': {

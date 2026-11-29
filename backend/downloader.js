@@ -18,6 +18,7 @@ const notifications_api = require('./notifications');
 const hooks_api = require('./hooks');
 const archive_api = require('./archive');
 const cut_audio = require('./cut-audio');
+const comments_api = require('./comments');
 
 const mutex = new Mutex();
 const playlist_batch_finalization_mutex = new Mutex();
@@ -2374,6 +2375,8 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             notifications_api.sendDownloadNotification(file_obj, download['user_uid']);
             // Queued, not awaited: a slow hook does not hold up the download.
             hooks_api.queueDownloadFinishedHooks(file_obj, download);
+            // Queued as well, and does nothing unless comments are retrieved for new downloads.
+            comments_api.queueForDownload(file_obj);
 
             file_objs.push(file_obj);
         }

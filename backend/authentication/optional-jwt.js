@@ -35,7 +35,9 @@ const SHARED_LINK_PATHS = new Set([
     '/api/stream',
     '/api/streamSubtitle',
     '/api/getPlaylist',
-    '/api/downloadFileFromServer'
+    '/api/downloadFileFromServer',
+    // Saved comments of a shared file, read only.
+    '/api/getComments'
 ]);
 
 exports.SHARED_LINK_PATHS = SHARED_LINK_PATHS;

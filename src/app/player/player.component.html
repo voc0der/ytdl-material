@@ -142,6 +142,15 @@
                     @if (db_file || db_playlist) {
                       <button (click)="openFileInfoDialog()" matTooltip="Details" i18n-matTooltip="Details tooltip" aria-label="Details" i18n-aria-label="Details label" mat-icon-button><mat-icon>info</mat-icon></button>
                     }
+                    <!-- Only while the file has none: once they are there, the page shows them. -->
+                    @if (comments.offerRetrieve) {
+                      <span class="buttons">
+                        <button class="get-comments-button" (click)="comments.retrieve()" [disabled]="comments.retrieving" [matTooltip]="getCommentsLabel" [attr.aria-label]="getCommentsLabel" mat-icon-button><mat-icon>add_comment</mat-icon></button>
+                        @if (comments.retrieving) {
+                          <mat-spinner class="spinner" [diameter]="36"></mat-spinner>
+                        }
+                      </span>
+                    }
                     @if (db_file && db_file.url.includes('twitch.tv') && !library && !postsService.isShadowReadOnly) {
                       <button (click)="drawer.toggle()" matTooltip="Chat" i18n-matTooltip="Chat toggle tooltip" aria-label="Chat" i18n-aria-label="Chat toggle label" mat-icon-button><mat-icon>chat</mat-icon></button>
                     }
@@ -150,64 +159,75 @@
               </div>
             </div>
           </div>
-          <section class="player-playlist-section" [hidden]="theater_mode_enabled" aria-labelledby="player-queue-title">
-            <div class="queue-header">
-              <h2 class="queue-title" id="player-queue-title">{{queueTitle()}}</h2>
-              @if (queueMeta(); as meta) {
-                <p class="queue-meta">
-                  @if (autoplay_queue_loading) {
-                    <mat-spinner class="queue-spinner" [diameter]="14"></mat-spinner>
-                  }
-                  {{meta}}
-                </p>
-              }
-            </div>
-            <ol #queueList class="queue-list" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="drop($event)">
-              @for (playlist_item of playlist; track (playlist_item.uid ?? playlist_item.url ?? $index); let i = $index) {
-                <li cdkDrag cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragStartDelay" [cdkDragDisabled]="playlist.length < 2" class="playlist-row" [class.current]="currentItem === playlist_item">
-                  <button type="button" class="queue-item" (click)="onClickPlaylistItem(playlist_item, i)" [attr.aria-current]="currentItem === playlist_item ? 'true' : null">
-                    <span class="queue-position" aria-hidden="true">
-                      @if (currentItem === playlist_item) {
-                        <mat-icon>play_arrow</mat-icon>
-                      } @else {
-                        {{i + 1}}
-                      }
-                    </span>
-                    <span class="queue-thumb">
-                      @if (playlist_item.thumbnail && !failed_thumbnails.has(playlist_item.thumbnail)) {
-                        <img [src]="playlist_item.thumbnail" alt="" loading="lazy" decoding="async" draggable="false" (error)="failed_thumbnails.add(playlist_item.thumbnail)">
-                      } @else {
-                        <mat-icon>{{playlist_item.type === 'audio/mp3' ? 'music_note' : 'movie'}}</mat-icon>
-                      }
-                      @if (playlist_item.duration) {
-                        <span class="queue-duration">{{playlist_item.duration}}</span>
-                      }
-                    </span>
-                    <span class="queue-text">
-                      <span class="queue-item-title">{{playlist_item.label}}</span>
-                      @if (playlist_item.uploader) {
-                        <span class="queue-item-meta">{{playlist_item.uploader}}</span>
-                      }
-                    </span>
-                  </button>
-                  @if (currentItem === playlist_item) {
-                    <div class="playlist-row-actions" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
-                      @if (db_file && media_ready && postsService.config && !library && !postsService.isShadowReadOnly) {
-                        <app-concurrent-stream (setPlaybackRate)="setPlaybackRate($event)" (togglePlayback)="togglePlayback($event)" (setPlaybackTimestamp)="setPlaybackTimestamp($event)" [playing]="!!media && !media.paused" [uid]="currentItem.uid" [playback_timestamp]="playbackTime" [server_mode]="!postsService.config.Advanced.multi_user_mode || postsService.isLoggedIn"></app-concurrent-stream>
-                      }
-                      <!-- Only on a touch screen, which cannot open the video's right-click menu to loop it. -->
-                      <button class="playlist-repeat-button playback-mode-button" [class.active]="repeat_enabled" [attr.aria-pressed]="repeat_enabled" (click)="toggleRepeat()" matTooltip="Loop" i18n-matTooltip="Loop toggle tooltip" aria-label="Loop" i18n-aria-label="Loop toggle label" mat-icon-button>
-                        <mat-icon>repeat_one</mat-icon>
-                      </button>
-                      <button class="playlist-autoplay-button playback-mode-button" [class.active]="autoplay_enabled" [attr.aria-pressed]="autoplay_enabled" (click)="toggleAutoplayFromPlaylistRow($event)" matTooltip="Autoplay" i18n-matTooltip="Autoplay toggle tooltip" aria-label="Autoplay" i18n-aria-label="Autoplay toggle label" mat-icon-button>
-                        <mat-icon>playlist_play</mat-icon>
-                      </button>
-                    </div>
-                  }
-                </li>
-              }
-            </ol>
-          </section>
+          <!-- Laid out as before until the file has comments: they then take the left of this space,
+               and a playlist moves to the right of them. -->
+          <div class="player-lower" [class.with-comments]="hasComments" [class.split]="hasComments && hasQueue">
+            <section class="player-playlist-section" [hidden]="theater_mode_enabled" aria-labelledby="player-queue-title">
+              <div class="queue-header">
+                <h2 class="queue-title" id="player-queue-title">{{queueTitle()}}</h2>
+                @if (queueMeta(); as meta) {
+                  <p class="queue-meta">
+                    @if (autoplay_queue_loading) {
+                      <mat-spinner class="queue-spinner" [diameter]="14"></mat-spinner>
+                    }
+                    {{meta}}
+                  </p>
+                }
+              </div>
+              <ol #queueList class="queue-list" cdkDropList cdkDropListLockAxis="y" (cdkDropListDropped)="drop($event)">
+                @for (playlist_item of playlist; track (playlist_item.uid ?? playlist_item.url ?? $index); let i = $index) {
+                  <li cdkDrag cdkDragPreviewContainer="parent" [cdkDragStartDelay]="dragStartDelay" [cdkDragDisabled]="playlist.length < 2" class="playlist-row" [class.current]="currentItem === playlist_item">
+                    <button type="button" class="queue-item" (click)="onClickPlaylistItem(playlist_item, i)" [attr.aria-current]="currentItem === playlist_item ? 'true' : null">
+                      <span class="queue-position" aria-hidden="true">
+                        @if (currentItem === playlist_item) {
+                          <mat-icon>play_arrow</mat-icon>
+                        } @else {
+                          {{i + 1}}
+                        }
+                      </span>
+                      <span class="queue-thumb">
+                        @if (playlist_item.thumbnail && !failed_thumbnails.has(playlist_item.thumbnail)) {
+                          <img [src]="playlist_item.thumbnail" alt="" loading="lazy" decoding="async" draggable="false" (error)="failed_thumbnails.add(playlist_item.thumbnail)">
+                        } @else {
+                          <mat-icon>{{playlist_item.type === 'audio/mp3' ? 'music_note' : 'movie'}}</mat-icon>
+                        }
+                        @if (playlist_item.duration) {
+                          <span class="queue-duration">{{playlist_item.duration}}</span>
+                        }
+                      </span>
+                      <span class="queue-text">
+                        <span class="queue-item-title">{{playlist_item.label}}</span>
+                        @if (playlist_item.uploader) {
+                          <span class="queue-item-meta">{{playlist_item.uploader}}</span>
+                        }
+                      </span>
+                    </button>
+                    @if (currentItem === playlist_item) {
+                      <div class="playlist-row-actions" (click)="$event.stopPropagation()" (mousedown)="$event.stopPropagation()" (touchstart)="$event.stopPropagation()">
+                        @if (db_file && media_ready && postsService.config && !library && !postsService.isShadowReadOnly) {
+                          <app-concurrent-stream (setPlaybackRate)="setPlaybackRate($event)" (togglePlayback)="togglePlayback($event)" (setPlaybackTimestamp)="setPlaybackTimestamp($event)" [playing]="!!media && !media.paused" [uid]="currentItem.uid" [playback_timestamp]="playbackTime" [server_mode]="!postsService.config.Advanced.multi_user_mode || postsService.isLoggedIn"></app-concurrent-stream>
+                        }
+                        <!-- Only on a touch screen, which cannot open the video's right-click menu to loop it. -->
+                        <button class="playlist-repeat-button playback-mode-button" [class.active]="repeat_enabled" [attr.aria-pressed]="repeat_enabled" (click)="toggleRepeat()" matTooltip="Loop" i18n-matTooltip="Loop toggle tooltip" aria-label="Loop" i18n-aria-label="Loop toggle label" mat-icon-button>
+                          <mat-icon>repeat_one</mat-icon>
+                        </button>
+                        <button class="playlist-autoplay-button playback-mode-button" [class.active]="autoplay_enabled" [attr.aria-pressed]="autoplay_enabled" (click)="toggleAutoplayFromPlaylistRow($event)" matTooltip="Autoplay" i18n-matTooltip="Autoplay toggle tooltip" aria-label="Autoplay" i18n-aria-label="Autoplay toggle label" mat-icon-button>
+                          <mat-icon>playlist_play</mat-icon>
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ol>
+            </section>
+            @if (hasComments) {
+              <section class="player-comments-section" [hidden]="theater_mode_enabled" aria-labelledby="player-comments-title">
+                <app-video-comments [comments]="comments.comments" [fetchedAt]="comments.fetched_at"
+                  [canLoadMore]="comments.canLoadMore" [loadingMore]="comments.loading_more" [error]="comments.error"
+                  (loadMore)="comments.loadMore()"></app-video-comments>
+              </section>
+            }
+          </div>
           <mat-drawer #drawer class="example-sidenav" mode="side" position="end" [hidden]="theater_mode_enabled" [opened]="!theater_mode_enabled && db_file && db_file['chat_exists'] && !library && !postsService.isShadowReadOnly">
             @if (media_ready && db_file && db_file.url.includes('twitch.tv') && !library && !postsService.isShadowReadOnly) {
               <app-twitch-chat #twitchchat [db_file]="db_file" [current_timestamp]="media?.currentTime ?? 0" [sub]="subscription"></app-twitch-chat>
