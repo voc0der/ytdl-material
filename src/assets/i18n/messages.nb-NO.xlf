@@ -44,6 +44,11 @@
         <target state="translated">Fant ingen filer</target>
         <note priority="1" from="description">No files found</note>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">Oppdaterer tekst, liker-markeringer, rangering og svar for lagrede kommentarer.</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <target state="translated">Medieinfo</target>
@@ -82,6 +87,11 @@
         <source>Theme</source>
         <target state="translated">Tema</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">Liker</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -301,6 +311,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">Last inn flere kommentarer</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">Hastighetsgrense for nedlasting</target>
@@ -445,6 +460,11 @@
         <source>Playlist chunk size</source>
         <target state="translated">Blokkstørrelse for spillelister</target>
         <note priority="1" from="description">Playlist chunk size</note>
+      </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">Må være et heltall fra 1 til 10000.</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -861,6 +881,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Kunne ikke fjerne nedlastingen! Se serverloggene for mer informasjon.</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">1 svar</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Lenke til kanal eller spilleliste</target>
@@ -929,6 +953,11 @@
         <source>Youtube API Key</source>
         <target state="translated">YouTube API-nøkkel</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">Ta med svartråder</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="8380628090223707477" datatype="html">
         <source>You are browsing <x id="INTERPOLATION" equiv-text="{{postsService.viewed_library.name}}"/>&apos;s library. You can watch anything in it, but not change it.</source>
@@ -1534,6 +1563,10 @@
         <source>Playlist updated successfully.</source>
         <target state="translated">Spillelisten er oppdatert.</target>
       </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">Kunne ikke hente kommentarene.</target>
+      </trans-unit>
       <trans-unit id="9208873922277364009" datatype="html">
         <source>Failed to update categories!</source>
         <target state="translated">Kunne ikke oppdatere kategoriene!</target>
@@ -1841,6 +1874,11 @@
         <target state="translated">Sendes til yt-dlp etter standard- og globale argumenter, skilt med to kommaer.</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">Bruker alternativene til oppgaven Retrieve comments.</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">Tøm nedlastinger</target>
@@ -2007,6 +2045,11 @@
         <source>Clear links</source>
         <target state="translated">Tøm lenker</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">Vis mindre</target>
+        <note priority="1" from="description">Show less of a comment</note>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
@@ -2236,6 +2279,11 @@
         <target state="translated">Ingen varsler</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">Kommentarer</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Generelt</target>
@@ -2268,6 +2316,11 @@
         <source>Search files</source>
         <target state="translated">Søk i filer</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">Henter automatisk flere kommentarer utover de lagrede.</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -2373,6 +2426,11 @@
         <target state="translated">Dato</target>
         <note priority="1" from="description">Task schedule date setting</note>
       </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">(redigert)</target>
+        <note priority="1" from="description">Edited comment</note>
+      </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
         <target state="translated">Konverter til foretrukket kodek</target>
@@ -2429,6 +2487,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">Slettet!</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">Oppdater eksisterende kommentarer</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -2582,6 +2645,11 @@
         <source>Only an admin can restore the database.</source>
         <target state="translated">Bare en administrator kan gjenopprette databasen.</target>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">Hent kommentarer for nye nedlastinger</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <target state="translated">Oppdateringen ble stoppet før den rakk å samle inn metadata eller legge alle nedlastinger i kø.</target>
@@ -2722,6 +2790,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">Advarsel: Neste kjøring sletter alle lagrede kommentarer og henter ingenting. Deretter slår alternativet seg av selv.</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">Sletter avspillingskopier laget for avspillere som ikke kan dekode originalen, når de er over seks timer gamle og ingen lenke bruker dem lenger.</target>
@@ -2772,6 +2845,11 @@
       <trans-unit id="4516710756538206828" datatype="html">
         <source>Failed to clear logs!</source>
         <target state="translated">Kunne ikke tømme loggene!</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">Maks antall kommentarer per video</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -2878,6 +2956,11 @@
         <source>Favorited</source>
         <target state="translated">Favoritter</target>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">Slå på kommentarer</target>
+        <note priority="1" from="description">Enable comments setting</note>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <target state="translated">Hvem som kan logge inn</target>
@@ -2917,6 +3000,11 @@
         <source>Upload date</source>
         <target state="translated">Opplastingsdato</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">Lagrer svarene sammen med kommentarene.</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -3095,6 +3183,10 @@
         <target state="translated">Administrer bruker</target>
         <note priority="1" from="description">Manage user dialog title</note>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">Skjul svar</target>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <target state="translated">Alt i biblioteket ditt er lastet ned én gang.</target>
@@ -3107,6 +3199,11 @@
       <trans-unit id="500320132851592767" datatype="html">
         <source>Save to check this server.</source>
         <target state="translated">Lagre for å sjekke serveren.</target>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">Bekreftet</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -3386,6 +3483,11 @@
         <source>Playlist</source>
         <target state="translated">Spilleliste</target>
       </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">Viser lagrede kommentarer under video og lyd, fra kilder som har dem.</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
+      </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Metadataskanningen er ferdig. Appen forbereder nå nedlastingsjobbene.</target>
@@ -3624,6 +3726,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Kunne ikke gjøre filen klar for casting.</target>
       </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">Festet</target>
+        <note priority="1" from="description">Pinned comment</note>
+      </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
         <target state="translated">Kunne ikke kopiere automatisk – merk tokenet og kopier det.</target>
@@ -3677,6 +3784,11 @@
         <source>Could not create the admin account. Check the server logs and try again.</source>
         <target state="translated">Kunne ikke opprette administratorkontoen. Se serverloggene, og prøv igjen.</target>
         <note priority="1" from="description">Admin account creation failed</note>
+      </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">Tillat interaktiv rulling av kommentarer</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
       </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
@@ -3876,6 +3988,11 @@
         <target state="translated">Avansert</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
       </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated">lagret <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></target>
+        <note priority="1" from="description">Comments saved age</note>
+      </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
         <target state="translated">Nedlasting ferdig</target>
@@ -4004,6 +4121,11 @@
         <source>Variables you can use</source>
         <target state="translated">Variabler du kan bruke</target>
         <note priority="1" from="description">Webhook template variables title</note>
+      </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">Kommentarer slettet for <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> filer · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> mislyktes</target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
       </trans-unit>
       <trans-unit id="640194966237152177" datatype="html">
         <source>Shadow (read only) · <x id="PH" equiv-text="target"/></source>
@@ -4178,6 +4300,10 @@
         <source>Ask an administrator to return you to your own account.</source>
         <target state="translated">Be en administrator om å sende deg tilbake til din egen konto.</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
+      </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">1 kommentar</target>
       </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
@@ -4410,6 +4536,14 @@
         <source>Continue</source>
         <target state="translated">Fortsett</target>
         <note priority="1" from="description">OIDC login continue button</note>
+      </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated"><x id="count" equiv-text="count"/> kommentarer</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">Lagrer de øverste kommentarene for hver video- og lydfil ved siden av den. Kilder uten kommentarer hoppes over.</target>
       </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
@@ -4678,6 +4812,11 @@
         <source>Thursday</source>
         <target state="translated">Torsdag</target>
       </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> hentet · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> oppdatert · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> uten kommentarer · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> hoppet over · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> mislyktes</target>
+        <note priority="1" from="description">Retrieve comments result</note>
+      </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
         <target state="translated">Kjør nå</target>
@@ -4886,6 +5025,11 @@
         <target state="translated">Om</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">Slett alle kommentarer</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">Ingenting i den ennå</target>
@@ -4919,9 +5063,17 @@
         <target state="translated">Støtter regex</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">Slette alle lagrede kommentarer, for alle filer og brukere? Kommentarer som er borte fra kilden, kan ikke hentes på nytt.</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 uke</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">Kommentarer er slått av for denne videoen.</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>
@@ -4954,6 +5106,10 @@
         <source>Register a user</source>
         <target state="translated">Registrer en bruker</target>
         <note priority="1" from="description">Register user dialog title</note>
+      </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">Slett kommentarer</target>
       </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
@@ -5017,6 +5173,10 @@
         <source>Categories</source>
         <target state="translated">Kategorier</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">Hent kommentarer</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -5353,6 +5513,10 @@
         <target state="translated">Filer du laster ned, vises her, klare for en spilleliste.</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">Fant ingen kommentarer.</target>
+      </trans-unit>
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> filer, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
@@ -5486,6 +5650,11 @@
         <source>Allowed groups</source>
         <target state="translated">Tillatte grupper</target>
       </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">Laster inn flere kommentarer…</target>
+        <note priority="1" from="description">Loading more comments</note>
+      </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
         <target state="translated">Flytt regel opp</target>
@@ -5602,6 +5771,10 @@
         <target state="translated">Hjem</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated"><x id="count" equiv-text="count"/> svar</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">Autentiseringsmetode</target>
@@ -5616,6 +5789,11 @@
         <source>Creating download</source>
         <target state="translated">Oppretter nedlasting</target>
       </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">Les mer</target>
+        <note priority="1" from="description">Read more of a comment</note>
+      </trans-unit>
       <trans-unit id="2849300510471762557" datatype="html">
         <source>Every 12 hours</source>
         <target state="translated">Hver 12. time</target>
@@ -5624,6 +5802,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">Automatisk foretrekker PostgreSQL når en PostgreSQL-tilkoblingsstreng er konfigurert, ellers MongoDB.</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">Likt av opplasteren</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -5743,6 +5926,11 @@
         <source>Start at a time</source>
         <target state="translated">Start ved et tidspunkt</target>
         <note priority="1" from="description">Use timestamp</note>
+      </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">YouTubes øverste kommentarer først. Svar teller med, opptil 10 under hver kommentar.</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
       </trans-unit>
     </body>
   </file>

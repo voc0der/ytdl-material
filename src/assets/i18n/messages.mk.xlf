@@ -44,6 +44,11 @@
         <target state="translated">Не се пронајдени датотеки</target>
         <note priority="1" from="description">No files found</note>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">Ги освежува текстот, допаѓањата, рангирањето и одговорите на зачуваните коментари.</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <target state="translated">Информации за медиумот</target>
@@ -82,6 +87,11 @@
         <source>Theme</source>
         <target state="translated">Тема</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">Допаѓања</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -301,6 +311,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">Вчитај повеќе коментари</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">Ограничување на брзината на преземање</target>
@@ -446,6 +461,11 @@
         <target state="translated">Големина на серија од плејлиста</target>
         <note priority="1" from="description">Playlist chunk size</note>
       </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">Мора да биде цел број од 1 до 10000.</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
         <target state="translated">Сè уште нема плејлисти</target>
@@ -548,6 +568,10 @@
         <target state="translated">Почетна</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated"><x id="count" equiv-text="count"/> одговори</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">Метод на автентикација</target>
@@ -562,6 +586,11 @@
         <source>Creating download</source>
         <target>Создавање на превземање</target>
       </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">Прочитај повеќе</target>
+        <note priority="1" from="description">Read more of a comment</note>
+      </trans-unit>
       <trans-unit id="2849300510471762557" datatype="html">
         <source>Every 12 hours</source>
         <target state="translated">На секои 12 часа</target>
@@ -570,6 +599,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">Автоматски се претпочита PostgreSQL кога е конфигурирана низа за поврзување за PostgreSQL, инаку MongoDB.</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">Му се допаѓа на прикачувачот</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -690,6 +724,11 @@
         <target state="translated">Започни од одредено време</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">Прво најдобрите коментари од YouTube. Одговорите се бројат, до 10 под секој коментар.</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
+      </trans-unit>
       <trans-unit id="4016991122699794860" datatype="html">
         <source>Per page</source>
         <target state="translated">По страница</target>
@@ -727,6 +766,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">Успешно избришано!</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">Ажурирај ги постојните коментари</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -879,6 +923,11 @@
       <trans-unit id="4272825011729877191" datatype="html">
         <source>Only an admin can restore the database.</source>
         <target state="translated">Само администратор може да ја врати базата на податоци.</target>
+      </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">Добивај коментари за новите преземања</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
       </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
@@ -1048,6 +1097,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Не успеа бришењето на преземањето! Погледнете ги дневниците на серверот за повеќе информации.</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">1 одговор</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Линк до канал или плејлиста</target>
@@ -1116,6 +1169,11 @@
         <source>Youtube API Key</source>
         <target state="translated">YouTube API клуч</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">Вклучи нишки со одговори</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="8380628090223707477" datatype="html">
         <source>You are browsing <x id="INTERPOLATION" equiv-text="{{postsService.viewed_library.name}}"/>&apos;s library. You can watch anything in it, but not change it.</source>
@@ -1419,6 +1477,11 @@
       <trans-unit id="2669897249756229442" datatype="html">
         <source>Allowed groups</source>
         <target state="translated">Дозволени групи</target>
+      </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">Се вчитуваат повеќе коментари…</target>
+        <note priority="1" from="description">Loading more comments</note>
       </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
@@ -2112,6 +2175,11 @@
         <target state="translated">Се предава на yt-dlp по стандардните и глобалните аргументи, одделени со две запирки.</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">Ги користи опциите на задачата Retrieve comments.</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">Исчисти преземања</target>
@@ -2278,6 +2346,11 @@
         <source>Clear links</source>
         <target state="translated">Исчисти линкови</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">Прикажи помалку</target>
+        <note priority="1" from="description">Show less of a comment</note>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
@@ -2507,6 +2580,11 @@
         <target state="translated">Нема достапни известувања</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">Коментари</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Главно</target>
@@ -2539,6 +2617,11 @@
         <source>Search files</source>
         <target state="translated">Пребарај датотеки</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">Автоматски вчитува повеќе коментари од зачуваните.</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -2643,6 +2726,11 @@
         <source>Date</source>
         <target state="translated">Датум</target>
         <note priority="1" from="description">Task schedule date setting</note>
+      </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">(уредено)</target>
+        <note priority="1" from="description">Edited comment</note>
       </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
@@ -2781,6 +2869,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">Предупредување: следното извршување ги брише сите зачувани коментари и не добива ништо. Потоа оваа опција сама се исклучува.</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">Ги брише копиите за репродукција направени за плеери што не можат да го декодираат оригиналот, откако ќе бидат постари од шест часа и ниеден линк веќе не ги користи.</target>
@@ -2831,6 +2924,11 @@
       <trans-unit id="4516710756538206828" datatype="html">
         <source>Failed to clear logs!</source>
         <target state="translated">Не успеа чистењето на дневниците!</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">Максимум коментари по видео</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -2937,6 +3035,11 @@
         <source>Favorited</source>
         <target state="translated">Омилени</target>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">Вклучи коментари</target>
+        <note priority="1" from="description">Enable comments setting</note>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <target state="translated">Кој може да се најави</target>
@@ -2976,6 +3079,11 @@
         <source>Upload date</source>
         <target state="translated">Датум на прикачување</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">Ги зачувува одговорите заедно со коментарите.</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -3153,6 +3261,10 @@
         <source>Manage user</source>
         <target state="translated">Управувај со корисник</target>
         <note priority="1" from="description">Manage user dialog title</note>
+      </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">Скриј одговори</target>
       </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
@@ -3514,6 +3626,11 @@
         <source>Thursday</source>
         <target state="translated">Четврток</target>
       </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> добиени · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> ажурирани · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> без коментари · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> прескокнати · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> неуспешни</target>
+        <note priority="1" from="description">Retrieve comments result</note>
+      </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
         <target state="translated">Изврши сега</target>
@@ -3722,6 +3839,11 @@
         <target state="translated">За</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">Избриши ги сите коментари</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">Сè уште нема ништо во неа</target>
@@ -3755,9 +3877,17 @@
         <target state="translated">Поддржува regex</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">Да се избришат сите зачувани коментари, за секоја датотека и корисник? Коментарите што ги нема повеќе на изворот не може повторно да се добијат.</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 недела</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">Коментарите се исклучени за ова видео.</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>
@@ -3790,6 +3920,10 @@
         <source>Register a user</source>
         <target state="translated">Регистрирај корисник</target>
         <note priority="1" from="description">Register user dialog title</note>
+      </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">Избриши коментари</target>
       </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
@@ -3853,6 +3987,10 @@
         <source>Categories</source>
         <target state="translated">Категории</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">Добиј коментари</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -3930,6 +4068,11 @@
       <trans-unit id="500320132851592767" datatype="html">
         <source>Save to check this server.</source>
         <target state="translated">Зачувајте за да се провери овој сервер.</target>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">Потврдено</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -4209,6 +4352,11 @@
         <source>Playlist</source>
         <target state="translated">Плејлиста</target>
       </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">Ги прикажува зачуваните коментари под видеата и аудиото, од извори што ги имаат.</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
+      </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Скенирањето на метаподатоците заврши. Апликацијата сега ги подготвува задачите за преземање.</target>
@@ -4447,6 +4595,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Оваа датотека не може да се подготви за емитување.</target>
       </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">Закачено</target>
+        <note priority="1" from="description">Pinned comment</note>
+      </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
         <target state="translated">Не може да се копира автоматски -- изберете го токенот и копирајте го.</target>
@@ -4500,6 +4653,11 @@
         <source>Could not create the admin account. Check the server logs and try again.</source>
         <target state="translated">Администраторската сметка не може да се создаде. Проверете ги дневниците на серверот и обидете се повторно.</target>
         <note priority="1" from="description">Admin account creation failed</note>
+      </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">Дозволи интерактивно лизгање низ коментарите</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
       </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
@@ -4699,6 +4857,11 @@
         <target state="translated">Напредно</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
       </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated">зачувано <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></target>
+        <note priority="1" from="description">Comments saved age</note>
+      </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
         <target state="translated">Преземањето заврши</target>
@@ -4827,6 +4990,11 @@
         <source>Variables you can use</source>
         <target state="translated">Променливи што можете да ги користите</target>
         <note priority="1" from="description">Webhook template variables title</note>
+      </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">Избришани коментари на <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> датотеки · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> неуспешни</target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
       </trans-unit>
       <trans-unit id="640194966237152177" datatype="html">
         <source>Shadow (read only) · <x id="PH" equiv-text="target"/></source>
@@ -5001,6 +5169,10 @@
         <source>Ask an administrator to return you to your own account.</source>
         <target state="translated">Побарајте од администратор да ве врати на вашата сметка.</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
+      </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">1 коментар</target>
       </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
@@ -5233,6 +5405,14 @@
         <source>Continue</source>
         <target state="translated">Продолжи</target>
         <note priority="1" from="description">OIDC login continue button</note>
+      </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated"><x id="count" equiv-text="count"/> коментари</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">Ги зачувува најдобрите коментари на секоја видео и аудио датотека покрај неа. Изворите без коментари се прескокнуваат.</target>
       </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
@@ -5505,6 +5685,10 @@
         <target state="translated">Датотеките што ги преземате се појавуваат тука, подготвени за плејлиста.</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">Не се пронајдени коментари.</target>
+      </trans-unit>
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> датотеки, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
@@ -5663,6 +5847,10 @@
       <trans-unit id="9203653061903371757" datatype="html">
         <source>Playlist updated successfully.</source>
         <target state="translated">Плејлистата е успешно ажурирана.</target>
+      </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">Коментарите не може да се добијат.</target>
       </trans-unit>
       <trans-unit id="9208873922277364009" datatype="html">
         <source>Failed to update categories!</source>

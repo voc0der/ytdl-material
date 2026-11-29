@@ -52,6 +52,10 @@
         <target state="translated">Kérje meg egy rendszergazdát, hogy állítsa vissza a saját fiókjára.</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
       </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">1 hozzászólás</target>
+      </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
         <target state="translated">Újra</target>
@@ -185,6 +189,11 @@
         <target state="translated">Nem található fájl</target>
         <note priority="1" from="description">No files found</note>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">Frissíti a mentett hozzászólások szövegét, kedveléseit, sorrendjét és válaszait.</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <target state="translated">Médiainfó</target>
@@ -218,6 +227,11 @@
         <source>Generate RSS URL</source>
         <target state="translated">RSS-URL létrehozása</target>
         <note priority="1" from="description">Generate RSS URL</note>
+      </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">(szerkesztve)</target>
+        <note priority="1" from="description">Edited comment</note>
       </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
@@ -420,6 +434,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Nem sikerült törölni a letöltést! További információ a szervernaplókban.</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">1 válasz</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Csatorna vagy lejátszási lista hivatkozása</target>
@@ -471,6 +489,10 @@
         <target state="translated">Kezdőlap</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated"><x id="count" equiv-text="count"/> válasz</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">Hitelesítési mód</target>
@@ -484,6 +506,11 @@
       <trans-unit id="2827589726081052618" datatype="html">
         <source>Creating download</source>
         <target state="translated">Letöltés létrehozása</target>
+      </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">Tovább</target>
+        <note priority="1" from="description">Read more of a comment</note>
       </trans-unit>
       <trans-unit id="4027175717527633324" datatype="html">
         <source>Getting info</source>
@@ -789,6 +816,11 @@
       <trans-unit id="1433683192825895947" datatype="html">
         <source>Thursday</source>
         <target state="translated">Csütörtök</target>
+      </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">Lekérve: <x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> · frissítve: <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> · hozzászólások nélkül: <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> · kihagyva: <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> · sikertelen: <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/></target>
+        <note priority="1" from="description">Retrieve comments result</note>
       </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
@@ -1214,6 +1246,11 @@
         <target state="translated">A szabványos és globális argumentumok után kerülnek át a yt-dlp-nek, két vesszővel elválasztva.</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">A Retrieve comments feladat beállításait használja.</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">Letöltések törlése</target>
@@ -1347,6 +1384,11 @@
         <target state="translated">Nem sikerült létrehozni a rendszergazdai fiókot. Nézze meg a szervernaplókat, és próbálja újra.</target>
         <note priority="1" from="description">Admin account creation failed</note>
       </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">Interaktív hozzászólás-görgetés engedélyezése</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
+      </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
         <target state="translated">Eltávolítás az archívumból</target>
@@ -1383,6 +1425,11 @@
         <source>Theme</source>
         <target state="translated">Téma</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">Kedvelések</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -1534,6 +1581,11 @@
       <trans-unit id="5344791164491756179" datatype="html">
         <source>Playlist</source>
         <target state="translated">Lejátszási lista</target>
+      </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">Megjeleníti a mentett hozzászólásokat a videók és hanganyagok alatt, ha a forrásnak vannak.</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
       </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
@@ -1688,6 +1740,11 @@
         <target state="translated">Használható változók</target>
         <note priority="1" from="description">Webhook template variables title</note>
       </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">Hozzászólások törölve: <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> fájl · sikertelen: <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/></target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
+      </trans-unit>
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">Nem sikerült újraindítani a letöltést! További információ a szervernaplókban.</target>
@@ -1700,6 +1757,11 @@
       <trans-unit id="5737476398151553144" datatype="html">
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Nem sikerült előkészíteni a fájlt a kivetítéshez.</target>
+      </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">Kitűzve</target>
+        <note priority="1" from="description">Pinned comment</note>
       </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
@@ -1736,6 +1798,11 @@
       <trans-unit id="5799220820325966085" datatype="html">
         <source>Could not save settings.</source>
         <target state="translated">Nem sikerült menteni a beállításokat.</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">Hozzászólások maximális száma videónként</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -1977,6 +2044,11 @@
         <target state="translated">Nincsenek értesítések</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">Hozzászólások</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Fő</target>
@@ -2009,6 +2081,11 @@
         <source>Search files</source>
         <target state="translated">Fájlok keresése</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">Görgetéskor automatikusan további hozzászólásokat tölt be a mentetteken túl.</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -2342,6 +2419,10 @@
         <target state="translated">A letöltött fájlok itt jelennek meg, lejátszási listába helyezhetően.</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">Nem található hozzászólás.</target>
+      </trans-unit>
       <trans-unit id="451465738669593469" datatype="html">
         <source>The day it runs, once.</source>
         <target state="translated">A nap, amikor egyszer lefut.</target>
@@ -2423,6 +2504,10 @@
         <target state="translated">Felhasználó regisztrálása</target>
         <note priority="1" from="description">Register user dialog title</note>
       </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">Hozzászólások törlése</target>
+      </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
         <target state="translated">A kezdéshez illesszen be fent egy csatorna- vagy lejátszásilista-hivatkozást.</target>
@@ -2499,6 +2584,11 @@
         <source>Upload date</source>
         <target state="translated">Feltöltés dátuma</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">A válaszokat is menti a hozzászólásokkal együtt.</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -2604,6 +2694,11 @@
         <source>Skip join-only videos</source>
         <target state="translated">Csak tagoknak szóló videók kihagyása</target>
         <note priority="1" from="description">Skip join-only videos setting</note>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">Ellenőrzött</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -2742,6 +2837,11 @@
         <source>Only an admin can restore the database.</source>
         <target state="translated">Csak rendszergazda állíthatja vissza az adatbázist.</target>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">Hozzászólások lekérése az új letöltésekhez</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <target state="translated">A frissítés leállt, mielőtt összegyűjtötte volna a metaadatokat vagy sorba állította volna az összes letöltést.</target>
@@ -2804,6 +2904,11 @@
         <source>Advanced</source>
         <target state="translated">Speciális</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
+      </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated">mentve: <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></target>
+        <note priority="1" from="description">Comments saved age</note>
       </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
@@ -3128,6 +3233,14 @@
         <target state="translated">Folytatás</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated"><x id="count" equiv-text="count"/> hozzászólás</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">Minden videó- és hangfájl legjobb hozzászólásait a fájl mellé menti. A hozzászólások nélküli forrásokat kihagyja.</target>
+      </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
         <target state="translated">Figyelmeztetés ismétlődéskor</target>
@@ -3318,6 +3431,11 @@
         <source>Favorited</source>
         <target state="translated">Kedvencek</target>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">Hozzászólások bekapcsolása</target>
+        <note priority="1" from="description">Enable comments setting</note>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <target state="translated">Ki jelentkezhet be</target>
@@ -3339,6 +3457,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">Törölve!</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">Meglévő hozzászólások frissítése</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -3454,6 +3577,11 @@
         <source>Youtube API Key</source>
         <target state="translated">YouTube API-kulcs</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">Válaszszálak belefoglalása</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="740041292148114911" datatype="html">
         <source>Could not generate an RSS token.</source>
@@ -3579,6 +3707,11 @@
         <source>Clear links</source>
         <target state="translated">Hivatkozások törlése</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">Kevesebb</target>
+        <note priority="1" from="description">Show less of a comment</note>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
@@ -3746,6 +3879,11 @@
         <source>Playlist chunk size</source>
         <target state="translated">Lejátszási lista csomagmérete</target>
         <note priority="1" from="description">Playlist chunk size</note>
+      </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">1 és 10000 közötti egész számnak kell lennie.</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -4068,6 +4206,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">Figyelem: a következő futtatás minden mentett hozzászólást töröl, és semmit sem kér le. Ezután ez a beállítás magától kikapcsol.</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">Törli azokat a lejátszási másolatokat, amelyek az eredetit dekódolni nem tudó lejátszókhoz készültek, ha hat óránál régebbiek, és már egyetlen hivatkozás sem használja őket.</target>
@@ -4245,6 +4388,10 @@
       <trans-unit id="9203653061903371757" datatype="html">
         <source>Playlist updated successfully.</source>
         <target state="translated">Lejátszási lista frissítve.</target>
+      </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">Nem sikerült lekérni a hozzászólásokat.</target>
       </trans-unit>
       <trans-unit id="1702895437014402934" datatype="html">
         <source>No item in your archive matches those filters.</source>
@@ -4431,6 +4578,10 @@
         <target state="translated">Felhasználó kezelése</target>
         <note priority="1" from="description">Manage user dialog title</note>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">Válaszok elrejtése</target>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <target state="translated">A könyvtárában minden csak egyszer lett letöltve.</target>
@@ -4461,6 +4612,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">Az „Automatikus” a PostgreSQL-t részesíti előnyben, ha van beállítva PostgreSQL kapcsolati karakterlánc, egyébként a MongoDB-t.</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">A feltöltő kedveli</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -4777,6 +4933,11 @@
         <source>Start at a time</source>
         <target state="translated">Indítás egy adott időpontnál</target>
         <note priority="1" from="description">Use timestamp</note>
+      </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">Előbb a YouTube legjobb hozzászólásai. A válaszok is beleszámítanak, hozzászólásonként legfeljebb 10.</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
       </trans-unit>
       <trans-unit id="7180231139026789468" datatype="html">
         <source>Language successfully changed! Reload to update the page.</source>
@@ -5189,6 +5350,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">További hozzászólások betöltése</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">Letöltési sebességkorlát</target>
@@ -5364,6 +5530,11 @@
         <source>Allowed groups</source>
         <target state="translated">Engedélyezett csoportok</target>
       </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">További hozzászólások betöltése folyamatban…</target>
+        <note priority="1" from="description">Loading more comments</note>
+      </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
         <target state="translated">Szabály mozgatása felfelé</target>
@@ -5378,6 +5549,10 @@
         <source>Categories</source>
         <target state="translated">Kategóriák</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">Hozzászólások lekérése</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -5599,6 +5774,11 @@
         <target state="translated">Névjegy</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">Az összes hozzászólás törlése</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">Még üres</target>
@@ -5632,9 +5812,17 @@
         <target state="translated">Reguláris kifejezéseket támogat</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">Törli az összes mentett hozzászólást, minden fájlnál és felhasználónál? A forrásukból eltűnt hozzászólásokat nem lehet újra lekérni.</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 hét</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">Ennél a videónál ki vannak kapcsolva a hozzászólások.</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>

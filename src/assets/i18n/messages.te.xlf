@@ -44,6 +44,11 @@
         <target state="translated">ఫైల్‌లు ఏవీ కనబడలేదు</target>
         <note priority="1" from="description">No files found</note>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">సేవ్ చేసిన కామెంట్‌ల టెక్స్ట్, లైక్‌లు, ర్యాంకింగ్, రిప్లైలను రిఫ్రెష్ చేస్తుంది.</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <target state="translated">మీడియా సమాచారం</target>
@@ -82,6 +87,11 @@
         <source>Theme</source>
         <target state="translated">థీమ్</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">లైక్‌లు</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -301,6 +311,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">మరిన్ని కామెంట్‌లను లోడ్ చేయి</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">డౌన్‌లోడ్ వేగ పరిమితి</target>
@@ -446,6 +461,11 @@
         <target state="translated">ప్లేలిస్ట్ బ్యాచ్ పరిమాణం</target>
         <note priority="1" from="description">Playlist chunk size</note>
       </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">1 నుండి 10000 వరకు పూర్ణ సంఖ్య అయి ఉండాలి.</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
         <target state="translated">ఇంకా ప్లేలిస్ట్‌లు లేవు</target>
@@ -548,6 +568,10 @@
         <target state="translated">హోమ్</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated"><x id="count" equiv-text="count"/> రిప్లైలు</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">ప్రామాణీకరణ పద్ధతి</target>
@@ -562,6 +586,11 @@
         <source>Creating download</source>
         <target>డౌన్‌లోడ్ సృష్టిస్తోంది</target>
       </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">మరింత చదవండి</target>
+        <note priority="1" from="description">Read more of a comment</note>
+      </trans-unit>
       <trans-unit id="2849300510471762557" datatype="html">
         <source>Every 12 hours</source>
         <target state="translated">ప్రతి 12 గంటలకు</target>
@@ -570,6 +599,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">PostgreSQL కనెక్షన్ స్ట్రింగ్ కాన్ఫిగర్ చేసి ఉంటే ఆటోమేటిక్ PostgreSQLను, లేకుంటే MongoDBను ఎంచుకుంటుంది.</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">అప్‌లోడర్ లైక్ చేశారు</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -690,6 +724,11 @@
         <target state="translated">ఒక సమయం నుండి మొదలుపెట్టు</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">ముందుగా YouTube టాప్ కామెంట్‌లు. రిప్లైలు కూడా లెక్కలోకి వస్తాయి, ఒక్కో కామెంట్ కింద 10 వరకు.</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
+      </trans-unit>
       <trans-unit id="4016991122699794860" datatype="html">
         <source>Per page</source>
         <target state="translated">ఒక్కో పేజీకి</target>
@@ -727,6 +766,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">విజయవంతంగా తొలగించబడింది!</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">ఉన్న కామెంట్‌లను అప్‌డేట్ చేయి</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -880,6 +924,11 @@
         <source>Only an admin can restore the database.</source>
         <target state="translated">అడ్మిన్ మాత్రమే డేటాబేస్‌ను పునరుద్ధరించగలరు.</target>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">కొత్త డౌన్‌లోడ్‌ల కోసం కామెంట్‌లను పొందు</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <target state="translated">మెటాడేటా సేకరణ లేదా అన్ని డౌన్‌లోడ్‌లను క్యూలో చేర్చడం పూర్తికాకముందే రిఫ్రెష్ ఆపబడింది.</target>
@@ -1020,6 +1069,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">హెచ్చరిక: తదుపరి రన్ సేవ్ చేసిన ప్రతి కామెంట్‌ను తొలగిస్తుంది, ఏదీ పొందదు. ఆ తర్వాత ఈ ఎంపిక దానంతట అదే ఆఫ్ అవుతుంది.</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">అసలుదాన్ని డీకోడ్ చేయలేని ప్లేయర్‌ల కోసం తయారుచేసిన ప్లేబ్యాక్ కాపీలు ఆరు గంటల కంటే పాతవై, ఏ లింక్ కూడా వాటిని ఉపయోగించనప్పుడు వాటిని తొలగిస్తుంది.</target>
@@ -1070,6 +1124,11 @@
       <trans-unit id="4516710756538206828" datatype="html">
         <source>Failed to clear logs!</source>
         <target state="translated">లాగ్‌లను క్లియర్ చేయడం విఫలమైంది!</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">ఒక్కో వీడియోకు గరిష్ఠ కామెంట్‌లు</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -1176,6 +1235,11 @@
         <source>Favorited</source>
         <target state="translated">ఇష్టమైనవి</target>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">కామెంట్‌లను ఆన్ చేయి</target>
+        <note priority="1" from="description">Enable comments setting</note>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <target state="translated">ఎవరు సైన్ ఇన్ చేయగలరు</target>
@@ -1215,6 +1279,11 @@
         <source>Upload date</source>
         <target state="translated">అప్‌లోడ్ తేదీ</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">కామెంట్‌లతో పాటు రిప్లైలను కూడా సేవ్ చేస్తుంది.</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -1393,6 +1462,10 @@
         <target state="translated">వినియోగదారును నిర్వహించు</target>
         <note priority="1" from="description">Manage user dialog title</note>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">రిప్లైలను దాచు</target>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <target state="translated">మీ లైబ్రరీలోని ప్రతిదీ ఒక్కసారే డౌన్‌లోడ్ అయింది.</target>
@@ -1405,6 +1478,11 @@
       <trans-unit id="500320132851592767" datatype="html">
         <source>Save to check this server.</source>
         <target state="translated">ఈ సర్వర్‌ను తనిఖీ చేయడానికి సేవ్ చేయండి.</target>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">ధృవీకరించబడింది</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -1684,6 +1762,11 @@
         <source>Playlist</source>
         <target state="translated">ప్లేలిస్ట్</target>
       </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">కామెంట్‌లు ఉన్న మూలాల నుండి, సేవ్ చేసిన కామెంట్‌లను వీడియోలు, ఆడియో కింద చూపిస్తుంది.</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
+      </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">మెటాడేటా స్కాన్ పూర్తయింది. యాప్ ఇప్పుడు డౌన్‌లోడ్ పనులను సిద్ధం చేస్తోంది.</target>
@@ -1922,6 +2005,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">ఈ ఫైల్‌ను క్యాస్ట్‌కు సిద్ధం చేయలేకపోయింది.</target>
       </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">పిన్ చేయబడింది</target>
+        <note priority="1" from="description">Pinned comment</note>
+      </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
         <target state="translated">ఆటోమేటిక్‌గా కాపీ చేయలేకపోయింది -- టోకెన్‌ను ఎంచుకుని కాపీ చేయండి.</target>
@@ -1975,6 +2063,11 @@
         <source>Could not create the admin account. Check the server logs and try again.</source>
         <target state="translated">అడ్మిన్ ఖాతాను సృష్టించలేకపోయింది. సర్వర్ లాగ్‌లు చూసి మళ్లీ ప్రయత్నించండి.</target>
         <note priority="1" from="description">Admin account creation failed</note>
+      </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">ఇంటరాక్టివ్ కామెంట్ స్క్రోల్‌ను అనుమతించు</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
       </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
@@ -2174,6 +2267,11 @@
         <target state="translated">అధునాతనం</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
       </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{savedAge}}"/> సేవ్ చేయబడింది</target>
+        <note priority="1" from="description">Comments saved age</note>
+      </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
         <target state="translated">డౌన్‌లోడ్ ముగిసింది</target>
@@ -2302,6 +2400,11 @@
         <source>Variables you can use</source>
         <target state="translated">మీరు ఉపయోగించగల వేరియబుల్‌లు</target>
         <note priority="1" from="description">Webhook template variables title</note>
+      </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> ఫైల్‌ల కామెంట్‌లు తొలగించబడ్డాయి · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> విఫలమయ్యాయి</target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
       </trans-unit>
       <trans-unit id="640194966237152177" datatype="html">
         <source>Shadow (read only) · <x id="PH" equiv-text="target"/></source>
@@ -2476,6 +2579,10 @@
         <source>Ask an administrator to return you to your own account.</source>
         <target state="translated">మీ సొంత ఖాతాకు తిరిగి పంపమని అడ్మినిస్ట్రేటర్‌ను అడగండి.</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
+      </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">1 కామెంట్</target>
       </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
@@ -2709,6 +2816,14 @@
         <target state="translated">కొనసాగించు</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated"><x id="count" equiv-text="count"/> కామెంట్‌లు</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">ప్రతి వీడియో, ఆడియో ఫైల్ యొక్క టాప్ కామెంట్‌లను దాని పక్కన సేవ్ చేస్తుంది. కామెంట్‌లు లేని మూలాలు దాటవేయబడతాయి.</target>
+      </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
         <target state="translated">నకలు ఉంటే హెచ్చరించు</target>
@@ -2860,6 +2975,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">డౌన్‌లోడ్‌ను క్లియర్ చేయడం విఫలమైంది! మరింత సమాచారానికి సర్వర్ లాగ్‌లు చూడండి.</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">1 రిప్లై</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">ఛానెల్ లేదా ప్లేలిస్ట్ లింక్</target>
@@ -2928,6 +3047,11 @@
         <source>Youtube API Key</source>
         <target state="translated">YouTube API కీ</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">రిప్లై థ్రెడ్‌లను చేర్చు</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="8380628090223707477" datatype="html">
         <source>You are browsing <x id="INTERPOLATION" equiv-text="{{postsService.viewed_library.name}}"/>&apos;s library. You can watch anything in it, but not change it.</source>
@@ -3488,6 +3612,11 @@
         <source>Thursday</source>
         <target state="translated">గురువారం</target>
       </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> పొందబడ్డాయి · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> అప్‌డేట్ అయ్యాయి · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> కామెంట్‌లు లేనివి · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> దాటవేయబడ్డాయి · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> విఫలమయ్యాయి</target>
+        <note priority="1" from="description">Retrieve comments result</note>
+      </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
         <target state="translated">ఇప్పుడే అమలు చేయి</target>
@@ -3696,6 +3825,11 @@
         <target state="translated">గురించి</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">అన్ని కామెంట్‌లను తొలగించు</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">దీనిలో ఇంకా ఏమీ లేదు</target>
@@ -3729,9 +3863,17 @@
         <target state="translated">regexకు మద్దతు ఉంది</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">ప్రతి ఫైల్, ప్రతి యూజర్ కోసం సేవ్ చేసిన అన్ని కామెంట్‌లను తొలగించాలా? మూలం నుండి పోయిన కామెంట్‌లను మళ్లీ పొందలేరు.</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 వారం</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">ఈ వీడియోకు కామెంట్‌లు ఆఫ్ చేయబడ్డాయి.</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>
@@ -3764,6 +3906,10 @@
         <source>Register a user</source>
         <target state="translated">వినియోగదారును నమోదు చేయి</target>
         <note priority="1" from="description">Register user dialog title</note>
+      </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">కామెంట్‌లను తొలగించు</target>
       </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
@@ -3827,6 +3973,10 @@
         <source>Categories</source>
         <target state="translated">వర్గాలు</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">కామెంట్‌లను పొందు</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -4163,6 +4313,10 @@
         <target state="translated">మీరు డౌన్‌లోడ్ చేసే ఫైల్‌లు ఇక్కడ కనిపిస్తాయి, ప్లేలిస్ట్‌లో చేర్చడానికి సిద్ధంగా.</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">కామెంట్‌లు ఏవీ కనుగొనబడలేదు.</target>
+      </trans-unit>
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> ఫైల్‌లు, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
@@ -4295,6 +4449,11 @@
       <trans-unit id="2669897249756229442" datatype="html">
         <source>Allowed groups</source>
         <target state="translated">అనుమతించిన గ్రూప్‌లు</target>
+      </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">మరిన్ని కామెంట్‌లు లోడ్ అవుతున్నాయి…</target>
+        <note priority="1" from="description">Loading more comments</note>
       </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
@@ -4699,6 +4858,10 @@
       <trans-unit id="9203653061903371757" datatype="html">
         <source>Playlist updated successfully.</source>
         <target state="translated">ప్లేలిస్ట్ విజయవంతంగా అప్‌డేట్ అయింది.</target>
+      </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">కామెంట్‌లను పొందలేకపోయింది.</target>
       </trans-unit>
       <trans-unit id="9208873922277364009" datatype="html">
         <source>Failed to update categories!</source>
@@ -5193,6 +5356,11 @@
         <target state="translated">ప్రామాణిక, గ్లోబల్ ఆర్గ్యుమెంట్‌ల తర్వాత yt-dlpకి పంపబడతాయి, రెండు కామాలతో వేరుచేయబడతాయి.</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">Retrieve comments టాస్క్ ఎంపికలను ఉపయోగిస్తుంది.</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">డౌన్‌లోడ్‌లను క్లియర్ చేయి</target>
@@ -5359,6 +5527,11 @@
         <source>Clear links</source>
         <target state="translated">లింక్‌లను క్లియర్ చేయి</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">తక్కువ చూపించు</target>
+        <note priority="1" from="description">Show less of a comment</note>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
@@ -5588,6 +5761,11 @@
         <target state="translated">నోటిఫికేషన్‌లు లేవు</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">కామెంట్‌లు</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">ప్రధాన</target>
@@ -5620,6 +5798,11 @@
         <source>Search files</source>
         <target state="translated">ఫైల్‌లను వెతుకు</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">సేవ్ చేసినవాటిని మించి మరిన్ని కామెంట్‌లను ఆటోమేటిక్‌గా లోడ్ చేస్తుంది.</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -5724,6 +5907,11 @@
         <source>Date</source>
         <target state="translated">తేదీ</target>
         <note priority="1" from="description">Task schedule date setting</note>
+      </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">(ఎడిట్ చేయబడింది)</target>
+        <note priority="1" from="description">Edited comment</note>
       </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
