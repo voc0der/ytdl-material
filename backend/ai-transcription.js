@@ -8,7 +8,6 @@
 const fs = require('fs-extra');
 const os = require('os');
 const path = require('path');
-const {randomUUID} = require('crypto');
 const {execFile} = require('child_process');
 const {promisify} = require('util');
 const {skip} = require('rxjs/operators');
@@ -18,6 +17,7 @@ const config = require('./config');
 const db = require('./db');
 const utils = require('./utils');
 const transcoding = require('./transcoding');
+const media_sidecar = require('./media-sidecar');
 const logger = require('./logger');
 
 const TASK_KEY = 'auto_transcribe';
@@ -122,40 +122,6 @@ function readOptions(options = {}) {
     return {limit, speech, visual_cues};
 }
 
-function isSymlink(candidate) {
-    try { return fs.lstatSync(candidate).isSymbolicLink(); } catch { return false; }
-}
-
-// Follow the existing metadata reader's filename order, including older extension-bearing
-// sidecars. Refuse unsafe candidates rather than silently creating a second metadata file.
-function sidecarPath(file) {
-    const base = utils.removeFileExtension(file.path);
-    const candidates = [...new Set([`${base}.info.json`, `${base}${file.isAudio ? '.mp3' : '.mp4'}.info.json`, `${file.path}.info.json`])];
-    const selected = candidates.find(candidate => fs.existsSync(candidate) || isSymlink(candidate)) || candidates[0];
-    if (!utils.isServableMediaFile(file.path, file.user_uid)
-        || !utils.isPathInsideMediaRoots(selected, file.user_uid)
-        || !utils.keepSiblingSidecarPaths(file.path, [selected]).length
-        || isSymlink(selected)) {
-        throw new Error('Media or metadata is outside its managed folder or uses a sidecar symlink.');
-    }
-    return selected;
-}
-
-async function readMetadata(file) {
-    const target = sidecarPath(file);
-    let metadata;
-    try { metadata = await fs.readJSON(target); } catch (error) {
-        if (error.code !== 'ENOENT') throw new Error('Could not read the metadata sidecar; it was left unchanged.', {cause: error});
-        // Enough source metadata for the existing importer when downloads did not keep JSON.
-        metadata = {id: file.id || file.uid, title: file.title, webpage_url: file.url, duration: file.duration};
-    }
-    if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)
-        || (metadata.ytdl_material !== undefined && (!metadata.ytdl_material || typeof metadata.ytdl_material !== 'object' || Array.isArray(metadata.ytdl_material)))) {
-        throw new Error('The metadata sidecar has an invalid structure; it was left unchanged.');
-    }
-    return {target, metadata};
-}
-
 function sameMedia(stat, source) {
     return source && stat.size === source.size && stat.mtimeMs === source.mtime_ms;
 }
@@ -178,7 +144,7 @@ function sameRecipe(transcript, recipe) {
 // remains available with AI disabled, so switching off inference does not hide saved work.
 exports.attachTranscript = async (file) => {
     try {
-        const {metadata} = await readMetadata(file);
+        const {metadata} = await media_sidecar.readMetadata(file);
         const transcript = metadata.ytdl_material?.transcript;
         if (validTranscript(transcript) && sameMedia(await fs.stat(file.path), transcript.source)) {
             return {...file, transcript: {text: transcript.text, model: transcript.model ?? null,
@@ -265,7 +231,7 @@ function nothingToSend(sound, cues) {
 // the percentage done before each stretch.
 async function transcribeFile(file, settings, options, whisper, signal, {force = false, onProgress} = {}) {
     const before = await fs.stat(file.path);
-    const {metadata} = await readMetadata(file);
+    const {metadata} = await media_sidecar.readMetadata(file);
     const probe = await transcoding.probeMedia(file.path);
     if (!probe) throw new Error('Could not probe the media file.');
     const sound = probe.streams.some(stream => stream.codec_type === 'audio');
@@ -329,22 +295,14 @@ async function transcribeFile(file, settings, options, whisper, signal, {force =
         if (!current || current.path !== file.path || !sameMedia(await fs.stat(file.path), {size: before.size, mtime_ms: before.mtimeMs})) {
             throw new Error('Media changed during transcription; the result was discarded.');
         }
-        // Re-read just before merging so metadata edited during inference is preserved.
-        const {target, metadata: latest} = await readMetadata(current);
-        latest.ytdl_material = {...latest.ytdl_material, transcript: {
-            version: 1, text: segments.map(segment => segment.text).filter(Boolean).join('\n\n'), segments,
-            ...recipe, created_at: new Date().toISOString(),
-            source: {size: before.size, mtime_ms: before.mtimeMs}
-        }};
-        const temporary = `${target}.${randomUUID()}.tmp`;
-        try {
-            await fs.writeFile(temporary, JSON.stringify(latest, null, 2), {flag: 'wx', mode: 0o600});
-            signal.throwIfAborted();
-            sidecarPath(current);
-            await fs.rename(temporary, target);
-        } finally {
-            await fs.remove(temporary);
-        }
+        // Read again just before merging, so metadata edited during inference is preserved.
+        await media_sidecar.updateMetadata(current, latest => {
+            latest.ytdl_material = {...latest.ytdl_material, transcript: {
+                version: 1, text: segments.map(segment => segment.text).filter(Boolean).join('\n\n'), segments,
+                ...recipe, created_at: new Date().toISOString(),
+                source: {size: before.size, mtime_ms: before.mtimeMs}
+            }};
+        }, {mode: 0o600, beforeCommit: () => signal.throwIfAborted()});
         return 'transcribed';
     } finally {
         await fs.remove(directory);
