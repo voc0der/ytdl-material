@@ -2,6 +2,11 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="en-US" target-language="ja" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">（編集済み）</target>
+        <note priority="1" from="description">Edited comment</note>
+      </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
         <target state="translated">優先コーデックに変換</target>
@@ -203,6 +208,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">ダウンロードを消去できませんでした。詳しくはサーバーのログを確認してください。</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">返信 1 件</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">チャンネルまたはプレイリストのリンク</target>
@@ -254,6 +263,10 @@
         <target state="translated">ホーム</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated">返信 <x id="count" equiv-text="count"/> 件</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">認証方式</target>
@@ -267,6 +280,11 @@
       <trans-unit id="2827589726081052618" datatype="html">
         <source>Creating download</source>
         <target state="translated">ダウンロードの作成</target>
+      </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">続きを読む</target>
+        <note priority="1" from="description">Read more of a comment</note>
       </trans-unit>
       <trans-unit id="4027175717527633324" datatype="html">
         <source>Getting info</source>
@@ -573,6 +591,11 @@
         <target state="translated">標準とグローバルの引数のあとに yt-dlp に渡されます。カンマ 2 つで区切ります。</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">Retrieve comments タスクのオプションを使います。</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">ダウンロードをクリア</target>
@@ -724,6 +747,11 @@
         <target state="translated">管理者アカウントを作成できませんでした。サーバーログを確認して、もう一度お試しください。</target>
         <note priority="1" from="description">Admin account creation failed</note>
       </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">コメントのインタラクティブスクロールを許可</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
+      </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
         <target state="translated">アーカイブから削除</target>
@@ -760,6 +788,11 @@
         <source>Theme</source>
         <target state="translated">テーマ</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">高評価</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -911,6 +944,11 @@
       <trans-unit id="5344791164491756179" datatype="html">
         <source>Playlist</source>
         <target state="translated">プレイリスト</target>
+      </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">コメントがあるソースについて、保存済みのコメントを動画や音声の下に表示します。</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
       </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
@@ -1065,6 +1103,11 @@
         <target state="translated">使用できる変数</target>
         <note priority="1" from="description">Webhook template variables title</note>
       </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> 件のファイルのコメントを削除 · 失敗 <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> 件</target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
+      </trans-unit>
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">ダウンロードの再開に失敗しました！ 詳しくはサーバーログをご覧ください。</target>
@@ -1077,6 +1120,11 @@
       <trans-unit id="5737476398151553144" datatype="html">
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">このファイルをキャスト用に準備できませんでした。</target>
+      </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">固定</target>
+        <note priority="1" from="description">Pinned comment</note>
       </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
@@ -1113,6 +1161,11 @@
       <trans-unit id="5799220820325966085" datatype="html">
         <source>Could not save settings.</source>
         <target state="translated">設定を保存できませんでした。</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">動画あたりの最大コメント数</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -1354,6 +1407,11 @@
         <target state="translated">通知はありません</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">コメント</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">メイン</target>
@@ -1386,6 +1444,11 @@
         <source>Search files</source>
         <target state="translated">ファイルを検索</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">保存済みの分を超えて、コメントを自動で読み込みます。</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -1719,6 +1782,10 @@
         <target state="translated">ダウンロードしたファイルがここに表示され、プレイリストに入れられます。</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">コメントが見つかりませんでした。</target>
+      </trans-unit>
       <trans-unit id="451465738669593469" datatype="html">
         <source>The day it runs, once.</source>
         <target state="translated">一度だけ実行する日です。</target>
@@ -1800,6 +1867,10 @@
         <target state="translated">ユーザーを登録</target>
         <note priority="1" from="description">Register user dialog title</note>
       </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">コメントを削除</target>
+      </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
         <target state="translated">上にチャンネルかプレイリストのリンクを貼り付けて始めましょう。</target>
@@ -1876,6 +1947,11 @@
         <source>Upload date</source>
         <target state="translated">アップロード日</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">コメントと一緒に返信も保存します。</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -1981,6 +2057,11 @@
         <source>Skip join-only videos</source>
         <target state="translated">メンバー限定の動画をスキップ</target>
         <note priority="1" from="description">Skip join-only videos setting</note>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">確認済み</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -2119,6 +2200,11 @@
         <source>Only an admin can restore the database.</source>
         <target state="translated">データベースを復元できるのは管理者だけです。</target>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">新しいダウンロードのコメントを取得</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <target state="translated">メタデータの収集またはすべてのダウンロードのキュー追加が終わる前に、更新が停止されました。</target>
@@ -2193,6 +2279,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">削除成功！</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">既存のコメントを更新</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -2308,6 +2399,11 @@
         <source>Youtube API Key</source>
         <target state="translated">YouTube API キー</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">返信スレッドを含める</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="740041292148114911" datatype="html">
         <source>Could not generate an RSS token.</source>
@@ -2630,6 +2726,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">警告: 次回の実行で保存済みのコメントがすべて削除され、何も取得されません。その後、このオプションは自動でオフになります。</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">元ファイルをデコードできないプレーヤー向けに作った再生用コピーを、6 時間以上経ってどのリンクにも使われていなければ削除します。</target>
@@ -2786,6 +2887,10 @@
       <trans-unit id="9203653061903371757" datatype="html">
         <source>Playlist updated successfully.</source>
         <target state="translated">再生リストの更新に成功しました。</target>
+      </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">コメントを取得できませんでした。</target>
       </trans-unit>
       <trans-unit id="2159130950882492111" datatype="html">
         <source>Cancel</source>
@@ -2987,6 +3092,10 @@
         <target state="translated">ユーザーを管理</target>
         <note priority="1" from="description">Manage user dialog title</note>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">返信を非表示</target>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <target state="translated">ライブラリ内のものはすべて 1 回だけダウンロードされています。</target>
@@ -3017,6 +3126,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">「自動」は PostgreSQL の接続文字列が設定されていれば PostgreSQL を、なければ MongoDB を使います。</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">投稿者が高評価</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -3254,6 +3368,11 @@
         <source>Start at a time</source>
         <target state="translated">指定した時点から開始</target>
         <note priority="1" from="description">Use timestamp</note>
+      </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">YouTube の上位コメントから順に取得します。返信も数に含まれ、各コメントにつき最大 10 件です。</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
       </trans-unit>
       <trans-unit id="8300365790859338390" datatype="html">
         <source>Detailed</source>
@@ -3630,6 +3749,11 @@
         <source>Allowed groups</source>
         <target state="translated">許可するグループ</target>
       </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">コメントをさらに読み込んでいます…</target>
+        <note priority="1" from="description">Loading more comments</note>
+      </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
         <target state="translated">ルールを上へ</target>
@@ -3644,6 +3768,10 @@
         <source>Categories</source>
         <target state="translated">カテゴリ</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">コメントを取得</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -3865,6 +3993,11 @@
         <target state="translated">情報</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">すべてのコメントを削除</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">まだ空です</target>
@@ -3898,9 +4031,17 @@
         <target state="translated">正規表現に対応</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">すべてのファイルとユーザーの保存済みコメントをすべて削除しますか？ソースから消えたコメントは再取得できません。</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 週間</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">この動画ではコメントが無効になっています。</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>
@@ -4181,6 +4322,11 @@
         <target state="translated">リンクを消去</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
       </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">一部を表示</target>
+        <note priority="1" from="description">Show less of a comment</note>
+      </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
         <target state="translated">最終使用</target>
@@ -4411,6 +4557,14 @@
         <target state="translated">続行</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated">コメント <x id="count" equiv-text="count"/> 件</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">各動画・音声ファイルの上位コメントをファイルの隣に保存します。コメントのないソースはスキップします。</target>
+      </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
         <target state="translated">重複時に警告</target>
@@ -4532,6 +4686,11 @@
         <source>Playlist chunk size</source>
         <target state="translated">プレイリストの分割サイズ</target>
         <note priority="1" from="description">Playlist chunk size</note>
+      </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">1 から 10000 までの整数にしてください。</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -4830,6 +4989,10 @@
         <target state="translated">自分のアカウントに戻すよう管理者に依頼してください。</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
       </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">コメント 1 件</target>
+      </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
         <target state="translated">再試行</target>
@@ -4925,6 +5088,11 @@
         <source>Advanced</source>
         <target state="translated">詳細</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
+      </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated">保存: <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></target>
+        <note priority="1" from="description">Comments saved age</note>
       </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
@@ -5234,6 +5402,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">さらにコメントを読み込む</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">ダウンロード速度の上限</target>
@@ -5358,6 +5531,11 @@
         <source>No files found</source>
         <target state="translated">ファイルが見つかりません</target>
         <note priority="1" from="description">No files found</note>
+      </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">保存済みコメントの本文、高評価数、順位、返信を更新します。</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
       </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
@@ -5600,6 +5778,11 @@
         <source>Thursday</source>
         <target state="translated">木曜日</target>
       </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">取得 <x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> 件 · 更新 <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> 件 · コメントなし <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> 件 · スキップ <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> 件 · 失敗 <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> 件</target>
+        <note priority="1" from="description">Retrieve comments result</note>
+      </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
         <target state="translated">今すぐ実行</target>
@@ -5717,6 +5900,11 @@
       <trans-unit id="4665451070906079743" datatype="html">
         <source>Favorited</source>
         <target state="translated">お気に入り</target>
+      </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">コメントを有効化</target>
+        <note priority="1" from="description">Enable comments setting</note>
       </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>

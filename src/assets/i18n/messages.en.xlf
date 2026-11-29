@@ -86,11 +86,20 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
         <note priority="1" from="description">Header login retry button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/login/login.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.html</context>
@@ -299,6 +308,13 @@
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <note priority="1" from="description">Update existing comments option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <note priority="1" from="description">Media info button</note>
@@ -351,6 +367,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <note priority="1" from="description">Edited comment</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
@@ -645,6 +668,12 @@
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <context-group purpose="location">
@@ -724,6 +753,12 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <note priority="1" from="description">Auth method</note>
@@ -751,6 +786,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <note priority="1" from="description">Read more of a comment</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4027175717527633324" datatype="html">
@@ -1247,6 +1289,13 @@
         <source>Thursday</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <note priority="1" from="description">Retrieve comments result</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
@@ -1961,6 +2010,13 @@
           <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <context-group purpose="location">
@@ -2164,6 +2220,13 @@
           <context context-type="sourcefile">src/app/dialogs/set-default-admin-dialog/set-default-admin-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
         <context-group purpose="location">
@@ -2230,6 +2293,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <note priority="1" from="description">Comment likes label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
@@ -2462,6 +2532,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <note priority="1" from="description">Enable comments setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
@@ -2698,6 +2775,13 @@
           <context context-type="sourcefile">src/app/dialogs/webhook-template-dialog/webhook-template-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <context-group purpose="location">
@@ -2715,6 +2799,13 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <note priority="1" from="description">Pinned comment</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
@@ -2773,6 +2864,13 @@
         <source>Could not save settings.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <note priority="1" from="description">Max comments per video option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
@@ -3215,6 +3313,13 @@
           <context context-type="sourcefile">src/app/components/notifications/notifications.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <note priority="1" from="description">Comments title</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <context-group purpose="location">
@@ -3263,6 +3368,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
@@ -3796,6 +3908,12 @@
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/player-comments.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="451465738669593469" datatype="html">
         <source>The day it runs, once.</source>
         <note priority="1" from="description">Task schedule date hint</note>
@@ -3929,6 +4047,12 @@
           <context context-type="sourcefile">src/app/dialogs/add-user-dialog/add-user-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
         <note priority="1" from="description">No subscriptions text</note>
@@ -4050,6 +4174,13 @@
         <note priority="1" from="description">Upload date</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <note priority="1" from="description">Include comment threads option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
@@ -4214,6 +4345,13 @@
         <note priority="1" from="description">Skip join-only videos setting</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <note priority="1" from="description">Verified commenter label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
@@ -4432,6 +4570,13 @@
           <context context-type="sourcefile">src/app/dialogs/restore-db-dialog/restore-db-dialog.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <context-group purpose="location">
@@ -4533,6 +4678,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <note priority="1" from="description">Comments saved age</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
@@ -5031,6 +5183,18 @@
           <context context-type="sourcefile">src/app/components/login/login.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
         <note priority="1" from="description">Warn on duplicate setting</note>
@@ -5328,6 +5492,13 @@
           <context context-type="sourcefile">src/app/dialogs/generate-rss-url/generate-rss-url.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <note priority="1" from="description">Enable comments setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <note priority="1" from="description">Settings who can sign in section</note>
@@ -5358,6 +5529,13 @@
         <source>Delete success!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <note priority="1" from="description">Update existing comments option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
@@ -5526,6 +5704,13 @@
         <note priority="1" from="description">Youtube API Key</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <note priority="1" from="description">Include comment threads option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="740041292148114911" datatype="html">
@@ -5716,6 +5901,13 @@
         <note priority="1" from="description">Clear a pasted list of links</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/main/main.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <note priority="1" from="description">Show less of a comment</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
@@ -5976,6 +6168,13 @@
         <note priority="1" from="description">Playlist chunk size</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
@@ -6447,6 +6646,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <note priority="1" from="description">Delete all comments option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <context-group purpose="location">
@@ -6712,6 +6918,12 @@
         <source>Playlist updated successfully.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/player-comments.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1702895437014402934" datatype="html">
@@ -7002,6 +7214,12 @@
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <note priority="1" from="description">No duplicates text</note>
@@ -7045,6 +7263,13 @@
         <note priority="1" from="description">Remote DB type hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <note priority="1" from="description">Comment liked by uploader label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
@@ -7535,6 +7760,13 @@
         <note priority="1" from="description">Use timestamp</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <note priority="1" from="description">Max comments per video option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7180231139026789468" datatype="html">
@@ -8146,6 +8378,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <note priority="1" from="description">Load more comments</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <note priority="1" from="description">Download rate limit</note>
@@ -8435,6 +8674,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <note priority="1" from="description">Loading more comments</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
         <note priority="1" from="description">Move rule up button</note>
@@ -8454,6 +8700,12 @@
         <note priority="1" from="description">Categories</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/player.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
@@ -8782,6 +9034,16 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <note priority="1" from="description">Delete all comments option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <note priority="1" from="description">Empty playlist title</note>
@@ -8829,10 +9091,22 @@
           <context context-type="sourcefile">src/app/dialogs/generate-rss-url/generate-rss-url.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/player-comments.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">

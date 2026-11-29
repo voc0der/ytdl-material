@@ -72,6 +72,11 @@
         <source>OIDC / SSO</source>
         <target state="translated">OIDC / SSO</target>
       </trans-unit>
+      <trans-unit id="7357713744692670119" datatype="html">
+        <source>Load more comments</source>
+        <target state="translated">Carregar mais comentários</target>
+        <note priority="1" from="description">Load more comments</note>
+      </trans-unit>
       <trans-unit id="7358272979857966750" datatype="html">
         <source>Download rate limit</source>
         <target state="translated">Limite de velocidade de transferência</target>
@@ -216,6 +221,11 @@
         <source>Playlist chunk size</source>
         <target state="translated">Tamanho dos lotes de listas</target>
         <note priority="1" from="description">Playlist chunk size</note>
+      </trans-unit>
+      <trans-unit id="7573410050175310570" datatype="html">
+        <source>Has to be a whole number from 1 to 10000.</source>
+        <target state="translated">Tem de ser um número inteiro de 1 a 10000.</target>
+        <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -528,6 +538,11 @@
         <target state="translated">Nenhum ficheiro encontrado</target>
         <note priority="1" from="description">No files found</note>
       </trans-unit>
+      <trans-unit id="7052693085176209171" datatype="html">
+        <source>Refreshes the text, likes, ranking and replies of saved comments.</source>
+        <target state="translated">Atualiza o texto, os gostos, a classificação e as respostas dos comentários guardados.</target>
+        <note priority="1" from="description">Update existing comments option hint</note>
+      </trans-unit>
       <trans-unit id="7064987633110399285" datatype="html">
         <source>Media info</source>
         <target state="translated">Informações do conteúdo</target>
@@ -566,6 +581,11 @@
         <source>Theme</source>
         <target state="translated">Tema</target>
         <note priority="1" from="description">Theme select label</note>
+      </trans-unit>
+      <trans-unit id="7112532281224432421" datatype="html">
+        <source>Likes</source>
+        <target state="translated">Gostos</target>
+        <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -734,6 +754,10 @@
         <target state="translated">Início</target>
         <note priority="1" from="description">Navigation menu Home Page title</note>
       </trans-unit>
+      <trans-unit id="2821707540600120571" datatype="html">
+        <source><x id="count" equiv-text="count"/> replies</source>
+        <target state="translated"><x id="count" equiv-text="count"/> respostas</target>
+      </trans-unit>
       <trans-unit id="2826300906190392556" datatype="html">
         <source>Auth method</source>
         <target state="translated">Método de autenticação</target>
@@ -748,6 +772,11 @@
         <source>Creating download</source>
         <target state="translated">A criar descarga</target>
       </trans-unit>
+      <trans-unit id="2827984212740060090" datatype="html">
+        <source>Read more</source>
+        <target state="translated">Ler mais</target>
+        <note priority="1" from="description">Read more of a comment</note>
+      </trans-unit>
       <trans-unit id="2849300510471762557" datatype="html">
         <source>Every 12 hours</source>
         <target state="translated">De 12 em 12 horas</target>
@@ -756,6 +785,11 @@
         <source>Automatic prefers PostgreSQL when a PostgreSQL connection string is configured, otherwise MongoDB.</source>
         <target state="translated">Automático prefere o PostgreSQL quando há uma cadeia de ligação PostgreSQL configurada; caso contrário, o MongoDB.</target>
         <note priority="1" from="description">Remote DB type hint</note>
+      </trans-unit>
+      <trans-unit id="2854749556180953166" datatype="html">
+        <source>Liked by the uploader</source>
+        <target state="translated">O autor gostou</target>
+        <note priority="1" from="description">Comment liked by uploader label</note>
       </trans-unit>
       <trans-unit id="2858310135867993100" datatype="html">
         <source> Use custom args </source>
@@ -876,6 +910,11 @@
         <target state="translated">Começar num momento</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="299985185162066424" datatype="html">
+        <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
+        <target state="translated">Primeiro os principais comentários do YouTube. As respostas contam para o limite, até 10 por comentário.</target>
+        <note priority="1" from="description">Max comments per video option hint</note>
+      </trans-unit>
       <trans-unit id="4016991122699794860" datatype="html">
         <source>Per page</source>
         <target state="translated">Por página</target>
@@ -913,6 +952,11 @@
       <trans-unit id="4050356167294261426" datatype="html">
         <source>Delete success!</source>
         <target state="translated">Apagado com êxito!</target>
+      </trans-unit>
+      <trans-unit id="4052752401023256640" datatype="html">
+        <source>Update existing comments</source>
+        <target state="translated">Atualizar comentários existentes</target>
+        <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -1066,6 +1110,11 @@
         <source>Only an admin can restore the database.</source>
         <target state="translated">Só um administrador pode restaurar a base de dados.</target>
       </trans-unit>
+      <trans-unit id="4275164392751395027" datatype="html">
+        <source>Retrieve comments for new downloads</source>
+        <target state="translated">Obter comentários das novas transferências</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting</note>
+      </trans-unit>
       <trans-unit id="4276422111976708031" datatype="html">
         <source>The refresh was stopped before it finished collecting metadata or queueing all downloads.</source>
         <target state="translated">A atualização foi interrompida antes de terminar a recolha de metadados ou de colocar todas as transferências em fila.</target>
@@ -1206,6 +1255,11 @@
         <source>0 (root)</source>
         <target state="translated">0 (root)</target>
       </trans-unit>
+      <trans-unit id="4453789345472862923" datatype="html">
+        <source>Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</source>
+        <target state="translated">Atenção: a próxima execução apaga todos os comentários guardados e não obtém nenhum. Depois, esta opção desliga-se sozinha.</target>
+        <note priority="1" from="description">Delete all comments option hint</note>
+      </trans-unit>
       <trans-unit id="4455610519824485684" datatype="html">
         <source>Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.</source>
         <target state="translated">Apaga as cópias de reprodução criadas para leitores que não conseguem descodificar o original, quando têm mais de seis horas e nenhuma ligação as usa.</target>
@@ -1256,6 +1310,11 @@
       <trans-unit id="4516710756538206828" datatype="html">
         <source>Failed to clear logs!</source>
         <target state="translated">Falha ao limpar os registos!</target>
+      </trans-unit>
+      <trans-unit id="4520612753236545646" datatype="html">
+        <source>Max comments per video</source>
+        <target state="translated">Máximo de comentários por vídeo</target>
+        <note priority="1" from="description">Max comments per video option</note>
       </trans-unit>
       <trans-unit id="4522839814630934482" datatype="html">
         <source>Paste a link above to get started. Everything you and your subscriptions download ends up here.</source>
@@ -1362,6 +1421,11 @@
         <source>Favorited</source>
         <target state="translated">Favoritos</target>
       </trans-unit>
+      <trans-unit id="4666858503087488647" datatype="html">
+        <source>Enable comments</source>
+        <target state="translated">Ativar comentários</target>
+        <note priority="1" from="description">Enable comments setting</note>
+      </trans-unit>
       <trans-unit id="4698288990416905124" datatype="html">
         <source>Who can sign in</source>
         <target state="translated">Quem pode iniciar sessão</target>
@@ -1401,6 +1465,11 @@
         <source>Upload date</source>
         <target state="translated">Data de carregamento</target>
         <note priority="1" from="description">Upload date</note>
+      </trans-unit>
+      <trans-unit id="4795167548231050444" datatype="html">
+        <source>Saves the replies along with the comments.</source>
+        <target state="translated">Guarda as respostas juntamente com os comentários.</target>
+        <note priority="1" from="description">Include comment threads option hint</note>
       </trans-unit>
       <trans-unit id="4804785061014590286" datatype="html">
         <source>Logs</source>
@@ -1579,6 +1648,10 @@
         <target state="translated">Gerir utilizador</target>
         <note priority="1" from="description">Manage user dialog title</note>
       </trans-unit>
+      <trans-unit id="4985631238907885269" datatype="html">
+        <source>Hide replies</source>
+        <target state="translated">Ocultar respostas</target>
+      </trans-unit>
       <trans-unit id="4993394553216687954" datatype="html">
         <source>Everything in your library was downloaded once.</source>
         <target state="translated">Tudo na sua biblioteca foi transferido uma única vez.</target>
@@ -1591,6 +1664,11 @@
       <trans-unit id="500320132851592767" datatype="html">
         <source>Save to check this server.</source>
         <target state="translated">Guarde para verificar este servidor.</target>
+      </trans-unit>
+      <trans-unit id="5014960004929658159" datatype="html">
+        <source>Verified</source>
+        <target state="translated">Verificado</target>
+        <note priority="1" from="description">Verified commenter label</note>
       </trans-unit>
       <trans-unit id="5024927217479784399" datatype="html">
         <source>More subscription options</source>
@@ -1870,6 +1948,11 @@
         <source>Playlist</source>
         <target state="translated">Lista de reprodução</target>
       </trans-unit>
+      <trans-unit id="5345531602806232912" datatype="html">
+        <source>Shows saved comments below videos and audio, from sources that have them.</source>
+        <target state="translated">Mostra os comentários guardados por baixo de vídeos e áudio, das fontes que os têm.</target>
+        <note priority="1" from="description">Enable comments setting hint</note>
+      </trans-unit>
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">A análise de metadados terminou. A aplicação está a preparar as transferências.</target>
@@ -2108,6 +2191,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Não foi possível preparar este ficheiro para transmissão.</target>
       </trans-unit>
+      <trans-unit id="5743757503664322992" datatype="html">
+        <source>Pinned</source>
+        <target state="translated">Fixado</target>
+        <note priority="1" from="description">Pinned comment</note>
+      </trans-unit>
       <trans-unit id="5762942006929792950" datatype="html">
         <source>Could not copy automatically -- select the token and copy it.</source>
         <target state="translated">Não foi possível copiar automaticamente: selecione o token e copie-o.</target>
@@ -2161,6 +2249,11 @@
         <source>Could not create the admin account. Check the server logs and try again.</source>
         <target state="translated">Não foi possível criar a conta de administrador. Consulte os registos do servidor e tente novamente.</target>
         <note priority="1" from="description">Admin account creation failed</note>
+      </trans-unit>
+      <trans-unit id="5830605801435545400" datatype="html">
+        <source>Allow interactive comment scroll</source>
+        <target state="translated">Permitir deslocamento interativo dos comentários</target>
+        <note priority="1" from="description">Interactive comment scroll setting</note>
       </trans-unit>
       <trans-unit id="5836481386319614258" datatype="html">
         <source>Remove from archive</source>
@@ -2360,6 +2453,11 @@
         <target state="translated">Avançado</target>
         <note priority="1" from="description">Main download button option for advanced mode</note>
       </trans-unit>
+      <trans-unit id="6208897314549470679" datatype="html">
+        <source>saved <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></source>
+        <target state="translated">guardados <x id="INTERPOLATION" equiv-text="{{savedAge}}"/></target>
+        <note priority="1" from="description">Comments saved age</note>
+      </trans-unit>
       <trans-unit id="6219551536751479443" datatype="html">
         <source>Finished downloading</source>
         <target state="translated">Transferência concluída</target>
@@ -2488,6 +2586,11 @@
         <source>Variables you can use</source>
         <target state="translated">Variáveis disponíveis</target>
         <note priority="1" from="description">Webhook template variables title</note>
+      </trans-unit>
+      <trans-unit id="6397616325705694094" datatype="html">
+        <source>Deleted the comments of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> files · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">Comentários de <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> ficheiros apagados · <x id="INTERPOLATION_1" equiv-text="{{task.result.failed}}"/> com falha</target>
+        <note priority="1" from="description">Retrieve comments deletion result</note>
       </trans-unit>
       <trans-unit id="640194966237152177" datatype="html">
         <source>Shadow (read only) · <x id="PH" equiv-text="target"/></source>
@@ -2662,6 +2765,10 @@
         <source>Ask an administrator to return you to your own account.</source>
         <target state="translated">Peça a um administrador para voltar à sua própria conta.</target>
         <note priority="1" from="description">Unavailable shadow account administrator hint</note>
+      </trans-unit>
+      <trans-unit id="6633659188615006899" datatype="html">
+        <source>1 comment</source>
+        <target state="translated">1 comentário</target>
       </trans-unit>
       <trans-unit id="6650633628037596693" datatype="html">
         <source>Try again</source>
@@ -2895,6 +3002,14 @@
         <target state="translated">Continuar</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="698150111678911971" datatype="html">
+        <source><x id="count" equiv-text="count"/> comments</source>
+        <target state="translated"><x id="count" equiv-text="count"/> comentários</target>
+      </trans-unit>
+      <trans-unit id="6996912893901802314" datatype="html">
+        <source>Saves the top comments of each video and audio file beside it. Sources without comments are skipped.</source>
+        <target state="translated">Guarda os principais comentários de cada ficheiro de vídeo e áudio junto dele. As fontes sem comentários são saltadas.</target>
+      </trans-unit>
       <trans-unit id="6997193604034857104" datatype="html">
         <source>Warn on duplicate</source>
         <target state="translated">Avisar em caso de duplicado</target>
@@ -3046,6 +3161,10 @@
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Falha ao limpar a transferência! Consulte os registos do servidor para mais informações.</target>
       </trans-unit>
+      <trans-unit id="8250461910962221480" datatype="html">
+        <source>1 reply</source>
+        <target state="translated">1 resposta</target>
+      </trans-unit>
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Ligação de canal ou lista de reprodução</target>
@@ -3114,6 +3233,11 @@
         <source>Youtube API Key</source>
         <target state="translated">Chave da API do YouTube</target>
         <note priority="1" from="description">Youtube API Key</note>
+      </trans-unit>
+      <trans-unit id="8361782466494681806" datatype="html">
+        <source>Include threads</source>
+        <target state="translated">Incluir fios de respostas</target>
+        <note priority="1" from="description">Include comment threads option</note>
       </trans-unit>
       <trans-unit id="8380628090223707477" datatype="html">
         <source>You are browsing <x id="INTERPOLATION" equiv-text="{{postsService.viewed_library.name}}"/>&apos;s library. You can watch anything in it, but not change it.</source>
@@ -3674,6 +3798,11 @@
         <source>Thursday</source>
         <target state="translated">Quinta-feira</target>
       </trans-unit>
+      <trans-unit id="1434548510122160056" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> retrieved · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> updated · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> without comments · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.retrieved}}"/> obtidos · <x id="INTERPOLATION_1" equiv-text="{{task.result.updated}}"/> atualizados · <x id="INTERPOLATION_2" equiv-text="{{task.result.empty}}"/> sem comentários · <x id="INTERPOLATION_3" equiv-text="{{task.result.skipped}}"/> saltados · <x id="INTERPOLATION_4" equiv-text="{{task.result.failed}}"/> com falha</target>
+        <note priority="1" from="description">Retrieve comments result</note>
+      </trans-unit>
       <trans-unit id="1442537757726795809" datatype="html">
         <source>Run now</source>
         <target state="translated">Executar agora</target>
@@ -3882,6 +4011,11 @@
         <target state="translated">Acerca de</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1727468158556348851" datatype="html">
+        <source>Delete all comments</source>
+        <target state="translated">Apagar todos os comentários</target>
+        <note priority="1" from="description">Delete all comments option</note>
+      </trans-unit>
       <trans-unit id="1735005371373279671" datatype="html">
         <source>Nothing in it yet</source>
         <target state="translated">Ainda está vazia</target>
@@ -3915,9 +4049,17 @@
         <target state="translated">Suporta regex</target>
         <note priority="1" from="description">Supports regex</note>
       </trans-unit>
+      <trans-unit id="1782222764864405326" datatype="html">
+        <source>Delete every saved comment, for every file and user? Comments that are gone from their source cannot be retrieved again.</source>
+        <target state="translated">Apagar todos os comentários guardados, de todos os ficheiros e utilizadores? Os comentários que já não existam na fonte não podem voltar a ser obtidos.</target>
+      </trans-unit>
       <trans-unit id="1782858728579571499" datatype="html">
         <source>1 Week</source>
         <target state="translated">1 semana</target>
+      </trans-unit>
+      <trans-unit id="1783025797617288658" datatype="html">
+        <source>Comments are turned off for this video.</source>
+        <target state="translated">Os comentários estão desativados neste vídeo.</target>
       </trans-unit>
       <trans-unit id="1785388372808010413" datatype="html">
         <source>Casting</source>
@@ -3950,6 +4092,10 @@
         <source>Register a user</source>
         <target state="translated">Registar um utilizador</target>
         <note priority="1" from="description">Register user dialog title</note>
+      </trans-unit>
+      <trans-unit id="1818387614273210864" datatype="html">
+        <source>Delete comments</source>
+        <target state="translated">Apagar comentários</target>
       </trans-unit>
       <trans-unit id="1821990150359635134" datatype="html">
         <source>Paste a channel or playlist link above to get started.</source>
@@ -4013,6 +4159,10 @@
         <source>Categories</source>
         <target state="translated">Categorias</target>
         <note priority="1" from="description">Categories</note>
+      </trans-unit>
+      <trans-unit id="1904348859097077465" datatype="html">
+        <source>Get comments</source>
+        <target state="translated">Obter comentários</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -4349,6 +4499,10 @@
         <target state="translated">Os ficheiros que transferir aparecem aqui, prontos para uma lista de reprodução.</target>
         <note priority="1" from="description">No playlist files text</note>
       </trans-unit>
+      <trans-unit id="2398388496754671928" datatype="html">
+        <source>No comments found.</source>
+        <target state="translated">Nenhum comentário encontrado.</target>
+      </trans-unit>
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> ficheiros, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
@@ -4481,6 +4635,11 @@
       <trans-unit id="2669897249756229442" datatype="html">
         <source>Allowed groups</source>
         <target state="translated">Grupos permitidos</target>
+      </trans-unit>
+      <trans-unit id="2674657340434108294" datatype="html">
+        <source>Loading more comments…</source>
+        <target state="translated">A carregar mais comentários…</target>
+        <note priority="1" from="description">Loading more comments</note>
       </trans-unit>
       <trans-unit id="2679793776089834498" datatype="html">
         <source>Move rule up</source>
@@ -4886,6 +5045,10 @@
         <source>Playlist updated successfully.</source>
         <target state="translated">Lista de reprodução atualizada com êxito.</target>
       </trans-unit>
+      <trans-unit id="9203981224227420446" datatype="html">
+        <source>Couldn&apos;t retrieve the comments.</source>
+        <target state="translated">Não foi possível obter os comentários.</target>
+      </trans-unit>
       <trans-unit id="9208873922277364009" datatype="html">
         <source>Failed to update categories!</source>
         <target state="translated">Falha ao atualizar as categorias!</target>
@@ -5193,6 +5356,11 @@
         <target state="translated">Passados ao yt-dlp depois dos argumentos padrão e globais, separados por duas vírgulas.</target>
         <note priority="1" from="description">Custom args hint</note>
       </trans-unit>
+      <trans-unit id="3291632586479405655" datatype="html">
+        <source>Uses the options of the Retrieve comments task.</source>
+        <target state="translated">Usa as opções da tarefa Retrieve comments.</target>
+        <note priority="1" from="description">Retrieve comments for new downloads setting hint</note>
+      </trans-unit>
       <trans-unit id="3299455901271096793" datatype="html">
         <source>Clear downloads</source>
         <target state="translated">Limpar transferências</target>
@@ -5359,6 +5527,11 @@
         <source>Clear links</source>
         <target state="translated">Limpar ligações</target>
         <note priority="1" from="description">Clear a pasted list of links</note>
+      </trans-unit>
+      <trans-unit id="3517550046701184661" datatype="html">
+        <source>Show less</source>
+        <target state="translated">Mostrar menos</target>
+        <note priority="1" from="description">Show less of a comment</note>
       </trans-unit>
       <trans-unit id="351848011736774447" datatype="html">
         <source>last used</source>
@@ -5588,6 +5761,11 @@
         <target state="translated">Sem notificações</target>
         <note priority="1" from="description">No notifications available</note>
       </trans-unit>
+      <trans-unit id="3807699453257291879" datatype="html">
+        <source>Comments</source>
+        <target state="translated">Comentários</target>
+        <note priority="1" from="description">Comments title</note>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Principal</target>
@@ -5620,6 +5798,11 @@
         <source>Search files</source>
         <target state="translated">Pesquisar ficheiros</target>
         <note priority="1" from="description">Search playlist candidates</note>
+      </trans-unit>
+      <trans-unit id="3834563079192627846" datatype="html">
+        <source>Auto-paginates comments past your cache.</source>
+        <target state="translated">Carrega automaticamente mais comentários além dos guardados.</target>
+        <note priority="1" from="description">Interactive comment scroll setting hint</note>
       </trans-unit>
       <trans-unit id="3845152859531369645" datatype="html">
         <source>Lines</source>
@@ -5724,6 +5907,11 @@
         <source>Date</source>
         <target state="translated">Data</target>
         <note priority="1" from="description">Task schedule date setting</note>
+      </trans-unit>
+      <trans-unit id="3981371971991105705" datatype="html">
+        <source>(edited)</source>
+        <target state="translated">(editado)</target>
+        <note priority="1" from="description">Edited comment</note>
       </trans-unit>
       <trans-unit id="3983291247881073116" datatype="html">
         <source>Convert to the preferred codec</source>
