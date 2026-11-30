@@ -1,6 +1,6 @@
 # API and tokens
 
-The backend exposes its API under `/api/`. In multi-user mode, scripts authenticate as a specific account and inherit that account's permissions and ownership restrictions.
+The backend exposes its API under `/api/`. Profile tokens authenticate scripts as a specific account and inherit its permissions and ownership restrictions.
 
 ## Create a token
 
@@ -9,9 +9,17 @@ The backend exposes its API under `/api/`. In multi-user mode, scripts authentic
 3. Copy the value immediately; it is shown only once.
 4. Send it in **`Authorization: Bearer <token>`** on API requests.
 
-Revoke unused or exposed tokens from your profile. There is a combined limit of **10 API and RSS tokens per account**. Deleting the account invalidates its tokens. A token cannot mint or revoke other tokens; token management requires an interactive login session.
+Revoke unused or exposed tokens from your profile. There is a combined limit of **10 API and RSS tokens per account**. Deleting the account invalidates its tokens. Token management requires an interactive login session or the server admin key.
 
 Single-user mode does not require a credential and does not issue these tokens. Network access to a single-user instance grants access to its API.
+
+## Server admin key
+
+The optional admin key grants full API access to the server and every account’s library. It is unset by default. In **Settings → Main → Server**, select **Generate** below **Port**. Copy the key before leaving the page or selecting **Done**. The server stores only its hash and revocation ID. Select **Revoke** to invalidate it immediately.
+
+To supply your own key, set `ytdl_admin_api_key` to a high-entropy value without whitespace and restart the server. Settings shows that the environment manages the key. Read or rotate its value in the deployment environment. While it is set, any previously generated key is inactive. Removing the variable and restarting restores that generated key, if one exists.
+
+Send the admin key in the same `Authorization: Bearer <key>` header as a profile token. In multi-user mode, account-scoped operations default to the `admin` library. Add `?library=<account uid>` to read or write a specific account’s library, including private libraries. For example, a request to `POST /api/getAllFiles?library=alice` with an empty JSON object lists Alice’s files. Single-user mode continues to serve its one library without requiring authentication.
 
 ## Examples
 
@@ -33,7 +41,7 @@ curl --fail-with-body -X POST 'https://media.example.com/api/getMp4s' \
   --data '{}'
 ```
 
-The account must have the permissions required by each endpoint. A valid token does not bypass those checks.
+Each endpoint checks the permissions of the account that issued the profile token.
 
 For chat apps and agents, the [MCP server](mcp.md) offers library search and download management with one of these tokens.
 

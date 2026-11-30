@@ -57,6 +57,7 @@ describe('Settings page controls', () => {
         API: {},
         Database: { postgresdb_connection_string: 'postgres://localhost/media' }
       },
+      getAdminAPIKeyStatus: vi.fn().mockReturnValue(of({source: 'unset'})),
       getDBInfo: vi.fn().mockReturnValue(of({ using_local_db: true, configured_remote_db_label: 'PostgreSQL', stats_by_table: {} })),
       getVersionInfo: vi.fn().mockReturnValue(of({})),
       getLatestGithubRelease: vi.fn().mockReturnValue(of({})),
@@ -76,6 +77,42 @@ describe('Settings page controls', () => {
     fixture = TestBed.createComponent(SettingsComponent);
     component = fixture.componentInstance;
     root = fixture.nativeElement;
+  });
+
+  it('shows a generated server key once, then revokes it by ID', async () => {
+    const issued = new Subject<{id: string, token: string}>();
+    posts.generateAdminAPIKey = vi.fn().mockReturnValue(issued);
+    posts.revokeAdminAPIKey = vi.fn().mockReturnValue(of(null));
+    await render();
+    const row = root.querySelector('app-admin-api-key');
+    expect(row.previousElementSibling.textContent).toContain('Port');
+    button('Generate', row).click();
+    await render();
+    expect(button('Generate', row).disabled).toBe(true);
+    issued.next({id: 'generated-id', token: 'one-time-value'});
+    await render();
+    expect(row.textContent).toContain('one-time-value');
+    expect(JSON.stringify(component.new_config)).not.toContain('one-time-value');
+    button('Done', row).click();
+    await render();
+    expect(row.textContent).not.toContain('one-time-value');
+    button('Revoke', row).click();
+    await render();
+    expect(posts.revokeAdminAPIKey).toHaveBeenCalledWith('generated-id');
+    expect(button('Generate', row).disabled).toBe(false);
+  });
+
+  it('shows the environment source and keeps key management out of delegated settings', async () => {
+    posts.getAdminAPIKeyStatus.mockReturnValue(of({source: 'environment'}));
+    await render();
+    const row = root.querySelector('app-admin-api-key');
+    expect(row.textContent).toContain('ytdl_admin_api_key');
+    expect(row.querySelector('button')).toBeNull();
+    posts.config.Advanced.multi_user_mode = true;
+    posts.user = {role: 'user'};
+    component.getConfig();
+    await render();
+    expect(root.querySelector('app-admin-api-key')).toBeNull();
   });
 
   it('keeps AI opt-in, lists the models on the server to choose from, and saves the choice with what the model can do', async () => {

@@ -133,6 +133,10 @@
         <target state="translated">कभी उपयोग नहीं हुआ</target>
         <note priority="1" from="description">Token never used</note>
       </trans-unit>
+      <trans-unit id="3464342719453354889" datatype="html">
+        <source>Admin API key</source>
+        <target state="translated">व्यवस्थापक की API कुंजी</target>
+      </trans-unit>
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>
         <target state="translated">रखरखाव</target>
@@ -4479,8 +4483,8 @@
         <note priority="1" from="description">Video resolution property</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
-        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
-        <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> से सेट होता है।</target>
+        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
+        <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> से सेट होता है।</target>
         <note priority="1" from="description">Setting set by an environment variable hint</note>
       </trans-unit>
       <trans-unit id="1974727764328838461" datatype="html">
@@ -5217,6 +5221,10 @@
         <source>1 Hour</source>
         <target state="translated">1 घंटा</target>
       </trans-unit>
+      <trans-unit id="988090717899314462" datatype="html">
+        <source>Could not load the admin API key status.</source>
+        <target state="translated">व्यवस्थापक की API कुंजी की स्थिति लोड नहीं हो सकी।</target>
+      </trans-unit>
       <trans-unit id="992263840429386553" datatype="html">
         <source>Records per table</source>
         <target state="translated">प्रति तालिका रिकॉर्ड</target>
@@ -5231,6 +5239,10 @@
         <source>Database information could not be retrieved. Check the server logs for more information.</source>
         <target state="translated">डेटाबेस जानकारी प्राप्त नहीं हो सकी। अधिक जानकारी के लिए सर्वर लॉग देखें।</target>
         <note priority="1" from="description">Database info not retrieved error message</note>
+      </trans-unit>
+      <trans-unit id="6713494636866753828" datatype="html">
+        <source>Grants full access to server settings and every user&apos;s library.</source>
+        <target state="translated">यह सर्वर की सेटिंग और सभी उपयोगकर्ताओं की लाइब्रेरी का पूरा ऐक्सेस देती है।</target>
       </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>

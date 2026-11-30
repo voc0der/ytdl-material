@@ -35,6 +35,13 @@ function hashToken(token) {
     return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
+function generateSecret(prefix = TOKEN_PREFIX) {
+    return prefix + crypto.randomBytes(TOKEN_BYTES).toString('base64url');
+}
+
+exports.hashToken = hashToken;
+exports.generateSecret = generateSecret;
+
 function sanitizeLabel(label) {
     if (typeof label !== 'string') return '';
     return label.trim().slice(0, MAX_LABEL_LENGTH);
@@ -66,6 +73,7 @@ exports.listTokensForUser = async (user_uid) => {
 exports.generateTokenForUser = async (user_uid, label = '', type = TOKEN_TYPES.API) => {
     if (!user_uid) return null;
     if (!Object.values(TOKEN_TYPES).includes(type)) return {error: 'Unknown API token type.'};
+    if (!await db_api.getRecord('users', {uid: user_uid})) return {error: 'An existing account is required to issue a profile token.'};
 
     const existing = await db_api.getRecords('api_tokens', {user_uid: user_uid});
     if (existing && existing.length >= MAX_TOKENS_PER_USER) {
@@ -73,7 +81,7 @@ exports.generateTokenForUser = async (user_uid, label = '', type = TOKEN_TYPES.A
         return {error: `You already have ${MAX_TOKENS_PER_USER} tokens. Revoke one first.`};
     }
 
-    const token = `${TOKEN_PREFIX}${crypto.randomBytes(TOKEN_BYTES).toString('base64url')}`;
+    const token = generateSecret();
     const record = {
         id: uuid(),
         user_uid: user_uid,

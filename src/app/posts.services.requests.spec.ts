@@ -14,7 +14,7 @@ const API = 'http://localhost/api/';
 interface ExpectedRequest {
   call: string;
   send: (service: PostsService) => Observable<unknown>;
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'DELETE';
   url: string;
   body?: unknown;
   blob?: boolean;
@@ -162,6 +162,9 @@ const REQUESTS: ExpectedRequest[] = [
     body: {user_uid: 'bob', permission: 'filemanager', new_value: 'default'}},
   {call: 'setRolePermission', send: s => s.setRolePermission('user', UserPermission.SHARING, YesNo.NO), method: 'POST', url: 'changeRolePermissions',
     body: {role: 'user', permission: 'sharing', new_value: 'no'}},
+  {call: 'getAdminAPIKeyStatus', send: s => s.getAdminAPIKeyStatus(), method: 'GET', url: 'adminAPIKey'},
+  {call: 'generateAdminAPIKey', send: s => s.generateAdminAPIKey(), method: 'POST', url: 'adminAPIKey', body: {}},
+  {call: 'revokeAdminAPIKey', send: s => s.revokeAdminAPIKey('key-id'), method: 'DELETE', url: 'adminAPIKey/key-id'},
   {call: 'listAPITokens', send: s => s.listAPITokens(), method: 'POST', url: 'listAPITokens', body: {}},
   {call: 'generateAPIToken', send: s => s.generateAPIToken('scripts', 'rss'), method: 'POST', url: 'generateAPIToken', body: {label: 'scripts', type: 'rss'}},
   {call: 'revokeAPIToken', send: s => s.revokeAPIToken('token-1'), method: 'POST', url: 'revokeAPIToken', body: {token_id: 'token-1'}},

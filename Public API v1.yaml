@@ -2,7 +2,7 @@ openapi: 3.0.0
 info:
   title: ytdl-material API Docs - Official
   version: '1.0'
-  description: "Available API endpoints for ytdl-material.\n\n### Authentication\n\nIn multi-user mode, generate an API token from Your Profile and send it as `Authorization: Bearer <token>`. A JWT returned by `/api/auth/login` is also supported through the `jwt` query parameter. RSS tokens work only with `/api/rss`. In single-user mode, no credential is required."
+  description: "Available API endpoints for ytdl-material.\n\n### Authentication\n\nIn multi-user mode, generate an API token from Your Profile and send it as `Authorization: Bearer <token>`. A JWT returned by `/api/auth/login` is also supported through the `jwt` query parameter. An optional server admin key uses the same Bearer header and grants full access. With that key, pass `library=<account uid>` to operate on an existing account. The default owner is `admin`. RSS tokens work only with `/api/rss`. In single-user mode, no credential is required."
   contact:
     name: voc0der
     url: https://github.com/voc0der/ytdl-material/issues
@@ -1321,24 +1321,83 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/adminAPIKey:
+    get:
+      tags: [security]
+      summary: Get the server admin key status
+      description: In multi-user mode this requires an administrator session or the server admin key.
+      operationId: get-adminAPIKey
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+      responses:
+        '200':
+          description: Key source and revocation ID. The secret and its hash are never included.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [source]
+                properties:
+                  source: {type: string, enum: [unset, generated, environment]}
+                  id: {type: string, description: Present for generated keys.}
+    post:
+      tags: [security]
+      summary: Generate the server admin key
+      description: In multi-user mode this requires an administrator session or the server admin key.
+      operationId: post-adminAPIKey
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+      responses:
+        '201':
+          description: Copy the token now. This is its only appearance.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [source, id, token]
+                properties:
+                  source: {type: string, enum: [generated]}
+                  id: {type: string}
+                  token: {type: string}
+        '409':
+          description: A generated or environment-managed key already exists.
+  /api/adminAPIKey/{id}:
+    delete:
+      tags: [security]
+      summary: Revoke the generated server admin key
+      description: In multi-user mode this requires an administrator session or the server admin key.
+      operationId: delete-adminAPIKey
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+      responses:
+        '204':
+          description: Key revoked.
+        '409':
+          description: The ID does not match the active generated key.
   /api/listAPITokens:
     post:
       tags:
         - security
       summary: List API tokens
-      description: Lists metadata for the calling user's API and RSS tokens. Token secrets are never returned.
+      description: Lists metadata for the calling user's API and RSS tokens. Requires a browser JWT or the server admin key.
       operationId: post-api-listAPITokens
       responses:
         '200':
           description: OK
       security:
         - JWT token parameter: []
+        - API bearer token: []
   /api/generateAPIToken:
     post:
       tags:
         - security
       summary: Generate an API token
-      description: Generates a revocable token for the calling user. The secret is returned only once. Token management requires a browser JWT.
+      description: Generates a revocable token for the calling user. The secret is returned only once. Token management requires a browser JWT or the server admin key.
       operationId: post-api-generateAPIToken
       requestBody:
         content:
@@ -1357,15 +1416,16 @@ paths:
         '200':
           description: OK
         '400':
-          description: Invalid type or token limit reached
+          description: Unknown token type, missing account, or token limit reached
       security:
         - JWT token parameter: []
+        - API bearer token: []
   /api/revokeAPIToken:
     post:
       tags:
         - security
       summary: Revoke an API token
-      description: Revokes one token belonging to the calling user. Token management requires a browser JWT.
+      description: Revokes one token belonging to the calling user. Token management requires a browser JWT or the server admin key.
       operationId: post-api-revokeAPIToken
       requestBody:
         required: true
@@ -1382,6 +1442,7 @@ paths:
           description: OK
       security:
         - JWT token parameter: []
+        - API bearer token: []
   /api/getSharedLibraries:
     post:
       tags:
@@ -2123,18 +2184,21 @@ paths:
     post:
       summary: Return to your own account
       operationId: post-api-stopShadow
-      description: Clears the signed-in account's shadow assignment and returns its own session. Only an administrator can end their own assignment; any other account stays on it until an administrator sets its shadow to null with updateUser. Requires a browser JWT; API tokens cannot remove their own shadow restrictions.
+      description: An administrator session can clear its own shadow assignment and receive its restored session. The server admin key can clear the selected account's assignment and receives a success flag.
       security:
         - JWT token parameter: []
+        - API bearer token: []
       responses:
         '200':
-          description: Own account restored
+          description: Own account restored, or a success flag for the server admin key
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LoginResponse'
+                oneOf:
+                  - $ref: '#/components/schemas/LoginResponse'
+                  - $ref: '#/components/schemas/SuccessObject'
         '403':
-          description: The signed-in account is not an administrator, or the request used an API token.
+          description: The signed-in account is not an administrator, or the request used a profile token.
       tags:
         - multi-user mode
   /api/deleteUser:
@@ -4729,4 +4793,4 @@ components:
       type: http
       scheme: bearer
       bearerFormat: ytdl API token
-      description: 'A per-user token generated in the web UI. Full API tokens act as their account; RSS tokens work only on /api/rss. Not required in single-user mode.'
+      description: 'A profile token or the server admin key. Profile API tokens act as their account. RSS tokens work only on /api/rss. Not required in single-user mode.'

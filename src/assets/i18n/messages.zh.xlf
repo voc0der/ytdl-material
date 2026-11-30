@@ -1416,6 +1416,10 @@
         <source>1 Hour</source>
         <target state="translated">1 小时</target>
       </trans-unit>
+      <trans-unit id="988090717899314462" datatype="html">
+        <source>Could not load the admin API key status.</source>
+        <target state="translated">无法加载管理员 API 密钥的状态。</target>
+      </trans-unit>
       <trans-unit id="992263840429386553" datatype="html">
         <source>Records per table</source>
         <target state="translated">每张表的记录数</target>
@@ -4007,8 +4011,8 @@
         <note priority="1" from="description">Video resolution property</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
-        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
-        <target state="translated">通过 <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> 设置。</target>
+        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
+        <target state="translated">通过 <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> 设置。</target>
         <note priority="1" from="description">Setting set by an environment variable hint</note>
       </trans-unit>
       <trans-unit id="1974727764328838461" datatype="html">
@@ -5018,6 +5022,10 @@
         <target state="translated">无法获取数据库信息。详情请查看服务器日志。</target>
         <note priority="1" from="description">Database info not retrieved error message</note>
       </trans-unit>
+      <trans-unit id="6713494636866753828" datatype="html">
+        <source>Grants full access to server settings and every user&apos;s library.</source>
+        <target state="translated">授予对服务器设置和所有用户媒体库的完整访问权限。</target>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">循环已开启</target>
@@ -5243,6 +5251,10 @@
         <source>never used</source>
         <target state="translated">从未使用</target>
         <note priority="1" from="description">Token never used</note>
+      </trans-unit>
+      <trans-unit id="3464342719453354889" datatype="html">
+        <source>Admin API key</source>
+        <target state="translated">管理员 API 密钥</target>
       </trans-unit>
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>

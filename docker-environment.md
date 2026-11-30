@@ -14,6 +14,7 @@ These apply to many Docker setups regardless of which database or login method y
 
 * Current startup writes recognized environment settings into `appdata/default.json` on every boot. The historical `write_ytdl_config` flag is no longer required.
 * `ytdl_uid` / `ytdl_gid`: app user/group IDs used inside the container
+* `ytdl_admin_api_key` supplies the optional [server admin key](docs/integrations/api.md#server-admin-key) and takes precedence over a key generated in Settings.
 * `ytdl_log_level`: backend log level (`error`, `warn`, `info`, `verbose`, `debug`), default `info`
 * `ytdl_umask`: set the process umask before startup (for example `'022'`)
 * `ytdl_date_format`: how dates are written throughout the app. One of `'mm/dd/yyyy'`, `'dd/mm/yyyy'` or `'yyyy-mm-dd'`. Leave unset (the default) to follow each user's chosen language, which already gives `dd/mm/yyyy` for British English and `mm/dd/yyyy` for American English. Also selectable in Settings under the Extra tab

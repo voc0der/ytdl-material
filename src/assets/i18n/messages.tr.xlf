@@ -3055,8 +3055,8 @@
         <note priority="1" from="description">Video resolution property</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
-        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
-        <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> ile ayarlanır.</target>
+        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
+        <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> ile ayarlanır.</target>
         <note priority="1" from="description">Setting set by an environment variable hint</note>
       </trans-unit>
       <trans-unit id="1974727764328838461" datatype="html">
@@ -3710,6 +3710,10 @@
         <source>1 Hour</source>
         <target state="translated">1 saat</target>
       </trans-unit>
+      <trans-unit id="988090717899314462" datatype="html">
+        <source>Could not load the admin API key status.</source>
+        <target state="translated">Yönetici API anahtarının durumu yüklenemedi.</target>
+      </trans-unit>
       <trans-unit id="992263840429386553" datatype="html">
         <source>Records per table</source>
         <target state="translated">Tablo başına kayıt</target>
@@ -4343,6 +4347,10 @@
         <source>never used</source>
         <target state="translated">hiç kullanılmadı</target>
         <note priority="1" from="description">Token never used</note>
+      </trans-unit>
+      <trans-unit id="3464342719453354889" datatype="html">
+        <source>Admin API key</source>
+        <target state="translated">Yönetici API anahtarı</target>
       </trans-unit>
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>
@@ -5822,6 +5830,10 @@
         <source>Database information could not be retrieved. Check the server logs for more information.</source>
         <target state="translated">Veritabanı bilgileri alınamadı. Ayrıntılar için sunucu günlüklerine bakın.</target>
         <note priority="1" from="description">Database info not retrieved error message</note>
+      </trans-unit>
+      <trans-unit id="6713494636866753828" datatype="html">
+        <source>Grants full access to server settings and every user&apos;s library.</source>
+        <target state="translated">Sunucu ayarlarına ve tüm kullanıcıların kütüphanelerine tam erişim sağlar.</target>
       </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
