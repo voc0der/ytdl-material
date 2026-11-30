@@ -21,6 +21,8 @@ To supply your own key, set `ytdl_admin_api_key` to a high-entropy value without
 
 Send the admin key in the same `Authorization: Bearer <key>` header as a profile token. In multi-user mode, account-scoped operations default to the `admin` library. Add `?library=<account uid>` to read or write a specific account’s library, including private libraries. For example, a request to `POST /api/getAllFiles?library=alice` with an empty JSON object lists Alice’s files. Single-user mode continues to serve its one library without requiring authentication.
 
+To keep a copy of the library in step, such as a media server's, call `GET /api/getLibraryHash` with the admin key. It returns `{"hash": "..."}`, which changes whenever any account's files, playlists or subscriptions change, or an account's name or library sharing does. View counts, favorites and subscription refresh progress do not change it. Read the catalog again only when the hash differs from the last one you saw.
+
 ## Examples
 
 Set `YTDL_API_TOKEN` in your shell to your token. Replace the sample media URL with a real supported URL:
