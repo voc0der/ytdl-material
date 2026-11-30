@@ -187,6 +187,8 @@ export interface ServerRuntime {
     umask: number | null;
 }
 
+export type AdminAPIKeyStatus = {source: 'unset' | 'environment'} | {source: 'generated', id: string};
+
 // What /api/auth/oidc/status answers: the settings say what was asked for, this says what
 // the backend could make of it.
 export interface OIDCStatus {
@@ -762,6 +764,18 @@ export class PostsService {
 
     clearAllLogs() {
         return this.http.post<SuccessObject>(this.path + 'clearAllLogs', {}, this.httpOptions);
+    }
+
+    getAdminAPIKeyStatus() {
+        return this.http.get<AdminAPIKeyStatus>(this.path + 'adminAPIKey', this.httpOptions);
+    }
+
+    generateAdminAPIKey() {
+        return this.http.post<{id: string, token: string}>(this.path + 'adminAPIKey', {}, this.httpOptions);
+    }
+
+    revokeAdminAPIKey(id: string) {
+        return this.http.delete<void>(this.path + 'adminAPIKey/' + encodeURIComponent(id), this.httpOptions);
     }
 
     // Per-user API tokens. All three act on the calling account; none of them takes a uid.

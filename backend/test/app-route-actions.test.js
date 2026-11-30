@@ -53,7 +53,7 @@ describe('Server route actions', function() {
         ({ res } = await download({ user: { uid: 'bob' } }));
         assert.deepStrictEqual([res.statusCode, plain(res.body)], [403, { success: false, error: 'Missing the \'advanced_download\' permission' }]);
         // A shadow session carries its own permissions and never asks the account's.
-        ({ res } = await download({ user: { uid: 'bob' }, shadow_permissions: ['advanced_download'] }));
+        ({ res } = await download({ user: { uid: 'bob' }, effective_permissions: ['advanced_download'] }));
         assert.strictEqual(res.body.download.uid, 'download-1');
         ({ res } = await download({ user: { uid: 'alice' } }));
         assert.strictEqual(res.body.download.uid, 'download-2');

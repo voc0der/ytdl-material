@@ -306,12 +306,12 @@ describe('API route guards', function() {
         }
     });
 
-    it('keeps API-token management behind a browser JWT', function() {
+    it('requires a session or server admin key to manage profile tokens', function() {
         for (const route of ['/api/listAPITokens', '/api/generateAPIToken', '/api/revokeAPIToken']) {
             const definition = routes.find(r => r.route === route);
             assert(definition, `expected ${route} to exist`);
             assert(definition.rest.includes('requireAuthenticated'));
-            assert(definition.rest.includes('requireJwtForTokenManagement'));
+            assert(definition.rest.includes('requireSessionOrAdminKey'));
         }
     });
 

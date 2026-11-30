@@ -1204,8 +1204,8 @@
         <note priority="1" from="description">Video resolution property</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
-        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
-        <target state="translated">Impostato con <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
+        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
+        <target state="translated">Impostato con <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
         <note priority="1" from="description">Setting set by an environment variable hint</note>
       </trans-unit>
       <trans-unit id="1974727764328838461" datatype="html">
@@ -1464,6 +1464,10 @@
       <trans-unit id="983102251663487900" datatype="html">
         <source>1 Hour</source>
         <target state="translated">1 ora</target>
+      </trans-unit>
+      <trans-unit id="988090717899314462" datatype="html">
+        <source>Could not load the admin API key status.</source>
+        <target state="translated">Impossibile caricare lo stato della chiave API di amministrazione.</target>
       </trans-unit>
       <trans-unit id="992263840429386553" datatype="html">
         <source>Records per table</source>
@@ -4222,6 +4226,10 @@
         <target state="translated">Impossibile recuperare le informazioni sul database. Consulta i log del server per maggiori informazioni.</target>
         <note priority="1" from="description">Database info not retrieved error message</note>
       </trans-unit>
+      <trans-unit id="6713494636866753828" datatype="html">
+        <source>Grants full access to server settings and every user&apos;s library.</source>
+        <target state="translated">Consente l’accesso completo alle impostazioni del server e alle librerie di tutti gli utenti.</target>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">Ripetizione attiva</target>
@@ -5436,6 +5444,10 @@
         <source>never used</source>
         <target state="translated">mai usato</target>
         <note priority="1" from="description">Token never used</note>
+      </trans-unit>
+      <trans-unit id="3464342719453354889" datatype="html">
+        <source>Admin API key</source>
+        <target state="translated">Chiave API di amministrazione</target>
       </trans-unit>
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>

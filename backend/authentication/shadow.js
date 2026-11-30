@@ -75,7 +75,7 @@ async function apply(req, res, next) {
     const {user, permissions} = await resolve(actor);
     req.authenticated_user = actor;
     req.user = user;
-    req.shadow_permissions = permissions;
+    req.effective_permissions = permissions;
     if (user.shadow_session.unavailable) {
         return res.status(403).send({success: false, error: 'The shadow target is unavailable until an administrator ends this assignment.'});
     }

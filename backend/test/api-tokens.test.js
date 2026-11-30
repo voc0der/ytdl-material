@@ -3,7 +3,7 @@ const request = require('supertest');
 
 const { assert, auth_api, config_api, db_api } = require('./test-shared');
 const api_tokens_api = require('../authentication/api-tokens');
-const { optionalJwt, requireJwtForTokenManagement } = require('../authentication/optional-jwt');
+const { optionalJwt, requireSessionOrAdminKey } = require('../authentication/optional-jwt');
 
 /*************************************************
  * Per-user API tokens: the replacement for the
@@ -27,7 +27,7 @@ function appUsing() {
     app.use(optionalJwt);
     app.all('/api/whoami', (req, res) => res.send({uid: req.user ? req.user.uid : null}));
     app.all('/api/rss', (req, res) => res.send({uid: req.user ? req.user.uid : null}));
-    app.all('/api/manage-token', requireJwtForTokenManagement, (req, res) => res.sendStatus(204));
+    app.all('/api/manage-token', requireSessionOrAdminKey, (req, res) => res.sendStatus(204));
     return app;
 }
 

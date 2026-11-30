@@ -45,6 +45,9 @@
                   </span>
                   <span class="kit-field"><input [(ngModel)]="new_config['Host']['port']" required></span>
                 </label>
+                @if (!initial_config.Advanced.multi_user_mode || postsService.user?.role === 'admin') {
+                  <app-admin-api-key />
+                }
                 @for (row of serverEnvironment; track row.variable) {
                   <div class="settings-row">
                     <span class="settings-row-text">

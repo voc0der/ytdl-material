@@ -28,6 +28,7 @@ The first seven options are consumed directly by startup/runtime code rather tha
 | --- | --- | --- |
 | `ytdl_url` | `http://example.com` | Host URL used by the app; see the [public-link limitation](../deployment/reverse-proxy.md#public-urls-and-oidc) |
 | `ytdl_port` | `17442` | Backend listening port |
+| `ytdl_admin_api_key` | Unset | Server-wide Bearer key. Takes precedence over a [key generated in Settings](../integrations/api.md#server-admin-key). |
 | `ytdl_ssl_cert_path`, `ytdl_ssl_key_path` | Unset | Mounted files for direct HTTPS |
 | `ytdl_reverse_proxy_whitelist` | Unset | Allowed proxy peers, comma-separated IPs/CIDRs |
 | `ytdl_use_local_db` | `true` | Compose overrides it to `false` |

@@ -2,6 +2,9 @@ const config_api = require('../config');
 
 const auth_api = require('./auth');
 const api_tokens_api = require('./api-tokens');
+const adminKey = require('./admin-api-key');
+const {AVAILABLE_PERMISSIONS} = require('../consts');
+const db_api = require('../db');
 const files_api = require('../files');
 const shadow = require('./shadow');
 
@@ -122,6 +125,22 @@ function getPresentedApiToken(req) {
 
 exports.getPresentedApiToken = getPresentedApiToken;
 
+function hasAdminKey(req) {
+    return adminKey.matches(getPresentedApiToken(req));
+}
+exports.hasAdminKey = hasAdminKey;
+
+// Set the owner for account-scoped handlers without changing any account's role or permissions.
+async function logInWithAdminKey(req, res, next) {
+    const owner = req.query.library;
+    if (owner !== undefined && (!auth_api.uidIsPathSafe(owner) || !await db_api.getRecord('users', {uid: owner}))) {
+        return res.status(400).send({success: false, error: 'Select an existing account for the library.'});
+    }
+    req.authenticated_with_admin_key = true;
+    req.effective_permissions = AVAILABLE_PERMISSIONS;
+    return req.logIn({uid: owner ?? 'admin', role: 'admin'}, {session: false}, next);
+}
+
 function allowedApiTokenTypes(req) {
     // Match the feed route as Express does, including links the dialog previously
     // generated with a trailing slash. Prefixes and child paths are not feed routes.
@@ -144,10 +163,8 @@ async function logInWithApiToken(req) {
 
 exports.logInWithApiToken = logInWithApiToken;
 
-// A bearer token must not be able to mint a replacement before it is revoked. Token
-// management therefore requires the browser JWT even though ordinary API routes accept
-// either credential.
-exports.requireJwtForTokenManagement = function (req, res, next) {
+// A profile token must not be able to mint a replacement or a server key.
+exports.requireSessionOrAdminKey = function (req, res, next) {
     if (config_api.getConfigItem('ytdl_multi_user_mode') && req.authenticated_with_api_token) {
         res.sendStatus(403);
         return;
@@ -156,8 +173,6 @@ exports.requireJwtForTokenManagement = function (req, res, next) {
 };
 
 const resolveJwtIfPresent = async function (req, res, next) {
-    if (!config_api.getConfigItem('ytdl_multi_user_mode')) return next();
-
     if (getPresentedApiToken(req)) {
         await logInWithApiToken(req);
         return next();
@@ -172,8 +187,7 @@ const resolveJwtIfPresent = async function (req, res, next) {
 }
 
 const optionalJwt = async function (req, res, next) {
-    const multiUserMode = config_api.getConfigItem('ytdl_multi_user_mode');
-    const share = multiUserMode && SHARED_LINK_PATHS.has(req.path) ? getShareParams(req) : null;
+    const share = SHARED_LINK_PATHS.has(req.path) ? getShareParams(req) : null;
     if (share) {
         // check if shared video
         const {uuid, uid, playlist_id} = share;
@@ -206,7 +220,7 @@ const optionalJwt = async function (req, res, next) {
             res.sendStatus(401);
             return;
         }
-    } else if (multiUserMode && !isPublicAuthPath(req.path)) {
+    } else if (!isPublicAuthPath(req.path)) {
         // An API token is accepted anywhere a jwt is. It resolves to the same user record
         // the jwt would, so nothing downstream has to know which one was presented.
         if (getPresentedApiToken(req)) {
@@ -219,10 +233,10 @@ const optionalJwt = async function (req, res, next) {
             return;
         }
         return auth_api.passport.authenticate('jwt', { session: false })(req, res, next);
-    } else if (multiUserMode && getPresentedApiToken(req)) {
+    } else if (getPresentedApiToken(req)) {
         await logInWithApiToken(req);
         return next();
-    } else if (multiUserMode && req.query.jwt) {
+    } else if (req.query.jwt) {
         // A public auth path still has to be able to tell who is calling when a token is
         // offered. Registration is the case that matters: it is open to strangers, but it
         // is also how an administrator adds an account from the settings page, and that is
@@ -238,11 +252,15 @@ const optionalJwt = async function (req, res, next) {
 
 // Resolve assignments on every request, for both JWTs and API tokens, so a permission
 // change or unshadow takes effect without waiting for credentials to expire.
-function withShadow(authenticate) {
-    return (req, res, next) => authenticate(req, res, err => {
-        if (err) return next(err);
-        return shadow.apply(req, res, next).catch(next);
-    });
+function withRequestIdentity(authenticate) {
+    return (req, res, next) => {
+        if (!config_api.getConfigItem('ytdl_multi_user_mode')) return next();
+        if (hasAdminKey(req)) return logInWithAdminKey(req, res, next);
+        return authenticate(req, res, err => {
+            if (err) return next(err);
+            return shadow.apply(req, res, next).catch(next);
+        });
+    };
 }
-exports.optionalJwt = withShadow(optionalJwt);
-exports.resolveJwtIfPresent = withShadow(resolveJwtIfPresent);
+exports.optionalJwt = withRequestIdentity(optionalJwt);
+exports.resolveJwtIfPresent = withRequestIdentity(resolveJwtIfPresent);

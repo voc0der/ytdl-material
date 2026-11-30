@@ -24,6 +24,7 @@ import { PickerComponent, PickerOption } from 'app/components/picker/picker.comp
 import { UpdaterComponent } from '../updater/updater.component';
 import { ModifyUsersComponent } from '../components/modify-users/modify-users.component';
 import { LogsViewerComponent } from '../components/logs-viewer/logs-viewer.component';
+import { AdminAPIKeyComponent } from './admin-api-key.component';
 import { KeyValuePipe } from '@angular/common';
 
 type CookiesTestResponse = {
@@ -50,7 +51,7 @@ const YTDLP_UPDATE_CHANNELS = ['stable', 'nightly', 'master'];
     templateUrl: './settings.component.html',
     styleUrls: ['./settings.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, MatSlideToggle, MatTooltip, MatIcon, MatProgressSpinner, PickerComponent, CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder, UpdaterComponent, ModifyUsersComponent, LogsViewerComponent, KeyValuePipe]
+    imports: [FormsModule, MatSlideToggle, MatTooltip, MatIcon, MatProgressSpinner, PickerComponent, CdkDropList, CdkDrag, CdkDragHandle, CdkDragPlaceholder, UpdaterComponent, ModifyUsersComponent, LogsViewerComponent, AdminAPIKeyComponent, KeyValuePipe]
 })
 export class SettingsComponent implements OnInit {
   initial_config = null;

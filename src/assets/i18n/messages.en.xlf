@@ -213,6 +213,12 @@
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3464342719453354889" datatype="html">
+        <source>Admin API key</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>
         <note priority="1" from="description">Settings maintenance section</note>
@@ -1125,6 +1131,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="1295614462098694869" datatype="html">
         <source>Preview</source>
@@ -1178,6 +1187,9 @@
         <note priority="1" from="description">Revoke token tooltip</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="13573305706839101" datatype="html">
@@ -2189,6 +2201,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="397290868829518193" datatype="html">
         <source>Reverse</source>
@@ -2812,6 +2827,9 @@
         <source>Could not copy automatically -- select the token and copy it.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5764439875452396197" datatype="html">
@@ -3862,6 +3880,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/notifications/notifications.component.html</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="2370775305889903577" datatype="html">
         <source>Could not save this user.</source>
@@ -4152,6 +4173,9 @@
         <source>Could not revoke that token.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4739818603756173797" datatype="html">
@@ -4556,6 +4580,9 @@
         <note priority="1" from="description">Generate token</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5196199609108381046" datatype="html">
@@ -5319,6 +5346,9 @@
         <note priority="1" from="description">Retry button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7935003262189169554" datatype="html">
@@ -6512,6 +6542,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="4334913030311371594" datatype="html">
         <source>Would you like to reset your tasks? All your schedules will be removed as well.</source>
@@ -6999,6 +7032,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="6433769257453870513" datatype="html">
         <source>Next (Shift+N)</source>
@@ -7053,8 +7089,11 @@
         </context-group>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
-        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{row.variable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
+        <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <note priority="1" from="description">Setting set by an environment variable hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
@@ -8179,6 +8218,12 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="988090717899314462" datatype="html">
+        <source>Could not load the admin API key status.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="992263840429386553" datatype="html">
         <source>Records per table</source>
         <note priority="1" from="description">Records per table label</note>
@@ -8198,6 +8243,12 @@
         <note priority="1" from="description">Database info not retrieved error message</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6713494636866753828" datatype="html">
+        <source>Grants full access to server settings and every user&apos;s library.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
@@ -8934,6 +8985,9 @@
         <note priority="1" from="description">New API token warning</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5653352036964917987" datatype="html">

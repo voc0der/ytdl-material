@@ -5,10 +5,11 @@ const http = require('http');
 const https = require('https');
 const auth_api = require('./authentication/auth');
 const { requireAdmin, requirePermission, requireAuthenticated, requireAuthenticatedOrShared } = require('./authentication/permissions');
-const { optionalJwt, resolveJwtIfPresent, requireJwtForTokenManagement } = require('./authentication/optional-jwt');
+const { hasAdminKey, optionalJwt, resolveJwtIfPresent, requireSessionOrAdminKey } = require('./authentication/optional-jwt');
 const library_sharing = require('./authentication/library-sharing');
 const { resolveLibraryOwner, libraryOwnerUid } = library_sharing;
 const api_tokens_api = require('./authentication/api-tokens');
+const adminKey = require('./authentication/admin-api-key');
 const oidc_api = require('./authentication/oidc');
 const header_auth_api = require('./authentication/header-auth');
 const path = require('path');
@@ -1237,7 +1238,10 @@ app.use('/api/auth', authRateLimiter);
 // with the integration secrets removed.
 app.get('/api/config', async function(req, res) {
     const multi_user_mode = !!config_api.getConfigItem('ytdl_multi_user_mode');
-    const caller = multi_user_mode ? await auth_api.getUserFromJWT(req.query.jwt) : null;
+    let caller;
+    if (multi_user_mode) {
+        caller = hasAdminKey(req) ? {role: 'admin'} : await auth_api.getUserFromJWT(req.query.jwt);
+    }
 
     let config_file;
     if (!multi_user_mode) {
@@ -1446,7 +1450,7 @@ app.post('/api/testConnectionString', optionalJwt, requireAdmin, async (req, res
 async function refuseUnsafeDownloadOptions(req, options, url = undefined) {
     if (utils.hasAdvancedDownloadOptions(options) && config_api.getConfigItem('ytdl_multi_user_mode')) {
         if (!req.user) return {status: 401, error: 'Authentication required'};
-        const allowed = req.shadow_permissions ? req.shadow_permissions.includes('advanced_download')
+        const allowed = req.effective_permissions ? req.effective_permissions.includes('advanced_download')
             : await auth_api.userHasPermission(req.user.uid, 'advanced_download');
         if (!allowed) {
             return {status: 403, error: 'Missing the \'advanced_download\' permission'};
@@ -4100,13 +4104,27 @@ app.post('/api/auth/jwtAuth'
         , auth_api.generateJWT
         , auth_api.returnAuthResponse
 );
+app.get('/api/adminAPIKey', optionalJwt, requireAdmin, requireSessionOrAdminKey, (req, res) => {
+    res.set('Cache-Control', 'no-store').send(adminKey.status());
+});
+
+app.post('/api/adminAPIKey', optionalJwt, requireAdmin, requireSessionOrAdminKey, (req, res) => {
+    const result = adminKey.generate();
+    if (!result) return res.sendStatus(409);
+    res.set('Cache-Control', 'no-store').status(201).send(result);
+});
+
+app.delete('/api/adminAPIKey/:id', optionalJwt, requireAdmin, requireSessionOrAdminKey, (req, res) => {
+    res.sendStatus(adminKey.revoke(req.params.id) ? 204 : 409);
+});
+
 /*************************************************
  * Per-user API tokens: the replacement for the
  * Public API key.
  *
- * All three act on the calling account and take no
- * uid from the request, so there is no version of
- * these that touches somebody else's tokens.
+ * The middleware selects the account. A session
+ * manages its own tokens, and the server admin key
+ * can manage tokens for the selected account.
  *
  * They are pointless in single-user mode, which has
  * no accounts and asks for no credentials, so they
@@ -4120,13 +4138,13 @@ function refuseTokensInSingleUserMode(res) {
     });
 }
 
-app.post('/api/listAPITokens', optionalJwt, requireAuthenticated, requireJwtForTokenManagement, async (req, res) => {
+app.post('/api/listAPITokens', optionalJwt, requireAuthenticated, requireSessionOrAdminKey, async (req, res) => {
     if (!config_api.getConfigItem('ytdl_multi_user_mode')) return refuseTokensInSingleUserMode(res);
 
     res.send({success: true, tokens: await api_tokens_api.listTokensForUser(req.user.uid)});
 });
 
-app.post('/api/generateAPIToken', optionalJwt, requireAuthenticated, requireJwtForTokenManagement, async (req, res) => {
+app.post('/api/generateAPIToken', optionalJwt, requireAuthenticated, requireSessionOrAdminKey, async (req, res) => {
     if (!config_api.getConfigItem('ytdl_multi_user_mode')) return refuseTokensInSingleUserMode(res);
 
     const token_request = req.body || {};
@@ -4140,7 +4158,7 @@ app.post('/api/generateAPIToken', optionalJwt, requireAuthenticated, requireJwtF
     res.send({success: true, ...result});
 });
 
-app.post('/api/revokeAPIToken', optionalJwt, requireAuthenticated, requireJwtForTokenManagement, async (req, res) => {
+app.post('/api/revokeAPIToken', optionalJwt, requireAuthenticated, requireSessionOrAdminKey, async (req, res) => {
     if (!config_api.getConfigItem('ytdl_multi_user_mode')) return refuseTokensInSingleUserMode(res);
 
     const success = await api_tokens_api.revokeTokenForUser(req.user.uid, req.body && req.body.token_id);
@@ -4209,7 +4227,7 @@ app.post('/api/auth/changePassword', optionalJwt, requireAuthenticated, async (r
 
     // Administrators too. An unattended browser is signed in all the same, and theirs is the
     // account most worth taking over. Setting somebody else's password still needs no proof.
-    if (changing_own_password && !await proveCurrentPassword(req, res)) return;
+    if (changing_own_password && !req.authenticated_with_admin_key && !await proveCurrentPassword(req, res)) return;
 
     const success = await auth_api.changeUserPassword(target_uid, new_password);
     if (success && changing_own_password && req.session_auth_time !== undefined) {
@@ -4290,10 +4308,11 @@ app.post('/api/updateUser', optionalJwt, requireAdmin, async (req, res) => {
 // Administrators only. shadow.apply leaves this route on the signed-in account, so the check
 // sees that account's own role. Anyone else stays on the assignment until an administrator
 // ends it in Settings.
-app.post('/api/stopShadow', optionalJwt, requireAdmin, requireJwtForTokenManagement, async (req, res) => {
+app.post('/api/stopShadow', optionalJwt, requireAdmin, requireSessionOrAdminKey, async (req, res) => {
     if (!req.user) return res.sendStatus(400);
     const success = await db_api.updateRecord('users', {uid: req.user.uid}, {shadow: null});
     if (!success) return res.status(500).send({success: false, error: 'Could not end shadow access.'});
+    if (req.authenticated_with_admin_key) return res.send({success: true});
     const user = await db_api.getRecord('users', {uid: req.user.uid});
     // The same sign-in, so the same expiry: returning from shadow access must not renew it.
     res.send(await auth_api.getAuthResponseObject(user, req.session_auth_time));
