@@ -63,7 +63,7 @@ describe('Server admin API key', function() {
 
     it('uses only the environment key while it is set, including on private account routes', async function() {
         const token = crypto.randomBytes(32).toString('hex');
-        const shadowedToken = crypto.randomBytes(32).toString('hex');
+        const shadowedToken = 'ytdl_admin_' + crypto.randomBytes(32).toString('base64url');
         const record = {id: 'saved', hash: crypto.createHash('sha256').update(shadowedToken).digest('hex')};
         app = await startApp({
             env: {ytdl_multi_user_mode: 'true', ytdl_admin_api_key: token},
@@ -71,6 +71,7 @@ describe('Server admin API key', function() {
         });
         const key = bearer(token);
         await app.api.post('/api/getUsers').set(bearer(shadowedToken)).expect(401);
+        await app.api.post('/api/getUsers').set(bearer(token.slice(0, -1) + 'x')).expect(401);
         assert.deepEqual((await app.api.get(endpoint).set(key).expect(200)).body, {source: 'environment'});
         await app.api.post(endpoint).set(key).expect(409);
         await app.api.delete(endpoint + '/saved').set(key).expect(409);

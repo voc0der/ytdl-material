@@ -14,9 +14,13 @@ function status() {
 }
 
 function matches(token) {
-    if (!token) return false;
+    if (typeof token !== 'string' || !token) return false;
     const env = envKey();
-    const expected = env ? hashToken(env) : db.users_db.get(RECORD).value()?.hash;
+    if (env) return timingSafeEquals(token, env);
+
+    // Only server-generated 256-bit keys have a persisted SHA-256 verifier.
+    if (!/^ytdl_admin_[A-Za-z0-9_-]{43}$/.test(token)) return false;
+    const expected = db.users_db.get(RECORD).value()?.hash;
     if (!expected) return false;
     return timingSafeEquals(hashToken(token), expected);
 }
