@@ -209,6 +209,38 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getLibraryHash:
+    get:
+      tags:
+        - files
+      summary: Get the library hash
+      description: >-
+        A hash that changes whenever any account's files, playlists or subscriptions
+        change, or an account's name or library sharing does, and not when only view
+        counts, favorites or subscription refresh progress do. Clients that keep their
+        own copy of the library compare it to the last one they saw and read the
+        catalog only when it moved. In multi-user mode this requires an administrator
+        session or the server admin key.
+      operationId: get-getLibraryHash
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [hash]
+                properties:
+                  hash:
+                    type: string
+                    description: A SHA-256 hex digest. Compare it for equality only.
+        '401':
+          description: Authentication required
+        '403':
+          description: Administrator access required
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/rss:
     get:
       tags:

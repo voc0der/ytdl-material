@@ -54,6 +54,7 @@ const transcoding_api = require('./transcoding');
 const thumbnails_api = require('./thumbnails');
 const hooks_api = require('./hooks');
 const healthz = require('./healthz');
+const library_hash = require('./library-hash');
 
 const app = express();
 // Names the framework on every response, which helps nobody but a scanner.
@@ -1678,6 +1679,12 @@ app.post('/api/getAllFiles', optionalJwt, requireAuthenticated, resolveLibraryOw
         files: parsed_files,
         file_count: file_count,
     });
+});
+
+// Administrators only: it covers every account's library, so it says when somebody's private
+// library changed. library-hash.js describes what moves it.
+app.get('/api/getLibraryHash', optionalJwt, requireAdmin, async function (req, res) {
+    res.set('Cache-Control', 'no-store').send({hash: await library_hash.compute()});
 });
 
 app.post('/api/getDuplicateSummary', optionalJwt, requirePermission('filemanager'), async function (req, res) {
