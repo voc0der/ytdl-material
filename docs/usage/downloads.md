@@ -8,6 +8,19 @@ Open the Download button menu for advanced options. They are available to accoun
 
 The app can also search upstream when the administrator has enabled the search integration and configured its API key. A direct URL does not need that search key.
 
+## Stream without downloading
+
+To watch something without keeping it, play it in place instead of downloading it:
+
+- With a link in the box, open the **⋯** menu once its quality choices appear and select **Stream**. Pick a quality first to stream at that height; **Best** streams at up to 1080p. With **Only Audio** on, only the audio plays.
+- In search results, select **Play here** (the play button) beside a result.
+
+The player opens over the page, so search results and anything else on it are still there when you close it. Select **Download** in the player to queue the same link at the default settings; it keeps playing, and the button shows when the download has been queued. **Original page** opens the link at its source.
+
+The server fetches the media from the source as you watch, so it plays from anywhere the server can reach, and nothing is written to disk. One file the browser can play, such as YouTube's 360p, seeks like a file in your library. Anything else (separate video and audio, which is how YouTube serves every higher quality, or a live stream) is copied into an MP4 by ffmpeg as it plays. Seeking into a part that has not arrived yet starts that copy again from the new position, so it takes a moment; the picture can start up to a few seconds early. Safari needs byte ranges for video, which such a stream cannot provide, so in Safari pick 360p or lower, or download it.
+
+A stream lasts four hours, about as long as YouTube's media links do. Open it again after that. API clients start one with `POST /api/createStream` and play it from `GET /api/streamRemote/{id}`.
+
 ## Paste a list of links
 
 Paste more than one link and the box shows the first with a count of the rest, such as **+499**. A list downloads as it stands: every link at the default settings, as audio when **Only Audio** is on, and nothing is looked up before it is queued, so there are no quality, language or advanced choices. Select **Download** to queue the whole list, or the **×** to clear it. Pasting into the box again adds to the list.

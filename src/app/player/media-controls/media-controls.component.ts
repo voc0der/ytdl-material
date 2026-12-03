@@ -72,6 +72,18 @@ export interface TimeRange {
   end: number;
 }
 
+/**
+ * For a stream the server makes as it sends it, which has no index a browser could seek by. Each
+ * response starts at `offset` seconds into the whole video, so the element's own clock starts
+ * again at 0 every time; seeking past what has arrived calls `seek`, which loads the stream again
+ * from there and moves `offset` with it. `duration` is the whole video's, or 0 when unknown.
+ */
+export interface MediaTimeline {
+  offset: number;
+  duration: number;
+  seek(time: number): void;
+}
+
 interface Flash {
   icon: string;
   label: string | null;
@@ -129,6 +141,8 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   @Input() loop = false;
   // The file's short link, which the right-click menu copies. Null when there is none to give.
   @Input() shareLink: string | null = null;
+  // Null for anything the browser can seek in itself, which is everything but a remuxed stream.
+  @Input() timeline: MediaTimeline | null = null;
 
   @Output() toggleSubtitles = new EventEmitter<void>();
   @Output() toggleTheater = new EventEmitter<void>();
@@ -272,7 +286,7 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     if (event.type === 'seeked' && this.pending_seek !== null) {
       const time = this.pending_seek;
       this.pending_seek = null;
-      this.media.currentTime = time;
+      this.media.currentTime = time - this.timeOffset;
     }
     this.sync();
     if (event.type === 'play' || event.type === 'playing') this.startProgressLoop();
@@ -288,8 +302,9 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     this.ended = media.ended;
     this.error = !!media.error;
     this.buffering = !media.paused && !media.error && media.readyState < HAVE_FUTURE_DATA;
-    this.current_time = media.currentTime || 0;
-    const duration = Number.isFinite(media.duration) ? media.duration : 0;
+    this.current_time = this.mediaTime();
+    const duration = this.timeline ? Math.max(this.timeline.duration || 0, 0)
+      : (Number.isFinite(media.duration) ? media.duration : 0);
     if (duration !== this.duration) {
       this.duration = duration;
       this.buildSegments();
@@ -394,7 +409,7 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
 
   // The progress bar moves every frame while playing, so it is painted straight onto the DOM rather
   // than through change detection.
-  private paintProgress(time = this.scrub_time ?? this.media?.currentTime ?? 0): void {
+  private paintProgress(time = this.scrub_time ?? this.mediaTime()): void {
     const scrubber = this.scrubber?.nativeElement;
     if (!scrubber) return;
     const played = scrubber.querySelectorAll<HTMLElement>('.segment-played');
@@ -436,10 +451,20 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   private bufferedEnd(time: number): number {
     const ranges = this.media?.buffered;
     if (!ranges) return 0;
+    const offset = this.timeOffset;
     for (let i = 0; i < ranges.length; i++) {
-      if (time >= ranges.start(i) - 0.5 && time <= ranges.end(i)) return ranges.end(i);
+      if (time >= ranges.start(i) + offset - 0.5 && time <= ranges.end(i) + offset) return ranges.end(i) + offset;
     }
     return 0;
+  }
+
+  private get timeOffset(): number {
+    return this.timeline?.offset ?? 0;
+  }
+
+  // Where the video is, in the whole video's time rather than the loaded response's.
+  private mediaTime(): number {
+    return this.timeOffset + (this.media?.currentTime || 0);
   }
 
   private segmentElements(): HTMLElement[] {
@@ -483,7 +508,7 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
           this.frame = null;
           return;
         }
-        if (!this.scrubbing) this.paintProgress(this.media.currentTime);
+        if (!this.scrubbing) this.paintProgress(this.mediaTime());
         this.frame = requestAnimationFrame(step);
       };
       this.frame = requestAnimationFrame(step);
@@ -692,19 +717,27 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   // During a drag a seek is made only once the last has landed, so they do not pile up.
   seekTo(time: number, dragging = false): void {
     const target = Math.min(Math.max(time, 0), this.duration || 0);
+    // Outside what has arrived, a timeline loads the stream again, so a drag waits for the drop.
+    if (this.timeline && this.bufferedEnd(target) <= 0) {
+      this.pending_seek = null;
+      if (!dragging) this.timeline.seek(target);
+      this.current_time = target;
+      this.paintProgress(target);
+      return;
+    }
     if (dragging && this.media.seeking) {
       this.pending_seek = target;
       return;
     }
     this.pending_seek = null;
-    this.media.currentTime = target;
+    this.media.currentTime = target - this.timeOffset;
     this.current_time = target;
     this.paintProgress(target);
   }
 
   seekBy(seconds: number, flash = false): void {
     if (this.duration <= 0) return;
-    this.seekTo(this.media.currentTime + seconds);
+    this.seekTo(this.mediaTime() + seconds);
     if (flash) {
       const icon = seconds < 0
         ? (Math.abs(seconds) >= SEEK_JUMP_SECONDS ? 'replay_10' : 'replay_5')
@@ -716,6 +749,12 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   // Buttons
 
   togglePlay(flash = false): void {
+    // A stream loaded from partway through only holds the rest, so playing it again loads the start.
+    if (this.media.ended && this.timeline && this.timeOffset > 0) {
+      this.timeline.seek(0);
+      if (flash) this.showFlash('play_arrow');
+      return;
+    }
     if (this.media.paused || this.media.ended) {
       this.playMedia();
       if (flash) this.showFlash('play_arrow');
@@ -804,7 +843,7 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     const rect = this.host.nativeElement.getBoundingClientRect();
     this.context_x = event.clientX - rect.left;
     this.context_y = event.clientY - rect.top;
-    const now = this.media.currentTime || 0;
+    const now = this.mediaTime();
     this.context_time = this.contextMenuTime(event, now);
     // Ahead in the whole seconds the menu shows, or the part would be no part at all.
     this.context_range = Math.floor(this.context_time) > Math.floor(now) ? {start: now, end: this.context_time} : null;

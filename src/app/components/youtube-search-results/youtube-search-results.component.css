@@ -89,6 +89,7 @@
     opacity: 0.6;
 }
 
+.search-result-play,
 .search-result-view {
     flex: 0 0 auto;
 }

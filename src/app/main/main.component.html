@@ -36,7 +36,7 @@
     </div>
     @if (inputMode === 'search' && (!youtubeSearchEnabled || results_showing)) {
       <app-youtube-search-results [interactive]="youtubeSearchEnabled" [active]="results_showing" [loading]="results_loading"
-        [failed]="searchFailed" [results]="results" (selected)="useURL($event)" (keydown.escape)="dismissSearch()" />
+        [failed]="searchFailed" [results]="results" (selected)="useURL($event)" (play)="playSearchResult($event)" (keydown.escape)="dismissSearch()" />
     }
   </form>
   @if (inputMode === 'url') {
@@ -63,7 +63,7 @@
       </button>
       @if (listMode) {
         <span class="list-note" i18n="Note beside the options of a pasted list of links">Every link downloads at the default settings. Duplicates are skipped.</span>
-      } @else if (!forceAutoplay || allowAdvancedDownload || hasAdditionalDownloadMenuActions()) {
+      } @else if (canStream() || !forceAutoplay || allowAdvancedDownload || hasAdditionalDownloadMenuActions()) {
         <button type="button" class="kit-chip download-more" [matMenuTriggerFor]="downloadMenu" [attr.aria-label]="moreDownloadOptionsLabel">
           <mat-icon>more_horiz</mat-icon>
         </button>
@@ -79,6 +79,15 @@
       }
     </div>
     <mat-menu #downloadMenu="matMenu" class="kit-menu">
+      @if (canStream()) {
+        <button mat-menu-item class="stream-menu-item" (click)="streamClicked()">
+          <mat-icon>play_circle</mat-icon>
+          <span i18n="Main download button option to stream the link without downloading it">Stream</span>
+        </button>
+        @if (!forceAutoplay || allowAdvancedDownload || hasAdditionalDownloadMenuActions()) {
+          <mat-divider></mat-divider>
+        }
+      }
       @if (!forceAutoplay) {
         <button mat-menu-item role="menuitemcheckbox" [attr.aria-checked]="autoplay" (click)="toggleAutoplayFromMenu()" [disabled]="downloadingfile || url === ''">
           <mat-icon [class.kit-invisible]="!autoplay">check</mat-icon>

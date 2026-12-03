@@ -528,6 +528,11 @@
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
         <target state="translated">이 <x id="removed archive amount" equiv-text="count"/>개 항목을 아카이브에서 제거하므로 다시 다운로드할 수 있습니다.</target>
       </trans-unit>
+      <trans-unit id="3679607778981837253" datatype="html">
+        <source>Open the original page</source>
+        <target state="translated">원본 페이지 열기</target>
+        <note priority="1" from="description">Open the page a stream comes from</note>
+      </trans-unit>
       <trans-unit id="368339823411252128" datatype="html">
         <source>Couldn&apos;t export the archive for <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated"><x id="subscription name" equiv-text="sub.name"/>의 아카이브를 내보내지 못했습니다.</target>
@@ -854,6 +859,11 @@
         <source>Nothing new to download</source>
         <target state="translated">새로 다운로드할 항목이 없습니다</target>
       </trans-unit>
+      <trans-unit id="7944299871019229680" datatype="html">
+        <source>Play here: <x id="title" equiv-text="title ?? &apos;&apos;"/></source>
+        <target state="translated">여기서 재생: <x id="title" equiv-text="title ?? &apos;&apos;"/></target>
+        <note priority="1" from="description">Stream a search result without downloading it</note>
+      </trans-unit>
       <trans-unit id="7945033965527611233" datatype="html">
         <source>New playlist</source>
         <target state="translated">새 재생목록</target>
@@ -862,6 +872,11 @@
       <trans-unit id="7945574393654903960" datatype="html">
         <source>Shadow (read only)</source>
         <target state="translated">섀도(읽기 전용)</target>
+      </trans-unit>
+      <trans-unit id="7955355124111403597" datatype="html">
+        <source>Couldn&apos;t queue <x id="name" equiv-text="name"/></source>
+        <target state="translated"><x id="name" equiv-text="name"/>을(를) 대기열에 추가하지 못했습니다</target>
+        <note priority="1" from="description">Snackbar when a download from a stream could not be queued</note>
       </trans-unit>
       <trans-unit id="796177494790075618" datatype="html">
         <source>Create snip</source>
@@ -877,6 +892,11 @@
         <source>auto</source>
         <target state="translated">자동</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7966850013786367078" datatype="html">
+        <source>The stream stopped. Try again to pick it up.</source>
+        <target state="translated">스트림이 중단되었습니다. 계속하려면 다시 시도하세요.</target>
+        <note priority="1" from="description">A stream stopped while it played</note>
       </trans-unit>
       <trans-unit id="7967531213765320199" datatype="html">
         <source>Dismiss error</source>
@@ -2020,6 +2040,11 @@
         <source>1–1000 files. Failed attempts count toward the limit. Files already done the same way are skipped.</source>
         <target state="translated">1–1000개 파일. 실패한 시도도 한도에 포함됩니다. 같은 방식으로 이미 처리한 파일은 건너뜁니다.</target>
       </trans-unit>
+      <trans-unit id="292208965923094767" datatype="html">
+        <source>Queuing…</source>
+        <target state="translated">대기열에 추가하는 중…</target>
+        <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
+      </trans-unit>
       <trans-unit id="2934378117270446087" datatype="html">
         <source>Browse Files</source>
         <target state="translated">파일 찾아보기</target>
@@ -2637,6 +2662,11 @@
         <source>Header sign-in</source>
         <target state="translated">헤더 로그인</target>
         <note priority="1" from="description">Settings header sign-in section</note>
+      </trans-unit>
+      <trans-unit id="8610504659433544583" datatype="html">
+        <source>Live</source>
+        <target state="translated">라이브</target>
+        <note priority="1" from="description">A stream is live</note>
       </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html">
         <source>Tasks successfully reset!</source>
@@ -4130,6 +4160,11 @@
         <source>Request came from</source>
         <target state="translated">요청 출처</target>
       </trans-unit>
+      <trans-unit id="6687642910372837007" datatype="html">
+        <source>Play here</source>
+        <target state="translated">여기서 재생</target>
+        <note priority="1" from="description">Stream search result tooltip</note>
+      </trans-unit>
       <trans-unit id="6698138630445838905" datatype="html">
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">인증 요청이 너무 많습니다. 잠시 후 다시 시도하세요.</target>
@@ -4534,6 +4569,11 @@
         <target state="translated">다시 끄면 링크가 작동하지 않습니다.</target>
         <note priority="1" from="description">Enable sharing hint</note>
       </trans-unit>
+      <trans-unit id="1370769056750656582" datatype="html">
+        <source>Try download again</source>
+        <target state="translated">다운로드 다시 시도</target>
+        <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
+      </trans-unit>
       <trans-unit id="1378871011999089271" datatype="html">
         <source>Backups</source>
         <target state="translated">백업</target>
@@ -4714,6 +4754,11 @@
         <target state="translated">API 토큰</target>
         <note priority="1" from="description">API tokens heading</note>
       </trans-unit>
+      <trans-unit id="1641745439252168812" datatype="html">
+        <source>Getting the stream…</source>
+        <target state="translated">스트림을 가져오는 중…</target>
+        <note priority="1" from="description">A link is being looked up to stream it</note>
+      </trans-unit>
       <trans-unit id="164330487270229823" datatype="html">
         <source>Download this file</source>
         <target state="translated">이 파일 다운로드</target>
@@ -4801,6 +4846,11 @@
         <source>About</source>
         <target state="translated">정보</target>
         <note priority="1" from="description">About menu label</note>
+      </trans-unit>
+      <trans-unit id="1726736992254649047" datatype="html">
+        <source>Couldn&apos;t stream this link.</source>
+        <target state="translated">이 링크를 스트리밍할 수 없습니다.</target>
+        <note priority="1" from="description">A link could not be streamed</note>
       </trans-unit>
       <trans-unit id="1727468158556348851" datatype="html">
         <source>Delete all comments</source>
@@ -5490,6 +5540,11 @@
         <source>Successfully created playlist!</source>
         <target state="needs-translation">재생 목록을 성공적으로 만들었습니다!</target>
       </trans-unit>
+      <trans-unit id="3998446025785239285" datatype="html">
+        <source>Original page</source>
+        <target state="translated">원본 페이지</target>
+        <note priority="1" from="description">Open the page a stream comes from, short</note>
+      </trans-unit>
       <trans-unit id="200099763629573204" datatype="html">
         <source>Select the cast button again to pick a device.</source>
         <target state="translated">기기를 선택하려면 전송 버튼을 다시 선택하세요.</target>
@@ -5915,6 +5970,11 @@
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">채널 또는 재생목록 링크</target>
+      </trans-unit>
+      <trans-unit id="8256419370272847170" datatype="html">
+        <source>Stream</source>
+        <target state="translated">스트리밍</target>
+        <note priority="1" from="description">Main download button option to stream the link without downloading it</note>
       </trans-unit>
       <trans-unit id="8257796018119433911" datatype="html">
         <source>Preparing zip</source>

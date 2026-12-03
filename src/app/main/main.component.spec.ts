@@ -1,6 +1,7 @@
 import { MainComponent } from './main.component';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { Result } from '../youtube-search.service';
+import { StreamPlayerDialogComponent } from '../dialogs/stream-player-dialog/stream-player-dialog.component';
 
 describe('MainComponent', () => {
   let component: MainComponent;
@@ -60,6 +61,90 @@ describe('MainComponent', () => {
     Object.defineProperty(component.postsService, 'isShadowReadOnly', {value: true});
     await component.loadConfig();
     expect(component.fileManagerEnabled).toBe(true);
+  });
+
+  describe('streaming instead of downloading', () => {
+    let open: ReturnType<typeof vi.fn>;
+    const link = 'https://www.youtube.com/watch?v=abc123&t=42&si=share';
+
+    beforeEach(() => {
+      open = vi.fn().mockReturnValue({ afterClosed: () => of(null) });
+      (component as any).dialog.open = open;
+      component.allowQualitySelect = true;
+      component.url = link;
+    });
+
+    const formats = (entry: Record<string, unknown>) => {
+      component.cachedAvailableFormats[link] = entry;
+    };
+
+    it('offers Stream only once the link\'s formats are in', () => {
+      expect(component.canStream()).toBe(false);
+      formats({ formats_loading: true });
+      expect(component.canStream()).toBe(false);
+      formats({ formats_loading: false, formats_failed: true });
+      expect(component.canStream()).toBe(false);
+      formats({ formats: { video: [], audio: [] } });
+      expect(component.canStream()).toBe(true);
+    });
+
+    it('does not offer it for a playlist, a pasted list, or a search', () => {
+      formats({ formats: { video: [], audio: [] } });
+      component.url = 'https://www.youtube.com/playlist?list=PL123';
+      component.cachedAvailableFormats[component.url] = { formats: { video: [] } };
+      expect(component.canStream()).toBe(false);
+
+      component.url = link;
+      component.pastedLinks = [link, 'https://www.youtube.com/watch?v=other'];
+      expect(component.canStream()).toBe(false);
+
+      component.pastedLinks = [];
+      component.inputMode = 'search';
+      expect(component.canStream()).toBe(false);
+    });
+
+    it('offers it for any one link where formats are never looked up', () => {
+      component.allowQualitySelect = false;
+      expect(component.canStream()).toBe(true);
+    });
+
+    it('plays the video alone, at the picked height, with what the lookup already found', () => {
+      formats({ formats: { video: [], audio: [] }, title: 'A clip', uploader: 'Someone', thumbnail: 'https://img.test/abc.jpg' });
+      component.selectedQuality = { key: '720p30', height: 720, format_id: '136' };
+
+      component.streamClicked();
+
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(open.mock.calls[0][0]).toBe(StreamPlayerDialogComponent);
+      expect(open.mock.calls[0][1].data).toEqual({
+        url: 'https://www.youtube.com/watch?v=abc123', title: 'A clip', uploader: 'Someone',
+        thumbnail: 'https://img.test/abc.jpg', type: 'video', maxHeight: 720
+      });
+    });
+
+    it('leaves the height to the server for Best, and streams audio when Only Audio is on', () => {
+      formats({ formats: { video: [], audio: [] } });
+      component.audioOnly = true;
+      component.streamClicked();
+      expect(open.mock.calls[0][1].data).toEqual(expect.objectContaining({ type: 'audio', maxHeight: null }));
+
+      component.selectedQuality = '480';
+      component.streamClicked();
+      expect(open.mock.calls[1][1].data.maxHeight).toBe(480);
+    });
+
+    it('plays a search result over the page without touching the box', () => {
+      const result = new Result({ id: 'xyz', title: 'Moon landing', channelTitle: 'NASA', thumbnailUrl: 'https://img.test/xyz.jpg' });
+      component.url = '';
+
+      component.playSearchResult(result);
+
+      expect(open.mock.calls[0][1].data).toEqual({
+        url: 'https://www.youtube.com/watch?v=xyz', title: 'Moon landing', uploader: 'NASA',
+        thumbnail: 'https://img.test/xyz.jpg', type: 'video'
+      });
+      expect(component.url).toBe('');
+    });
   });
 
   describe('URL and YouTube search modes', () => {

@@ -43,6 +43,7 @@ const youtubedl_api = require('./youtube-dl');
 const archive_api = require('./archive');
 const files_api = require('./files');
 const playback_links = require('./playback-links');
+const remote_stream = require('./remote-stream');
 const share_links = require('./share-links');
 const playback_transcode = require('./playback-transcode');
 const codec_discovery = require('./codec-discovery');
@@ -3922,6 +3923,30 @@ app.post('/api/clearAllLogs', optionalJwt, requireAdmin, async function(req, res
     }
     res.send({results: results});
 });
+
+/*************************************************
+ * Plays a link without downloading it: see
+ * remote-stream.js. Looking the link up starts
+ * yt-dlp, so this sits behind the API rate limit;
+ * the media route below does not, because a seek
+ * is a request of its own.
+ ************************************************/
+app.post('/api/createStream', optionalJwt, requireAuthenticated, async (req, res) => {
+    const type = req.body.type === 'audio' ? 'audio' : 'video';
+    try {
+        const stream = await remote_stream.create(req.body.url, {type, max_height: req.body.maxHeight}, req.user ? req.user.uid : null);
+        res.send({stream: stream});
+    } catch (err) {
+        if (err instanceof remote_stream.StreamError) {
+            res.status(err.status).send({error: err.message});
+            return;
+        }
+        logger.error(`Could not start a stream: ${err.message}`);
+        res.status(500).send({error: 'Could not start the stream.'});
+    }
+});
+
+app.get('/api/streamRemote/:id', optionalJwt, requireAuthenticated, remote_stream.serve);
 
 // user authentication
 

@@ -151,6 +151,114 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/createStream:
+    post:
+      tags:
+        - downloader
+      summary: Start streaming a link
+      description: >-
+        Looks a link up with yt-dlp and returns a stream to play it from, without
+        downloading anything. H.264 and AAC are preferred, at or under maxHeight.
+        The stream belongs to the caller and is kept for four hours, the life of a
+        YouTube media link.
+      operationId: post-createStream
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateStreamRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateStreamResponse'
+        '400':
+          description: The url is missing, longer than 2048 characters, or not an http or https link.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamErrorResponse'
+        '422':
+          description: yt-dlp found nothing to play, the link is a playlist, or its media is not served over HTTP.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamErrorResponse'
+        '500':
+          description: The stream could not be started.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/streamRemote/{id}:
+    get:
+      tags:
+        - downloader
+      summary: Play a stream
+      description: >-
+        The media of a stream from createStream, fetched from the source as it is
+        played. A direct stream passes byte ranges through to the source. A remux
+        stream is a fragmented MP4 made as it is sent, so it cannot be fetched from
+        the middle: to seek, ask again with start.
+      operationId: get-streamRemote
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: id from createStream.
+        - name: start
+          in: query
+          schema:
+            type: number
+          description: >-
+            Seconds into the video to start from, for a remux stream with a duration.
+            Ignored otherwise. The picture can begin up to one key frame earlier.
+      responses:
+        '200':
+          description: The whole stream.
+          headers:
+            Accept-Ranges:
+              schema:
+                type: string
+              description: "'bytes' for a direct stream, 'none' for a remux stream."
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '206':
+          description: The requested byte range of a direct stream, as the source sent it.
+          headers:
+            Content-Range:
+              schema:
+                type: string
+              description: 'bytes <start>-<end>/<size>'
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: No such stream, or it belongs to another account.
+        '410':
+          description: The stream has expired. Start it again with createStream.
+        '416':
+          description: The source could not satisfy the range.
+        '502':
+          description: The source could not be reached, or refused the stream.
+        '503':
+          description: Too many remux streams are playing on the server.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+              description: Seconds to wait before asking again.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/getMp3s:
     get:
       tags:
@@ -3765,6 +3873,74 @@ components:
                 type: array
                 items:
                   type: object
+    CreateStreamRequest:
+      required:
+        - url
+      type: object
+      properties:
+        url:
+          type: string
+          description: One http or https link.
+        type:
+          $ref: '#/components/schemas/FileType'
+        maxHeight:
+          type: integer
+          nullable: true
+          description: Tallest video to stream, between 144 and 4320. Defaults to 1080.
+    CreateStreamResponse:
+      required:
+        - stream
+      type: object
+      properties:
+        stream:
+          $ref: '#/components/schemas/RemoteStream'
+    RemoteStream:
+      required:
+        - id
+        - title
+        - uploader
+        - thumbnail
+        - duration
+        - webpage_url
+        - is_live
+        - mode
+        - type
+      type: object
+      properties:
+        id:
+          type: string
+          description: Pass to streamRemote.
+        title:
+          type: string
+        uploader:
+          type: string
+          nullable: true
+        thumbnail:
+          type: string
+          nullable: true
+        duration:
+          type: number
+          nullable: true
+          description: Seconds. Null for a live stream, or when the source does not say.
+        webpage_url:
+          type: string
+        is_live:
+          type: boolean
+        mode:
+          type: string
+          enum:
+            - direct
+            - remux
+          description: direct streams seek by byte range; remux streams seek by asking again with start.
+        type:
+          $ref: '#/components/schemas/FileType'
+    StreamErrorResponse:
+      required:
+        - error
+      type: object
+      properties:
+        error:
+          type: string
     SearchVideosRequest:
       required:
         - query

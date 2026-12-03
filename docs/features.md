@@ -4,6 +4,7 @@
 
 - Save video or audio from links supported by yt-dlp.
 - Select quality, audio language, and available subtitles before downloading.
+- Stream a link or a search result in place without downloading it, then download it from the player if you want to keep it.
 - Process playlists in batches and control concurrency, bandwidth, and spacing between queued downloads.
 - Use cookies, custom arguments, and optional browser impersonation when a source requires them.
 - Subscribe to channels and playlists with a quality limit, date range, custom output, and optional automatic playlist.

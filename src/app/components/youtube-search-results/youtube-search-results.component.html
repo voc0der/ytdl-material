@@ -28,6 +28,12 @@
           </span>
           <mat-icon class="search-result-use" aria-hidden="true">add_link</mat-icon>
         </button>
+        <!-- Plays the result over the page instead of putting its link in the box. -->
+        <button type="button" mat-icon-button class="search-result-play" (click)="play.emit(result)"
+          [attr.aria-label]="playLabel(result.title)"
+          matTooltip="Play here" i18n-matTooltip="Stream search result tooltip">
+          <mat-icon>play_circle</mat-icon>
+        </button>
         <a mat-icon-button class="search-result-view" [href]="result.videoUrl" target="_blank" rel="noopener noreferrer"
           aria-label="View on YouTube" i18n-aria-label="View search result on YouTube" matTooltip="View on YouTube" i18n-matTooltip="View search result tooltip">
           <mat-icon>open_in_new</mat-icon>

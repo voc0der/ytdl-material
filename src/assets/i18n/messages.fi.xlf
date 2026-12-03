@@ -209,6 +209,11 @@
         <target state="translated">Jos poistat sen taas käytöstä, linkki lakkaa toimimasta.</target>
         <note priority="1" from="description">Enable sharing hint</note>
       </trans-unit>
+      <trans-unit id="1370769056750656582" datatype="html">
+        <source>Try download again</source>
+        <target state="translated">Yritä latausta uudelleen</target>
+        <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
+      </trans-unit>
       <trans-unit id="1378871011999089271" datatype="html">
         <source>Backups</source>
         <target state="translated">Varmuuskopiot</target>
@@ -389,6 +394,11 @@
         <target state="translated">API-tunnukset</target>
         <note priority="1" from="description">API tokens heading</note>
       </trans-unit>
+      <trans-unit id="1641745439252168812" datatype="html">
+        <source>Getting the stream…</source>
+        <target state="translated">Haetaan suoratoistoa…</target>
+        <note priority="1" from="description">A link is being looked up to stream it</note>
+      </trans-unit>
       <trans-unit id="164330487270229823" datatype="html">
         <source>Download this file</source>
         <target state="translated">Lataa tämä tiedosto</target>
@@ -476,6 +486,11 @@
         <source>About</source>
         <target state="translated">Tietoja</target>
         <note priority="1" from="description">About menu label</note>
+      </trans-unit>
+      <trans-unit id="1726736992254649047" datatype="html">
+        <source>Couldn&apos;t stream this link.</source>
+        <target state="translated">Tätä linkkiä ei voitu suoratoistaa.</target>
+        <note priority="1" from="description">A link could not be streamed</note>
       </trans-unit>
       <trans-unit id="1727468158556348851" datatype="html">
         <source>Delete all comments</source>
@@ -1324,6 +1339,11 @@
         <source>1–1000 files. Failed attempts count toward the limit. Files already done the same way are skipped.</source>
         <target state="translated">1–1000 tiedostoa. Epäonnistuneet yritykset lasketaan rajaan. Samalla tavalla jo tehdyt tiedostot ohitetaan.</target>
       </trans-unit>
+      <trans-unit id="292208965923094767" datatype="html">
+        <source>Queuing…</source>
+        <target state="translated">Lisätään jonoon…</target>
+        <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
+      </trans-unit>
       <trans-unit id="2934378117270446087" datatype="html">
         <source>Browse Files</source>
         <target state="translated">Selaa tiedostoja</target>
@@ -1910,6 +1930,11 @@
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
         <target state="translated">Nämä <x id="removed archive amount" equiv-text="count"/> kohdetta poistetaan arkistostasi, joten ne voidaan ladata uudelleen.</target>
       </trans-unit>
+      <trans-unit id="3679607778981837253" datatype="html">
+        <source>Open the original page</source>
+        <target state="translated">Avaa alkuperäinen sivu</target>
+        <note priority="1" from="description">Open the page a stream comes from</note>
+      </trans-unit>
       <trans-unit id="368339823411252128" datatype="html">
         <source>Couldn&apos;t export the archive for <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">Arkiston vienti epäonnistui: <x id="subscription name" equiv-text="sub.name"/>.</target>
@@ -2190,6 +2215,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">Soittolista luotu!</target>
+      </trans-unit>
+      <trans-unit id="3998446025785239285" datatype="html">
+        <source>Original page</source>
+        <target state="translated">Alkuperäinen sivu</target>
+        <note priority="1" from="description">Open the page a stream comes from, short</note>
       </trans-unit>
       <trans-unit id="4016991122699794860" datatype="html">
         <source>Per page</source>
@@ -4098,6 +4128,11 @@
         <source>Request came from</source>
         <target state="translated">Pyyntö tuli osoitteesta</target>
       </trans-unit>
+      <trans-unit id="6687642910372837007" datatype="html">
+        <source>Play here</source>
+        <target state="translated">Toista tässä</target>
+        <note priority="1" from="description">Stream search result tooltip</note>
+      </trans-unit>
       <trans-unit id="6698138630445838905" datatype="html">
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">Liian monta tunnistautumispyyntöä. Odota hetki ja yritä uudelleen.</target>
@@ -5017,6 +5052,11 @@
         <source>Nothing new to download</source>
         <target state="translated">Ei mitään uutta ladattavaa</target>
       </trans-unit>
+      <trans-unit id="7944299871019229680" datatype="html">
+        <source>Play here: <x id="title" equiv-text="title ?? &apos;&apos;"/></source>
+        <target state="translated">Toista tässä: <x id="title" equiv-text="title ?? &apos;&apos;"/></target>
+        <note priority="1" from="description">Stream a search result without downloading it</note>
+      </trans-unit>
       <trans-unit id="7945033965527611233" datatype="html">
         <source>New playlist</source>
         <target state="translated">Uusi soittolista</target>
@@ -5025,6 +5065,11 @@
       <trans-unit id="7945574393654903960" datatype="html">
         <source>Shadow (read only)</source>
         <target state="translated">Varjo (vain luku)</target>
+      </trans-unit>
+      <trans-unit id="7955355124111403597" datatype="html">
+        <source>Couldn&apos;t queue <x id="name" equiv-text="name"/></source>
+        <target state="translated">Kohteen <x id="name" equiv-text="name"/> lisääminen jonoon epäonnistui</target>
+        <note priority="1" from="description">Snackbar when a download from a stream could not be queued</note>
       </trans-unit>
       <trans-unit id="796177494790075618" datatype="html">
         <source>Create snip</source>
@@ -5040,6 +5085,11 @@
         <source>auto</source>
         <target state="translated">auto</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7966850013786367078" datatype="html">
+        <source>The stream stopped. Try again to pick it up.</source>
+        <target state="translated">Suoratoisto pysähtyi. Jatka yrittämällä uudelleen.</target>
+        <note priority="1" from="description">A stream stopped while it played</note>
       </trans-unit>
       <trans-unit id="7967531213765320199" datatype="html">
         <source>Dismiss error</source>
@@ -5181,6 +5231,11 @@
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Kanavan tai soittolistan linkki</target>
+      </trans-unit>
+      <trans-unit id="8256419370272847170" datatype="html">
+        <source>Stream</source>
+        <target state="translated">Suoratoista</target>
+        <note priority="1" from="description">Main download button option to stream the link without downloading it</note>
       </trans-unit>
       <trans-unit id="8257796018119433911" datatype="html">
         <source>Preparing zip</source>
@@ -5446,6 +5501,11 @@
         <source>Header sign-in</source>
         <target state="translated">Otsakekirjautuminen</target>
         <note priority="1" from="description">Settings header sign-in section</note>
+      </trans-unit>
+      <trans-unit id="8610504659433544583" datatype="html">
+        <source>Live</source>
+        <target state="translated">Suora</target>
+        <note priority="1" from="description">A stream is live</note>
       </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html">
         <source>Tasks successfully reset!</source>

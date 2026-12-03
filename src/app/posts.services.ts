@@ -103,6 +103,8 @@ import {
     GetFileFormatsRequest,
     GetFileFormatsResponse,
     SearchVideosRequest,
+    CreateStreamRequest,
+    CreateStreamResponse,
     SearchVideosResponse,
     GetTaskRequest,
     GetTaskResponse,
@@ -755,6 +757,25 @@ export class PostsService {
     searchVideos(query: string) {
         const body: SearchVideosRequest = {query: query};
         return this.http.post<SearchVideosResponse>(this.path + 'searchVideos', body, this.httpOptions);
+    }
+
+    // Looks a link up to play it without downloading it. See streamRemoteURL for its media.
+    createStream(url: string, type: FileType = FileType.VIDEO, maxHeight: number | null = null) {
+        const body: CreateStreamRequest = {url: url, type: type, maxHeight: maxHeight};
+        return this.http.post<CreateStreamResponse>(this.path + 'createStream', body, this.httpOptions);
+    }
+
+    /**
+     * Where a stream's media is fetched from, for a <video> element, which cannot send headers:
+     * the session's token rides in the query, as it does for files in the library. start is
+     * where a remuxed stream begins, in seconds; a direct one ignores it and seeks by range.
+     */
+    streamRemoteURL(id: string, start = 0): string {
+        const params = new URLSearchParams();
+        if (this.isLoggedIn && this.token) params.set('jwt', this.token);
+        if (start > 0) params.set('start', String(Math.round(start * 1000) / 1000));
+        const query = params.toString();
+        return `${this.path}streamRemote/${encodeURIComponent(id)}${query ? `?${query}` : ''}`;
     }
 
     getLogs(lines = 50) {

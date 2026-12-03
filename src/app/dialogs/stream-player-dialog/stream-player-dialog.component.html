@@ -1,0 +1,51 @@
+<header class="dialog-header">
+  <span class="dialog-symbol" aria-hidden="true"><mat-icon>play_circle</mat-icon></span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title class="dialog-title stream-title" [title]="title">{{title}}</h2>
+    @if (uploader) {
+      <p class="dialog-subtitle stream-uploader">{{uploader}}</p>
+    }
+  </div>
+  <button type="button" class="kit-icon-button" mat-dialog-close [attr.aria-label]="closeLabel" [matTooltip]="closeLabel">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<div class="stream-stage" [class.is-audio]="stream?.type === 'audio'">
+  @if (state === 'failed') {
+    <div class="stream-message" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <p class="stream-error">{{error}}</p>
+      <button type="button" class="kit-chip stream-retry" (click)="start()">
+        <mat-icon>refresh</mat-icon>
+        <span i18n="Try a stream again">Try again</span>
+      </button>
+    </div>
+  } @else {
+    <video #video class="stream-video" [attr.src]="src" [attr.poster]="poster" autoplay playsinline preload="auto"
+      (error)="onMediaError()"></video>
+    @if (state === 'loading') {
+      <div class="stream-message" role="status">
+        <mat-spinner [diameter]="40"></mat-spinner>
+        <p i18n="A link is being looked up to stream it">Getting the stream…</p>
+      </div>
+    } @else {
+      <app-media-controls [media]="video" [timeline]="timeline"></app-media-controls>
+    }
+  }
+</div>
+
+<footer class="stream-actions">
+  @if (stream?.is_live) {
+    <span class="stream-note"><mat-icon>sensors</mat-icon><span i18n="A stream is live">Live</span></span>
+  }
+  <a class="kit-chip stream-source" [href]="sourceURL" target="_blank" rel="noopener noreferrer" [matTooltip]="openSourceLabel">
+    <mat-icon>open_in_new</mat-icon>
+    <span i18n="Open the page a stream comes from, short">Original page</span>
+  </a>
+  <button type="button" class="kit-chip kit-primary stream-download" (click)="download()"
+    [disabled]="downloadState === 'queuing' || downloadState === 'queued'" [attr.aria-live]="'polite'">
+    <mat-icon>{{downloadIcon}}</mat-icon>
+    <span>{{downloadLabel}}</span>
+  </button>
+</footer>

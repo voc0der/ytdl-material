@@ -108,6 +108,11 @@
         <source>Request came from</source>
         <target state="translated">கோரிக்கை வந்த இடம்</target>
       </trans-unit>
+      <trans-unit id="6687642910372837007" datatype="html">
+        <source>Play here</source>
+        <target state="translated">இங்கே இயக்கு</target>
+        <note priority="1" from="description">Stream search result tooltip</note>
+      </trans-unit>
       <trans-unit id="6698138630445838905" datatype="html">
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">அங்கீகாரக் கோரிக்கைகள் அதிகம். சற்றுக் காத்திருந்து மீண்டும் முயலவும்.</target>
@@ -255,6 +260,11 @@
       <trans-unit id="39921032161993566" datatype="html" xml:space="preserve">
         <source>Successfully created playlist!</source>
         <target state="translated">வெற்றிகரமாக பிளேலிச்ட்டை உருவாக்கியது!</target>
+      </trans-unit>
+      <trans-unit id="3998446025785239285" datatype="html">
+        <source>Original page</source>
+        <target state="translated">அசல் பக்கம்</target>
+        <note priority="1" from="description">Open the page a stream comes from, short</note>
       </trans-unit>
       <trans-unit id="200099763629573204" datatype="html">
         <source>Select the cast button again to pick a device.</source>
@@ -446,6 +456,11 @@
         <source>Channel or playlist link</source>
         <target state="translated">சேனல் அல்லது பிளேலிஸ்ட் இணைப்பு</target>
       </trans-unit>
+      <trans-unit id="8256419370272847170" datatype="html">
+        <source>Stream</source>
+        <target state="translated">ஸ்ட்ரீம் செய்</target>
+        <note priority="1" from="description">Main download button option to stream the link without downloading it</note>
+      </trans-unit>
       <trans-unit id="8257796018119433911" datatype="html">
         <source>Preparing zip</source>
         <target state="translated">zip தயாராகிறது</target>
@@ -625,6 +640,11 @@
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
         <target state="translated">இந்த <x id="removed archive amount" equiv-text="count"/> உருப்படிகள் உங்கள் காப்பகத்திலிருந்து அகற்றப்படும், எனவே அவற்றை மீண்டும் பதிவிறக்கலாம்.</target>
       </trans-unit>
+      <trans-unit id="3679607778981837253" datatype="html">
+        <source>Open the original page</source>
+        <target state="translated">அசல் பக்கத்தைத் திற</target>
+        <note priority="1" from="description">Open the page a stream comes from</note>
+      </trans-unit>
       <trans-unit id="368339823411252128" datatype="html">
         <source>Couldn&apos;t export the archive for <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">காப்பகத்தை ஏற்றுமதி செய்ய முடியவில்லை: <x id="subscription name" equiv-text="sub.name"/>.</target>
@@ -765,6 +785,11 @@
         <source>Turn it off again and the link stops working.</source>
         <target state="translated">மீண்டும் முடக்கினால் இணைப்பு செயல்படாது.</target>
         <note priority="1" from="description">Enable sharing hint</note>
+      </trans-unit>
+      <trans-unit id="1370769056750656582" datatype="html">
+        <source>Try download again</source>
+        <target state="translated">பதிவிறக்கத்தை மீண்டும் முயலவும்</target>
+        <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
       </trans-unit>
       <trans-unit id="1378871011999089271" datatype="html">
         <source>Backups</source>
@@ -3327,6 +3352,11 @@
         <source>Nothing new to download</source>
         <target state="translated">பதிவிறக்கப் புதிதாக எதுவும் இல்லை</target>
       </trans-unit>
+      <trans-unit id="7944299871019229680" datatype="html">
+        <source>Play here: <x id="title" equiv-text="title ?? &apos;&apos;"/></source>
+        <target state="translated">இங்கே இயக்கு: <x id="title" equiv-text="title ?? &apos;&apos;"/></target>
+        <note priority="1" from="description">Stream a search result without downloading it</note>
+      </trans-unit>
       <trans-unit id="7945033965527611233" datatype="html">
         <source>New playlist</source>
         <target state="translated">புதிய பிளேலிஸ்ட்</target>
@@ -3335,6 +3365,11 @@
       <trans-unit id="7945574393654903960" datatype="html">
         <source>Shadow (read only)</source>
         <target state="translated">நிழல் (படிக்க மட்டும்)</target>
+      </trans-unit>
+      <trans-unit id="7955355124111403597" datatype="html">
+        <source>Couldn&apos;t queue <x id="name" equiv-text="name"/></source>
+        <target state="translated"><x id="name" equiv-text="name"/> ஐ வரிசையில் சேர்க்க முடியவில்லை</target>
+        <note priority="1" from="description">Snackbar when a download from a stream could not be queued</note>
       </trans-unit>
       <trans-unit id="796177494790075618" datatype="html">
         <source>Create snip</source>
@@ -3350,6 +3385,11 @@
         <source>auto</source>
         <target state="translated">தானியங்கு</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7966850013786367078" datatype="html">
+        <source>The stream stopped. Try again to pick it up.</source>
+        <target state="translated">ஸ்ட்ரீம் நின்றுவிட்டது. தொடர மீண்டும் முயலவும்.</target>
+        <note priority="1" from="description">A stream stopped while it played</note>
       </trans-unit>
       <trans-unit id="7967531213765320199" datatype="html">
         <source>Dismiss error</source>
@@ -4261,6 +4301,11 @@
         <source>Reset</source>
         <target state="translated">மீட்டமை</target>
       </trans-unit>
+      <trans-unit id="8610504659433544583" datatype="html">
+        <source>Live</source>
+        <target state="translated">நேரலை</target>
+        <note priority="1" from="description">A stream is live</note>
+      </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html" xml:space="preserve">
         <source>Tasks successfully reset!</source>
         <target state="translated">பணிகள் வெற்றிகரமாக மீட்டமைக்கப்படுகின்றன!</target>
@@ -4772,6 +4817,11 @@
         <target state="translated">API டோக்கன்கள்</target>
         <note priority="1" from="description">API tokens heading</note>
       </trans-unit>
+      <trans-unit id="1641745439252168812" datatype="html">
+        <source>Getting the stream…</source>
+        <target state="translated">ஸ்ட்ரீம் பெறப்படுகிறது…</target>
+        <note priority="1" from="description">A link is being looked up to stream it</note>
+      </trans-unit>
       <trans-unit id="164330487270229823" datatype="html">
         <source>Download this file</source>
         <target state="translated">இந்தக் கோப்பைப் பதிவிறக்கு</target>
@@ -4882,6 +4932,11 @@
       <trans-unit id="2917087967127250250" datatype="html">
         <source>1–1000 files. Failed attempts count toward the limit. Files already done the same way are skipped.</source>
         <target state="translated">1–1000 கோப்புகள். தோல்வியடைந்த முயற்சிகளும் வரம்பில் கணக்கிடப்படும். அதே முறையில் ஏற்கனவே செய்த கோப்புகள் தவிர்க்கப்படும்.</target>
+      </trans-unit>
+      <trans-unit id="292208965923094767" datatype="html">
+        <source>Queuing…</source>
+        <target state="translated">வரிசையில் சேர்க்கப்படுகிறது…</target>
+        <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
       </trans-unit>
       <trans-unit id="2934378117270446087" datatype="html">
         <source>Browse Files</source>
@@ -5785,6 +5840,11 @@
         <source>About</source>
         <target state="translated">பற்றி</target>
         <note priority="1" from="description">About menu label</note>
+      </trans-unit>
+      <trans-unit id="1726736992254649047" datatype="html">
+        <source>Couldn&apos;t stream this link.</source>
+        <target state="translated">இந்த இணைப்பை ஸ்ட்ரீம் செய்ய முடியவில்லை.</target>
+        <note priority="1" from="description">A link could not be streamed</note>
       </trans-unit>
       <trans-unit id="1727468158556348851" datatype="html">
         <source>Delete all comments</source>

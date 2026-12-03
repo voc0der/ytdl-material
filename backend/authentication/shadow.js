@@ -30,7 +30,7 @@ const WRITE_ROUTES = new Set([
     'importArchive', 'deleteArchiveItems', 'createPlaybackLink', 'clearDownloads', 'clearDownload',
     'pauseDownload', 'pauseAllDownloads', 'resumeDownload', 'resumeAllDownloads',
     'retryDuplicateDownload', 'restartDownload', 'cancelDownload', 'setNotificationsToRead',
-    'deleteNotification', 'deleteAllNotifications', 'retrieveComments'
+    'deleteNotification', 'deleteAllNotifications', 'retrieveComments', 'createStream'
 ].map(route => `POST /api/${route.toLowerCase()}`));
 const ACCOUNT_ROUTES = new Set(['stopShadow', 'listAPITokens', 'generateAPIToken', 'revokeAPIToken']
     .map(route => `POST /api/${route.toLowerCase()}`));
@@ -80,7 +80,7 @@ async function apply(req, res, next) {
         return res.status(403).send({success: false, error: 'The shadow target is unavailable until an administrator ends this assignment.'});
     }
     const read = READ_ROUTES.has(route) || (method === 'GET'
-        && /^\/api\/(thumbnail|subscriptionartwork|resolveplayerlink)\/[^/]+\/?$/i.test(req.path));
+        && /^\/api\/(thumbnail|subscriptionartwork|resolveplayerlink|streamremote)\/[^/]+\/?$/i.test(req.path));
     if (read || (actor.shadow.access === 'full' && WRITE_ROUTES.has(route))) return next();
     return res.status(403).send({success: false, error: 'This action is not allowed while shadowing.'});
 }
