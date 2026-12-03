@@ -1,0 +1,229 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Subject, of, throwError } from 'rxjs';
+import { configureTestBed } from '../../../testing/test-bed';
+import { PostsService } from 'app/posts.services';
+import { StreamPlayerDialogComponent } from 'app/dialogs/stream-player-dialog/stream-player-dialog.component';
+import { DiscoverComponent } from './discover.component';
+import { DiscoverStateService } from './discover-state.service';
+
+describe('DiscoverComponent', () => {
+  let fixture: ComponentFixture<DiscoverComponent>;
+  let posts: any;
+  let dialog: any;
+  let pages: Record<string, any>;
+
+  const video = (id: string, overrides = {}) => ({
+    kind: 'video', id, url: `https://www.youtube.com/watch?v=${id}`, title: `Video ${id}`, uploader: 'Someone',
+    channel_url: 'https://www.youtube.com/channel/UCchannel', thumbnail: `https://i.ytimg.com/vi/${id}/mq.jpg`,
+    follower_count: null, duration: 61, view_count: 1500, upload_date: null, live: false, in_library: false, ...overrides
+  });
+  const channel = {
+    kind: 'channel', id: 'UCXuqSBlHAE6Xw-yeJA0Tunw', url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', title: 'Linus Tech Tips',
+    uploader: 'Linus Tech Tips', channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', thumbnail: 'https://yt3.example/avatar',
+    follower_count: 16900000, duration: null, view_count: null, upload_date: null, live: false, in_library: false
+  };
+  const page = (items: any[], next_cursor: string | null = null, extra = {}) => ({feed: 'x', source: 'yt-dlp', items, next_cursor, ...extra});
+  const key = (request: any) => [request.feed, request.query ?? request.channel ?? '', request.cursor ?? ''].join('|');
+
+  async function render(options = {recommended: false, popular_source: 'youtube_api'}) {
+    dialog = {open: vi.fn()};
+    posts = {
+      theme: {ghost_primary: '#000', ghost_secondary: '#111'},
+      locale: null,
+      getDiscoverOptions: vi.fn().mockReturnValue(of(options)),
+      discover: vi.fn((request: any) => {
+        const answer = pages[key(request)];
+        if (answer instanceof HttpErrorResponse) return throwError(() => answer);
+        return answer?.subscribe ? answer : of(answer ?? page([]));
+      }),
+      downloadFile: vi.fn().mockReturnValue(of({download: {uid: 'd'}})),
+      openSnackBar: vi.fn()
+    };
+    configureTestBed({
+      imports: [DiscoverComponent],
+      providers: [{provide: PostsService, useValue: posts}, {provide: MatDialog, useValue: dialog}]
+    });
+    await TestBed.compileComponents();
+    create();
+  }
+
+  function create() {
+    fixture = TestBed.createComponent(DiscoverComponent);
+    fixture.detectChanges();
+  }
+
+  const host = (): HTMLElement => fixture.nativeElement;
+  const pill = (name: string) => host().querySelector<HTMLButtonElement>(`.discover-pill-${name}`);
+  const cards = () => Array.from(host().querySelectorAll('app-unified-file-card'));
+  const titles = () => cards().map(card => card.querySelector('strong')?.textContent);
+  const update = () => fixture.detectChanges();
+
+  beforeEach(() => {
+    pages = {};
+  });
+
+  it('starts on Popular with Not in Library on, and hides what the library has', async () => {
+    pages['popular||'] = page([video('aaa'), video('bbb', {in_library: true}), video('ccc')]);
+    await render();
+
+    expect(posts.discover).toHaveBeenCalledWith({feed: 'popular', cursor: null});
+    expect(pill('popular').getAttribute('aria-pressed')).toBe('true');
+    expect(pill('not-in-library').getAttribute('aria-pressed')).toBe('true');
+    expect(titles()).toEqual(['Video aaa', 'Video ccc']);
+    expect(host().querySelector('.discover-hidden-note').textContent).toContain('1 video you already have is hidden.');
+
+    pill('not-in-library').click();
+    update();
+    expect(titles()).toEqual(['Video aaa', 'Video bbb', 'Video ccc']);
+    expect(host().querySelector('.in-library-badge')).not.toBeNull();
+  });
+
+  it('offers Recommended only when the server has cookies', async () => {
+    await render();
+    expect(pill('recommended')).toBeNull();
+
+    TestBed.resetTestingModule();
+    await render({recommended: true, popular_source: 'youtube_api'});
+    pill('recommended').click();
+    update();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'recommended', cursor: null});
+    expect(pill('recommended').getAttribute('aria-pressed')).toBe('true');
+    expect(pill('popular').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('says where Popular comes from without an API key', async () => {
+    await render({recommended: false, popular_source: 'chart'});
+    expect(host().querySelector('.discover-note').textContent).toContain('most played music videos');
+  });
+
+  it('makes a search its own pill in place of the feed, with channels first and browsable', async () => {
+    pages['popular||'] = page([video('aaa')]);
+    pages['search|nvidia|'] = page([channel, video('ddd')]);
+    pages['channel|https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw|'] = page([video('eee', {uploader: 'Linus Tech Tips'})], null, {
+      channel: {title: 'Linus Tech Tips', url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', follower_count: 16900000, thumbnail: null}
+    });
+    await render();
+
+    const input = host().querySelector<HTMLInputElement>('.discover-search input');
+    input.value = '  nvidia ';
+    input.dispatchEvent(new Event('input'));
+    host().querySelector('form').dispatchEvent(new Event('submit'));
+    update();
+
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'search', query: 'nvidia', cursor: null});
+    expect(pill('popular').getAttribute('aria-pressed')).toBe('false');
+    expect(pill('search').getAttribute('aria-pressed')).toBe('true');
+    expect(pill('search').textContent).toContain('nvidia');
+    const first = host().querySelector('.row').firstElementChild;
+    expect(first.querySelector('.discover-channel-card').textContent).toContain('Linus Tech Tips');
+    expect(first.textContent).toContain('16.9M subscribers');
+    expect(titles()).toEqual(['Video ddd']);
+
+    host().querySelector<HTMLButtonElement>('.discover-channel-card').click();
+    update();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'channel', channel: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', cursor: null});
+    expect(pill('channel').getAttribute('aria-pressed')).toBe('true');
+    expect(pill('search').getAttribute('aria-pressed')).toBe('false');
+    expect(host().querySelector('.discover-channel-title').textContent).toBe('Linus Tech Tips');
+    expect(titles()).toEqual(['Video eee']);
+
+    // The search is still there to go back to, until it is closed.
+    pill('search').click();
+    update();
+    expect(titles()).toEqual(['Video ddd']);
+    host().querySelector<HTMLButtonElement>('.discover-pill-search + .discover-pill-remove').click();
+    update();
+    expect(pill('search')).toBeNull();
+    expect(pill('popular').getAttribute('aria-pressed')).toBe('true');
+    expect(titles()).toEqual(['Video aaa']);
+  });
+
+  it('plays a card as a stream over the page', async () => {
+    pages['popular||'] = page([video('aaa')]);
+    await render();
+    host().querySelector<HTMLElement>('app-unified-file-card mat-card').click();
+    expect(dialog.open).toHaveBeenCalledWith(StreamPlayerDialogComponent, expect.objectContaining({
+      data: {url: 'https://www.youtube.com/watch?v=aaa', title: 'Video aaa', uploader: 'Someone', thumbnail: 'https://i.ytimg.com/vi/aaa/mq.jpg'}
+    }));
+  });
+
+  it('downloads card after card from the button where the menu would be, each once, without opening anything', async () => {
+    pages['popular||'] = page([video('aaa'), video('bbb'), video('ccc')]);
+    await render();
+    const buttons = () => Array.from(host().querySelectorAll<HTMLButtonElement>('.discover-download'));
+    expect(host().querySelector('.menuButton:not(.discover-download)')).toBeNull();
+
+    for (const button of buttons()) button.click();
+    buttons()[0].click();
+    update();
+
+    expect(posts.downloadFile.mock.calls.map(call => call[0])).toEqual([
+      'https://www.youtube.com/watch?v=aaa', 'https://www.youtube.com/watch?v=bbb', 'https://www.youtube.com/watch?v=ccc'
+    ]);
+    expect(buttons().every(button => button.disabled)).toBe(true);
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(titles()).toEqual(['Video aaa', 'Video bbb', 'Video ccc']);
+  });
+
+  it('loads more from the cursor, and fetches ahead when the filter leaves a page sparse', async () => {
+    pages['popular||'] = page([video('aaa'), video('bbb', {in_library: true})], '24');
+    pages['popular||24'] = page([video('ccc')], '48');
+    pages['popular||48'] = page([video('ddd')], '72');
+    pages['popular||72'] = page([video('eee')], null);
+    await render();
+
+    // Two pages are fetched ahead on their own, then it waits to be asked.
+    expect(posts.discover.mock.calls.map(call => call[0].cursor)).toEqual([null, '24', '48']);
+    expect(titles()).toEqual(['Video aaa', 'Video ccc', 'Video ddd']);
+    host().querySelector<HTMLButtonElement>('.discover-more button').click();
+    update();
+    expect(titles()).toEqual(['Video aaa', 'Video ccc', 'Video ddd', 'Video eee']);
+    expect(host().querySelector('.discover-more')).toBeNull();
+  });
+
+  it('says why it could not load, and tries again', async () => {
+    pages['popular||'] = new HttpErrorResponse({status: 502, error: {error: 'YouTube did not answer. Try again in a moment.'}}) as any;
+    await render();
+    expect(host().querySelector('[role="alert"]').textContent).toContain('YouTube did not answer');
+
+    pages['popular||'] = page([video('aaa')]);
+    host().querySelector<HTMLButtonElement>('[role="alert"] button').click();
+    update();
+    expect(titles()).toEqual(['Video aaa']);
+  });
+
+  it('ignores an answer for a feed that has since been left', async () => {
+    const slow = new Subject<any>();
+    pages['popular||'] = slow;
+    pages['search|cats|'] = page([video('cat')]);
+    await render();
+    const component = fixture.componentInstance;
+    component.query = 'cats';
+    component.submitSearch();
+    update();
+    slow.next(page([video('aaa')]));
+    update();
+    expect(titles()).toEqual(['Video cat']);
+  });
+
+  it('comes back to the same feed and results after the tab is left', async () => {
+    pages['search|nvidia|'] = page([video('ddd')]);
+    await render();
+    fixture.componentInstance.query = 'nvidia';
+    fixture.componentInstance.submitSearch();
+    update();
+    const calls = posts.discover.mock.calls.length;
+
+    fixture.destroy();
+    create();
+    await fixture.whenStable();
+    expect(posts.discover.mock.calls.length).toBe(calls);
+    expect(posts.getDiscoverOptions).toHaveBeenCalledTimes(1);
+    expect(pill('search').getAttribute('aria-pressed')).toBe('true');
+    expect(host().querySelector<HTMLInputElement>('.discover-search input').value).toBe('nvidia');
+    expect(titles()).toEqual(['Video ddd']);
+    expect(TestBed.inject(DiscoverStateService).sourceKey()).toBe('search:nvidia');
+  });
+});

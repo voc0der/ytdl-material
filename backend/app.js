@@ -44,6 +44,7 @@ const archive_api = require('./archive');
 const files_api = require('./files');
 const playback_links = require('./playback-links');
 const remote_stream = require('./remote-stream');
+const discover_api = require('./discover');
 const share_links = require('./share-links');
 const playback_transcode = require('./playback-transcode');
 const codec_discovery = require('./codec-discovery');
@@ -3947,6 +3948,36 @@ app.post('/api/createStream', optionalJwt, requireAuthenticated, async (req, res
 });
 
 app.get('/api/streamRemote/:id', optionalJwt, requireAuthenticated, remote_stream.serve);
+
+/*************************************************
+ * Discover: see discover.js. Answers as if it did
+ * not exist until it is turned on in Settings, and
+ * then for anyone signed in, as search does.
+ ************************************************/
+function refuseUnlessDiscoverEnabled(res) {
+    if (discover_api.isEnabled()) return false;
+    res.status(404).send({error: 'Discover is turned off.'});
+    return true;
+}
+
+app.post('/api/getDiscoverOptions', optionalJwt, requireAuthenticated, async (req, res) => {
+    if (refuseUnlessDiscoverEnabled(res)) return;
+    res.send(await discover_api.getOptions());
+});
+
+app.post('/api/discover', optionalJwt, requireAuthenticated, async (req, res) => {
+    if (refuseUnlessDiscoverEnabled(res)) return;
+    try {
+        res.send(await discover_api.discover(req.body, req.user ? req.user.uid : null));
+    } catch (err) {
+        if (err instanceof discover_api.DiscoverError) {
+            res.status(err.status).send({error: err.message});
+            return;
+        }
+        logger.error(`Discover failed: ${err.message}`);
+        res.status(500).send({error: 'Discover failed.'});
+    }
+});
 
 // user authentication
 

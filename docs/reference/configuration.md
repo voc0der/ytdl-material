@@ -106,6 +106,15 @@ JSON section: <code>YtdlMaterial.Themes</code>
 | <code>ytdl_default_theme</code> | <code>default_theme</code> | <code>"default"</code> |
 | <code>ytdl_allow_theme_change</code> | <code>allow_theme_change</code> | <code>true</code> |
 
+## Discover
+
+JSON section: <code>YtdlMaterial.Discover</code>
+
+| Environment variable | JSON field | Source default |
+| --- | --- | --- |
+| <code>ytdl_discover_enabled</code> | <code>enabled</code> | <code>false</code> |
+| <code>ytdl_discover_region</code> | <code>region</code> | <code>""</code> |
+
 ## Subscriptions
 
 JSON section: <code>YtdlMaterial.Subscriptions</code>

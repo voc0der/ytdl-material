@@ -6,7 +6,14 @@
     [matMenuTriggerFor]="context_menu">
   </div>
   <!-- A playlist in someone else's library has nothing to offer but opening it. -->
-  @if ((!file_obj || !file_obj.auto) && !((library || readOnly) && is_playlist)) {
+  @if (discover) {
+    <!-- Where the menu would be: queued at once, with nothing to open, so card after card can go. -->
+    <button type="button" mat-icon-button class="menuButton discover-download" [class.list-menu-button]="isListLayout"
+      [class.is-done]="downloadState === 'queued'" [disabled]="loading || downloadState === 'queuing' || downloadState === 'queued'"
+      (click)="emitDownload($event)" [attr.aria-label]="discoverDownloadLabel" [matTooltip]="discoverDownloadLabel">
+      <mat-icon>{{discoverDownloadIcon}}</mat-icon>
+    </button>
+  } @else if ((!file_obj || !file_obj.auto) && !((library || readOnly) && is_playlist)) {
     <button [disabled]="loading" [matMenuTriggerFor]="action_menu" class="menuButton" [class.list-menu-button]="isListLayout" mat-icon-button aria-label="More actions" i18n-aria-label="File card actions"><mat-icon>more_vert</mat-icon></button>
   }
   <mat-menu #context_menu class="kit-menu kit-action-menu">
@@ -77,12 +84,17 @@
           @if (showPreview && elevated && !is_playlist && !isAudioFile) {
             <video #previewVideo class="preview-video list-thumbnail-fill" autoplay loop muted preload="none" [muted]="true" [src]="streamURL"></video>
           }
-          <span class="list-duration">
-            @if (isAudioFile) {
-              <mat-icon>audiotrack</mat-icon>
-            }
-            {{file_length}}
-          </span>
+          @if (discover && inLibrary) {
+            <span class="in-library-badge" i18n="Badge on a Discover card for a video the library already has">In library</span>
+          }
+          @if (file_length) {
+            <span class="list-duration">
+              @if (isAudioFile) {
+                <mat-icon>audiotrack</mat-icon>
+              }
+              {{file_length}}
+            </span>
+          }
         }
       </div>
       <div class="list-details">
@@ -97,13 +109,19 @@
           } @else if (file_obj.uploader) {
             <span class="list-detail">{{file_obj.uploader}}</span>
           }
-          <span class="list-detail">
-            @if (file_obj.auto) {
-              <ng-container i18n="Auto-generated label">Auto-generated</ng-container>
-            } @else {
-              {{displayedDateValue | appDate:'shortDate' : displayedDateTimezone : displayedDateLocale}}
+          @if (discover) {
+            @if (discoverDetail) {
+              <span class="list-detail">{{discoverDetail}}</span>
             }
-          </span>
+          } @else {
+            <span class="list-detail">
+              @if (file_obj.auto) {
+                <ng-container i18n="Auto-generated label">Auto-generated</ng-container>
+              } @else {
+                {{displayedDateValue | appDate:'shortDate' : displayedDateTimezone : displayedDateLocale}}
+              }
+            </span>
+          }
         }
       </div>
     </div>
@@ -125,9 +143,14 @@
               @if (playlistItemCountLabel) {
                 <div class="item-count">{{playlistItemCountLabel}}</div>
               }
-              <div class="duration-time">
-                {{file_length}}
-              </div>
+              @if (discover && inLibrary) {
+                <div class="in-library-badge" i18n="Badge on a Discover card for a video the library already has">In library</div>
+              }
+              @if (file_length) {
+                <div class="duration-time">
+                  {{file_length}}
+                </div>
+              }
             </div>
           </div>
         }
@@ -159,7 +182,9 @@
           } @else {
             <div class="file-metadata">
               <mat-icon>{{is_playlist ? 'playlist_play' : (isAudioFile ? 'audiotrack' : 'movie')}}</mat-icon>
-              @if (file_obj.auto) {
+              @if (discover) {
+                <span class="discover-detail" [matTooltip]="file_obj.uploader">{{file_obj.uploader}}{{file_obj.uploader && discoverDetail ? ' · ' : ''}}{{discoverDetail}}</span>
+              } @else if (file_obj.auto) {
                 <span i18n="Auto-generated label">Auto-generated</span>
               } @else {
                 <span [matTooltip]="displayedDateValue | appDate:'longDate' : displayedDateTimezone : displayedDateLocale">

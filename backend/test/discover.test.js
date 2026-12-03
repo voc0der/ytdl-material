@@ -1,0 +1,322 @@
+const { assert, config_api } = require('./test-shared');
+const db_api = require('../db');
+const discover = require('../discover');
+const { createRouteHarness } = require('./helpers/app-routes');
+
+// The harness runs app.js in a context of its own, so what it sends has another Object.
+const plain = value => JSON.parse(JSON.stringify(value));
+
+describe('Discover', function() {
+    const saved = {};
+    const settings = ['ytdl_use_youtube_api', 'ytdl_youtube_api_key', 'ytdl_discover_region', 'ytdl_multi_user_mode'];
+    let calls;
+    let listings;
+    let library;
+    let original;
+
+    before(function() {
+        for (const key of settings) saved[key] = config_api.getConfigItem(key);
+    });
+    after(function() {
+        for (const key of settings) config_api.setConfigItem(key, saved[key]);
+    });
+
+    beforeEach(function() {
+        config_api.setConfigItem('ytdl_use_youtube_api', false);
+        config_api.setConfigItem('ytdl_youtube_api_key', '');
+        config_api.setConfigItem('ytdl_discover_region', '');
+        config_api.setConfigItem('ytdl_multi_user_mode', false);
+        discover.clearCache();
+        calls = [];
+        listings = {};
+        library = [];
+        original = {runYtDlp: discover.runYtDlp, fetchJSON: discover.fetchJSON, hasCookies: discover.hasCookies, getRecords: db_api.getRecords};
+        discover.runYtDlp = async (url, args) => {
+            calls.push({url, args});
+            const listing = typeof listings[url] === 'function' ? listings[url](args) : listings[url];
+            return listing ? {parsed_output: [listing], err: null} : {parsed_output: null, err: new Error('ERROR: not found')};
+        };
+        discover.fetchJSON = async () => { throw new Error('no network in tests'); };
+        discover.hasCookies = async () => false;
+        db_api.getRecords = async (table, filter, count, sort, range, projection) => {
+            calls.push({table, filter, projection});
+            return library;
+        };
+    });
+    afterEach(function() {
+        Object.assign(discover, {runYtDlp: original.runYtDlp, fetchJSON: original.fetchJSON, hasCookies: original.hasCookies});
+        db_api.getRecords = original.getRecords;
+    });
+
+    const video = (id, overrides = {}) => ({
+        ie_key: 'Youtube', id, url: `https://www.youtube.com/watch?v=${id}`, title: `Video ${id}`, channel: 'Someone',
+        channel_id: 'UCXuqSBlHAE6Xw-yeJA0Tunw', duration: 125, view_count: 1000,
+        thumbnails: [{url: `https://i.ytimg.com/vi/${id}/hq720.jpg`, width: 360, height: 202}, {url: `https://i.ytimg.com/vi/${id}/big.jpg`, width: 720, height: 404}],
+        ...overrides
+    });
+    const channel = (overrides = {}) => ({
+        ie_key: 'YoutubeTab', id: 'UCXuqSBlHAE6Xw-yeJA0Tunw', url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw',
+        title: 'Linus Tech Tips', channel: 'Linus Tech Tips', channel_follower_count: 16900000,
+        thumbnails: [{url: '//yt3.ggpht.com/avatar=s88', width: 88, height: 88}, {url: '//yt3.ggpht.com/avatar=s176', width: 176, height: 176}],
+        ...overrides
+    });
+    const ids = (n, start = 0) => Array.from({length: n}, (_, i) => `vid${String(start + i).padStart(8, '0')}`);
+    const searchURL = query => `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+
+    describe('reading what yt-dlp lists', function() {
+        it('makes a video a card, with the smallest picture that fills one', function() {
+            assert.deepStrictEqual(discover.toItem(video('abcdefghijk', {upload_date: '20261201'})), {
+                kind: 'video', id: 'abcdefghijk', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'Video abcdefghijk',
+                uploader: 'Someone', channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw',
+                thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/hq720.jpg', follower_count: null, duration: 125, view_count: 1000,
+                upload_date: '2026-12-01', live: false
+            });
+        });
+
+        it('makes a channel a card, and its protocol-relative avatar an https one', function() {
+            const item = discover.toItem(channel());
+            assert.strictEqual(item.kind, 'channel');
+            assert.strictEqual(item.url, 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw');
+            assert.strictEqual(item.thumbnail, 'https://yt3.ggpht.com/avatar=s88');
+            assert.strictEqual(item.follower_count, 16900000);
+        });
+
+        it('leaves out playlists and anything without a video id', function() {
+            assert.strictEqual(discover.toItem({ie_key: 'YoutubeTab', id: 'PL123', url: 'https://www.youtube.com/playlist?list=PL123'}), null);
+            assert.strictEqual(discover.toItem({ie_key: 'Youtube', id: 'short'}), null);
+            assert.strictEqual(discover.toItem(null), null);
+        });
+
+        it('falls back to YouTube\'s own picture when yt-dlp lists none', function() {
+            assert.strictEqual(discover.toItem(video('abcdefghijk', {thumbnails: []})).thumbnail, 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg');
+        });
+
+        it('reads the Data API\'s durations', function() {
+            assert.strictEqual(discover.parseISODuration('PT1H2M3S'), 3723);
+            assert.strictEqual(discover.parseISODuration('PT45S'), 45);
+            assert.strictEqual(discover.parseISODuration('P1DT1M'), 86460);
+            assert.strictEqual(discover.parseISODuration('soon'), null);
+        });
+
+        it('browses only youtube.com channels, at their uploads', function() {
+            assert.strictEqual(discover.normalizeChannelURL('https://www.youtube.com/@LinusTechTips'), 'https://www.youtube.com/@LinusTechTips/videos');
+            assert.strictEqual(discover.normalizeChannelURL('https://youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw/featured'),
+                'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw/videos');
+            assert.strictEqual(discover.normalizeChannelURL('https://www.youtube.com/@%E3%83%86%E3%82%B9%E3%83%88'), 'https://www.youtube.com/@%E3%83%86%E3%82%B9%E3%83%88/videos');
+            for (const url of ['https://evil.example/@someone', 'https://www.youtube.com/watch?v=abc', 'https://www.youtube.com/playlist?list=PL1',
+                'javascript:alert(1)', 'file:///etc/passwd', ':ytrec', 'https://www.youtube.com/@a%2Fb', 42]) {
+                assert.strictEqual(discover.normalizeChannelURL(url), null, String(url));
+            }
+        });
+    });
+
+    describe('searching', function() {
+        it('puts the channels it finds first, then the videos, a page at a time', async function() {
+            listings[searchURL('linus')] = {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), channel(), video('ccccccccccc'),
+                {ie_key: 'YoutubeTab', id: 'PLabc', url: 'https://www.youtube.com/playlist?list=PLabc'}]};
+
+            const page = await discover.discover({feed: 'search', query: '  linus  '}, null);
+
+            assert.deepStrictEqual(page.items.map(item => item.id), ['UCXuqSBlHAE6Xw-yeJA0Tunw', 'aaaaaaaaaaa', 'bbbbbbbbbbb', 'ccccccccccc']);
+            assert.strictEqual(page.next_cursor, null, 'fewer than a page means there is no next one');
+            const args = calls.find(call => call.url).args;
+            assert.deepStrictEqual(args.slice(0, 4), ['--flat-playlist', '--dump-single-json', '--playlist-items', '1:24']);
+            assert(!args.includes('--cookies'), 'no cookies file, no --cookies');
+        });
+
+        it('asks for the next page from where the last ended, and drops channels found there', async function() {
+            listings[searchURL('linus')] = args => ({entries: args[3] === '1:24'
+                ? ids(24).map(id => video(id))
+                : [channel(), ...ids(3, 24).map(id => video(id))]});
+
+            const first = await discover.discover({feed: 'search', query: 'linus'}, null);
+            assert.strictEqual(first.next_cursor, '24');
+            const second = await discover.discover({feed: 'search', query: 'linus', cursor: first.next_cursor}, null);
+            assert.deepStrictEqual(second.items.map(item => item.kind), ['video', 'video', 'video']);
+            assert.strictEqual(calls.filter(call => call.url)[1].args[3], '25:48');
+        });
+
+        it('turns down empty, overlong and made-up pages before starting yt-dlp', async function() {
+            for (const body of [{feed: 'search', query: '   '}, {feed: 'search', query: 'x'.repeat(201)}, {feed: 'search', query: 'a', cursor: '7'},
+                {feed: 'search', query: 'a', cursor: '-24'}, {feed: 'search', query: 'a', cursor: '9999'}, {feed: 'trending'}, {}]) {
+                await assert.rejects(discover.discover(body, null), error => error instanceof discover.DiscoverError && error.status === 400, JSON.stringify(body));
+            }
+            assert.strictEqual(calls.filter(call => call.url).length, 0);
+        });
+
+        it('says YouTube did not answer when yt-dlp fails', async function() {
+            await assert.rejects(discover.discover({feed: 'search', query: 'nothing'}, null), error => error.status === 502);
+        });
+
+        it('keeps a page for a while, and lets two people asking at once share one yt-dlp', async function() {
+            listings[searchURL('nvidia')] = {entries: [video('aaaaaaaaaaa')]};
+            await Promise.all([discover.discover({feed: 'search', query: 'nvidia'}, null), discover.discover({feed: 'search', query: 'NVIDIA'}, null)]);
+            await discover.discover({feed: 'search', query: 'nvidia'}, null);
+            assert.strictEqual(calls.filter(call => call.url).length, 1);
+        });
+    });
+
+    describe('the library', function() {
+        it('marks what the library already has, by source id or by link', async function() {
+            listings[searchURL('x')] = {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), video('ccccccccccc'), channel()]};
+            library = [{source_extractor: 'youtube', source_id: 'aaaaaaaaaaa'}, {url: 'https://youtu.be/bbbbbbbbbbb'}, {url: 'https://example.com/other.mp4'}];
+
+            const page = await discover.discover({feed: 'search', query: 'x'}, null);
+
+            assert.deepStrictEqual(page.items.map(item => [item.id, item.in_library]),
+                [['UCXuqSBlHAE6Xw-yeJA0Tunw', false], ['aaaaaaaaaaa', true], ['bbbbbbbbbbb', true], ['ccccccccccc', false]]);
+            assert.deepStrictEqual(calls.find(call => call.table).projection, ['source_id', 'source_extractor', 'url']);
+        });
+
+        it('only looks at the asker\'s own files in multi-user mode, and asks again every time', async function() {
+            config_api.setConfigItem('ytdl_multi_user_mode', true);
+            listings[searchURL('x')] = {entries: [video('aaaaaaaaaaa')]};
+            library = [{source_extractor: 'youtube', source_id: 'aaaaaaaaaaa'}];
+            assert.strictEqual((await discover.discover({feed: 'search', query: 'x'}, 'alice')).items[0].in_library, true);
+
+            library = [];
+            assert.strictEqual((await discover.discover({feed: 'search', query: 'x'}, 'bob')).items[0].in_library, false);
+            assert.deepStrictEqual(calls.filter(call => call.table).map(call => call.filter), [{user_uid: 'alice'}, {user_uid: 'bob'}]);
+        });
+    });
+
+    describe('popular', function() {
+        it('reads the music chart when there is no API key', async function() {
+            listings[discover.POPULAR_CHART_URL] = {entries: ids(24).map(id => video(id))};
+            const page = await discover.discover({feed: 'popular'}, null);
+            assert.strictEqual(page.source, 'chart');
+            assert.strictEqual(page.items.length, 24);
+            assert.strictEqual(page.next_cursor, '24');
+            assert.deepStrictEqual(await discover.getOptions(), {recommended: false, popular_source: 'chart'});
+        });
+
+        it('asks the Data API for its most popular chart, in the region set, when there is a key', async function() {
+            config_api.setConfigItem('ytdl_use_youtube_api', true);
+            config_api.setConfigItem('ytdl_youtube_api_key', 'test-key');
+            config_api.setConfigItem('ytdl_discover_region', 'gb');
+            const asked = [];
+            discover.fetchJSON = async url => {
+                asked.push(new URL(url));
+                return {status: 200, body: {nextPageToken: 'CBgQAA', items: [{
+                    id: 'abcdefghijk',
+                    snippet: {title: 'Top', channelTitle: 'Chan', channelId: 'UCXuqSBlHAE6Xw-yeJA0Tunw', publishedAt: '2026-11-30T10:00:00Z',
+                        thumbnails: {medium: {url: 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg'}}, liveBroadcastContent: 'none'},
+                    contentDetails: {duration: 'PT4M13S'},
+                    statistics: {viewCount: '123456'}
+                }]}};
+            };
+
+            const page = await discover.discover({feed: 'popular'}, null);
+
+            assert.strictEqual(asked[0].searchParams.get('chart'), 'mostPopular');
+            assert.strictEqual(asked[0].searchParams.get('regionCode'), 'GB');
+            assert.strictEqual(asked[0].searchParams.get('key'), 'test-key');
+            assert.strictEqual(page.source, 'youtube_api');
+            assert.strictEqual(page.next_cursor, 'CBgQAA');
+            assert.deepStrictEqual(page.items[0], {
+                kind: 'video', id: 'abcdefghijk', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'Top', uploader: 'Chan',
+                channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg',
+                follower_count: null, duration: 253, view_count: 123456, upload_date: '2026-11-30', live: false, in_library: false
+            });
+
+            await discover.discover({feed: 'popular', cursor: 'CBgQAA'}, null);
+            assert.strictEqual(asked[1].searchParams.get('pageToken'), 'CBgQAA');
+            assert.deepStrictEqual(await discover.getOptions(), {recommended: false, popular_source: 'youtube_api'});
+        });
+
+        it('falls back to the chart when the API refuses the key', async function() {
+            config_api.setConfigItem('ytdl_use_youtube_api', true);
+            config_api.setConfigItem('ytdl_youtube_api_key', 'spent');
+            discover.fetchJSON = async () => ({status: 403, body: {error: {message: 'quotaExceeded'}}});
+            listings[discover.POPULAR_CHART_URL] = {entries: [video('aaaaaaaaaaa')]};
+            const page = await discover.discover({feed: 'popular'}, null);
+            assert.strictEqual(page.source, 'chart');
+            assert.strictEqual(page.items[0].id, 'aaaaaaaaaaa');
+        });
+    });
+
+    describe('recommended', function() {
+        it('is refused without a cookies file, and read with the server\'s cookies otherwise', async function() {
+            await assert.rejects(discover.discover({feed: 'recommended'}, null), error => error.status === 409);
+
+            discover.hasCookies = async () => true;
+            listings[':ytrec'] = {entries: [video('aaaaaaaaaaa')]};
+            const page = await discover.discover({feed: 'recommended'}, null);
+            assert.strictEqual(page.items[0].id, 'aaaaaaaaaaa');
+            const args = calls.find(call => call.url === ':ytrec').args;
+            assert.strictEqual(args[args.indexOf('--cookies') + 1], 'appdata/cookies.txt');
+            assert.deepStrictEqual(await discover.getOptions(), {recommended: true, popular_source: 'chart'});
+        });
+    });
+
+    describe('a channel', function() {
+        it('lists its uploads under its name, with its avatar rather than its banner', async function() {
+            listings['https://www.youtube.com/@LinusTechTips/videos'] = {
+                channel: 'Linus Tech Tips', channel_id: 'UCXuqSBlHAE6Xw-yeJA0Tunw', channel_follower_count: 16900000, title: 'Linus Tech Tips - Videos',
+                thumbnails: [{id: '0', url: 'https://yt3.example/banner', width: 1060, height: 175}, {id: '7', url: 'https://yt3.example/avatar', width: 900, height: 900},
+                    {id: 'avatar_uncropped', url: 'https://yt3.example/avatar-full'}],
+                entries: [video('aaaaaaaaaaa', {channel: null, channel_id: null}), channel()]
+            };
+
+            const page = await discover.discover({feed: 'channel', channel: 'https://www.youtube.com/@LinusTechTips'}, null);
+
+            assert.deepStrictEqual(page.channel, {title: 'Linus Tech Tips', url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw',
+                follower_count: 16900000, thumbnail: 'https://yt3.example/avatar'});
+            assert.deepStrictEqual(page.items.map(item => [item.id, item.uploader]), [['aaaaaaaaaaa', 'Linus Tech Tips']]);
+        });
+
+        it('will not browse anything that is not a YouTube channel', async function() {
+            await assert.rejects(discover.discover({feed: 'channel', channel: 'https://example.com/@me'}, null), /not a YouTube channel/);
+            assert.strictEqual(calls.length, 0);
+        });
+    });
+
+    describe('routes', function() {
+        let harness;
+        afterEach(function() { if (harness) harness.close(); });
+
+        function boot(enabled) {
+            const asked = [];
+            harness = createRouteHarness({config: {ytdl_discover_enabled: enabled}, dependencies: {
+                './discover': {
+                    DiscoverError: discover.DiscoverError,
+                    isEnabled: () => enabled,
+                    getOptions: async () => ({recommended: true, popular_source: 'chart'}),
+                    discover: async (body, owner) => {
+                        asked.push({body, owner});
+                        if (body.feed === 'bad') throw new discover.DiscoverError('Unknown feed.');
+                        if (body.feed === 'boom') throw new Error('kaboom');
+                        return {feed: body.feed, items: []};
+                    }
+                }
+            }});
+            return asked;
+        }
+
+        it('answers as if Discover did not exist until it is turned on', async function() {
+            const asked = boot(false);
+            for (const route of ['/api/discover', '/api/getDiscoverOptions']) {
+                const {res} = await harness.request('post', route, {body: {feed: 'popular'}, user: {uid: 'alice'}});
+                assert.strictEqual(res.statusCode, 404, route);
+            }
+            assert.strictEqual(asked.length, 0);
+        });
+
+        it('passes the asker along, and says why a request was turned down', async function() {
+            const asked = boot(true);
+            const ok = await harness.request('post', '/api/discover', {body: {feed: 'popular'}, user: {uid: 'alice'}});
+            assert.deepStrictEqual(plain(ok.res.body), {feed: 'popular', items: []});
+            assert.strictEqual(asked[0].owner, 'alice');
+
+            const bad = await harness.request('post', '/api/discover', {body: {feed: 'bad'}, user: {uid: 'alice'}});
+            assert.strictEqual(bad.res.statusCode, 400);
+            assert.deepStrictEqual(plain(bad.res.body), {error: 'Unknown feed.'});
+
+            const boom = await harness.request('post', '/api/discover', {body: {feed: 'boom'}});
+            assert.strictEqual(boom.res.statusCode, 500);
+
+            const options = await harness.request('post', '/api/getDiscoverOptions', {user: {uid: 'alice'}});
+            assert.deepStrictEqual(plain(options.res.body), {recommended: true, popular_source: 'chart'});
+        });
+    });
+});

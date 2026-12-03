@@ -1,0 +1,189 @@
+<ng-template #searchField>
+  <form class="kit-field library-search discover-search" role="search" (submit)="submitSearch($event)">
+    <mat-icon>search</mat-icon>
+    <input type="search" name="discover-query" [(ngModel)]="query" [placeholder]="searchLabel" [attr.aria-label]="searchLabel"
+      enterkeyhint="search" maxlength="200" autocomplete="off" spellcheck="false">
+    @if (query) {
+      <button type="button" class="kit-icon-button" (click)="clearSearchField()" [attr.aria-label]="clearSearchLabel">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </form>
+</ng-template>
+
+<div class="container library-header">
+  <div class="library-header-top">
+    <div class="library-header-title">
+      @if (switcher) {
+        <ng-container [ngTemplateOutlet]="switcher"></ng-container>
+      }
+    </div>
+    @if (!narrowScreen) {
+      <div class="library-header-tools">
+        <ng-container [ngTemplateOutlet]="searchField"></ng-container>
+      </div>
+    }
+  </div>
+  @if (narrowScreen) {
+    <ng-container [ngTemplateOutlet]="searchField"></ng-container>
+  }
+
+  <!-- The feeds take one pill at a time; Not in Library is a filter over whichever is picked. -->
+  <div class="kit-rail kit-rail-wrap discover-pills" role="group" aria-label="Discover feeds" i18n-aria-label="Discover feeds label">
+    <button type="button" class="kit-chip discover-pill-popular" [attr.aria-pressed]="isFeed('popular')" (click)="select({feed: 'popular'})">
+      @if (isFeed('popular')) {
+        <mat-icon>check</mat-icon>
+      }
+      <span i18n="Discover feed of popular videos">Popular</span>
+    </button>
+    @if (recommendedAvailable) {
+      <button type="button" class="kit-chip discover-pill-recommended" [attr.aria-pressed]="isFeed('recommended')" (click)="select({feed: 'recommended'})">
+        @if (isFeed('recommended')) {
+          <mat-icon>check</mat-icon>
+        }
+        <span i18n="Discover feed recommended for the account in the server's cookies">Recommended</span>
+      </button>
+    }
+    @if (state.searchQuery) {
+      <span class="discover-removable">
+        <button type="button" class="kit-chip discover-pill-search" [attr.aria-pressed]="isFeed('search')"
+          (click)="select({feed: 'search', query: state.searchQuery})">
+          @if (isFeed('search')) {
+            <mat-icon>check</mat-icon>
+          } @else {
+            <mat-icon>search</mat-icon>
+          }
+          <span class="discover-pill-text">{{state.searchQuery}}</span>
+        </button>
+        <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeSearch()" [attr.aria-label]="removeLabel + ': ' + state.searchQuery">
+          <mat-icon>close</mat-icon>
+        </button>
+      </span>
+    }
+    @if (state.channel) {
+      <span class="discover-removable">
+        <button type="button" class="kit-chip discover-pill-channel" [attr.aria-pressed]="isFeed('channel')" (click)="selectChannel()">
+          @if (isFeed('channel')) {
+            <mat-icon>check</mat-icon>
+          } @else {
+            <mat-icon>account_circle</mat-icon>
+          }
+          <span class="discover-pill-text">{{state.channel.title}}</span>
+        </button>
+        <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeChannel()" [attr.aria-label]="removeLabel + ': ' + state.channel.title">
+          <mat-icon>close</mat-icon>
+        </button>
+      </span>
+    }
+    <span class="discover-pill-divider" aria-hidden="true"></span>
+    <button type="button" class="kit-chip discover-pill-not-in-library" [attr.aria-pressed]="state.notInLibrary" (click)="toggleNotInLibrary()">
+      @if (state.notInLibrary) {
+        <mat-icon>check</mat-icon>
+      }
+      <span i18n="Discover filter that hides videos already downloaded">Not in Library</span>
+    </button>
+  </div>
+
+  @if (popularFromChart) {
+    <p class="discover-note" i18n="Discover note when Popular comes from the music chart">Popular is YouTube's chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</p>
+  }
+</div>
+
+<div class="container discover-results">
+  @if (isFeed('channel') && state.channelInfo) {
+    <section class="discover-channel-header">
+      @if (state.channelInfo.thumbnail) {
+        <img class="discover-avatar" [src]="state.channelInfo.thumbnail" alt="" referrerpolicy="no-referrer">
+      } @else {
+        <span class="discover-avatar discover-avatar-fallback"><mat-icon>account_circle</mat-icon></span>
+      }
+      <div class="discover-channel-text">
+        <h2 class="discover-channel-title">{{state.channelInfo.title}}</h2>
+        @if (followersLabel(state.channelInfo.follower_count); as followers) {
+          <span class="discover-channel-followers">{{followers}}</span>
+        }
+      </div>
+      <a class="kit-chip" [href]="state.channelInfo.url" target="_blank" rel="noopener noreferrer">
+        <mat-icon>open_in_new</mat-icon>
+        <span i18n="Open a channel found by Discover on YouTube">Open on YouTube</span>
+      </a>
+    </section>
+  }
+
+  <div class="row justify-content-center">
+    @if (loading) {
+      @for (placeholder of loadingCards; track $index) {
+        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cardColumnClass">
+          <app-unified-file-card [index]="$index" [card_size]="cardSize" [layout]="cardLayout" [loading]="true" [theme]="postsService.theme"></app-unified-file-card>
+        </div>
+      }
+    } @else {
+      @for (item of visibleItems; track trackItem(item); let i = $index) {
+        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cardColumnClass">
+          @if (item.kind === 'channel') {
+            <button type="button" class="discover-channel-card" [class.is-list]="cardLayout === 'list'" [attr.data-card-size]="cardSize"
+              (click)="browseChannel(item)">
+              @if (item.thumbnail) {
+                <img class="discover-avatar" [src]="item.thumbnail" alt="" loading="lazy" referrerpolicy="no-referrer">
+              } @else {
+                <span class="discover-avatar discover-avatar-fallback"><mat-icon>account_circle</mat-icon></span>
+              }
+              <span class="discover-channel-card-text">
+                <span class="discover-channel-card-title">{{item.title}}</span>
+                @if (followersLabel(item.follower_count); as followers) {
+                  <span class="discover-channel-card-detail">{{followers}}</span>
+                }
+                <span class="discover-channel-card-action" i18n="Browse a channel found by a Discover search">Browse channel</span>
+              </span>
+            </button>
+          } @else {
+            <app-unified-file-card [discover]="true" [file_obj]="card(item)" [index]="i" [card_size]="cardSize" [layout]="cardLayout"
+              [locale]="postsService.locale" displayDateProperty="upload_date" [loading]="false" [inLibrary]="item.in_library"
+              [downloadState]="downloadState(item)" (goToFile)="play(item)" (download)="download(item)"></app-unified-file-card>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  @if (error) {
+    <section class="empty-state library-empty-state" role="alert">
+      <span class="empty-state-icon"><mat-icon>cloud_off</mat-icon></span>
+      <h2 i18n="Discover failed to load title">Couldn't load this</h2>
+      <p>{{error}}</p>
+      <button type="button" class="kit-chip" (click)="retry()">
+        <mat-icon>refresh</mat-icon><span i18n="Retry button">Retry</span>
+      </button>
+    </section>
+  } @else if (!loading && state.loadedFor && visibleItems.length === 0) {
+    <section class="empty-state library-empty-state">
+      @if (hiddenCount > 0) {
+        <span class="empty-state-icon"><mat-icon>library_add_check</mat-icon></span>
+        <h2 i18n="Discover title when every result is already downloaded">You have all of these</h2>
+        <p>{{hiddenLabel}}</p>
+        <button type="button" class="kit-chip" (click)="toggleNotInLibrary()">
+          <span i18n="Turn Not in Library off to show downloaded videos">Show them</span>
+        </button>
+      } @else {
+        <span class="empty-state-icon"><mat-icon>search_off</mat-icon></span>
+        <h2 i18n="Discover title when a feed has nothing">Nothing here</h2>
+        <p i18n="Discover text when a feed has nothing">YouTube sent nothing for this. Try another search.</p>
+      }
+    </section>
+  } @else if (hiddenCount > 0 && !loading) {
+    <p class="discover-note discover-hidden-note">{{hiddenLabel}}</p>
+  }
+
+  @if (state.nextCursor && !loading && !error) {
+    <div class="discover-more">
+      @if (loadingMore) {
+        <mat-spinner [diameter]="28"></mat-spinner>
+      } @else {
+        <button type="button" class="kit-chip" (click)="loadMore()">
+          <mat-icon>expand_more</mat-icon>
+          <span i18n="Load the next page of Discover results">Load more</span>
+        </button>
+      }
+    </div>
+  }
+</div>

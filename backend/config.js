@@ -385,6 +385,10 @@ const DEFAULT_CONFIG = {
         "default_theme": "default",
         "allow_theme_change": true
       },
+      "Discover": {
+        "enabled": false,
+        "region": ""
+      },
       "Subscriptions": {
         "allow_subscriptions": true,
         "subscriptions_base_path": "subscriptions/"

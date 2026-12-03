@@ -36,6 +36,11 @@
         <source>Files per run</source>
         <target state="translated">실행당 파일 수</target>
       </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">라이브러리에 없음</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
+      </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
         <target state="translated">일정 및 옵션</target>
@@ -252,6 +257,11 @@
         <source>Copy token</source>
         <target state="translated">토큰 복사</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">더 불러오기</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -926,6 +936,11 @@
         <target state="translated">썸네일 경로</target>
         <note priority="1" from="description">Thumbnail path</note>
       </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">아무것도 없습니다</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
+      </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
         <target state="translated">채널 재생목록 가져오기</target>
@@ -1155,6 +1170,11 @@
         <source>Please provide a URL to test.</source>
         <target state="translated">테스트할 URL을 입력하세요.</target>
       </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated">조회수 <x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/>회</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
+      </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">제목 없는 카테고리</target>
@@ -1185,6 +1205,11 @@
       <trans-unit id="4021495815084152271" datatype="html">
         <source>Connection failed! Error: </source>
         <target state="translated">연결하지 못했습니다! 오류: </target>
+      </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">이미 있는 동영상 <x id="count" equiv-text="count"/>개가 숨겨져 있습니다.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
       </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>
@@ -1220,6 +1245,11 @@
         <source>Update existing comments</source>
         <target state="translated">기존 댓글 업데이트</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">탐색 피드</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -1465,6 +1495,11 @@
         <target state="translated">비워 두면 빈 제목을 보냅니다.</target>
         <note priority="1" from="description">Webhook template title hint</note>
       </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">불러올 수 없습니다</target>
+        <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">직접 운영하는 AI 서버를 연결하세요. AI 작업이 켜지며, 작업 페이지에서 실행하고 예약할 수 있습니다.</target>
@@ -1676,6 +1711,11 @@
         <target state="translated">규칙</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">인기는 YouTube에서 가장 많이 재생된 뮤직비디오 차트입니다. 설정에 YouTube API 키가 있으면 모든 종류의 인기 동영상을 보여 줍니다.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">기본 카테고리를 추가하지 못했습니다!</target>
@@ -1880,6 +1920,11 @@
         <source>Settings</source>
         <target state="translated">설정</target>
         <note priority="1" from="description">Settings menu label</note>
+      </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">라이브</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
       </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
@@ -2197,6 +2242,11 @@
         <source>Every 6 hours</source>
         <target state="translated">6시간마다</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">인기</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">라이브러리</target>
@@ -2365,6 +2415,11 @@
       <trans-unit id="7619560179673504494" datatype="html">
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">승인된 SSO ID에 앱 계정을 만듭니다. 이 옵션이 꺼져 있어도 일치하는 기존 계정은 로그인할 수 있습니다.</target>
+      </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">탐색</target>
+        <note priority="1" from="description">Discover tab label</note>
       </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
@@ -2733,6 +2788,11 @@
         <source> No need to include URL, just everything after. Args are delimited using two commas like so: ,, </source>
         <target state="translated"> URL은 넣지 말고 그 뒤의 내용만 입력하세요. 인수는 쉼표 두 개로 구분합니다: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
+      </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">YouTube 검색</target>
+        <note priority="1" from="description">Discover search field</note>
       </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
@@ -3375,6 +3435,16 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">메타데이터 검사가 끝났습니다. 다운로드 작업을 준비하고 있습니다.</target>
       </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">YouTube에서 아무것도 보내지 않았습니다. 다른 검색어를 쓰세요.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">이미 라이브러리에 있습니다. 다시 다운로드</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
         <target state="translated">동영상 코덱</target>
@@ -3858,6 +3928,11 @@
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="needs-translation">모든 다운로드를 다시 시작 실패! 더 많은 정보를 위해 서버 로그를 참조하십시오.</target>
       </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">인기에 사용할 두 글자 국가 코드입니다(예: GB). YouTube API 키가 있을 때만 사용되며, 미국이면 비워 두세요.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
+      </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
         <target state="translated">중복 항목이 없습니다!</target>
@@ -4132,6 +4207,11 @@
         <target state="translated">데이터베이스 옮기기</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">동영상과 재생목록 옆에 탐색을 추가하여 스트리밍하거나 다운로드할 YouTube 동영상을 찾을 수 있게 합니다. 인기는 YouTube API 키가 설정되어 있으면 이를 사용하고, 추천은 쿠키 파일이 있으면 나타납니다.</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">신뢰할 수 없는 프록시</target>
@@ -4366,9 +4446,19 @@
         <source>Transcript</source>
         <target state="translated">대본</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">이미 있는 동영상 1개가 숨겨져 있습니다.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">음성</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">표시</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -4463,6 +4553,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">연산자</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">모두 이미 있습니다</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">채널 둘러보기</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -4681,6 +4781,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">아직 전송 기기를 찾지 못했습니다. 브라우저가 기기를 찾으면 동영상의 ⋮ 메뉴에 &apos;전송&apos;이 나타납니다.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">추천</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">헤더 로그인이 켜져 있는 동안에는 로컬 비밀번호 로그인과 LDAP가 꺼집니다.</target>
@@ -4763,6 +4868,11 @@
         <source>Download this file</source>
         <target state="translated">이 파일 다운로드</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">탐색을 불러올 수 없습니다.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -5300,6 +5410,11 @@
         <source>Could not reach the AI server.</source>
         <target state="translated">AI 서버에 연결할 수 없습니다.</target>
       </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">인기 지역</target>
+        <note priority="1" from="description">Discover region setting</note>
+      </trans-unit>
       <trans-unit id="9101172072489390459" datatype="html">
         <source>Set a Whisper server or turn on Audio for the model in Settings → Advanced to use this.</source>
         <target state="translated">이 기능을 쓰려면 Whisper 서버를 설정하거나 설정 → 고급에서 모델의 청각을 켜세요.</target>
@@ -5450,6 +5565,11 @@
         <source>Records per table</source>
         <target state="translated">테이블당 레코드 수</target>
         <note priority="1" from="description">Records per table label</note>
+      </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated">구독자 <x id="count" equiv-text="formatted"/>명</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
       </trans-unit>
       <trans-unit id="3901656670819219527" datatype="html">
         <source>Cover art fetched from the original.</source>
@@ -5819,6 +5939,11 @@
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated">파일 <x id="playlist file count" equiv-text="file_count"/>개, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
       </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">YouTube에서 열기</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
+      </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
         <target state="translated">이 항목을 아카이브에서 제거하므로 다시 다운로드할 수 있습니다.</target>
@@ -5918,6 +6043,11 @@
         <source>Keeps one copy of <x id="duplicate title" equiv-text="title"/> and deletes the other <x id="duplicate count" equiv-text="count"/> from disk. Remove newest keeps the first download (<x id="oldest date" equiv-text="oldest"/>). Remove oldest keeps the latest one (<x id="newest date" equiv-text="newest"/>).</source>
         <target state="translated"><x id="duplicate title" equiv-text="title"/>의 사본 하나를 남기고 나머지 <x id="duplicate count" equiv-text="count"/>개를 디스크에서 삭제합니다. &apos;최신 항목 삭제&apos;는 첫 다운로드(<x id="oldest date" equiv-text="oldest"/>)를 남깁니다. &apos;오래된 항목 삭제&apos;는 가장 최근 것(<x id="newest date" equiv-text="newest"/>)을 남깁니다.</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
+      </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">라이브러리에 있음</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
       </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>

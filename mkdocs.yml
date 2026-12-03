@@ -81,6 +81,7 @@ nav:
   - Using ytdl-material:
       - Downloads: usage/downloads.md
       - Library and playlists: usage/library.md
+      - Discover: usage/discover.md
       - Player and editing: usage/player.md
       - Subscriptions: usage/subscriptions.md
       - Categories: usage/categories.md

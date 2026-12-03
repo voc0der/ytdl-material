@@ -145,6 +145,11 @@
         <source>Please provide a URL to test.</source>
         <target state="translated">Indica una URL para probar.</target>
       </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> visualizaciones</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
+      </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">Categoría sin título</target>
@@ -342,6 +347,11 @@
         <source>Keeps one copy of <x id="duplicate title" equiv-text="title"/> and deletes the other <x id="duplicate count" equiv-text="count"/> from disk. Remove newest keeps the first download (<x id="oldest date" equiv-text="oldest"/>). Remove oldest keeps the latest one (<x id="newest date" equiv-text="newest"/>).</source>
         <target state="translated">Conserva una copia de <x id="duplicate title" equiv-text="title"/> y elimina las otras <x id="duplicate count" equiv-text="count"/> del disco. «Eliminar las más nuevas» conserva la primera descarga (<x id="oldest date" equiv-text="oldest"/>). «Eliminar las más antiguas» conserva la última (<x id="newest date" equiv-text="newest"/>).</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
+      </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">En la biblioteca</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
       </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
@@ -767,6 +777,11 @@
         <source>Update existing comments</source>
         <target state="translated">Actualizar comentarios existentes</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">Fuentes de Descubrir</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -1635,6 +1650,11 @@
         <source>Connection failed! Error: </source>
         <target state="translated">¡Error de conexión! Error: </target>
       </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">Se ocultan <x id="count" equiv-text="count"/> vídeos que ya tienes.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
+      </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>
         <target state="translated">Vídeo y audio</target>
@@ -2170,6 +2190,16 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">El análisis de metadatos ha terminado. La aplicación está preparando las descargas.</target>
       </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">YouTube no ha enviado nada para esto. Prueba otra búsqueda.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">Ya está en tu biblioteca. Descargar de nuevo</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
         <target state="translated">Códec de vídeo</target>
@@ -2251,6 +2281,11 @@
       <trans-unit id="6268791413935580107" datatype="html">
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">¡Error al resumir todas las descargas! Vea el registro del servidor para más información.</target>
+      </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">Código de país de dos letras para Populares, como GB. Solo se usa con la clave de la API de YouTube; déjalo vacío para EE. UU.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
       </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
@@ -2419,6 +2454,11 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated"><x id="discovered count" equiv-text="refresh_status.discovered_count"/> encontrados hasta ahora</target>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">Aquí no hay nada</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
@@ -3028,6 +3068,11 @@
         <target state="translated">Registros por tabla</target>
         <note priority="1" from="description">Records per table label</note>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> suscriptores</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
       <trans-unit id="7180231139026789468" datatype="html">
         <source>Language successfully changed! Reload to update the page.</source>
         <target state="translated">¡Lenguaje correctamente cambiado! Recarga para actualizar la página.</target>
@@ -3065,6 +3110,11 @@
       <trans-unit id="3041352556427960064" datatype="html">
         <source>Files per run</source>
         <target state="translated">Archivos por ejecución</target>
+      </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">No en la biblioteca</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
       </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
@@ -3395,9 +3445,19 @@
         <source>Transcript</source>
         <target state="translated">Transcripción</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">Se oculta 1 vídeo que ya tienes.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">Habla</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">Mostrarlos</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -3492,6 +3552,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">Operador</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">Ya los tienes todos</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">Explorar canal</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -3751,6 +3821,11 @@
         <target state="translated">Déjalo en blanco para enviar un título vacío.</target>
         <note priority="1" from="description">Webhook template title hint</note>
       </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">No se pudo cargar</target>
+        <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">Conecta tu propio servidor de IA. Activa las tareas de IA, que se ejecutan y programan en la página Tareas.</target>
@@ -3978,6 +4053,11 @@
         <source>Settings</source>
         <target state="translated">Configuración</target>
         <note priority="1" from="description">Settings menu label</note>
+      </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">EN DIRECTO</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
       </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
@@ -4257,6 +4337,11 @@
         <source>Moving the database</source>
         <target state="translated">Mover la base de datos</target>
         <note priority="1" from="description">Settings moving the database section</note>
+      </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">Añade Descubrir junto a Vídeos y Listas de reproducción, para encontrar vídeos de YouTube que reproducir en streaming o descargar. Populares usa la clave de la API de YouTube cuando hay una, y Recomendados aparece cuando hay un archivo de cookies.</target>
+        <note priority="1" from="description">Discover setting hint</note>
       </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
@@ -4706,6 +4791,11 @@
         <target state="translated">Última descarga</target>
         <note priority="1" from="description">Duplicates ordered by latest download</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">Populares es la lista de YouTube de los vídeos musicales más reproducidos. Con una clave de la API de YouTube en Configuración, muestra los vídeos más populares de todo tipo.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">¡No se pudieron añadir las categorías predeterminadas!</target>
@@ -4979,6 +5069,11 @@
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">Crea cuentas de la aplicación para las identidades SSO aceptadas. Las cuentas existentes que coincidan pueden seguir iniciando sesión aunque esto esté desactivado.</target>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">Descubrir</target>
+        <note priority="1" from="description">Discover tab label</note>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <target state="translated">Interfaz</target>
@@ -5074,6 +5169,11 @@
         <source>Download this file</source>
         <target state="translated">Descargar este archivo</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">No se pudo cargar Descubrir.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -5185,6 +5285,11 @@
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> archivos, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
       </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">Abrir en YouTube</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
+      </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
         <target state="translated">Este elemento se quita de tu archivo, así que se puede volver a descargar.</target>
@@ -5230,6 +5335,11 @@
         <source>Copy token</source>
         <target state="translated">Copiar token</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">Cargar más</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -5342,6 +5452,11 @@
         <source> No need to include URL, just everything after. Args are delimited using two commas like so: ,, </source>
         <target state="translated"> No hace falta incluir la URL, solo todo lo que va después. Los argumentos se separan con dos comas así: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
+      </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">Buscar en YouTube</target>
+        <note priority="1" from="description">Discover search field</note>
       </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
@@ -5593,6 +5708,11 @@
       <trans-unit id="7374761165000102313" datatype="html">
         <source>Every 6 hours</source>
         <target state="translated">Cada 6 horas</target>
+      </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">Populares</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
       </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
@@ -5887,6 +6007,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">Aún no se ha encontrado ningún dispositivo de transmisión. «Enviar» aparece en el menú ⋮ del vídeo en cuanto tu navegador encuentra uno.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">Recomendados</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">El inicio de sesión local con contraseña y LDAP están desactivados mientras el inicio de sesión por cabecera esté activado.</target>
@@ -5994,6 +6119,11 @@
       <trans-unit id="9097851943136080403" datatype="html">
         <source>Could not reach the AI server.</source>
         <target state="translated">No se pudo contactar con el servidor de IA.</target>
+      </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">Región de Populares</target>
+        <note priority="1" from="description">Discover region setting</note>
       </trans-unit>
       <trans-unit id="7182974689040833178" datatype="html">
         <source>Resume</source>

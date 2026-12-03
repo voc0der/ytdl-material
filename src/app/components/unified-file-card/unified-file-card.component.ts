@@ -20,6 +20,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { formatRelativeDate } from 'app/utils/relative-time';
 import { AppDatePipe } from 'app/pipes/app-date.pipe';
 import { HoverPreviewService } from 'app/hover-preview.service';
+import type { StreamDownloadState } from 'app/stream-downloads.service';
 
 registerLocaleData(localeGB);
 registerLocaleData(localeFR);
@@ -91,6 +92,13 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
   @Output() deleteFile = new EventEmitter<any>();
   @Output() addFileToPlaylist = new EventEmitter<any>();
   @Output() editPlaylist = new EventEmitter<any>();
+  // Discover's cards: a video found on YouTube rather than a file in the library. They have no
+  // preview and none of the library's actions, and in place of the menu is a button that
+  // downloads the video, so one card after another can be queued without opening anything.
+  @Input() discover = false;
+  @Input() downloadState: StreamDownloadState | null = null;
+  @Input() inLibrary = false;
+  @Output() download = new EventEmitter<any>();
 
 
   @ViewChild(MatMenuTrigger) contextMenu: MatMenuTrigger;
@@ -305,6 +313,8 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onRightClick(event) {
+    // A Discover card has none of the menu's choices; the browser's own menu is left alone.
+    if (this.discover) return;
     event.preventDefault();
     this.contextMenuPosition.x = event.clientX + 'px';
     this.contextMenuPosition.y = event.clientY + 'px';
@@ -339,7 +349,7 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
       clearTimeout(this.previewHoverTimeout);
       this.previewHoverTimeout = null;
     }
-    if (this.loading || !this.file_obj || this.is_playlist || this.isAudioFile) return;
+    if (this.loading || !this.file_obj || this.is_playlist || this.isAudioFile || this.discover) return;
     this.previewHoverTimeout = setTimeout(() => {
       this.previewHoverTimeout = null;
       if (this.elevated) {
@@ -373,6 +383,51 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
     this.toggleFavorite.emit(this.file_obj);
   }
 
+  emitDownload(event: Event) {
+    event.stopPropagation();
+    this.download.emit(this.file_obj);
+  }
+
+  get discoverDownloadIcon(): string {
+    switch (this.downloadState) {
+      case 'queuing': return 'hourglass_top';
+      case 'queued': return 'check';
+      case 'failed': return 'refresh';
+      default: return this.inLibrary ? 'download_done' : 'download';
+    }
+  }
+
+  get discoverDownloadLabel(): string {
+    switch (this.downloadState) {
+      case 'queuing': return $localize`:Download button while a stream's download is being queued:Queuing…`;
+      case 'queued': return $localize`:Download button once a stream's download is queued:Queued`;
+      case 'failed': return $localize`:Download button after queuing a stream's download failed:Try download again`;
+      default: return this.inLibrary
+        ? $localize`:Discover card download button for a video the library already has:In your library. Download again`
+        : $localize`:Main download button:Download`;
+    }
+  }
+
+  // Under a Discover card's title: the channel, then the views and how long ago, as far as the
+  // source said.
+  get discoverDetail(): string {
+    const views = Number(this.file_obj?.view_count);
+    const parts = [
+      Number.isFinite(views) && this.file_obj?.view_count !== null
+        ? $localize`:Views of a video found by Discover:${formatCompactNumber(views, this.displayedDateLocale)}:count: views` : null,
+      this.relativeUploadDate
+    ];
+    return parts.filter(Boolean).join(' · ');
+  }
+
+}
+
+function formatCompactNumber(value: number, locale?: string): string {
+  try {
+    return new Intl.NumberFormat(locale || undefined, {notation: 'compact', maximumFractionDigits: 1}).format(value);
+  } catch {
+    return String(value);
+  }
 }
 
 function fancyTimeFormat(time) {

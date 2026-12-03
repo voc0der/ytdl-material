@@ -495,6 +495,59 @@ describe('MediaLibraryComponent', () => {
     });
   });
 
+  describe('the Discover tab', () => {
+    const switches = () => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.library-switch'))
+      .map(button => button.querySelector('span').textContent.trim());
+
+    beforeEach(() => {
+      postsServiceStub.getDiscoverOptions = vi.fn().mockReturnValue(of({ recommended: false, popular_source: 'chart' }));
+      postsServiceStub.discover = vi.fn().mockReturnValue(of({ feed: 'popular', source: 'chart', items: [], next_cursor: null }));
+    });
+
+    it('is not offered until Discover is turned on in Settings', () => {
+      fixture.detectChanges();
+      expect(switches()).toEqual(['Videos', 'Playlists']);
+      expect(component.discoverEnabled).toBe(false);
+    });
+
+    it('comes after Videos and Playlists, and shows Discover under the same switch', () => {
+      postsServiceStub.config.Discover = { enabled: true };
+      fixture.detectChanges();
+      expect(switches()).toEqual(['Videos', 'Playlists', 'Discover']);
+
+      fixture.nativeElement.querySelector('.library-switch-discover').click();
+      fixture.detectChanges();
+
+      expect(component.activeLibraryTab).toBe(2);
+      expect(localStorage.getItem('media_library_tab')).toBe('2');
+      const discover = fixture.nativeElement.querySelector('app-discover');
+      expect(discover).not.toBeNull();
+      expect(discover.querySelector('.library-switch-discover').getAttribute('aria-pressed')).toBe('true');
+      expect(postsServiceStub.discover).toHaveBeenCalledWith({ feed: 'popular', cursor: null });
+
+      discover.querySelector('.library-switch').click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('app-discover')).toBeNull();
+      expect(component.activeLibraryTab).toBe(0);
+    });
+
+    it('shows Videos in place of a remembered Discover once it is turned off, and is never offered for someone else\'s library', () => {
+      postsServiceStub.config.Discover = { enabled: false };
+      component.activeLibraryTab = 2;
+      fixture.detectChanges();
+      expect(component.shownLibraryTab).toBe(0);
+      expect(fixture.nativeElement.querySelector('app-discover')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.library-switch.active').textContent).toContain('Videos');
+
+      postsServiceStub.config.Discover = { enabled: true };
+      postsServiceStub.viewedLibraryUid = 'someone-else';
+      postsServiceStub.viewed_library = { uid: 'someone-else', name: 'Someone' };
+      fixture.detectChanges();
+      expect(component.discoverEnabled).toBe(false);
+      expect(fixture.nativeElement.querySelector('app-discover')).toBeNull();
+    });
+  });
+
   describe('paging while the search and filters change', () => {
     // Twelve files: the first three are about the Moon, and the first two are favorites.
     const files = Array.from({ length: 12 }, (_, index) => ({

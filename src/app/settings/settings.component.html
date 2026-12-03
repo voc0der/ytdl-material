@@ -96,6 +96,31 @@
           </section>
 
           <section class="settings-section">
+            <h2 class="settings-section-title" i18n="Settings discover section">Discover</h2>
+            <div class="kit-panel">
+              <div class="settings-rows">
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-discover-enabled" i18n="Discover setting">Discover</span>
+                    <span class="settings-row-hint" i18n="Discover setting hint">Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</span>
+                  </span>
+                  <mat-slide-toggle [(ngModel)]="new_config['Discover']['enabled']" aria-labelledby="settings-discover-enabled"></mat-slide-toggle>
+                </div>
+                <label class="settings-row settings-field-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" i18n="Discover region setting">Popular region</span>
+                    <span class="settings-row-hint" i18n="Discover region setting hint">Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</span>
+                  </span>
+                  <span class="kit-field">
+                    <input [disabled]="!new_config['Discover']['enabled']" [(ngModel)]="new_config['Discover']['region']"
+                      maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false">
+                  </span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
             <h2 class="settings-section-title" i18n="Settings subscriptions section">Subscriptions</h2>
             <div class="kit-panel">
               <div class="settings-rows">

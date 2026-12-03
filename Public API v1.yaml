@@ -259,6 +259,66 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getDiscoverOptions:
+    post:
+      tags:
+        - downloader
+      summary: What Discover can show
+      description: >-
+        Whether Recommended can be offered (it needs the server's cookies file) and
+        where Popular comes from: the YouTube Data API when a key is set, otherwise
+        YouTube's global top music videos chart.
+      operationId: post-getDiscoverOptions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverOptionsResponse'
+        '404':
+          description: Discover is turned off.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/discover:
+    post:
+      tags:
+        - downloader
+      summary: A page of videos to discover
+      description: >-
+        One page of up to 24 YouTube videos from a feed, each marked with whether the
+        caller's library already has it. A search lists the channels it finds first.
+        Pages are cached for ten minutes; whether a video is in the library is
+        worked out on every request.
+      operationId: post-discover
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiscoverRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscoverResponse'
+        '400':
+          description: An unknown feed or cursor, a missing or overlong query, or not a YouTube channel.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamErrorResponse'
+        '404':
+          description: Discover is turned off.
+        '409':
+          description: Recommended was asked for, but the server has no cookies file.
+        '502':
+          description: YouTube did not answer.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/getMp3s:
     get:
       tags:
@@ -3941,6 +4001,143 @@ components:
       properties:
         error:
           type: string
+    DiscoverOptionsResponse:
+      required:
+        - recommended
+        - popular_source
+      type: object
+      properties:
+        recommended:
+          type: boolean
+          description: The server has a cookies file, so Recommended can be read.
+        popular_source:
+          type: string
+          enum:
+            - youtube_api
+            - chart
+    DiscoverRequest:
+      required:
+        - feed
+      type: object
+      properties:
+        feed:
+          type: string
+          enum:
+            - popular
+            - recommended
+            - search
+            - channel
+        query:
+          type: string
+          description: What to search for, for the search feed. At most 200 characters.
+        channel:
+          type: string
+          description: A youtube.com channel address, for the channel feed.
+        cursor:
+          type: string
+          nullable: true
+          description: next_cursor from the page before. Leave out for the first page.
+    DiscoverResponse:
+      required:
+        - feed
+        - source
+        - items
+        - next_cursor
+      type: object
+      properties:
+        feed:
+          type: string
+        source:
+          type: string
+          enum:
+            - youtube_api
+            - chart
+            - yt-dlp
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscoverItem'
+        next_cursor:
+          type: string
+          nullable: true
+          description: Pass back as cursor for the next page. Null on the last one.
+        channel:
+          $ref: '#/components/schemas/DiscoverChannel'
+    DiscoverItem:
+      required:
+        - kind
+        - id
+        - url
+        - title
+        - uploader
+        - channel_url
+        - thumbnail
+        - follower_count
+        - duration
+        - view_count
+        - upload_date
+        - live
+        - in_library
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+            - video
+            - channel
+        id:
+          type: string
+        url:
+          type: string
+        title:
+          type: string
+        uploader:
+          type: string
+          nullable: true
+        channel_url:
+          type: string
+          nullable: true
+        thumbnail:
+          type: string
+          nullable: true
+        follower_count:
+          type: number
+          nullable: true
+          description: Subscribers, for a channel.
+        duration:
+          type: number
+          nullable: true
+        view_count:
+          type: number
+          nullable: true
+        upload_date:
+          type: string
+          nullable: true
+          description: YYYY-MM-DD, when the source says.
+        live:
+          type: boolean
+        in_library:
+          type: boolean
+          description: The caller's library already has this video.
+    DiscoverChannel:
+      required:
+        - title
+        - url
+        - follower_count
+        - thumbnail
+      type: object
+      properties:
+        title:
+          type: string
+          nullable: true
+        url:
+          type: string
+        follower_count:
+          type: number
+          nullable: true
+        thumbnail:
+          type: string
+          nullable: true
     SearchVideosRequest:
       required:
         - query

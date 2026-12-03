@@ -26,6 +26,7 @@ import { PickerComponent, type PickerOption } from '../picker/picker.component';
 import { openPickerSheet } from '../picker/picker-sheet.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatPaginatorIntl } from '@angular/material/paginator';
+import { DiscoverComponent } from '../discover/discover.component';
 
 
 type PageSizeOption = number | 'auto';
@@ -46,7 +47,7 @@ interface MediaLibraryFilter {
     templateUrl: './media-library.component.html',
     styleUrls: ['./media-library.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgTemplateOutlet, SortPropertyComponent, NgClass, FormsModule, MatIcon, UnifiedFileCardComponent, MatProgressSpinner, PickerComponent]
+    imports: [NgTemplateOutlet, SortPropertyComponent, NgClass, FormsModule, MatIcon, UnifiedFileCardComponent, MatProgressSpinner, PickerComponent, DiscoverComponent]
 })
 export class MediaLibraryComponent implements OnInit, OnDestroy {
   readonly pageSizeStorageKey = 'media_library_page_size';
@@ -185,7 +186,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     }
 
     const saved_library_tab = Number(this.getStoredPreference(this.libraryTabStorageKey, this.legacyLibraryTabStorageKey));
-    if ([0, 1].includes(saved_library_tab)) {
+    if ([0, 1, 2].includes(saved_library_tab)) {
       this.activeLibraryTab = saved_library_tab;
     }
 
@@ -352,7 +353,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   }
 
   private applyRestoredNavigationSnapshot(snapshot: MediaLibraryRestoreSnapshot): void {
-    this.activeLibraryTab = [0, 1].includes(snapshot.activeLibraryTab) ? snapshot.activeLibraryTab : 0;
+    this.activeLibraryTab = [0, 1, 2].includes(snapshot.activeLibraryTab) ? snapshot.activeLibraryTab : 0;
 
     if (typeof snapshot.sortProperty === 'string' && snapshot.sortProperty.trim()) {
       this.sortProperty = snapshot.sortProperty;
@@ -742,6 +743,9 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
       this.getAllFiles();
       return;
     }
+
+    // Discover loads its own results, and keeps them while the other tabs are open.
+    if (index === 2) return;
 
     if (!this.playlistLibraryReceived) {
       this.getPlaylistLibraryItems();
@@ -1262,7 +1266,22 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   }
 
   isVideoLibraryActive(): boolean {
-    return this.activeLibraryTab === 0;
+    return this.shownLibraryTab === 0;
+  }
+
+  /**
+   * Discover is the home library's third tab once it is turned on in Settings. It is not offered
+   * for a subscription's files or someone else's library, or to a read-only shadow, which can
+   * neither stream nor download.
+   */
+  get discoverEnabled(): boolean {
+    return !this.sub_id && !this.libraryUid && !this.postsService.isShadowReadOnly
+      && !!this.postsService.config?.['Discover']?.['enabled'];
+  }
+
+  // The tab on screen: Discover, remembered from before it was turned off, shows Videos.
+  get shownLibraryTab(): number {
+    return this.activeLibraryTab === 2 && !this.discoverEnabled ? 0 : this.activeLibraryTab;
   }
 
   get virtualizedTopSpacerHeight(): number {

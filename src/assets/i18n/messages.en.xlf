@@ -138,6 +138,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <note priority="1" from="description">Discover setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <note priority="1" from="description">Header sign-in status untrusted</note>
@@ -627,6 +634,13 @@
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
         <context-group purpose="location">
@@ -873,6 +887,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <note priority="1" from="description">Views of a video found by Discover</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <context-group purpose="location">
@@ -986,6 +1007,9 @@
       <trans-unit id="3643866539136239218" datatype="html">
         <source>Clear search</source>
         <note priority="1" from="description">Clear search</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
         </context-group>
@@ -1241,6 +1265,9 @@
         <source>Try download again</source>
         <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/stream-player-dialog/stream-player-dialog.component.ts</context>
         </context-group>
       </trans-unit>
@@ -1421,6 +1448,13 @@
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <note priority="1" from="description">Local sign-in disabled by header sign-in hint</note>
@@ -1591,6 +1625,13 @@
         <source>Could not reach the AI server.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <note priority="1" from="description">Discover region setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7182974689040833178" datatype="html">
@@ -1764,6 +1805,13 @@
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
         <note priority="1" from="description">Task schedule and options button</note>
@@ -1852,6 +1900,9 @@
       <trans-unit id="3099741642167775297" datatype="html">
         <source>Download</source>
         <note priority="1" from="description">Main download button</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/stream-player-dialog/stream-player-dialog.component.ts</context>
         </context-group>
@@ -2603,6 +2654,20 @@
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
         <note priority="1" from="description">Video codec property</note>
@@ -2728,6 +2793,13 @@
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <note priority="1" from="description">Discover region setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
@@ -3070,6 +3142,13 @@
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
@@ -3422,6 +3501,9 @@
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/stream-player-dialog/stream-player-dialog.component.ts</context>
         </context-group>
       </trans-unit>
@@ -3506,6 +3588,13 @@
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <context-group purpose="location">
@@ -3513,6 +3602,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
@@ -3668,6 +3764,20 @@
         <source>Operator</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/edit-category-dialog/edit-category-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
@@ -4275,6 +4385,9 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/archive-viewer/archive-viewer.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/notifications-list/notifications-list.component.ts</context>
@@ -5004,6 +5117,13 @@
           <context context-type="sourcefile">src/app/main/main.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <note priority="1" from="description">Discover search field</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
         <note priority="1" from="description">About subtitle</note>
@@ -5392,6 +5512,9 @@
         <source>Retry</source>
         <note priority="1" from="description">Retry button</note>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.html</context>
         </context-group>
         <context-group purpose="location">
@@ -5575,6 +5698,13 @@
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <context-group purpose="location">
@@ -5634,6 +5764,13 @@
         <note priority="1" from="description">Update existing comments option</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <note priority="1" from="description">Discover feeds label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
@@ -6327,6 +6464,16 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <note priority="1" from="description">Discover tab label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <note priority="1" from="description">Settings interface section</note>
@@ -6665,6 +6812,13 @@
         <note priority="1" from="description">Webhook template title hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/webhook-template-dialog/webhook-template-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <note priority="1" from="description">Discover failed to load title</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
@@ -7281,6 +7435,13 @@
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <note priority="1" from="description">Duration badge for a live stream</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
         <context-group purpose="location">
@@ -7637,6 +7798,13 @@
           <context context-type="sourcefile">src/app/player/player.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <note priority="1" from="description">Discover could not load</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <context-group purpose="location">
@@ -7807,6 +7975,9 @@
       <trans-unit id="292208965923094767" datatype="html">
         <source>Queuing…</source>
         <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/stream-player-dialog/stream-player-dialog.component.ts</context>
         </context-group>
@@ -8320,6 +8491,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6706542545697563579" datatype="html">
         <source>Optional. Pins the runtime yt-dlp uses to solve YouTube&apos;s JS challenge (--js-runtimes). Leave empty to auto-detect, which is recommended. Pinning a runtime that is not installed causes downloads to fail with HTTP 403.</source>
         <note priority="1" from="description">JavaScript runtimes setting input hint</note>
@@ -8402,6 +8580,13 @@
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
@@ -8556,6 +8741,13 @@
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <context-group purpose="location">
@@ -8590,6 +8782,13 @@
         <note priority="1" from="description">Copy RSS token button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/generate-rss-url/generate-rss-url.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <note priority="1" from="description">Load the next page of Discover results</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
@@ -9373,6 +9572,13 @@
         <source>Connection failed! Error: </source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">

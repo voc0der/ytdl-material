@@ -220,6 +220,82 @@ describe('UnifiedFileCardComponent', () => {
     fixture.detectChanges();
   }
 
+  describe.each(['grid', 'list'] as const)('on Discover in the %s layout', layout => {
+    const found = {uid: 'abcdefghijk', title: 'Found video', uploader: 'A channel', thumbnailURL: 'https://i.ytimg.com/vi/abcdefghijk/mq.jpg',
+      duration: 61, upload_date: null, view_count: 1234567, isAudio: false, url: 'https://www.youtube.com/watch?v=abcdefghijk'};
+
+    beforeEach(() => {
+      component.discover = true;
+      component.layout = layout;
+      component.displayDateProperty = 'upload_date';
+      component.locale = {ngID: 'en-US'};
+      setUpFileCard(found);
+    });
+
+    const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button.menuButton');
+
+    it('puts a download button where the menu would be, and hands the video back without opening the card', () => {
+      const downloads: any[] = [];
+      const opened: any[] = [];
+      component.download.subscribe(file => downloads.push(file));
+      component.goToFile.subscribe(file => opened.push(file));
+
+      expect(button().classList).toContain('discover-download');
+      expect(button().getAttribute('aria-label')).toBe('Download');
+      expect(fixture.debugElement.query(By.directive(MatMenuTrigger))?.query(By.css('.menuButton'))).toBeFalsy();
+      button().click();
+
+      expect(downloads).toEqual([found]);
+      expect(opened).toEqual([]);
+    });
+
+    it('shows the channel and views under the title', () => {
+      expect(fixture.nativeElement.textContent).toContain('A channel');
+      expect(fixture.nativeElement.textContent).toContain('1.2M views');
+    });
+
+    it('says when it is queued, and cannot be pressed again until it fails', () => {
+      component.downloadState = 'queued';
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+      expect(button().textContent.trim()).toBe('check');
+
+      component.downloadState = 'failed';
+      fixture.detectChanges();
+      expect(button().disabled).toBe(false);
+      expect(button().getAttribute('aria-label')).toBe('Try download again');
+    });
+
+    it('badges a video the library already has', () => {
+      expect(fixture.nativeElement.querySelector('.in-library-badge')).toBeNull();
+      component.inLibrary = true;
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.in-library-badge').textContent).toContain('In library');
+      expect(button().getAttribute('aria-label')).toBe('In your library. Download again');
+    });
+
+    it('starts no preview and leaves right-clicks to the browser', fakeAsync(() => {
+      component.onMouseOver();
+      tick(600);
+      fixture.detectChanges();
+      expect(component.streamURL).toBeNull();
+      expect(fixture.nativeElement.querySelector('video')).toBeNull();
+
+      const event = new MouseEvent('contextmenu', {cancelable: true});
+      component.onRightClick(event);
+      expect(event.defaultPrevented).toBe(false);
+      component.onMouseOut();
+    }));
+
+    it('hides the duration badge when the length is not known', () => {
+      const other = TestBed.createComponent(UnifiedFileCardComponent);
+      Object.assign(other.componentInstance, {discover: true, layout, loading: false, file_obj: {...found, duration: ''}});
+      other.detectChanges();
+      expect(other.nativeElement.querySelector('.duration-time, .list-duration')).toBeNull();
+      other.destroy();
+    });
+  });
+
   it('offers only media information while a shadow library is read only', () => {
     component.readOnly = true;
     setUpFileCard({uid: 'f1', title: 'A video', isAudio: false, duration: 5});
