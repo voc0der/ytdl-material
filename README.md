@@ -3,16 +3,14 @@
   ytdl-material
 </h1>
 
-![Since badge](https://img.shields.io/badge/since-03%2F07%2F2026-blue)
-[![Docker pulls badge](https://img.shields.io/docker/pulls/voc0der/ytdl-material.svg)](https://hub.docker.com/r/voc0der/ytdl-material)
-[![Docker image size badge](https://img.shields.io/docker/image-size/voc0der/ytdl-material?sort=date)](https://hub.docker.com/r/voc0der/ytdl-material)
-<a href="https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md#coverage">
-  <img src="https://img.shields.io/badge/coverage-99.3%25-brightgreen" alt="Code coverage percentage" />
-</a>
-[![GitHub issues badge](https://img.shields.io/github/issues/voc0der/ytdl-material)](https://github.com/voc0der/ytdl-material/issues)
-[![License badge](https://img.shields.io/github/license/voc0der/ytdl-material)](https://github.com/voc0der/ytdl-material/blob/main/LICENSE.md)
-[![Version badge](https://img.shields.io/github/v/release/voc0der/ytdl-material?display_name=tag)](https://github.com/voc0der/ytdl-material/releases/latest)
-[![CI status badge](https://img.shields.io/github/actions/workflow/status/voc0der/ytdl-material/build.yml?branch=main&label=CI)](https://github.com/voc0der/ytdl-material/actions/workflows/build.yml)
+[![Since](https://img.shields.io/badge/since-03%2F07%2F2026-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/voc0der/ytdl-material)
+[![Docker Pulls](https://img.shields.io/docker/pulls/voc0der/ytdl-material?style=flat-square&logo=docker)](https://hub.docker.com/r/voc0der/ytdl-material)
+[![Image Size](https://img.shields.io/docker/image-size/voc0der/ytdl-material?sort=date&style=flat-square&logo=docker)](https://hub.docker.com/r/voc0der/ytdl-material)
+[![Coverage](https://img.shields.io/badge/coverage-99.3%25-brightgreen?style=flat-square&logo=javascript)](https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md#coverage)
+[![Issues](https://img.shields.io/github/issues/voc0der/ytdl-material?style=flat-square&logo=github)](https://github.com/voc0der/ytdl-material/issues)
+[![License](https://img.shields.io/github/license/voc0der/ytdl-material?style=flat-square&logo=opensourceinitiative)](https://github.com/voc0der/ytdl-material/blob/main/LICENSE.md)
+[![Version](https://img.shields.io/github/v/release/voc0der/ytdl-material?display_name=tag&style=flat-square&logo=github)](https://github.com/voc0der/ytdl-material/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/voc0der/ytdl-material/build.yml?branch=main&label=CI&style=flat-square&logo=githubactions)](https://github.com/voc0der/ytdl-material/actions/workflows/build.yml)
 
 Download and watch video and audio from a web app you host yourself. Paste a link to download something, or subscribe to channels and playlists and new uploads show up automatically. Everything goes into a library you can watch from any browser, solo or together. It runs on [yt-dlp](https://github.com/yt-dlp/yt-dlp), which it installs and updates for you. See the [full feature list](https://voc0der.github.io/ytdl-material/features/).
 
