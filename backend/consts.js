@@ -266,6 +266,16 @@ exports.CONFIG_ITEMS = {
         'path': 'YtdlMaterial.Themes.allow_theme_change'
     },
 
+    // Discover
+    'ytdl_discover_enabled': {
+        'key': 'ytdl_discover_enabled',
+        'path': 'YtdlMaterial.Discover.enabled'
+    },
+    'ytdl_discover_region': {
+        'key': 'ytdl_discover_region',
+        'path': 'YtdlMaterial.Discover.region'
+    },
+
     // Subscriptions
     'ytdl_allow_subscriptions': {
         'key': 'ytdl_allow_subscriptions',

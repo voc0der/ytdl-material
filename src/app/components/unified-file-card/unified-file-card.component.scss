@@ -169,6 +169,25 @@
   left: 6px;
 }
 
+// On a Discover card, a video the library already has, which shows when Not in Library is off.
+.in-library-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 99999;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.discover-download.is-done {
+  color: var(--kit-accent);
+}
+
 .title-loading {
   width: 93%;
   position: absolute;

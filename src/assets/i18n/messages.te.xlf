@@ -333,6 +333,11 @@
         <source>Every 6 hours</source>
         <target state="translated">ప్రతి 6 గంటలకు</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">జనాదరణ పొందినవి</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">లైబ్రరీ</target>
@@ -501,6 +506,11 @@
       <trans-unit id="7619560179673504494" datatype="html">
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">ఆమోదించిన SSO గుర్తింపులకు యాప్ ఖాతాలను సృష్టిస్తుంది. ఇది ఆఫ్‌లో ఉన్నా సరిపోలే ఖాతాలు సైన్ ఇన్ చేయవచ్చు.</target>
+      </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">అన్వేషణ</target>
+        <note priority="1" from="description">Discover tab label</note>
       </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
@@ -742,6 +752,11 @@
         <source>Connection failed! Error: </source>
         <target state="translated">కనెక్షన్ విఫలమైంది! లోపం: </target>
       </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">మీ దగ్గర ఇప్పటికే ఉన్న <x id="count" equiv-text="count"/> వీడియోలు దాచబడ్డాయి.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
+      </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>
         <target state="translated">వీడియో, ఆడియో</target>
@@ -776,6 +791,11 @@
         <source>Update existing comments</source>
         <target state="translated">ఉన్న కామెంట్‌లను అప్‌డేట్ చేయి</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">అన్వేషణ ఫీడ్‌లు</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -1021,6 +1041,11 @@
         <target state="translated">ఖాళీ శీర్షిక పంపడానికి ఖాళీగా వదలండి.</target>
         <note priority="1" from="description">Webhook template title hint</note>
       </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">లోడ్ చేయలేకపోయాం</target>
+        <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">మీ సొంత AI సర్వర్‌ను కనెక్ట్ చేయండి. AI టాస్క్‌లను ఆన్ చేస్తుంది; అవి టాస్క్‌లు పేజీలో రన్ అవుతాయి, షెడ్యూల్ అవుతాయి.</target>
@@ -1232,6 +1257,11 @@
         <target state="translated">నియమాలు</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">జనాదరణ పొందినవి అనేది YouTubeలో ఎక్కువగా ప్లే చేసిన మ్యూజిక్ వీడియోల చార్ట్. సెట్టింగ్‌లలో YouTube API కీ ఉంటే, అన్ని రకాల అత్యంత జనాదరణ పొందిన వీడియోలను చూపిస్తుంది.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">డిఫాల్ట్ వర్గాలను జోడించడం విఫలమైంది!</target>
@@ -1436,6 +1466,11 @@
         <source>Settings</source>
         <target state="translated">సెట్టింగ్‌లు</target>
         <note priority="1" from="description">Settings menu label</note>
+      </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">ప్రత్యక్షం</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
       </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
@@ -1775,6 +1810,16 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">మెటాడేటా స్కాన్ పూర్తయింది. యాప్ ఇప్పుడు డౌన్‌లోడ్ పనులను సిద్ధం చేస్తోంది.</target>
+      </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">దీని కోసం YouTube ఏమీ పంపలేదు. వేరే శోధన ప్రయత్నించండి.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">ఇప్పటికే మీ లైబ్రరీలో ఉంది. మళ్లీ డౌన్‌లోడ్ చేయి</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
       </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
@@ -2339,6 +2384,11 @@
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">అన్ని డౌన్‌లోడ్‌లను కొనసాగించడం విఫలమైంది! మరింత సమాచారానికి సర్వర్ లాగ్‌లు చూడండి.</target>
       </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">జనాదరణ పొందినవి కోసం రెండు అక్షరాల దేశ కోడ్, ఉదా. GB. YouTube API కీతో మాత్రమే ఉపయోగించబడుతుంది; అమెరికా కోసం ఖాళీగా వదిలేయండి.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
+      </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
         <target state="translated">నకళ్లు ఏవీ కనబడలేదు!</target>
@@ -2613,6 +2663,11 @@
         <target state="translated">డేటాబేస్‌ను తరలించడం</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">స్ట్రీమ్ చేయడానికి లేదా డౌన్‌లోడ్ చేయడానికి YouTube వీడియోలను కనుగొనేందుకు వీడియోలు, ప్లేలిస్ట్‌ల పక్కన అన్వేషణను జోడిస్తుంది. YouTube API కీ సెట్ చేసి ఉంటే జనాదరణ పొందినవి దాన్ని ఉపయోగిస్తాయి, కుకీల ఫైల్ ఉంటే సిఫార్సు చేసినవి కనిపిస్తాయి.</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">నమ్మకమైన ప్రాక్సీ కాదు</target>
@@ -2861,6 +2916,11 @@
         <source>Please provide a URL to test.</source>
         <target state="translated">పరీక్షించడానికి URL ఇవ్వండి.</target>
       </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> వీక్షణలు</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
+      </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">శీర్షిక లేని వర్గం</target>
@@ -2944,6 +3004,11 @@
         <source>Keeps one copy of <x id="duplicate title" equiv-text="title"/> and deletes the other <x id="duplicate count" equiv-text="count"/> from disk. Remove newest keeps the first download (<x id="oldest date" equiv-text="oldest"/>). Remove oldest keeps the latest one (<x id="newest date" equiv-text="newest"/>).</source>
         <target state="translated"><x id="duplicate title" equiv-text="title"/> యొక్క ఒక కాపీని ఉంచి, మిగిలిన <x id="duplicate count" equiv-text="count"/> కాపీలను డిస్క్ నుండి తొలగిస్తుంది. &quot;కొత్తవాటిని తీసివేయి&quot; మొదటి డౌన్‌లోడ్‌ను (<x id="oldest date" equiv-text="oldest"/>) ఉంచుతుంది. &quot;పాతవాటిని తీసివేయి&quot; తాజాదాన్ని (<x id="newest date" equiv-text="newest"/>) ఉంచుతుంది.</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
+      </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">లైబ్రరీలో ఉంది</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
       </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
@@ -3338,6 +3403,11 @@
         <target state="translated"> URL చేర్చనవసరం లేదు, దాని తర్వాత ఉన్నదంతా చాలు. ఆర్గ్యుమెంట్‌లు ఇలా రెండు కామాలతో వేరుచేయబడతాయి: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
       </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">YouTubeలో వెతుకు</target>
+        <note priority="1" from="description">Discover search field</note>
+      </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
         <target state="translated">మీ మీడియా, ఒకే చోట.</target>
@@ -3378,9 +3448,19 @@
         <source>Transcript</source>
         <target state="translated">ట్రాన్‌స్క్రిప్ట్</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">మీ దగ్గర ఇప్పటికే ఉన్న 1 వీడియో దాచబడింది.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">మాట</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">వాటిని చూపించు</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -3475,6 +3555,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">ఆపరేటర్</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">ఇవన్నీ మీ దగ్గర ఉన్నాయి</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">ఛానెల్‌ను బ్రౌజ్ చేయి</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -3693,6 +3783,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">ఇంకా క్యాస్ట్ పరికరం కనబడలేదు. బ్రౌజర్ ఒకదాన్ని కనుగొనగానే వీడియో ⋮ మెనూలో క్యాస్ట్ కనిపిస్తుంది.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">సిఫార్సు చేసినవి</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">హెడర్ సైన్-ఇన్ ఆన్‌లో ఉన్నంతవరకు స్థానిక పాస్‌వర్డ్ సైన్-ఇన్, LDAP నిలిపివేయబడ్డాయి.</target>
@@ -3775,6 +3870,11 @@
         <source>Download this file</source>
         <target state="translated">ఈ ఫైల్‌ను డౌన్‌లోడ్ చేయి</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">అన్వేషణను లోడ్ చేయలేకపోయాం.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -4360,6 +4460,11 @@
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> ఫైల్‌లు, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
       </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">YouTubeలో తెరువు</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
+      </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
         <target state="translated">ఈ అంశం మీ ఆర్కైవ్ నుండి తీసివేయబడింది, కాబట్టి దాన్ని మళ్లీ డౌన్‌లోడ్ చేయవచ్చు.</target>
@@ -4590,6 +4695,11 @@
         <source>Loop</source>
         <target state="translated">లూప్</target>
         <note priority="1" from="description">Loop menu item</note>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">ఇక్కడ ఏమీ లేదు</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
@@ -4835,6 +4945,11 @@
         <source>Could not reach the AI server.</source>
         <target state="translated">AI సర్వర్‌ను చేరుకోలేకపోయాం.</target>
       </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">జనాదరణ పొందినవి కోసం ప్రాంతం</target>
+        <note priority="1" from="description">Discover region setting</note>
+      </trans-unit>
       <trans-unit id="9101172072489390459" datatype="html">
         <source>Set a Whisper server or turn on Audio for the model in Settings → Advanced to use this.</source>
         <target state="translated">దీన్ని ఉపయోగించడానికి, Whisper సర్వర్‌ను సెట్ చేయండి లేదా సెట్టింగ్‌లు → అధునాతనం లో మోడల్‌కు వినికిడిని ఆన్ చేయండి.</target>
@@ -4985,6 +5100,11 @@
         <source>Records per table</source>
         <target state="translated">ఒక్కో పట్టికకు రికార్డులు</target>
         <note priority="1" from="description">Records per table label</note>
+      </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> సబ్‌స్క్రైబర్‌లు</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
       </trans-unit>
       <trans-unit id="7804111120843425222" datatype="html">
         <source>Playlist progress</source>
@@ -5221,6 +5341,11 @@
         <source>Files per run</source>
         <target state="translated">ఒక్కో రన్‌కు ఫైల్‌లు</target>
       </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">లైబ్రరీలో లేనివి</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
+      </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
         <target state="translated">షెడ్యూల్ &amp; ఎంపికలు</target>
@@ -5437,6 +5562,11 @@
         <source>Copy token</source>
         <target state="translated">టోకెన్ కాపీ చేయి</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">మరిన్ని లోడ్ చేయి</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>

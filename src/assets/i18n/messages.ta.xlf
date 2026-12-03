@@ -80,6 +80,11 @@
         <target state="translated">தரவுத்தளத்தை நகர்த்துதல்</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">வீடியோக்கள் மற்றும் பிளேலிஸ்ட்கள் அருகே கண்டறி பகுதியைச் சேர்க்கிறது, ஸ்ட்ரீம் செய்ய அல்லது பதிவிறக்க YouTube வீடியோக்களைக் கண்டறிய. பிரபலமானவை, YouTube API விசை அமைக்கப்பட்டிருந்தால் அதைப் பயன்படுத்தும்; குக்கீ கோப்பு இருந்தால் பரிந்துரைக்கப்பட்டவை தோன்றும்.</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">நம்பகமான ப்ராக்ஸி அல்ல</target>
@@ -404,6 +409,11 @@
         <target state="translated"><x id="duplicate title" equiv-text="title"/>-இன் ஒரு நகலை வைத்து, மற்ற <x id="duplicate count" equiv-text="count"/> நகல்களை வட்டிலிருந்து நீக்கும். &quot;புதியவற்றை அகற்று&quot; முதல் பதிவிறக்கத்தை (<x id="oldest date" equiv-text="oldest"/>) வைத்திருக்கும். &quot;பழையவற்றை அகற்று&quot; சமீபத்தியதை (<x id="newest date" equiv-text="newest"/>) வைத்திருக்கும்.</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
       </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">நூலகத்தில் உள்ளது</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">சந்தாவை நீக்க முடியவில்லை: <x id="subscription name" equiv-text="sub.name"/>.</target>
@@ -557,6 +567,11 @@
       <trans-unit id="7725274851559186456" datatype="html">
         <source>Please provide a URL to test.</source>
         <target state="translated">சோதிக்க ஒரு URL-ஐ வழங்கவும்.</target>
+      </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> பார்வைகள்</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
       </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
@@ -898,6 +913,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">இன்னும் காஸ்ட் சாதனம் கிடைக்கவில்லை. உலாவி ஒன்றைக் கண்டதும் வீடியோவின் ⋮ மெனுவில் காஸ்ட் தோன்றும்.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">பரிந்துரைக்கப்பட்டவை</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">தலைப்பு உள்நுழைவு இயக்கத்தில் இருக்கும்வரை உள்ளூர் கடவுச்சொல் உள்நுழைவும் LDAP-உம் முடக்கப்பட்டுள்ளன.</target>
@@ -1006,6 +1026,11 @@
         <source>Could not reach the AI server.</source>
         <target state="translated">AI சேவையகத்தை அணுக முடியவில்லை.</target>
       </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">பிரபலமானவைக்கான பகுதி</target>
+        <note priority="1" from="description">Discover region setting</note>
+      </trans-unit>
       <trans-unit id="7182974689040833178" datatype="html" xml:space="preserve">
         <source>Resume</source>
         <target state="translated">தற்குறிப்பு</target>
@@ -1081,6 +1106,11 @@
       <trans-unit id="3041352556427960064" datatype="html">
         <source>Files per run</source>
         <target state="translated">ஒவ்வொரு இயக்கத்துக்குமான கோப்புகள்</target>
+      </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">நூலகத்தில் இல்லை</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
       </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
@@ -1620,6 +1650,16 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">மெட்டாடேட்டா ஸ்கேன் முடிந்தது. பயன்பாடு இப்போது பதிவிறக்கப் பணிகளைத் தயாரிக்கிறது.</target>
       </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">இதற்கு YouTube எதையும் அனுப்பவில்லை. வேறு தேடலை முயலவும்.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">ஏற்கனவே உங்கள் நூலகத்தில் உள்ளது. மீண்டும் பதிவிறக்கு</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
         <target state="translated">வீடியோ கோடெக்</target>
@@ -1701,6 +1741,11 @@
       <trans-unit id="6268791413935580107" datatype="html" xml:space="preserve">
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">எல்லா பதிவிறக்கங்களையும் மீண்டும் தொடங்குவதில் தோல்வி! மேலும் தகவலுக்கு சேவையக பதிவுகளைப் பார்க்கவும்.</target>
+      </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">பிரபலமானவைக்கான இரண்டு எழுத்து நாட்டுக் குறியீடு, எ.கா. GB. YouTube API விசையுடன் மட்டுமே பயன்படும்; அமெரிக்காவுக்கு காலியாக விடவும்.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
       </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
@@ -1923,6 +1968,11 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">இதுவரை <x id="discovered count" equiv-text="refresh_status.discovered_count"/> கிடைத்தன</target>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">இங்கே எதுவும் இல்லை</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
@@ -2159,9 +2209,19 @@
         <source>Transcript</source>
         <target state="translated">எழுத்துப்படி</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">உங்களிடம் ஏற்கனவே உள்ள 1 வீடியோ மறைக்கப்பட்டுள்ளது.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">பேச்சு</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">அவற்றைக் காட்டு</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -2256,6 +2316,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">இயக்கி</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">இவை அனைத்தும் உங்களிடம் உள்ளன</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">சேனலை உலாவு</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -3096,6 +3166,11 @@
         <target state="translated"> URL-ஐச் சேர்க்கத் தேவையில்லை, அதற்குப் பின் உள்ளவை மட்டும் போதும். ஆர்க்யுமென்ட்கள் இரண்டு காற்புள்ளிகளால் பிரிக்கப்படும்: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
       </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">YouTube-இல் தேடு</target>
+        <note priority="1" from="description">Discover search field</note>
+      </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
         <target state="translated">உங்கள் மீடியா, ஒரே இடத்தில்.</target>
@@ -3467,6 +3542,11 @@
         <target state="translated">சமீபத்திய பதிவிறக்கம்</target>
         <note priority="1" from="description">Duplicates ordered by latest download</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">பிரபலமானவை என்பது YouTube-இல் அதிகம் இயக்கப்பட்ட இசை வீடியோக்களின் பட்டியல். அமைப்புகளில் YouTube API விசை இருந்தால், எல்லா வகையிலும் மிகப் பிரபலமான வீடியோக்களைக் காட்டும்.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">இயல்பு வகைகளைச் சேர்க்க முடியவில்லை!</target>
@@ -3506,6 +3586,11 @@
         <source>Update existing comments</source>
         <target state="translated">உள்ள கருத்துகளைப் புதுப்பி</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">கண்டறி ஊட்டங்கள்</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -3965,6 +4050,11 @@
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">ஏற்கப்பட்ட SSO அடையாளங்களுக்குப் பயன்பாட்டுக் கணக்குகளை உருவாக்கும். இது முடக்கப்பட்டிருந்தாலும் பொருந்தும் கணக்குகள் உள்நுழையலாம்.</target>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">கண்டறி</target>
+        <note priority="1" from="description">Discover tab label</note>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <target state="translated">இடைமுகம்</target>
@@ -4196,6 +4286,11 @@
         <source>Leave blank to send an empty title.</source>
         <target state="translated">வெற்றுத் தலைப்பை அனுப்ப காலியாக விடவும்.</target>
         <note priority="1" from="description">Webhook template title hint</note>
+      </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">ஏற்ற முடியவில்லை</target>
+        <note priority="1" from="description">Discover failed to load title</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -4597,6 +4692,11 @@
         <target state="translated">அமைப்புகள்</target>
         <note priority="1" from="description">Settings menu label</note>
       </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">நேரலை</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
+      </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
         <target state="translated">SSL சாவி</target>
@@ -4826,6 +4926,11 @@
         <source>Download this file</source>
         <target state="translated">இந்தக் கோப்பைப் பதிவிறக்கு</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">கண்டறியை ஏற்ற முடியவில்லை.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -5285,6 +5390,11 @@
         <target state="translated">ஒரு அட்டவணைக்கான பதிவுகள்</target>
         <note priority="1" from="description">Records per table label</note>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> சந்தாதாரர்கள்</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
       <trans-unit id="6706542545697563579" datatype="html">
         <source>Optional. Pins the runtime yt-dlp uses to solve YouTube&apos;s JS challenge (--js-runtimes). Leave empty to auto-detect, which is recommended. Pinning a runtime that is not installed causes downloads to fail with HTTP 403.</source>
         <target state="translated">விருப்பமானது. YouTube-இன் JS சவாலைத் தீர்க்க yt-dlp பயன்படுத்தும் இயக்கச் சூழலை நிலைப்படுத்தும் (--js-runtimes). தானாகக் கண்டறிய காலியாக விடவும், இதுவே பரிந்துரைக்கப்படுகிறது. நிறுவப்படாத இயக்கச் சூழலை நிலைப்படுத்தினால் பதிவிறக்கங்கள் HTTP 403 உடன் தோல்வியடையும்.</target>
@@ -5338,6 +5448,11 @@
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> கோப்புகள், <x id="playlist size" equiv-text="filesize(total_size)"/></target>
+      </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">YouTube-இல் திற</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
       </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
@@ -5439,6 +5554,11 @@
         <source>Every 6 hours</source>
         <target state="translated">ஒவ்வொரு 6 மணி நேரத்திற்கும்</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">பிரபலமானவை</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">நூலகம்</target>
@@ -5457,6 +5577,11 @@
         <source>Copy token</source>
         <target state="translated">டோக்கனை நகலெடு</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">மேலும் ஏற்று</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -5968,6 +6093,11 @@
       <trans-unit id="4021495815084152271" datatype="html" xml:space="preserve">
         <source>Connection failed! Error: </source>
         <target state="translated">இணைப்பு தோல்வியடைந்தது! பிழை: </target>
+      </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">உங்களிடம் ஏற்கனவே உள்ள <x id="count" equiv-text="count"/> வீடியோக்கள் மறைக்கப்பட்டுள்ளன.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
       </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>

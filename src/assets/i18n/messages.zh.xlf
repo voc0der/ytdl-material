@@ -2,6 +2,11 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="en-US" target-language="zh-Hans" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">这里什么都没有</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
+      </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
         <target state="translated">获取频道播放列表</target>
@@ -429,6 +434,11 @@
         <source>Please provide a URL to test.</source>
         <target state="translated">请提供要测试的网址。</target>
       </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> 次观看</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
+      </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">未命名类别</target>
@@ -598,6 +608,11 @@
         <source>Leave blank to send an empty title.</source>
         <target state="translated">留空则发送空标题。</target>
         <note priority="1" from="description">Webhook template title hint</note>
+      </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">无法加载</target>
+        <note priority="1" from="description">Discover failed to load title</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -1204,6 +1219,11 @@
         <target state="translated">更新已有评论</target>
         <note priority="1" from="description">Update existing comments option</note>
       </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">发现来源</target>
+        <note priority="1" from="description">Discover feeds label</note>
+      </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
         <target state="translated">在新标签页中打开文件</target>
@@ -1430,6 +1450,11 @@
         <target state="translated">每张表的记录数</target>
         <note priority="1" from="description">Records per table label</note>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> 位订阅者</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
       <trans-unit id="6018050954136387828" datatype="html">
         <source>Connection successful!</source>
         <target state="translated">连接成功！</target>
@@ -1491,6 +1516,11 @@
         <source>Connection failed! Error: </source>
         <target state="translated">连接失败！错误： </target>
       </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">已隐藏 <x id="count" equiv-text="count"/> 个你已有的视频。</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
+      </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>
         <target state="translated">视频和音频</target>
@@ -1528,6 +1558,11 @@
       <trans-unit id="3041352556427960064" datatype="html">
         <source>Files per run</source>
         <target state="translated">每次运行的文件数</target>
+      </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">不在媒体库中</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
       </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
@@ -1954,6 +1989,11 @@
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">无法恢复所有下载！有关详细信息，请参阅服务器日志。</target>
       </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">“热门”使用的两位字母国家代码，例如 GB。仅在设置了 YouTube API 密钥时使用；美国请留空。</target>
+        <note priority="1" from="description">Discover region setting hint</note>
+      </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
         <target state="translated">未发现重复项！</target>
@@ -2126,9 +2166,19 @@
         <source>Transcript</source>
         <target state="translated">转录</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">已隐藏 1 个你已有的视频。</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">语音</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">显示它们</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -2223,6 +2273,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">运算符</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">这些你都有了</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">浏览频道</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -2608,6 +2668,11 @@
         <source>Settings</source>
         <target state="translated">设置</target>
         <note priority="1" from="description">Settings menu label</note>
+      </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">直播</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
       </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
@@ -3331,6 +3396,11 @@
         <target state="translated">保留 <x id="duplicate title" equiv-text="title"/> 的一个副本，并从磁盘删除其余 <x id="duplicate count" equiv-text="count"/> 个。“删除最新的”保留第一次下载（<x id="oldest date" equiv-text="oldest"/>）。“删除最旧的”保留最近一次（<x id="newest date" equiv-text="newest"/>）。</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
       </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">已在媒体库</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">无法取消订阅 <x id="subscription name" equiv-text="sub.name"/>。</target>
@@ -3651,6 +3721,16 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">元数据扫描已完成。应用正在准备下载任务。</target>
+      </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">YouTube 没有返回任何内容。试试其他搜索。</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">已在你的媒体库中。再次下载</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
       </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
@@ -4258,6 +4338,11 @@
         <target state="translated">迁移数据库</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">在“视频”和“播放列表”旁添加“发现”，用于查找可在线播放或下载的 YouTube 视频。设置了 YouTube API 密钥时，“热门”会使用它；有 Cookie 文件时会出现“推荐”。</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">不是受信任的代理</target>
@@ -4462,6 +4547,11 @@
         <source> No need to include URL, just everything after. Args are delimited using two commas like so: ,, </source>
         <target state="translated"> 无需包含网址，只需其后的所有内容。参数之间用两个逗号分隔，例如：,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
+      </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">搜索 YouTube</target>
+        <note priority="1" from="description">Discover search field</note>
       </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
@@ -4834,6 +4924,11 @@
         <target state="translated">最近下载</target>
         <note priority="1" from="description">Duplicates ordered by latest download</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">“热门”是 YouTube 播放次数最多的音乐视频榜单。在设置中添加 YouTube API 密钥后，会显示各类最热门的视频。</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">无法添加默认类别！</target>
@@ -5006,6 +5101,11 @@
         <target state="translated">下载此文件</target>
         <note priority="1" from="description">Download file tooltip</note>
       </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">无法加载“发现”。</target>
+        <note priority="1" from="description">Discover could not load</note>
+      </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <target state="translated">最佳</target>
@@ -5116,6 +5216,11 @@
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> 个文件，<x id="playlist size" equiv-text="filesize(total_size)"/></target>
       </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">在 YouTube 打开</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
+      </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
         <target state="translated">此条目将从你的归档中移除，因此可以再次下载。</target>
@@ -5216,6 +5321,11 @@
         <source>Every 6 hours</source>
         <target state="translated">每 6 小时</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">热门</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">媒体库</target>
@@ -5234,6 +5344,11 @@
         <source>Copy token</source>
         <target state="translated">复制令牌</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">加载更多</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -5551,6 +5666,11 @@
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">为已接受的 SSO 身份创建应用账户。关闭此项后，已有的匹配账户仍可登录。</target>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">发现</target>
+        <note priority="1" from="description">Discover tab label</note>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <target state="translated">界面</target>
@@ -5650,6 +5770,11 @@
       <trans-unit id="9097851943136080403" datatype="html">
         <source>Could not reach the AI server.</source>
         <target state="translated">无法连接 AI 服务器。</target>
+      </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">“热门”地区</target>
+        <note priority="1" from="description">Discover region setting</note>
       </trans-unit>
       <trans-unit id="3629133364010634687" datatype="html">
         <source>What time of day it starts.</source>
@@ -5939,6 +6064,11 @@
       <trans-unit id="1461495573590554225" datatype="html">
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">尚未找到投屏设备。浏览器找到设备后，“投屏”会出现在视频的 ⋮ 菜单中。</target>
+      </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">推荐</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
       </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>

@@ -449,6 +449,10 @@ export class SettingsComponent implements OnInit {
     ai.vision ??= false;
     ai.audio ??= false;
     ai.whisper_url ??= '';
+    // A config written before Discover existed has no section for it until it is next saved.
+    const discover = this.initial_config.Discover ??= {};
+    discover.enabled ??= false;
+    discover.region ??= '';
     this.new_config = JSON.parse(JSON.stringify(this.initial_config));
     this.findAIModels();
     this.checkWhisper();

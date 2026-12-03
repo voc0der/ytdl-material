@@ -6,6 +6,8 @@ The library contains files registered with ytdl-material. It is separate from **
 
 Use the search field, media-type filter, favorites, and category filters to narrow the library. Sorting by **Upload Date** follows the source publication date; sorting by the date added to the library follows when the app registered it. Older imports may have less metadata than new downloads.
 
+When an administrator has turned it on, **Discover** sits beside **Videos** and **Playlists** for finding YouTube videos to stream or download. See [Discover](discover.md).
+
 Use the pagination footer to change pages and page size. Open a card to play the item, or use its menu for details, favorites, playlists, downloading, sharing, or removal. Available actions depend on your permissions and whether the entry represents a file or a playlist.
 
 ## Create and edit playlists

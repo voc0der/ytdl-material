@@ -105,6 +105,9 @@ import {
     SearchVideosRequest,
     CreateStreamRequest,
     CreateStreamResponse,
+    DiscoverOptionsResponse,
+    DiscoverRequest,
+    DiscoverResponse,
     SearchVideosResponse,
     GetTaskRequest,
     GetTaskResponse,
@@ -763,6 +766,15 @@ export class PostsService {
     createStream(url: string, type: FileType = FileType.VIDEO, maxHeight: number | null = null) {
         const body: CreateStreamRequest = {url: url, type: type, maxHeight: maxHeight};
         return this.http.post<CreateStreamResponse>(this.path + 'createStream', body, this.httpOptions);
+    }
+
+    getDiscoverOptions() {
+        return this.http.post<DiscoverOptionsResponse>(this.path + 'getDiscoverOptions', {}, this.httpOptions);
+    }
+
+    // A page of a Discover feed: popular, recommended, a search or a channel.
+    discover(request: DiscoverRequest) {
+        return this.http.post<DiscoverResponse>(this.path + 'discover', request, this.httpOptions);
     }
 
     /**

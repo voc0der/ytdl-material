@@ -1,0 +1,266 @@
+// The header and columns match the library's tabs, whose styles are their own component's.
+.library-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+
+.library-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 8px;
+  min-height: 44px;
+}
+
+.library-header-title {
+  min-width: 0;
+}
+
+.library-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.library-search {
+  width: 280px;
+}
+
+.library-search > input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.large-col {
+  max-width: 320px;
+}
+
+.medium-col,
+.small-col {
+  max-width: 240px;
+}
+
+.large-col,
+.medium-col,
+.small-col {
+  min-width: min-content;
+}
+
+.discover-pills {
+  align-items: center;
+}
+
+.discover-removable {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.discover-pill-text {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover-pill-remove {
+  width: 32px;
+  height: 32px;
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.discover-pill-divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 4px;
+  background: var(--kit-divider);
+}
+
+.discover-note {
+  margin: 0;
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.discover-hidden-note {
+  text-align: center;
+  margin: 8px 0 16px;
+}
+
+.discover-results {
+  margin-bottom: 16px;
+}
+
+.discover-channel-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 12px;
+  padding: 16px;
+  border: 1px solid var(--kit-divider);
+  border-radius: 20px;
+
+  .discover-avatar {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+.discover-channel-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.discover-channel-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover-channel-followers {
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+}
+
+.discover-avatar {
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--kit-divider);
+}
+
+.discover-avatar-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  .mat-icon {
+    width: 60%;
+    height: 60%;
+    font-size: 40px;
+    opacity: 0.6;
+  }
+}
+
+// A channel in the search results takes a card's place in the grid, at a card's size.
+.discover-channel-card {
+  --channel-card-width: 200px;
+  --channel-card-height: 200px;
+  --channel-avatar-size: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: var(--channel-card-width);
+  height: var(--channel-card-height);
+  padding: 12px;
+  border: 1px solid var(--kit-divider);
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--kit-accent);
+    outline-offset: 2px;
+  }
+
+  &[data-card-size='small'] {
+    --channel-card-width: 150px;
+    --channel-card-height: 150px;
+    --channel-avatar-size: 56px;
+  }
+
+  &[data-card-size='large'] {
+    --channel-card-width: 300px;
+    --channel-card-height: 250px;
+    --channel-avatar-size: 112px;
+  }
+
+  .discover-avatar {
+    width: var(--channel-avatar-size);
+    height: var(--channel-avatar-size);
+  }
+
+  &.is-list {
+    flex-direction: row;
+    justify-content: flex-start;
+    width: 100%;
+    height: auto;
+    text-align: start;
+
+    .discover-avatar {
+      width: 64px;
+      height: 64px;
+    }
+  }
+}
+
+.discover-channel-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.discover-channel-card-title {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover-channel-card-detail {
+  color: var(--kit-on-surface-variant);
+  font-size: 12px;
+}
+
+.discover-channel-card-action {
+  color: var(--kit-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.discover-more {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  margin: 8px 0 16px;
+}
+
+.library-empty-state {
+  margin-right: auto;
+  margin-bottom: 16px;
+  margin-left: auto;
+}
+
+@media (max-width: 576px) {
+  .library-search {
+    width: auto;
+  }
+}

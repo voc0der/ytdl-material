@@ -17,7 +17,7 @@ const READ_ROUTES = new Set([
         'getAllCategories', 'getSubscription', 'getSubscriptions', 'getPlaylist', 'getPlaylists',
         'getSnipStatus', 'getArchives', 'downloadArchive', 'downloadFileFromServer', 'downloads',
         'download', 'getFileFormats', 'searchVideos', 'getSharedLibraries', 'getNotifications',
-        'getComments', 'getCommentRetrievalStatus']
+        'getComments', 'getCommentRetrievalStatus', 'getDiscoverOptions', 'discover']
         .map(route => `POST /api/${route.toLowerCase()}`)
 ]);
 const WRITE_ROUTES = new Set([

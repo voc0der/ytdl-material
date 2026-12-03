@@ -115,6 +115,26 @@ describe('Settings page controls', () => {
     expect(root.querySelector('app-admin-api-key')).toBeNull();
   });
 
+  it('puts Discover between Users and Subscriptions, off and with no region until it is turned on', async () => {
+    await render();
+    const titles = Array.from(root.querySelectorAll('.settings-section-title')).map(title => title.textContent.trim());
+    const users = titles.indexOf('Users');
+    expect(titles.slice(users, users + 3)).toEqual(['Users', 'Discover', 'Subscriptions']);
+
+    const row = root.querySelector('#settings-discover-enabled').closest('.settings-row');
+    const toggle = row.querySelector<HTMLButtonElement>('button[role="switch"]');
+    const region = row.nextElementSibling.querySelector<HTMLInputElement>('input');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(region.disabled).toBe(true);
+
+    toggle.click();
+    await render();
+    expect(region.disabled).toBe(false);
+    await editInput(region, 'GB');
+    component.saveSettings();
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Discover).toEqual({enabled: true, region: 'GB'});
+  });
+
   it('keeps AI opt-in, lists the models on the server to choose from, and saves the choice with what the model can do', async () => {
     await render();
     await switchTab('advanced');

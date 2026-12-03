@@ -31,7 +31,8 @@ function createHarness() {
         custom_webhook_title_template: '{{event_name}}',
         custom_webhook_body_template: '{{event_body}}'
       },
-      Users: { oidc: { enabled: true } }
+      Users: { oidc: { enabled: true } },
+      Discover: { enabled: false, region: '' }
     },
     categories: [{ uid: 'first', name: 'First' }, { uid: 'second', name: 'Second' }, { uid: 'third', name: 'Third' }],
     categories_changed: new Subject<boolean>(),

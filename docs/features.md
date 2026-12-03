@@ -15,6 +15,7 @@
 ## Browse, play, and organize
 
 - Search and filter your library by media type, favorites, categories, and subscriptions.
+- Turn on [Discover](usage/discover.md) to browse popular, recommended and searched YouTube videos and channels beside your library, stream any of them, and download them with one press.
 - Sort by upload date or when an item entered the library.
 - Build playlists and continue playback through the player's Autoplay queue.
 - Use available chapters and subtitles, theater mode, and video blackout for listening.
@@ -24,7 +25,7 @@
 - Share individual files or playlists with a link, or let the other accounts on a server browse your whole library, read only.
 - Apply rule-based categories and custom filenames, and manage download history through the Archive.
 
-[Library](usage/library.md) · [Player](usage/player.md) · [Categories](usage/categories.md)
+[Library](usage/library.md) · [Discover](usage/discover.md) · [Player](usage/player.md) · [Categories](usage/categories.md)
 
 ## Run it your way
 

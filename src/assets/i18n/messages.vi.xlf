@@ -80,6 +80,11 @@
         <target state="translated">Di chuyển cơ sở dữ liệu</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">Thêm Khám phá bên cạnh Video và Danh sách phát, để tìm video YouTube để phát trực tuyến hoặc tải xuống. Phổ biến dùng khóa API YouTube khi đã đặt, và Đề xuất xuất hiện khi có tệp cookie.</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">Không phải proxy tin cậy</target>
@@ -404,6 +409,11 @@
         <target state="translated">Giữ một bản sao của <x id="duplicate title" equiv-text="title"/> và xóa <x id="duplicate count" equiv-text="count"/> bản còn lại khỏi ổ đĩa. &quot;Xóa bản mới nhất&quot; giữ lại lượt tải đầu tiên (<x id="oldest date" equiv-text="oldest"/>). &quot;Xóa bản cũ nhất&quot; giữ lại bản mới nhất (<x id="newest date" equiv-text="newest"/>).</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
       </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">Trong thư viện</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">Không thể hủy đăng ký <x id="subscription name" equiv-text="sub.name"/>.</target>
@@ -557,6 +567,11 @@
       <trans-unit id="7725274851559186456" datatype="html">
         <source>Please provide a URL to test.</source>
         <target state="translated">Vui lòng nhập URL để kiểm tra.</target>
+      </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> lượt xem</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
       </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
@@ -898,6 +913,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">Chưa tìm thấy thiết bị truyền nào. &quot;Truyền&quot; sẽ xuất hiện trong menu ⋮ của video khi trình duyệt tìm thấy thiết bị.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">Đề xuất</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">Đăng nhập bằng mật khẩu cục bộ và LDAP bị tắt khi đăng nhập qua header đang bật.</target>
@@ -1006,6 +1026,11 @@
         <source>Could not reach the AI server.</source>
         <target state="translated">Không thể kết nối tới máy chủ AI.</target>
       </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">Khu vực cho Phổ biến</target>
+        <note priority="1" from="description">Discover region setting</note>
+      </trans-unit>
       <trans-unit id="7182974689040833178" datatype="html">
         <source>Resume</source>
         <target state="translated">Tiếp tục</target>
@@ -1081,6 +1106,11 @@
       <trans-unit id="3041352556427960064" datatype="html">
         <source>Files per run</source>
         <target state="translated">Số tệp mỗi lần chạy</target>
+      </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">Chưa có trong thư viện</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
       </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
@@ -1620,6 +1650,16 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Đã quét xong siêu dữ liệu. Ứng dụng đang chuẩn bị các tác vụ tải xuống.</target>
       </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">YouTube không gửi gì cho mục này. Hãy thử tìm kiếm khác.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">Đã có trong thư viện của bạn. Tải xuống lại</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
+      </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
         <target state="translated">Codec video</target>
@@ -1701,6 +1741,11 @@
       <trans-unit id="6268791413935580107" datatype="html">
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">Không thể tiếp tục tất cả lượt tải xuống! Xem nhật ký máy chủ để biết thêm thông tin.</target>
+      </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">Mã quốc gia hai chữ cái cho Phổ biến, như GB. Chỉ dùng với khóa API YouTube; để trống cho Mỹ.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
       </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
@@ -1923,6 +1968,11 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">Đã tìm thấy <x id="discovered count" equiv-text="refresh_status.discovered_count"/></target>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">Không có gì ở đây</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
@@ -2159,9 +2209,19 @@
         <source>Transcript</source>
         <target state="translated">Bản chép lời</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">Đã ẩn 1 video bạn đã có.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">Lời nói</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">Hiển thị</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -2256,6 +2316,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">Toán tử</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">Bạn đã có tất cả</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">Duyệt kênh</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -3096,6 +3166,11 @@
         <target state="translated"> Không cần nhập URL, chỉ cần mọi thứ phía sau. Các đối số được phân tách bằng hai dấu phẩy như sau: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
       </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">Tìm trên YouTube</target>
+        <note priority="1" from="description">Discover search field</note>
+      </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
         <target state="translated">Nội dung của bạn, ở cùng một nơi.</target>
@@ -3467,6 +3542,11 @@
         <target state="translated">Lượt tải gần nhất</target>
         <note priority="1" from="description">Duplicates ordered by latest download</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">Phổ biến là bảng xếp hạng video âm nhạc được phát nhiều nhất trên YouTube. Khi có khóa API YouTube trong Cài đặt, mục này hiển thị những video phổ biến nhất thuộc mọi thể loại.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">Không thể thêm các danh mục mặc định!</target>
@@ -3506,6 +3586,11 @@
         <source>Update existing comments</source>
         <target state="translated">Cập nhật bình luận hiện có</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">Nguồn Khám phá</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -3965,6 +4050,11 @@
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">Tạo tài khoản ứng dụng cho các danh tính SSO được chấp nhận. Các tài khoản tương ứng đã có vẫn đăng nhập được khi tắt tùy chọn này.</target>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">Khám phá</target>
+        <note priority="1" from="description">Discover tab label</note>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <target state="translated">Giao diện</target>
@@ -4196,6 +4286,11 @@
         <source>Leave blank to send an empty title.</source>
         <target state="translated">Để trống để gửi tiêu đề trống.</target>
         <note priority="1" from="description">Webhook template title hint</note>
+      </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">Không tải được</target>
+        <note priority="1" from="description">Discover failed to load title</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -4597,6 +4692,11 @@
         <target state="translated">Cài đặt</target>
         <note priority="1" from="description">Settings menu label</note>
       </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">TRỰC TIẾP</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
+      </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
         <target state="translated">Khóa SSL</target>
@@ -4826,6 +4926,11 @@
         <source>Download this file</source>
         <target state="translated">Tải tệp này xuống</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">Không tải được Khám phá.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -5285,6 +5390,11 @@
         <target state="translated">Số bản ghi mỗi bảng</target>
         <note priority="1" from="description">Records per table label</note>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> người đăng ký</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
       <trans-unit id="6706542545697563579" datatype="html">
         <source>Optional. Pins the runtime yt-dlp uses to solve YouTube&apos;s JS challenge (--js-runtimes). Leave empty to auto-detect, which is recommended. Pinning a runtime that is not installed causes downloads to fail with HTTP 403.</source>
         <target state="translated">Không bắt buộc. Cố định runtime mà yt-dlp dùng để giải thử thách JS của YouTube (--js-runtimes). Để trống để tự động phát hiện (khuyến nghị). Cố định một runtime chưa được cài đặt sẽ khiến các lượt tải xuống thất bại với lỗi HTTP 403.</target>
@@ -5338,6 +5448,11 @@
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> tệp, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
+      </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">Mở trên YouTube</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
       </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
@@ -5439,6 +5554,11 @@
         <source>Every 6 hours</source>
         <target state="translated">Mỗi 6 giờ</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">Phổ biến</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">Thư viện</target>
@@ -5457,6 +5577,11 @@
         <source>Copy token</source>
         <target state="translated">Sao chép token</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">Tải thêm</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -5968,6 +6093,11 @@
       <trans-unit id="4021495815084152271" datatype="html">
         <source>Connection failed! Error: </source>
         <target state="translated">Kết nối thất bại! Lỗi: </target>
+      </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated">Đã ẩn <x id="count" equiv-text="count"/> video bạn đã có.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
       </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>

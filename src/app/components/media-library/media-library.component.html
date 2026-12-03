@@ -1,4 +1,7 @@
-@if (activeLibraryTab === 1) {
+@if (shownLibraryTab === 2) {
+  <app-discover [switcher]="librarySwitcher" [narrowScreen]="narrowScreen" [cardSize]="postsService.card_size"
+    [cardLayout]="cardLayout" [cardColumnClass]="cardColumnClass"></app-discover>
+} @else if (shownLibraryTab === 1) {
   <ng-container [ngTemplateOutlet]="playlistLibraryContent"></ng-container>
 } @else {
   <ng-container [ngTemplateOutlet]="videoLibraryContent"></ng-container>
@@ -6,14 +9,19 @@
 
 <ng-template #librarySwitcher>
   <div class="library-switcher" aria-label="Library sections">
-    <button type="button" class="library-switch" [class.active]="activeLibraryTab === 0" [attr.aria-pressed]="activeLibraryTab === 0" (click)="libraryTabChanged(0)">
+    <button type="button" class="library-switch" [class.active]="shownLibraryTab === 0" [attr.aria-pressed]="shownLibraryTab === 0" (click)="libraryTabChanged(0)">
       <span i18n="Videos tab label">Videos</span>
       <span class="library-switch-count">{{file_count}}</span>
     </button>
-    <button type="button" class="library-switch" [class.active]="activeLibraryTab === 1" [attr.aria-pressed]="activeLibraryTab === 1" (click)="libraryTabChanged(1)">
+    <button type="button" class="library-switch" [class.active]="shownLibraryTab === 1" [attr.aria-pressed]="shownLibraryTab === 1" (click)="libraryTabChanged(1)">
       <span i18n="Playlists tab label">Playlists</span>
       <span class="library-switch-count">{{playlistLibraryItems.length}}</span>
     </button>
+    @if (discoverEnabled) {
+      <button type="button" class="library-switch library-switch-discover" [class.active]="shownLibraryTab === 2" [attr.aria-pressed]="shownLibraryTab === 2" (click)="libraryTabChanged(2)">
+        <span i18n="Discover tab label">Discover</span>
+      </button>
+    }
   </div>
 </ng-template>
 

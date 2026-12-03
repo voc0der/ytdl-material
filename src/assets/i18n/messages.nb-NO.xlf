@@ -333,6 +333,11 @@
         <source>Every 6 hours</source>
         <target state="translated">Hver 6. time</target>
       </trans-unit>
+      <trans-unit id="7375243393535212946" datatype="html">
+        <source>Popular</source>
+        <target state="translated">Populært</target>
+        <note priority="1" from="description">Discover feed of popular videos</note>
+      </trans-unit>
       <trans-unit id="7385160636957089888" datatype="html">
         <source>Library</source>
         <target state="translated">Bibliotek</target>
@@ -502,6 +507,11 @@
         <source>Creates app accounts for accepted SSO identities. Existing matching accounts can still sign in when this is off.</source>
         <target state="translated">Oppretter appkontoer for godtatte SSO-identiteter. Eksisterende samsvarende kontoer kan fortsatt logge inn når dette er slått av.</target>
       </trans-unit>
+      <trans-unit id="7627544798203088407" datatype="html">
+        <source>Discover</source>
+        <target state="translated">Utforsk</target>
+        <note priority="1" from="description">Discover tab label</note>
+      </trans-unit>
       <trans-unit id="7630362802781892981" datatype="html">
         <source>Interface</source>
         <target state="translated">Grensesnitt</target>
@@ -566,6 +576,11 @@
       <trans-unit id="7725274851559186456" datatype="html">
         <source>Please provide a URL to test.</source>
         <target state="translated">Oppgi en URL som skal testes.</target>
+      </trans-unit>
+      <trans-unit id="7725319578860354332" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> views</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(views, this.displayedDateLocale)"/> visninger</target>
+        <note priority="1" from="description">Views of a video found by Discover</note>
       </trans-unit>
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
@@ -851,6 +866,11 @@
         <source>Keeps one copy of <x id="duplicate title" equiv-text="title"/> and deletes the other <x id="duplicate count" equiv-text="count"/> from disk. Remove newest keeps the first download (<x id="oldest date" equiv-text="oldest"/>). Remove oldest keeps the latest one (<x id="newest date" equiv-text="newest"/>).</source>
         <target state="translated">Beholder én kopi av <x id="duplicate title" equiv-text="title"/> og sletter de andre <x id="duplicate count" equiv-text="count"/> fra disken. «Fjern nyeste» beholder den første nedlastingen (<x id="oldest date" equiv-text="oldest"/>). «Fjern eldste» beholder den siste (<x id="newest date" equiv-text="newest"/>).</target>
         <note priority="1" from="description">Remove duplicates dialog text</note>
+      </trans-unit>
+      <trans-unit id="8155737428887486205" datatype="html">
+        <source>In library</source>
+        <target state="translated">I biblioteket</target>
+        <note priority="1" from="description">Badge on a Discover card for a video the library already has</note>
       </trans-unit>
       <trans-unit id="815667357574880261" datatype="html">
         <source>Couldn&apos;t unsubscribe from <x id="subscription name" equiv-text="sub.name"/>.</source>
@@ -1245,6 +1265,11 @@
         <target state="translated"> Du trenger ikke ta med URL-en, bare alt etter den. Argumenter skilles med to kommaer slik: ,, </target>
         <note priority="1" from="description">Custom Args input hint</note>
       </trans-unit>
+      <trans-unit id="8679974494280300673" datatype="html">
+        <source>Search YouTube</source>
+        <target state="translated">Søk på YouTube</target>
+        <note priority="1" from="description">Discover search field</note>
+      </trans-unit>
       <trans-unit id="8684754622490747849" datatype="html">
         <source>Your media, in one place.</source>
         <target state="translated">Mediene dine, på ett sted.</target>
@@ -1280,6 +1305,11 @@
         <source>Your current database is replaced by the one you pick.</source>
         <target state="translated">Den nåværende databasen erstattes av den du velger.</target>
         <note priority="1" from="description">Restore DB dialog subtitle</note>
+      </trans-unit>
+      <trans-unit id="8733352174985823720" datatype="html">
+        <source>Nothing here</source>
+        <target state="translated">Ingenting her</target>
+        <note priority="1" from="description">Discover title when a feed has nothing</note>
       </trans-unit>
       <trans-unit id="8734320784186920330" datatype="html">
         <source>Retrieve channel playlists</source>
@@ -1525,6 +1555,11 @@
         <source>Could not reach the AI server.</source>
         <target state="translated">Fikk ikke kontakt med KI-serveren.</target>
       </trans-unit>
+      <trans-unit id="9098396400818262731" datatype="html">
+        <source>Popular region</source>
+        <target state="translated">Område for Populært</target>
+        <note priority="1" from="description">Discover region setting</note>
+      </trans-unit>
       <trans-unit id="9101172072489390459" datatype="html">
         <source>Set a Whisper server or turn on Audio for the model in Settings → Advanced to use this.</source>
         <target state="translated">Angi en Whisper-server eller slå på Hørsel for modellen under Innstillinger → Avansert for å bruke dette.</target>
@@ -1676,6 +1711,11 @@
         <target state="translated">Oppføringer per tabell</target>
         <note priority="1" from="description">Records per table label</note>
       </trans-unit>
+      <trans-unit id="992443751468141563" datatype="html">
+        <source><x id="count" equiv-text="formatted"/> subscribers</source>
+        <target state="translated"><x id="count" equiv-text="formatted"/> abonnenter</target>
+        <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
       <trans-unit id="3000907172637359397" datatype="html">
         <source>That time has already gone by.</source>
         <target state="translated">Det tidspunktet har allerede passert.</target>
@@ -1709,6 +1749,11 @@
       <trans-unit id="3041352556427960064" datatype="html">
         <source>Files per run</source>
         <target state="translated">Filer per kjøring</target>
+      </trans-unit>
+      <trans-unit id="3048174047740945654" datatype="html">
+        <source>Not in Library</source>
+        <target state="translated">Ikke i biblioteket</target>
+        <note priority="1" from="description">Discover filter that hides videos already downloaded</note>
       </trans-unit>
       <trans-unit id="3050605769225764399" datatype="html">
         <source>Schedule &amp; options</source>
@@ -1926,6 +1971,11 @@
         <source>Copy token</source>
         <target state="translated">Kopier token</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="33149636091572968" datatype="html">
+        <source>Load more</source>
+        <target state="translated">Last inn flere</target>
+        <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -2501,6 +2551,11 @@
         <source>Connection failed! Error: </source>
         <target state="translated">Tilkoblingen mislyktes! Feil: </target>
       </trans-unit>
+      <trans-unit id="4022435457767187079" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos you already have are hidden.</source>
+        <target state="translated"><x id="count" equiv-text="count"/> videoer du allerede har, er skjult.</target>
+        <note priority="1" from="description">Discover note when results are hidden because they are already downloaded</note>
+      </trans-unit>
       <trans-unit id="4023786231310579518" datatype="html">
         <source>Video and audio</source>
         <target state="translated">Video og lyd</target>
@@ -2535,6 +2590,11 @@
         <source>Update existing comments</source>
         <target state="translated">Oppdater eksisterende kommentarer</target>
         <note priority="1" from="description">Update existing comments option</note>
+      </trans-unit>
+      <trans-unit id="4054768577113470159" datatype="html">
+        <source>Discover feeds</source>
+        <target state="translated">Utforsk-kilder</target>
+        <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -2780,6 +2840,11 @@
         <target state="translated">La feltet stå tomt for å sende en tom tittel.</target>
         <note priority="1" from="description">Webhook template title hint</note>
       </trans-unit>
+      <trans-unit id="4362980679192387262" datatype="html">
+        <source>Couldn&apos;t load this</source>
+        <target state="translated">Kunne ikke lastes inn</target>
+        <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">Koble til din egen KI-server. Slår på KI-oppgaver, som kjøres og planlegges på siden Oppgaver.</target>
@@ -2991,6 +3056,11 @@
         <target state="translated">Regler</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4657458643042609041" datatype="html">
+        <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
+        <target state="translated">Populært er YouTubes liste over de mest spilte musikkvideoene. Med en YouTube API-nøkkel i innstillingene viser det de mest populære videoene av alle slag.</target>
+        <note priority="1" from="description">Discover note when Popular comes from the music chart</note>
+      </trans-unit>
       <trans-unit id="4661214567876885089" datatype="html">
         <source>Failed to add default categories!</source>
         <target state="translated">Kunne ikke legge til standardkategorier!</target>
@@ -3195,6 +3265,11 @@
         <source>Settings</source>
         <target state="translated">Innstillinger</target>
         <note priority="1" from="description">Settings menu label</note>
+      </trans-unit>
+      <trans-unit id="493135676263039396" datatype="html">
+        <source>LIVE</source>
+        <target state="translated">DIREKTE</target>
+        <note priority="1" from="description">Duration badge for a live stream</note>
       </trans-unit>
       <trans-unit id="4958482986663714312" datatype="html">
         <source>SSL key</source>
@@ -3534,6 +3609,16 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Metadataskanningen er ferdig. Appen forbereder nå nedlastingsjobbene.</target>
+      </trans-unit>
+      <trans-unit id="5368099801894668317" datatype="html">
+        <source>YouTube sent nothing for this. Try another search.</source>
+        <target state="translated">YouTube sendte ingenting for dette. Prøv et annet søk.</target>
+        <note priority="1" from="description">Discover text when a feed has nothing</note>
+      </trans-unit>
+      <trans-unit id="537868021659667906" datatype="html">
+        <source>In your library. Download again</source>
+        <target state="translated">Allerede i biblioteket ditt. Last ned igjen</target>
+        <note priority="1" from="description">Discover card download button for a video the library already has</note>
       </trans-unit>
       <trans-unit id="5385541183506031099" datatype="html">
         <source>Video codec</source>
@@ -4098,6 +4183,11 @@
         <source>Failed to resume all downloads! See server logs for more info.</source>
         <target state="translated">Kunne ikke gjenoppta alle nedlastinger! Se serverloggene for mer informasjon.</target>
       </trans-unit>
+      <trans-unit id="6269285392864876918" datatype="html">
+        <source>Two-letter country code for Popular, such as GB. Only used with the YouTube API key; leave it blank for the US.</source>
+        <target state="translated">Landskode på to bokstaver for Populært, for eksempel GB. Brukes bare med YouTube API-nøkkelen; la feltet stå tomt for USA.</target>
+        <note priority="1" from="description">Discover region setting hint</note>
+      </trans-unit>
       <trans-unit id="6276979972399745604" datatype="html">
         <source>No duplicates found!</source>
         <target state="translated">Fant ingen duplikater!</target>
@@ -4372,6 +4462,11 @@
         <target state="translated">Flytte databasen</target>
         <note priority="1" from="description">Settings moving the database section</note>
       </trans-unit>
+      <trans-unit id="6675305740051518625" datatype="html">
+        <source>Adds Discover beside Videos and Playlists, for finding YouTube videos to stream or download. Popular uses the YouTube API key when one is set, and Recommended appears once there is a cookies file.</source>
+        <target state="translated">Legger til Utforsk ved siden av Videoer og Spillelister, for å finne YouTube-videoer å strømme eller laste ned. Populært bruker YouTube API-nøkkelen når den er angitt, og Anbefalt vises når det finnes en informasjonskapselfil.</target>
+        <note priority="1" from="description">Discover setting hint</note>
+      </trans-unit>
       <trans-unit id="6676791881582545032" datatype="html">
         <source>Not a trusted proxy</source>
         <target state="translated">Ikke en klarert proxy</target>
@@ -4606,9 +4701,19 @@
         <source>Transcript</source>
         <target state="translated">Transkripsjon</target>
       </trans-unit>
+      <trans-unit id="1002772757247730764" datatype="html">
+        <source>1 video you already have is hidden.</source>
+        <target state="translated">1 video du allerede har, er skjult.</target>
+        <note priority="1" from="description">Discover note when one result is hidden because it is already downloaded</note>
+      </trans-unit>
       <trans-unit id="100438009373446159" datatype="html">
         <source>Speech</source>
         <target state="translated">Tale</target>
+      </trans-unit>
+      <trans-unit id="1010869006493171993" datatype="html">
+        <source>Show them</source>
+        <target state="translated">Vis dem</target>
+        <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -4703,6 +4808,16 @@
       <trans-unit id="1179184907489210406" datatype="html">
         <source>Operator</source>
         <target state="translated">Operator</target>
+      </trans-unit>
+      <trans-unit id="118665318393803880" datatype="html">
+        <source>You have all of these</source>
+        <target state="translated">Du har alle disse</target>
+        <note priority="1" from="description">Discover title when every result is already downloaded</note>
+      </trans-unit>
+      <trans-unit id="118747882966965210" datatype="html">
+        <source>Browse channel</source>
+        <target state="translated">Bla gjennom kanalen</target>
+        <note priority="1" from="description">Browse a channel found by a Discover search</note>
       </trans-unit>
       <trans-unit id="1187764551054003222" datatype="html">
         <source>Main navigation</source>
@@ -4921,6 +5036,11 @@
         <source>No cast device found yet. Cast appears in the video&apos;s ⋮ menu once your browser finds one.</source>
         <target state="translated">Fant ingen cast-enhet ennå. Cast vises i videoens ⋮-meny når nettleseren finner en.</target>
       </trans-unit>
+      <trans-unit id="146235964740293376" datatype="html">
+        <source>Recommended</source>
+        <target state="translated">Anbefalt</target>
+        <note priority="1" from="description">Discover feed recommended for the account in the server&apos;s cookies</note>
+      </trans-unit>
       <trans-unit id="1470509249739860436" datatype="html">
         <source>Local password sign-in and LDAP are disabled while header sign-in is enabled.</source>
         <target state="translated">Lokal innlogging med passord og LDAP er slått av mens innlogging via header er slått på.</target>
@@ -5003,6 +5123,11 @@
         <source>Download this file</source>
         <target state="translated">Last ned denne filen</target>
         <note priority="1" from="description">Download file tooltip</note>
+      </trans-unit>
+      <trans-unit id="1646299302914233985" datatype="html">
+        <source>Couldn&apos;t load Discover.</source>
+        <target state="translated">Kunne ikke laste inn Utforsk.</target>
+        <note priority="1" from="description">Discover could not load</note>
       </trans-unit>
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
@@ -5587,6 +5712,11 @@
       <trans-unit id="2404892321345567816" datatype="html">
         <source><x id="playlist file count" equiv-text="file_count"/> files, <x id="playlist size" equiv-text="filesize(total_size)"/></source>
         <target state="translated"><x id="playlist file count" equiv-text="file_count"/> filer, <x id="playlist size" equiv-text="filesize(total_size)"/></target>
+      </trans-unit>
+      <trans-unit id="2412675753065014016" datatype="html">
+        <source>Open on YouTube</source>
+        <target state="translated">Åpne på YouTube</target>
+        <note priority="1" from="description">Open a channel found by Discover on YouTube</note>
       </trans-unit>
       <trans-unit id="2449892486014503777" datatype="html">
         <source>This item is removed from your archive, so it can be downloaded again.</source>
