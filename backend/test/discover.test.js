@@ -28,12 +28,14 @@ describe('Discover', function() {
         config_api.setConfigItem('ytdl_multi_user_mode', false);
         discover.clearCache();
         calls = [];
-        listings = {};
+        listings = new Map();
         library = [];
         original = {runYtDlp: discover.runYtDlp, fetchJSON: discover.fetchJSON, hasCookies: discover.hasCookies, getRecords: db_api.getRecords};
         discover.runYtDlp = async (url, args) => {
             calls.push({url, args});
-            const listing = typeof listings[url] === 'function' ? listings[url](args) : listings[url];
+            // A Map, so a URL only ever finds a listing a test set, never an Object method.
+            const set = listings.get(url);
+            const listing = typeof set === 'function' ? set(args) : set;
             return listing ? {parsed_output: [listing], err: null} : {parsed_output: null, err: new Error('ERROR: not found')};
         };
         discover.fetchJSON = async () => { throw new Error('no network in tests'); };
@@ -112,8 +114,8 @@ describe('Discover', function() {
 
     describe('searching', function() {
         it('puts the channels it finds first, then the videos, a page at a time', async function() {
-            listings[searchURL('linus')] = {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), channel(), video('ccccccccccc'),
-                {ie_key: 'YoutubeTab', id: 'PLabc', url: 'https://www.youtube.com/playlist?list=PLabc'}]};
+            listings.set(searchURL('linus'), {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), channel(), video('ccccccccccc'),
+                {ie_key: 'YoutubeTab', id: 'PLabc', url: 'https://www.youtube.com/playlist?list=PLabc'}]});
 
             const page = await discover.discover({feed: 'search', query: '  linus  '}, null);
 
@@ -125,9 +127,9 @@ describe('Discover', function() {
         });
 
         it('asks for the next page from where the last ended, and drops channels found there', async function() {
-            listings[searchURL('linus')] = args => ({entries: args[3] === '1:24'
+            listings.set(searchURL('linus'), args => ({entries: args[3] === '1:24'
                 ? ids(24).map(id => video(id))
-                : [channel(), ...ids(3, 24).map(id => video(id))]});
+                : [channel(), ...ids(3, 24).map(id => video(id))]}));
 
             const first = await discover.discover({feed: 'search', query: 'linus'}, null);
             assert.strictEqual(first.next_cursor, '24');
@@ -149,7 +151,7 @@ describe('Discover', function() {
         });
 
         it('keeps a page for a while, and lets two people asking at once share one yt-dlp', async function() {
-            listings[searchURL('nvidia')] = {entries: [video('aaaaaaaaaaa')]};
+            listings.set(searchURL('nvidia'), {entries: [video('aaaaaaaaaaa')]});
             await Promise.all([discover.discover({feed: 'search', query: 'nvidia'}, null), discover.discover({feed: 'search', query: 'NVIDIA'}, null)]);
             await discover.discover({feed: 'search', query: 'nvidia'}, null);
             assert.strictEqual(calls.filter(call => call.url).length, 1);
@@ -158,7 +160,7 @@ describe('Discover', function() {
 
     describe('the library', function() {
         it('marks what the library already has, by source id or by link', async function() {
-            listings[searchURL('x')] = {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), video('ccccccccccc'), channel()]};
+            listings.set(searchURL('x'), {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb'), video('ccccccccccc'), channel()]});
             library = [{source_extractor: 'youtube', source_id: 'aaaaaaaaaaa'}, {url: 'https://youtu.be/bbbbbbbbbbb'}, {url: 'https://example.com/other.mp4'}];
 
             const page = await discover.discover({feed: 'search', query: 'x'}, null);
@@ -170,7 +172,7 @@ describe('Discover', function() {
 
         it('only looks at the asker\'s own files in multi-user mode, and asks again every time', async function() {
             config_api.setConfigItem('ytdl_multi_user_mode', true);
-            listings[searchURL('x')] = {entries: [video('aaaaaaaaaaa')]};
+            listings.set(searchURL('x'), {entries: [video('aaaaaaaaaaa')]});
             library = [{source_extractor: 'youtube', source_id: 'aaaaaaaaaaa'}];
             assert.strictEqual((await discover.discover({feed: 'search', query: 'x'}, 'alice')).items[0].in_library, true);
 
@@ -182,7 +184,7 @@ describe('Discover', function() {
 
     describe('popular', function() {
         it('reads the music chart when there is no API key', async function() {
-            listings[discover.POPULAR_CHART_URL] = {entries: ids(24).map(id => video(id))};
+            listings.set(discover.POPULAR_CHART_URL, {entries: ids(24).map(id => video(id))});
             const page = await discover.discover({feed: 'popular'}, null);
             assert.strictEqual(page.source, 'chart');
             assert.strictEqual(page.items.length, 24);
@@ -228,7 +230,7 @@ describe('Discover', function() {
             config_api.setConfigItem('ytdl_use_youtube_api', true);
             config_api.setConfigItem('ytdl_youtube_api_key', 'spent');
             discover.fetchJSON = async () => ({status: 403, body: {error: {message: 'quotaExceeded'}}});
-            listings[discover.POPULAR_CHART_URL] = {entries: [video('aaaaaaaaaaa')]};
+            listings.set(discover.POPULAR_CHART_URL, {entries: [video('aaaaaaaaaaa')]});
             const page = await discover.discover({feed: 'popular'}, null);
             assert.strictEqual(page.source, 'chart');
             assert.strictEqual(page.items[0].id, 'aaaaaaaaaaa');
@@ -240,7 +242,7 @@ describe('Discover', function() {
             await assert.rejects(discover.discover({feed: 'recommended'}, null), error => error.status === 409);
 
             discover.hasCookies = async () => true;
-            listings[':ytrec'] = {entries: [video('aaaaaaaaaaa')]};
+            listings.set(':ytrec', {entries: [video('aaaaaaaaaaa')]});
             const page = await discover.discover({feed: 'recommended'}, null);
             assert.strictEqual(page.items[0].id, 'aaaaaaaaaaa');
             const args = calls.find(call => call.url === ':ytrec').args;
@@ -251,12 +253,12 @@ describe('Discover', function() {
 
     describe('a channel', function() {
         it('lists its uploads under its name, with its avatar rather than its banner', async function() {
-            listings['https://www.youtube.com/@LinusTechTips/videos'] = {
+            listings.set('https://www.youtube.com/@LinusTechTips/videos', {
                 channel: 'Linus Tech Tips', channel_id: 'UCXuqSBlHAE6Xw-yeJA0Tunw', channel_follower_count: 16900000, title: 'Linus Tech Tips - Videos',
                 thumbnails: [{id: '0', url: 'https://yt3.example/banner', width: 1060, height: 175}, {id: '7', url: 'https://yt3.example/avatar', width: 900, height: 900},
                     {id: 'avatar_uncropped', url: 'https://yt3.example/avatar-full'}],
                 entries: [video('aaaaaaaaaaa', {channel: null, channel_id: null}), channel()]
-            };
+            });
 
             const page = await discover.discover({feed: 'channel', channel: 'https://www.youtube.com/@LinusTechTips'}, null);
 

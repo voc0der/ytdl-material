@@ -1,21 +1,32 @@
 name: nightly-on-merge
 
 # A merged pull request labelled nightly ships a nightly image right away, rather than waiting
-# for the scheduled build. pull_request_target so the token can dispatch for a fork's pull
-# request too; nothing from the pull request is checked out or run.
+# for the scheduled build. This runs on the push a merge makes to main, which works for a
+# fork's pull request too: GitHub blocks pull_request_target in public repositories by
+# default, and a pull_request run from a fork gets a token that cannot dispatch.
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
-    types: [closed]
+  push:
     branches: [main]
 
 jobs:
   dispatch:
-    if: github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'nightly')
     runs-on: ubuntu-latest
     permissions:
-      actions: write
+      actions: write # to dispatch docker.yml
+      pull-requests: read # to read the merged pull request's labels
     steps:
       - name: Start the nightly build
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run docker.yml -R "${{ github.repository }}" --ref main
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # The pull request whose merge made this commit. A direct push to main has none.
+          labelled="$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main" and any(.labels[]; .name == "nightly")) | "#\(.number)"] | join(", ")')"
+          if [ -z "$labelled" ]; then
+            echo "$SHA is not the merge of a pull request labelled nightly."
+            exit 0
+          fi
+          echo "$labelled is labelled nightly, so the nightly build starts now."
+          gh workflow run docker.yml -R "$REPO" --ref main
