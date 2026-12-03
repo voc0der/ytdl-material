@@ -160,7 +160,9 @@ paths:
         Looks a link up with yt-dlp and returns a stream to play it from, without
         downloading anything. H.264 and AAC are preferred, at or under maxHeight.
         The stream belongs to the caller and is kept for four hours, the life of a
-        YouTube media link.
+        YouTube media link. When the source holds its media back for a while, as
+        YouTube does until the ads before a video would have played, the answer
+        comes once the media can be fetched.
       operationId: post-createStream
       requestBody:
         content:
@@ -188,6 +190,12 @@ paths:
                 $ref: '#/components/schemas/StreamErrorResponse'
         '500':
           description: The stream could not be started.
+        '503':
+          description: The source holds its media back for more than a minute.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StreamErrorResponse'
       security:
         - JWT token parameter: []
         - API bearer token: []
