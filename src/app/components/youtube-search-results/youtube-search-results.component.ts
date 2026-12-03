@@ -18,4 +18,10 @@ export class YoutubeSearchResultsComponent {
   @Input() failed = false;
   @Input() results: Result[] = [];
   @Output() selected = new EventEmitter<string>();
+  // Play here: stream the result rather than download it.
+  @Output() play = new EventEmitter<Result>();
+
+  playLabel(title: string | null): string {
+    return $localize`:Stream a search result without downloading it:Play here: ${title ?? ''}:title:`;
+  }
 }

@@ -47,6 +47,20 @@ describe('YoutubeSearchResultsComponent', () => {
     expect(picked).toEqual(['https://example.test/watch?v=2']);
   });
 
+  it('hands back the result to play when Play here is picked, without picking its link', async () => {
+    await render({ active: true, results });
+    const picked: string[] = [];
+    const played: any[] = [];
+    fixture.componentInstance.selected.subscribe(url => picked.push(url));
+    fixture.componentInstance.play.subscribe(result => played.push(result));
+
+    const play = fixture.nativeElement.querySelectorAll('.search-result')[0].querySelector('.search-result-play');
+    expect(play.getAttribute('aria-label')).toBe('Play here: First clip');
+    play.click();
+    expect(played).toEqual([results[0]]);
+    expect(picked).toEqual([]);
+  });
+
   it('shows no list without results', async () => {
     await render({ active: true });
     expect(fixture.nativeElement.querySelector('.search-results')).toBeNull();

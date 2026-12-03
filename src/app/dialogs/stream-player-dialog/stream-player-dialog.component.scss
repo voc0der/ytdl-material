@@ -1,0 +1,115 @@
+.dialog-heading {
+  overflow: hidden;
+}
+
+.stream-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stream-uploader {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The controls lay themselves over this, and take it full screen.
+.stream-stage {
+  position: relative;
+  flex-shrink: 1;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 210px);
+  min-height: 180px;
+  margin: 0 24px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+  color: #fff;
+}
+
+.stream-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stream-video:focus {
+  outline: none;
+}
+
+.stream-message {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+  text-align: center;
+
+  p {
+    margin: 0;
+    max-width: 480px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  > .mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+
+  --mdc-circular-progress-active-indicator-color: #fff;
+  --mat-progress-spinner-active-indicator-color: #fff;
+}
+
+.stream-retry {
+  color: inherit;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.stream-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px 24px;
+}
+
+.stream-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: #ff0033;
+  }
+}
+
+.stream-source {
+  text-decoration: none;
+}
+
+@media (max-width: 599px) {
+  .stream-stage {
+    margin: 0 12px;
+    border-radius: 12px;
+  }
+
+  .stream-actions {
+    padding: 12px;
+  }
+}

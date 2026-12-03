@@ -1,7 +1,7 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { configureTestBed } from '../../../testing/test-bed';
-import { MediaControlsComponent, formatMediaTime } from './media-controls.component';
+import { MediaControlsComponent, MediaTimeline, formatMediaTime } from './media-controls.component';
 
 // Enough of a media element for the controls: the state they read, and the events that say it
 // changed.
@@ -1072,6 +1072,61 @@ describe('MediaControlsComponent', () => {
       component.ngOnDestroy();
       expect(remote.cancelWatchAvailability).toHaveBeenCalled();
       expect(probe_remote.cancelWatchAvailability).toHaveBeenCalled();
+    });
+  });
+  // A remuxed stream: each response starts at the timeline's offset, and its own clock at 0.
+  describe('on a timeline', () => {
+    let timeline: MediaTimeline;
+
+    beforeEach(() => {
+      timeline = {offset: 100, duration: 600, seek: vi.fn().mockName('seek')};
+      media.duration = Infinity;
+      fixture.componentRef.setInput('timeline', timeline);
+      media.dispatchEvent(new Event('durationchange'));
+      fixture.detectChanges();
+    });
+
+    it('shows the whole video\'s length and where the response is in it', () => {
+      media.currentTime = 12;
+      media.dispatchEvent(new Event('timeupdate'));
+      fixture.detectChanges();
+      expect(component.duration).toBe(600);
+      expect(component.current_time).toBe(112);
+      expect(host().querySelector('.time-duration').textContent).toBe('10:00');
+    });
+
+    it('seeks within what has arrived on the element itself', () => {
+      component.seekTo(120);
+      expect(media.currentTime).toBe(20);
+      expect(timeline.seek).not.toHaveBeenCalled();
+
+      component.seekBy(5);
+      expect(media.currentTime).toBe(25);
+    });
+
+    it('asks for the stream again from a time that has not arrived, behind it or ahead', () => {
+      component.seekTo(50);
+      expect(timeline.seek).toHaveBeenLastCalledWith(50);
+      component.seekTo(500);
+      expect(timeline.seek).toHaveBeenLastCalledWith(500);
+      expect(media.currentTime).toBe(0);
+      expect(component.current_time).toBe(500);
+    });
+
+    it('waits for the drop before asking again during a drag', () => {
+      component.seekTo(500, true);
+      expect(timeline.seek).not.toHaveBeenCalled();
+      component.seekTo(510);
+      expect(timeline.seek).toHaveBeenCalledTimes(1);
+      expect(timeline.seek).toHaveBeenCalledWith(510);
+    });
+
+    it('plays again from the very start, not from where this response began', () => {
+      media.ended = true;
+      media.dispatchEvent(new Event('ended'));
+      component.togglePlay();
+      expect(timeline.seek).toHaveBeenCalledWith(0);
+      expect(media.play).not.toHaveBeenCalled();
     });
   });
 });

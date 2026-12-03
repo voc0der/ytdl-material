@@ -1423,6 +1423,11 @@
         <source>1–1000 files. Failed attempts count toward the limit. Files already done the same way are skipped.</source>
         <target state="translated">1–1000 Dateien. Fehlgeschlagene Versuche zählen zum Limit. Bereits genauso bearbeitete Dateien werden übersprungen.</target>
       </trans-unit>
+      <trans-unit id="292208965923094767" datatype="html">
+        <source>Queuing…</source>
+        <target state="translated">Wird eingereiht…</target>
+        <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
+      </trans-unit>
       <trans-unit id="2934378117270446087" datatype="html">
         <source>Browse Files</source>
         <target state="translated">Dateien durchsuchen</target>
@@ -2706,6 +2711,11 @@
         <target state="translated">Über</target>
         <note priority="1" from="description">About menu label</note>
       </trans-unit>
+      <trans-unit id="1726736992254649047" datatype="html">
+        <source>Couldn&apos;t stream this link.</source>
+        <target state="translated">Dieser Link konnte nicht gestreamt werden.</target>
+        <note priority="1" from="description">A link could not be streamed</note>
+      </trans-unit>
       <trans-unit id="1727468158556348851" datatype="html">
         <source>Delete all comments</source>
         <target state="translated">Alle Kommentare löschen</target>
@@ -3237,6 +3247,11 @@
         <source>Successfully created playlist!</source>
         <target state="translated">Wiedergabeliste erfolgreich erstellt!</target>
       </trans-unit>
+      <trans-unit id="3998446025785239285" datatype="html">
+        <source>Original page</source>
+        <target state="translated">Originalseite</target>
+        <note priority="1" from="description">Open the page a stream comes from, short</note>
+      </trans-unit>
       <trans-unit id="2106110452479146311" datatype="html">
         <source>Failed to run task!</source>
         <target state="translated">Aufgabe konnte nicht ausgeführt werden!</target>
@@ -3275,6 +3290,11 @@
       <trans-unit id="7808756054397155068" datatype="html">
         <source>Reset</source>
         <target state="translated">Zurücksetzen</target>
+      </trans-unit>
+      <trans-unit id="8610504659433544583" datatype="html">
+        <source>Live</source>
+        <target state="translated">Live</target>
+        <note priority="1" from="description">A stream is live</note>
       </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html">
         <source>Tasks successfully reset!</source>
@@ -3458,6 +3478,11 @@
       <trans-unit id="8253784007450387353" datatype="html">
         <source>Channel or playlist link</source>
         <target state="translated">Kanal- oder Wiedergabelisten-Link</target>
+      </trans-unit>
+      <trans-unit id="8256419370272847170" datatype="html">
+        <source>Stream</source>
+        <target state="translated">Streamen</target>
+        <note priority="1" from="description">Main download button option to stream the link without downloading it</note>
       </trans-unit>
       <trans-unit id="8257796018119433911" datatype="html">
         <source>Preparing zip</source>
@@ -4261,6 +4286,11 @@
         <source>Request came from</source>
         <target state="translated">Anfrage kam von</target>
       </trans-unit>
+      <trans-unit id="6687642910372837007" datatype="html">
+        <source>Play here</source>
+        <target state="translated">Hier abspielen</target>
+        <note priority="1" from="description">Stream search result tooltip</note>
+      </trans-unit>
       <trans-unit id="6698138630445838905" datatype="html">
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">Zu viele Anmeldeversuche. Bitte warten Sie und versuchen Sie es erneut.</target>
@@ -4698,6 +4728,11 @@
         <source>Nothing new to download</source>
         <target state="translated">Nichts Neues zum Herunterladen</target>
       </trans-unit>
+      <trans-unit id="7944299871019229680" datatype="html">
+        <source>Play here: <x id="title" equiv-text="title ?? &apos;&apos;"/></source>
+        <target state="translated">Hier abspielen: <x id="title" equiv-text="title ?? &apos;&apos;"/></target>
+        <note priority="1" from="description">Stream a search result without downloading it</note>
+      </trans-unit>
       <trans-unit id="7945033965527611233" datatype="html">
         <source>New playlist</source>
         <target state="translated">Neue Wiedergabeliste</target>
@@ -4706,6 +4741,11 @@
       <trans-unit id="7945574393654903960" datatype="html">
         <source>Shadow (read only)</source>
         <target state="translated">Schatten (nur lesen)</target>
+      </trans-unit>
+      <trans-unit id="7955355124111403597" datatype="html">
+        <source>Couldn&apos;t queue <x id="name" equiv-text="name"/></source>
+        <target state="translated"><x id="name" equiv-text="name"/> konnte nicht eingereiht werden</target>
+        <note priority="1" from="description">Snackbar when a download from a stream could not be queued</note>
       </trans-unit>
       <trans-unit id="796177494790075618" datatype="html">
         <source>Create snip</source>
@@ -4721,6 +4761,11 @@
         <source>auto</source>
         <target state="translated">auto</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7966850013786367078" datatype="html">
+        <source>The stream stopped. Try again to pick it up.</source>
+        <target state="translated">Der Stream wurde unterbrochen. Erneut versuchen, um fortzufahren.</target>
+        <note priority="1" from="description">A stream stopped while it played</note>
       </trans-unit>
       <trans-unit id="7967531213765320199" datatype="html">
         <source>Dismiss error</source>
@@ -5385,6 +5430,11 @@
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
         <target state="translated">Diese <x id="removed archive amount" equiv-text="count"/> Einträge werden aus Ihrem Archiv entfernt und können erneut heruntergeladen werden.</target>
       </trans-unit>
+      <trans-unit id="3679607778981837253" datatype="html">
+        <source>Open the original page</source>
+        <target state="translated">Originalseite öffnen</target>
+        <note priority="1" from="description">Open the page a stream comes from</note>
+      </trans-unit>
       <trans-unit id="368339823411252128" datatype="html">
         <source>Couldn&apos;t export the archive for <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">Das Archiv für <x id="subscription name" equiv-text="sub.name"/> konnte nicht exportiert werden.</target>
@@ -5525,6 +5575,11 @@
         <source>Turn it off again and the link stops working.</source>
         <target state="translated">Wenn Sie es wieder ausschalten, funktioniert der Link nicht mehr.</target>
         <note priority="1" from="description">Enable sharing hint</note>
+      </trans-unit>
+      <trans-unit id="1370769056750656582" datatype="html">
+        <source>Try download again</source>
+        <target state="translated">Download erneut versuchen</target>
+        <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
       </trans-unit>
       <trans-unit id="1378871011999089271" datatype="html">
         <source>Backups</source>
@@ -5767,6 +5822,11 @@
         <source>API tokens</source>
         <target state="translated">API-Token</target>
         <note priority="1" from="description">API tokens heading</note>
+      </trans-unit>
+      <trans-unit id="1641745439252168812" datatype="html">
+        <source>Getting the stream…</source>
+        <target state="translated">Stream wird geladen…</target>
+        <note priority="1" from="description">A link is being looked up to stream it</note>
       </trans-unit>
       <trans-unit id="164330487270229823" datatype="html">
         <source>Download this file</source>

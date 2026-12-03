@@ -27,6 +27,7 @@ import { MatDivider } from '@angular/material/list';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MediaLibraryComponent as MediaLibraryComponent_1 } from '../components/media-library/media-library.component';
 import { PickerComponent, type PickerOption } from '../components/picker/picker.component';
+import { openStreamPlayer } from 'app/dialogs/stream-player-dialog/stream-player-dialog.component';
 
 // Links per request, which keeps each well inside the server's request body limit.
 const LIST_REQUEST_SIZE = 250;
@@ -408,6 +409,54 @@ export class MainComponent implements OnInit {
         this.router.navigate(link.commands, {queryParams: link.queryParams});
       }
     }
+  }
+
+  /**
+   * Stream plays the link in the box without downloading it. It is offered once the link's
+   * formats have been looked up, which is also what says yt-dlp can play it at all, and never for
+   * a playlist or a pasted list. Where looking formats up is turned off, any one link qualifies.
+   */
+  canStream(): boolean {
+    if (this.inputMode !== 'url' || !this.url || this.listMode) return false;
+    const url = this.url.trim();
+    if (this.isYouTubePlaylistUrl(url) || this.isYouTubeChannelSearchPlaylistUrl(url)) return false;
+    if (!this.allowQualitySelect) return !!this.safeParseURL(url);
+    const entry = this.getCachedFormatsEntry(url);
+    return !!entry?.['formats'] && !entry['formats_loading'] && !entry['formats_failed'];
+  }
+
+  streamClicked(): void {
+    if (!this.canStream()) return;
+    const url = this.sanitizeYouTubeWatchUrl(this.url.trim());
+    const entry = this.getCachedFormatsEntry(this.url);
+    openStreamPlayer(this.dialog, {
+      url,
+      title: entry?.['title'] ?? null,
+      uploader: entry?.['uploader'] ?? null,
+      thumbnail: entry?.['thumbnail'] ?? null,
+      type: this.audioOnly ? FileType.AUDIO : FileType.VIDEO,
+      maxHeight: this.getSelectedStreamHeight()
+    });
+  }
+
+  // Play here on a search result: the result plays over the page, which keeps the results.
+  playSearchResult(result: Result): void {
+    if (!result?.videoUrl) return;
+    openStreamPlayer(this.dialog, {
+      url: result.videoUrl,
+      title: result.title,
+      uploader: result.channelTitle,
+      thumbnail: result.thumbnailUrl,
+      type: this.audioOnly ? FileType.AUDIO : FileType.VIDEO
+    });
+  }
+
+  // The picked quality as a height to stream at, or null for the server's default.
+  private getSelectedStreamHeight(): number | null {
+    const selected = this.selectedQuality;
+    const height = typeof selected === 'string' ? parseInt(selected, 10)
+      : (selected && typeof selected === 'object' ? Number(selected['height']) : NaN);
+    return Number.isFinite(height) && height > 0 ? height : null;
   }
 
   // secondary download menu actions beyond the always-available audio toggle
@@ -938,6 +987,10 @@ export class MainComponent implements OnInit {
           return;
         }
         this.cachedAvailableFormats[url]['formats'] = this.getAudioAndVideoFormats(infos.formats, infos);
+        // For the stream player to show while it looks the link up again.
+        for (const field of ['title', 'uploader', 'thumbnail']) {
+          this.cachedAvailableFormats[url][field] = typeof infos[field] === 'string' ? infos[field] : null;
+        }
       }, () => {
         this.errorFormats(url);
       });

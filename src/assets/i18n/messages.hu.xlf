@@ -108,6 +108,11 @@
         <source>Request came from</source>
         <target state="translated">A kérés innen érkezett</target>
       </trans-unit>
+      <trans-unit id="6687642910372837007" datatype="html">
+        <source>Play here</source>
+        <target state="translated">Lejátszás itt</target>
+        <note priority="1" from="description">Stream search result tooltip</note>
+      </trans-unit>
       <trans-unit id="6698138630445838905" datatype="html">
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">Túl sok hitelesítési kérés. Várjon, majd próbálja újra.</target>
@@ -255,6 +260,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">Lejátszási lista létrehozva!</target>
+      </trans-unit>
+      <trans-unit id="3998446025785239285" datatype="html">
+        <source>Original page</source>
+        <target state="translated">Eredeti oldal</target>
+        <note priority="1" from="description">Open the page a stream comes from, short</note>
       </trans-unit>
       <trans-unit id="200099763629573204" datatype="html">
         <source>Select the cast button again to pick a device.</source>
@@ -446,6 +456,11 @@
         <source>Channel or playlist link</source>
         <target state="translated">Csatorna vagy lejátszási lista hivatkozása</target>
       </trans-unit>
+      <trans-unit id="8256419370272847170" datatype="html">
+        <source>Stream</source>
+        <target state="translated">Streamelés</target>
+        <note priority="1" from="description">Main download button option to stream the link without downloading it</note>
+      </trans-unit>
       <trans-unit id="8257796018119433911" datatype="html">
         <source>Preparing zip</source>
         <target state="translated">Zip előkészítése</target>
@@ -625,6 +640,11 @@
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
         <target state="translated">Ez a(z) <x id="removed archive amount" equiv-text="count"/> elem eltávolításra kerül az archívumból, így újra letölthető.</target>
       </trans-unit>
+      <trans-unit id="3679607778981837253" datatype="html">
+        <source>Open the original page</source>
+        <target state="translated">Eredeti oldal megnyitása</target>
+        <note priority="1" from="description">Open the page a stream comes from</note>
+      </trans-unit>
       <trans-unit id="368339823411252128" datatype="html">
         <source>Couldn&apos;t export the archive for <x id="subscription name" equiv-text="sub.name"/>.</source>
         <target state="translated">Nem sikerült exportálni az archívumot: <x id="subscription name" equiv-text="sub.name"/>.</target>
@@ -765,6 +785,11 @@
         <source>Turn it off again and the link stops working.</source>
         <target state="translated">Ha újra kikapcsolja, a hivatkozás nem működik tovább.</target>
         <note priority="1" from="description">Enable sharing hint</note>
+      </trans-unit>
+      <trans-unit id="1370769056750656582" datatype="html">
+        <source>Try download again</source>
+        <target state="translated">Letöltés újra</target>
+        <note priority="1" from="description">Download button after queuing a stream&apos;s download failed</note>
       </trans-unit>
       <trans-unit id="1378871011999089271" datatype="html">
         <source>Backups</source>
@@ -3327,6 +3352,11 @@
         <source>Nothing new to download</source>
         <target state="translated">Nincs új letölteni való</target>
       </trans-unit>
+      <trans-unit id="7944299871019229680" datatype="html">
+        <source>Play here: <x id="title" equiv-text="title ?? &apos;&apos;"/></source>
+        <target state="translated">Lejátszás itt: <x id="title" equiv-text="title ?? &apos;&apos;"/></target>
+        <note priority="1" from="description">Stream a search result without downloading it</note>
+      </trans-unit>
       <trans-unit id="7945033965527611233" datatype="html">
         <source>New playlist</source>
         <target state="translated">Új lejátszási lista</target>
@@ -3335,6 +3365,11 @@
       <trans-unit id="7945574393654903960" datatype="html">
         <source>Shadow (read only)</source>
         <target state="translated">Árnyék (csak olvasható)</target>
+      </trans-unit>
+      <trans-unit id="7955355124111403597" datatype="html">
+        <source>Couldn&apos;t queue <x id="name" equiv-text="name"/></source>
+        <target state="translated">Nem sikerült sorba állítani: <x id="name" equiv-text="name"/></target>
+        <note priority="1" from="description">Snackbar when a download from a stream could not be queued</note>
       </trans-unit>
       <trans-unit id="796177494790075618" datatype="html">
         <source>Create snip</source>
@@ -3350,6 +3385,11 @@
         <source>auto</source>
         <target state="translated">auto</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7966850013786367078" datatype="html">
+        <source>The stream stopped. Try again to pick it up.</source>
+        <target state="translated">A stream leállt. Próbáld újra a folytatáshoz.</target>
+        <note priority="1" from="description">A stream stopped while it played</note>
       </trans-unit>
       <trans-unit id="7967531213765320199" datatype="html">
         <source>Dismiss error</source>
@@ -4261,6 +4301,11 @@
         <source>Reset</source>
         <target state="translated">Visszaállítás</target>
       </trans-unit>
+      <trans-unit id="8610504659433544583" datatype="html">
+        <source>Live</source>
+        <target state="translated">Élő</target>
+        <note priority="1" from="description">A stream is live</note>
+      </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html">
         <source>Tasks successfully reset!</source>
         <target state="translated">Feladatok visszaállítva!</target>
@@ -4772,6 +4817,11 @@
         <target state="translated">API-tokenek</target>
         <note priority="1" from="description">API tokens heading</note>
       </trans-unit>
+      <trans-unit id="1641745439252168812" datatype="html">
+        <source>Getting the stream…</source>
+        <target state="translated">A stream betöltése…</target>
+        <note priority="1" from="description">A link is being looked up to stream it</note>
+      </trans-unit>
       <trans-unit id="164330487270229823" datatype="html">
         <source>Download this file</source>
         <target state="translated">Fájl letöltése</target>
@@ -4882,6 +4932,11 @@
       <trans-unit id="2917087967127250250" datatype="html">
         <source>1–1000 files. Failed attempts count toward the limit. Files already done the same way are skipped.</source>
         <target state="translated">1–1000 fájl. A sikertelen kísérletek beszámítanak a korlátba. Az ugyanígy már elkészült fájlok kimaradnak.</target>
+      </trans-unit>
+      <trans-unit id="292208965923094767" datatype="html">
+        <source>Queuing…</source>
+        <target state="translated">Sorba állítás…</target>
+        <note priority="1" from="description">Download button while a stream&apos;s download is being queued</note>
       </trans-unit>
       <trans-unit id="2934378117270446087" datatype="html">
         <source>Browse Files</source>
@@ -5785,6 +5840,11 @@
         <source>About</source>
         <target state="translated">Névjegy</target>
         <note priority="1" from="description">About menu label</note>
+      </trans-unit>
+      <trans-unit id="1726736992254649047" datatype="html">
+        <source>Couldn&apos;t stream this link.</source>
+        <target state="translated">Ezt a linket nem sikerült streamelni.</target>
+        <note priority="1" from="description">A link could not be streamed</note>
       </trans-unit>
       <trans-unit id="1727468158556348851" datatype="html">
         <source>Delete all comments</source>
