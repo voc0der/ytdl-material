@@ -19,6 +19,8 @@ The player opens over the page, so search results and anything else on it are st
 
 The server fetches the media from the source as you watch, so it plays from anywhere the server can reach, and nothing is written to disk. One file the browser can play, such as YouTube's 360p, seeks like a file in your library. Anything else (separate video and audio, which is how YouTube serves every higher quality, or a live stream) is copied into an MP4 by ffmpeg as it plays. Seeking into a part that has not arrived yet starts that copy again from the new position, so it takes a moment; the picture can start up to a few seconds early. Safari needs byte ranges for video, which such a stream cannot provide, so in Safari pick 360p or lower, or download it.
 
+A YouTube video that has ads before it takes a few seconds longer to start. YouTube sends nothing until the ads would have finished, or could have been skipped, so the player waits that long, as a download does. If YouTube asks for a wait of over a minute, the stream is refused: download the video instead.
+
 A stream lasts four hours, about as long as YouTube's media links do. Open it again after that. API clients start one with `POST /api/createStream` and play it from `GET /api/streamRemote/{id}`.
 
 ## Paste a list of links

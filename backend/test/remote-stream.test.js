@@ -9,6 +9,7 @@ const { execFileSync } = require('child_process');
 const express = require('express');
 
 const downloader_api = require('../downloader');
+const logger = require('../logger');
 const remote_stream = require('../remote-stream');
 
 const { StreamError } = remote_stream;
@@ -32,15 +33,27 @@ function get(server, route, headers = {}) {
 
 describe('Remote streams', function() {
     let original_lookup;
+    let original_delay;
+    let original_warn;
     let looked_up;
+    let delays;
+    let warnings;
 
     beforeEach(function() {
         original_lookup = downloader_api.getVideoInfoByURL;
+        original_delay = remote_stream.delay;
+        original_warn = logger.warn;
         looked_up = [];
+        delays = [];
+        warnings = [];
+        remote_stream.delay = async ms => { delays.push(ms); };
+        logger.warn = message => { warnings.push(message); };
         remote_stream.stopAll();
     });
     afterEach(function() {
         downloader_api.getVideoInfoByURL = original_lookup;
+        remote_stream.delay = original_delay;
+        logger.warn = original_warn;
         remote_stream.stopAll();
     });
 
@@ -171,6 +184,37 @@ describe('Remote streams', function() {
             assert.strictEqual(stream.duration, null);
             assert.strictEqual(stream.is_live, true);
             assert.strictEqual(stream.mode, 'remux');
+        });
+
+        it('waits until the source releases every part, as yt-dlp does before a download', async function() {
+            // YouTube refuses the media until the ads before a video would have played.
+            const later = Math.ceil(Date.now() / 1000) + 5;
+            answer([split({requested_formats: [
+                {...split().requested_formats[0], available_at: later},
+                {...split().requested_formats[1], available_at: later - 2}
+            ]})]);
+            const stream = await remote_stream.create('https://www.youtube.com/watch?v=abc', {}, 'alice');
+
+            assert.strictEqual(delays.length, 1);
+            assert(delays[0] > 4000 && delays[0] <= 6000, `expected a wait until the later part, got ${delays[0]}ms`);
+            assert(remote_stream.getSession(stream.id, 'alice'));
+        });
+
+        it('does not wait for media that is already released, or that the source puts no time on', async function() {
+            answer([progressive({available_at: Math.floor(Date.now() / 1000) - 1})]);
+            await remote_stream.create('https://www.youtube.com/watch?v=abc', {}, 'alice');
+            answer([split()]);
+            await remote_stream.create('https://www.youtube.com/watch?v=abc', {}, 'alice');
+            assert.deepStrictEqual(delays, []);
+        });
+
+        it('refuses media held back for longer than a request should be kept waiting', async function() {
+            const much_later = Math.ceil((Date.now() + remote_stream.MAX_AVAILABILITY_WAIT_MS) / 1000) + 30;
+            answer([progressive({available_at: much_later})]);
+            await assert.rejects(remote_stream.create('https://www.youtube.com/watch?v=abc', {}, 'alice'),
+                error => error instanceof StreamError && error.status === 503 && /holds this video back/.test(error.message));
+            assert.deepStrictEqual(delays, []);
+            assert.strictEqual(remote_stream._sessions.size, 0);
         });
 
         it('keeps a bounded number of streams for each account', async function() {
@@ -326,6 +370,25 @@ describe('Remote streams', function() {
             const duration = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', output]).toString());
             assert(duration > 1 && duration < 3.5, `expected about the last two seconds, got ${duration}`);
             assert.strictEqual(remote_stream._remuxes.size, 0, 'ffmpeg is forgotten once it is done');
+            assert.deepStrictEqual(warnings, []);
+        });
+
+        it('logs why ffmpeg could not remux, without the source\'s links', async function() {
+            answer([split({duration: 4, requested_formats: [
+                {url: sourceURL('video.mp4'), protocol: 'http', ext: 'mp4', vcodec: 'mp4v', acodec: 'none'},
+                {url: sourceURL('audio.m4a'), protocol: 'http', ext: 'm4a', vcodec: 'none', acodec: 'mp4a.40.2'}
+            ]})]);
+            const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+            // How YouTube answers before the ads in front of a video would have played.
+            source_status = 403;
+
+            const res = await get(app_server, `/api/streamRemote/${stream.id}`, {'x-user': 'alice'});
+            assert.strictEqual(res.body.length, 0);
+            // ffmpeg ending its output ends the response a moment before ffmpeg itself is done.
+            for (let i = 0; i < 100 && warnings.length === 0; i++) await new Promise(resolve => setTimeout(resolve, 20));
+            assert.strictEqual(warnings.length, 1);
+            assert.match(warnings[0], new RegExp(`^Stream ${stream.id}: ffmpeg stopped: .*403`));
+            assert.doesNotMatch(warnings[0], /https?:\/\//);
         });
     });
 
@@ -369,6 +432,7 @@ describe('Remote streams', function() {
             }
             assert.deepStrictEqual(children.map(child => child.killed_with), ['SIGKILL', null, null, null]);
             assert.strictEqual(remote_stream._remuxes.size, remote_stream.MAX_REMUXES_PER_OWNER);
+            assert.deepStrictEqual(warnings, [], 'a stream stopped to make room did not fail');
         });
 
         it('stops ffmpeg when the viewer goes away', async function() {
@@ -379,6 +443,7 @@ describe('Remote streams', function() {
             res.emit('close');
             assert.strictEqual(children[0].killed_with, 'SIGKILL');
             assert.strictEqual(remote_stream._remuxes.size, 0);
+            assert.deepStrictEqual(warnings, [], 'a stream nobody watches any more did not fail');
         });
 
         it('starts no later than a second before the end', async function() {

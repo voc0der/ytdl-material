@@ -36,6 +36,9 @@ const MAX_SESSIONS_PER_OWNER = 16;
 // so each viewer gets a few; past that the oldest is stopped.
 const MAX_REMUXES_PER_OWNER = 3;
 const MAX_REMUXES_TOTAL = 16;
+// How long a stream waits for the source to release its media (see waitUntilAvailable). Past
+// this it is refused instead: a proxy in front of the server would cut the request off anyway.
+const MAX_AVAILABILITY_WAIT_MS = 60 * 1000;
 const DEFAULT_MAX_HEIGHT = 1080;
 const MIN_HEIGHT = 144;
 const MAX_HEIGHT = 4320;
@@ -129,6 +132,14 @@ function isHttpURL(value) {
     }
 }
 
+// The formats yt-dlp picked: one for each part when video and audio come apart, or else the
+// entry itself, which then carries the format's fields.
+function formatParts(info) {
+    return Array.isArray(info['requested_formats']) && info['requested_formats'].length > 0
+        ? info['requested_formats']
+        : [info];
+}
+
 function sourceHeaders(headers) {
     const result = {};
     if (!headers || typeof headers !== 'object') return result;
@@ -154,10 +165,7 @@ function sourceHeaders(headers) {
  ************************************************/
 function describeSource(info) {
     if (!info || typeof info !== 'object') throw new StreamError('yt-dlp found nothing to play at that link.');
-    const parts = Array.isArray(info['requested_formats']) && info['requested_formats'].length > 0
-        ? info['requested_formats']
-        : [info];
-    const inputs = parts.map(part => ({
+    const inputs = formatParts(info).map(part => ({
         url: part['url'],
         headers: sourceHeaders(part['http_headers'] || info['http_headers']),
         protocol: typeof part['protocol'] === 'string' ? part['protocol'] : '',
@@ -252,6 +260,32 @@ function asString(value) {
     return typeof value === 'string' && value ? value : null;
 }
 
+// When every part of what yt-dlp picked can be fetched, in ms since the epoch; 0 if it never said.
+function availableAt(info) {
+    const times = formatParts(info).map(part => Number(part['available_at'])).filter(Number.isFinite);
+    return times.length > 0 ? Math.max(...times) * 1000 : 0;
+}
+
+/*************************************************
+ * YouTube refuses a video's media (403) until the
+ * ads before it would have played, or could have
+ * been skipped. yt-dlp gives that time as each
+ * format's available_at and sleeps until then
+ * before a download. A stream has to wait too:
+ * ffmpeg started sooner fails to open the media,
+ * and the player gets an empty response, or only
+ * the MP4's header, which plays as a video that
+ * ends at 0:00.
+ ************************************************/
+async function waitUntilAvailable(info) {
+    const wait = availableAt(info) - Date.now();
+    if (wait <= 0) return;
+    if (wait > MAX_AVAILABILITY_WAIT_MS) {
+        throw new StreamError(`The site holds this video back for another ${Math.ceil(wait / 1000)} seconds. Download it instead.`, 503);
+    }
+    await exports.delay(wait);
+}
+
 /*************************************************
  * Looks the link up and keeps what is needed to
  * serve it. Resolves to what the player shows, or
@@ -266,6 +300,7 @@ exports.create = async (url, {type = 'video', max_height = DEFAULT_MAX_HEIGHT} =
     if (info.length > 1) throw new StreamError('That link is a playlist. Stream one of its videos instead.');
     const entry = info[0];
     const source = describeSource(entry);
+    await waitUntilAvailable(entry);
 
     const now = Date.now();
     pruneSessions(now);
@@ -375,7 +410,10 @@ async function serveDirect(req, res, session) {
 
 function stopRemux(remux) {
     if (!remuxes.delete(remux)) return;
-    if (remux.child.exitCode === null && remux.child.signalCode === null) remux.child.kill('SIGKILL');
+    if (remux.child.exitCode === null && remux.child.signalCode === null) {
+        remux.stopped = true;
+        remux.child.kill('SIGKILL');
+    }
 }
 
 function makeRoomForRemux(owner) {
@@ -423,7 +461,9 @@ function serveRemux(req, res, session, start) {
         res.end();
     });
     child.on('close', (code, signal) => {
-        const stopped = !remuxes.has(remux) || res.destroyed;
+        // Stopped here, or by the viewer leaving, rather than failing. ffmpeg ending its output
+        // ends the response first, so whether the response is over says nothing either way.
+        const stopped = remux.stopped || (res.destroyed && !res.writableFinished);
         remuxes.delete(remux);
         // The source's links are in ffmpeg's arguments, and can be in its errors too, so only
         // the last line goes to the log, without anything that looks like a URL.
@@ -434,7 +474,12 @@ function serveRemux(req, res, session, start) {
         res.end();
     });
     child.stdout.pipe(res);
-    res.on('close', () => stopRemux(remux));
+    // A response that finished had everything ffmpeg sent, so ffmpeg is done; one that closed
+    // before that lost its viewer.
+    res.on('close', () => {
+        if (res.writableFinished) remuxes.delete(remux);
+        else stopRemux(remux);
+    });
 }
 
 exports.serve = async (req, res) => {
@@ -457,9 +502,10 @@ exports.serve = async (req, res) => {
     }
 };
 
-// Seams for tests: neither the network nor ffmpeg is wanted there.
+// Seams for tests: neither the network, ffmpeg, nor a real wait is wanted there.
 exports.fetchSource = (url, options) => fetch(url, options);
 exports.spawnFfmpeg = args => spawn(process.env.FFMPEG_PATH || 'ffmpeg', args, {stdio: ['ignore', 'pipe', 'pipe']});
+exports.delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 exports.stopAll = () => {
     for (const remux of [...remuxes]) stopRemux(remux);
@@ -469,6 +515,7 @@ exports.stopAll = () => {
 exports.SESSION_TTL_MS = SESSION_TTL_MS;
 exports.MAX_REMUXES_PER_OWNER = MAX_REMUXES_PER_OWNER;
 exports.MAX_SESSIONS_PER_OWNER = MAX_SESSIONS_PER_OWNER;
+exports.MAX_AVAILABILITY_WAIT_MS = MAX_AVAILABILITY_WAIT_MS;
 exports.DEFAULT_MAX_HEIGHT = DEFAULT_MAX_HEIGHT;
 exports._sessions = sessions;
 exports._remuxes = remuxes;
