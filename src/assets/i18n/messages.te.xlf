@@ -852,6 +852,11 @@
         <source>The subscription page will show completed files only.</source>
         <target state="translated">సబ్‌స్క్రిప్షన్ పేజీ పూర్తయిన ఫైల్‌లను మాత్రమే చూపుతుంది.</target>
       </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">జరుగుతున్న డౌన్‌లోడ్‌లు: <x id="count" equiv-text="count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
+      </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
         <target state="translated">RSS ఫీడ్</target>
@@ -2312,6 +2317,11 @@
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">మీ ప్రాక్సీ సెట్ చేసే హెడర్‌ను ఇది పేర్కొనే వరకు గ్రూప్‌లు చదవబడవు, కాబట్టి ఎవరూ అడ్మినిస్ట్రేటర్ కాదు.</target>
       </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">జరుగుతున్న డౌన్‌లోడ్‌లు: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% పూర్తయింది</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
+      </trans-unit>
       <trans-unit id="6201638315245239510" datatype="html">
         <source>Advanced</source>
         <target state="translated">అధునాతనం</target>
@@ -3593,6 +3603,11 @@
         <source>Restart</source>
         <target state="translated">మళ్లీ మొదలుపెట్టు</target>
       </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">నోటిఫికేషన్‌లు, <x id="count" equiv-text="this.notification_count"/> చదవనివి, <x id="failed" equiv-text="this.notification_failed_count"/> విఫలమైనవి</target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
+      </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>
         <target state="translated">డౌన్‌లోడ్ క్యూలో చేరింది.</target>
@@ -4562,6 +4577,11 @@
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">అన్ని డౌన్‌లోడ్‌లను ఆపివేయడం విఫలమైంది! వివరాల కోసం లాగ్‌లు చూడండి.</target>
       </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">విఫలమైన డౌన్‌లోడ్‌లు: <x id="count" equiv-text="this.failed_downloads.length"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
         <target state="translated">పైన</target>
@@ -4789,6 +4809,11 @@
         <source>Retold as a story</source>
         <target state="translated">కథగా మళ్లీ చెప్పినది</target>
       </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> విఫలమయ్యాయి</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
         <target state="translated">1 నకలును తీసివేయి</target>
@@ -4831,6 +4856,11 @@
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
         <target state="translated">యూనిట్</target>
+      </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> డౌన్‌లోడ్ అవుతున్నాయి</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
       </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>
@@ -5520,6 +5550,16 @@
       <trans-unit id="3263052657826478603" datatype="html">
         <source>Delete 1 file</source>
         <target state="translated">1 ఫైల్ తొలగించు</target>
+      </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">డౌన్‌లోడ్‌లు పూర్తయ్యాయి</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> పూర్తయ్యాయి</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
       </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>

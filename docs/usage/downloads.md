@@ -33,6 +33,10 @@ The links can be one per line or copied out of other text: anything starting wit
 
 ## Follow progress
 
+While anything downloads, a ring in the toolbar fills with how far your downloads have got together, with the percentage in the middle. It is the average of every download under way, so 50% and 60% show as 55%, and a small count beside the ring says how many there are. A download still getting its info counts as 0%, and the ring spins until one of them has a percentage. Nothing opens by itself: select the ring to see each download's progress, pause or cancel it, or open the **Downloads** page.
+
+Once everything has finished, the ring turns into a green check for a moment and goes. A failed download turns it red with an exclamation mark, or adds a red dot while others carry on, and it stays that way until you open it: the failure is listed there with its error and a **Restart** button. A download you cancel counts as neither.
+
 The **Downloads** page shows queued, running, completed, and failed work. Inspect a failed download's error before retrying it. Cancellation stops the associated downloader processes; removing an entry from history is separate from managing the saved media in your library.
 
 Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection.

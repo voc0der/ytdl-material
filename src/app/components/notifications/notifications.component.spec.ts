@@ -227,6 +227,26 @@ describe('NotificationsComponent actions', () => {
     refresh.complete();
   });
 
+  it('counts the unread failures apart, which a cancel is not one of', () => {
+    const failed = vi.fn();
+    component.failedNotificationCount.subscribe(failed);
+    const cancelled = {...notification('cancelled', NotificationType.DOWNLOAD_ERROR, 4), data: {download_error_type: 'cancelled'}};
+    const read_failure = notification('read-failure', NotificationType.DOWNLOAD_ERROR, 5, true);
+    posts.getNotifications.mockReturnValue(of({notifications: [...notes(), cancelled, read_failure]}));
+
+    component.getNotifications();
+    expect(count).toHaveBeenLastCalledWith(3);
+    expect(failed).toHaveBeenLastCalledWith(1);
+
+    component.deleteNotification('retry');
+    expect(failed).toHaveBeenLastCalledWith(0);
+
+    component.setNotificationsToRead();
+    expect(failed).toHaveBeenLastCalledWith(0);
+    component.deleteAllNotifications();
+    expect(failed).toHaveBeenLastCalledWith(0);
+  });
+
   it('marks every loaded notification as read even when only one type is visible', () => {
     component.getNotifications();
     component.toggleFilter('download_error');

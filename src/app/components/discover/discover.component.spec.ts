@@ -242,6 +242,33 @@ describe('DiscoverComponent', () => {
     expect(observers.every(observer => !observer.connected)).toBe(true);
   });
 
+  it.each([
+    [{autoLoad: true, cardLayout: 'grid'}, true, ''],
+    [{autoLoad: false, cardLayout: 'grid'}, false, 'col-6 col-lg-4 medium-col'],
+    [{autoLoad: true, cardLayout: 'list', cardColumnClass: 'col-12'}, false, 'col-12']
+  ])('lays the cards out as the library does with %o', async (inputs, auto_grid, cell_columns) => {
+    pages['popular||'] = page([channel, ...videos('a', 3)]);
+    await render(undefined, {cardColumnClass: 'col-6 col-lg-4 medium-col', ...inputs});
+
+    const row = host().querySelector('.discover-results > .row');
+    expect(row.classList.contains('discover-auto-grid')).toBe(auto_grid);
+    const cells = Array.from(row.children);
+    expect(cells).toHaveLength(4);
+    for (const cell of cells) {
+      expect(Array.from(cell.classList).filter(name => name.includes('col')).join(' ')).toBe(cell_columns);
+    }
+  });
+
+  it('lays the loading cards out the same way', async () => {
+    pages['popular||'] = new Subject<any>();
+    await render(undefined, {autoLoad: true, cardColumnClass: 'col-6 col-lg-4 medium-col'});
+
+    const row = host().querySelector('.discover-results > .row');
+    expect(row.classList).toContain('discover-auto-grid');
+    expect(row.children.length).toBeGreaterThan(0);
+    expect(Array.from(row.children).every(cell => !cell.className.includes('col'))).toBe(true);
+  });
+
   it('says why it could not load, and tries again', async () => {
     pages['popular||'] = new HttpErrorResponse({status: 502, error: {error: 'YouTube did not answer. Try again in a moment.'}}) as any;
     await render();

@@ -110,16 +110,16 @@
     </section>
   }
 
-  <div class="row justify-content-center">
+  <div class="row justify-content-center" [class.discover-auto-grid]="autoGrid">
     @if (loading) {
       @for (placeholder of loadingCards; track $index) {
-        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cardColumnClass">
+        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cellClass">
           <app-unified-file-card [index]="$index" [card_size]="cardSize" [layout]="cardLayout" [loading]="true" [theme]="postsService.theme"></app-unified-file-card>
         </div>
       }
     } @else {
       @for (item of visibleItems; track trackItem(item); let i = $index) {
-        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cardColumnClass">
+        <div class="mb-2 mt-2 d-flex justify-content-center" [ngClass]="cellClass">
           @if (item.kind === 'channel') {
             <button type="button" class="discover-channel-card" [class.is-list]="cardLayout === 'list'" [attr.data-card-size]="cardSize"
               (click)="browseChannel(item)">

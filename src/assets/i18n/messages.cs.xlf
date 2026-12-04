@@ -138,6 +138,11 @@
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">Skupiny se nečtou, dokud zde neuvedete hlavičku, kterou nastavuje vaše proxy, takže nikdo není správcem.</target>
       </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">Probíhající stahování: <x id="count" equiv-text="count"/>, hotovo <x id="percent" equiv-text="Math.floor(percent)"/> %</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
+      </trans-unit>
       <trans-unit id="6201638315245239510" datatype="html">
         <source>Advanced</source>
         <target state="translated">Pokročilé</target>
@@ -872,6 +877,11 @@
       <trans-unit id="1236604279860679031" datatype="html">
         <source>Restart</source>
         <target state="translated">Restartovat</target>
+      </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">Oznámení, nepřečtená: <x id="count" equiv-text="this.notification_count"/>, selhání: <x id="failed" equiv-text="this.notification_failed_count"/></target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
       </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>
@@ -1842,6 +1852,11 @@
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">Všechna stahování se nepodařilo ukončit! Podrobnosti najdete v protokolu.</target>
       </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">Neúspěšná stahování: <x id="count" equiv-text="this.failed_downloads.length"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
         <target state="translated">Přes stránku</target>
@@ -2374,6 +2389,16 @@
       <trans-unit id="3263052657826478603" datatype="html">
         <source>Delete 1 file</source>
         <target state="translated">Smazat 1 soubor</target>
+      </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">Stahování dokončena</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated">Dokončeno: <x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/></target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
       </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>
@@ -3095,6 +3120,11 @@
       <trans-unit id="4108870427444260561" datatype="html">
         <source>The subscription page will show completed files only.</source>
         <target state="translated">Stránka odběru bude zobrazovat jen dokončené soubory.</target>
+      </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">Probíhající stahování: <x id="count" equiv-text="count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
       </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
@@ -5817,6 +5847,11 @@
         <source>Retold as a story</source>
         <target state="translated">Převyprávěno jako příběh</target>
       </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated">Selhalo: <x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/></target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
         <target state="translated">Odstranit 1 duplicitu</target>
@@ -5859,6 +5894,11 @@
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
         <target state="translated">Jednotka</target>
+      </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated">Stahuje se: <x id="INTERPOLATION" equiv-text="{{active_download_count}}"/></target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
       </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>

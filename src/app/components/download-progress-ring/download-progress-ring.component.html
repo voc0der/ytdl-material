@@ -1,0 +1,27 @@
+<svg class="ring" viewBox="0 0 32 32" focusable="false">
+  <circle class="ring-track" cx="16" cy="16" [attr.r]="radius"></circle>
+  <circle class="ring-arc" [class.is-empty]="arc() === 0" cx="16" cy="16" [attr.r]="radius"
+    [attr.stroke-dasharray]="circumference" [attr.stroke-dashoffset]="dashOffset()"></circle>
+</svg>
+<span class="ring-center">
+  @switch (state()) {
+    @case ('complete') {
+      <mat-icon>check</mat-icon>
+    }
+    @case ('failed') {
+      <mat-icon>priority_high</mat-icon>
+    }
+    @case ('idle') {
+      <mat-icon>download</mat-icon>
+    }
+    @default {
+      <span class="ring-value">{{label()}}<span class="ring-unit">%</span></span>
+    }
+  }
+</span>
+@if (state() === 'active' && count() > 1) {
+  <span class="ring-count">{{countLabel()}}</span>
+}
+@if (state() === 'active' && failed()) {
+  <span class="ring-alert"></span>
+}

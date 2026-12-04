@@ -2,6 +2,8 @@
 
 Open **Settings → Notifications**, enable notifications, and choose all event types or a selected set. In-app notifications are available from the notification bell.
 
+The bell's count is a quiet tint while it only has finished downloads and tasks to tell you about. It turns red, and the bell gets an exclamation mark, only while an unread notification says a download failed; a download you cancelled is not counted as one. The bell checks again as soon as one of your downloads ends, so its notification shows up without reloading the page.
+
 | Event | Included information |
 | --- | --- |
 | `download_complete` | File title, original URL, app link, and thumbnail when available |

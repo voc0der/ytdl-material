@@ -216,6 +216,16 @@
         <source>Delete 1 file</source>
         <target state="translated">파일 1개 삭제</target>
       </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">모든 다운로드 완료</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated">완료 <x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/>개</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
+      </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>
         <target state="translated">인수 편집</target>
@@ -1017,6 +1027,11 @@
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">모든 다운로드를 강제 종료하지 못했습니다! 자세한 내용은 로그를 확인하세요.</target>
       </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">실패한 다운로드: <x id="count" equiv-text="this.failed_downloads.length"/>개</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
         <target state="translated">위에</target>
@@ -1305,6 +1320,11 @@
       <trans-unit id="4108870427444260561" datatype="html">
         <source>The subscription page will show completed files only.</source>
         <target state="translated">구독 페이지에는 완료된 파일만 표시됩니다.</target>
+      </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">진행 중인 다운로드: <x id="count" equiv-text="count"/>개</target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
       </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
@@ -3856,6 +3876,11 @@
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">여기에 프록시가 설정하는 헤더를 적기 전까지는 그룹을 읽지 않으므로 관리자가 없습니다.</target>
       </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">진행 중인 다운로드: <x id="count" equiv-text="count"/>개, <x id="percent" equiv-text="Math.floor(percent)"/>% 완료</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
+      </trans-unit>
       <trans-unit id="6201638315245239510" datatype="html">
         <source>Advanced</source>
         <target state="translated">고급</target>
@@ -4591,6 +4616,11 @@
         <source>Restart</source>
         <target state="translated">다시 시작</target>
       </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">알림, 읽지 않음 <x id="count" equiv-text="this.notification_count"/>개, 실패 <x id="failed" equiv-text="this.notification_failed_count"/>개</target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
+      </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>
         <target state="translated">다운로드를 대기열에 추가했습니다.</target>
@@ -5254,6 +5284,11 @@
         <source>Retold as a story</source>
         <target state="translated">이야기로 다시 들려줌</target>
       </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated">실패 <x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/>개</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
         <target state="translated">중복 항목 1개 삭제</target>
@@ -5296,6 +5331,11 @@
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
         <target state="translated">단위</target>
+      </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated">다운로드 중 <x id="INTERPOLATION" equiv-text="{{active_download_count}}"/>개</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
       </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>

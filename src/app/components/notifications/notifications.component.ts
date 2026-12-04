@@ -24,6 +24,8 @@ export class NotificationsComponent implements OnInit, OnDestroy {
   private notificationsSubscription: Subscription;
 
   @Output() notificationCount = new EventEmitter<number>();
+  // How many of the unread ones say that something failed, which is what turns the bell red.
+  @Output() failedNotificationCount = new EventEmitter<number>();
 
   notificationFilters: { [key in NotificationType]: {key: string, label: string} } = {
     download_complete: {
@@ -68,7 +70,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.postsService.getNotifications().subscribe(res => {
       this.notifications = res['notifications'];
       this.notifications.sort((a, b) => b.timestamp - a.timestamp);
-      this.notificationCount.emit(this.notifications.filter(notification => !notification.read).length);
+      this.emitCounts();
 
       this.filterNotifications();
     });
@@ -102,7 +104,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       if (!this.notifications) return;
       this.notifications = this.notifications.filter(notification => notification['uid'] !== uid);
       this.filterNotifications();
-      this.notificationCount.emit(this.notifications.filter(notification => !notification.read).length);
+      this.emitCounts();
     });
   }
 
@@ -112,7 +114,7 @@ export class NotificationsComponent implements OnInit, OnDestroy {
       this.filtered_notifications = [];
       this.getNotifications();
     });
-    this.notificationCount.emit(0);
+    this.emitCounts([]);
   }
 
   setNotificationsToRead(): void {
@@ -120,7 +122,20 @@ export class NotificationsComponent implements OnInit, OnDestroy {
     this.postsService.setNotificationsToRead(uids).subscribe(res => {
       this.getNotifications();
     });
-    this.notificationCount.emit(0);
+    this.emitCounts([]);
+  }
+
+  // The server files a download that was cancelled on purpose as a download error, but nothing
+  // went wrong with it, so it is not counted as a failure.
+  static isFailure(notification: Notification): boolean {
+    return notification.type === NotificationType.DOWNLOAD_ERROR
+      && notification.data?.download_error_type !== 'cancelled';
+  }
+
+  private emitCounts(notifications: Notification[] = this.notifications ?? []): void {
+    const unread = notifications.filter(notification => !notification.read);
+    this.notificationCount.emit(unread.length);
+    this.failedNotificationCount.emit(unread.filter(NotificationsComponent.isFailure).length);
   }
 
   filterNotifications(): void {
