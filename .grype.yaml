@@ -1,0 +1,82 @@
+# Reviewed exceptions for the image scans: build.yml's image-scan, which a release
+# waits for, and container-scan.yml, which checks the published images daily. Each
+# exception says why it is safe and when it comes out.
+
+ignore:
+  # npm's own tar. The Dockerfile installs the newest npm 12, and npm 12.2.3 bundles
+  # tar 7.5.22. GitHub published these 19 high-severity advisories against it on 1 and
+  # 2 December 2026, all about unpacking a hostile archive. tar 8.0.2 fixes them all,
+  # but npm 12 still requires tar ^7.5.22, so no npm release ships a fixed copy yet.
+  #
+  # npm's tar only unpacks the packages npm installs: while the image is built, and
+  # when the in-app updater runs `npm install` (installDependencies in backend/app.js).
+  # The app never uses it on downloads or uploads.
+  #
+  # Each rule matches only this advisory, in tar 7.5.22, in npm's own folder. Any other
+  # advisory, any other tar version there, and tar anywhere else in the image are still
+  # scanned, so these rules stop applying as soon as npm ships a different tar.
+  #
+  # Remove this whole block once npm 12 moves to tar 8. The last line of
+  #   npm view npm@12 dependencies.tar
+  # is the newest npm 12's requirement; it reads ^7.5.22 until then.
+  - vulnerability: GHSA-25mm-r35j-6hgm
+    reason: &npm-tar-reason "npm's bundled tar; only unpacks packages npm installs. Remove once npm 12 moves to tar 8."
+    package: &npm-tar
+      name: ^tar$
+      version: 7.5.22
+      type: npm
+      location: "/usr/local/nvm/versions/node/*/lib/node_modules/npm/node_modules/tar/**"
+  - vulnerability: GHSA-3wwj-8j6r-q339
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-4pf9-5fpx-xmr6
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-6wwr-g865-f46r
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-72fp-85cc-g945
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-7c32-79xj-j3jp
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-98v3-7xjr-fg83
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-9hmx-4f52-v64x
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-ffhw-4r4q-5cwv
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-gvrf-jx37-rjv5
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-hqgx-p3r3-2cfg
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-jmj2-9c5q-vw73
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-mhqm-9wj8-w7r4
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-mpg7-vg3p-wc3m
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-ph3c-p786-j4rp
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-qv2w-fc3h-pm27
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-rgjp-p5j7-w36x
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-wpwg-r92p-fjjh
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-xm6h-2993-3ch9
+    reason: *npm-tar-reason
+    package: *npm-tar
