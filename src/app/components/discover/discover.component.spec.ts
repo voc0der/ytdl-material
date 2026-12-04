@@ -13,6 +13,7 @@ describe('DiscoverComponent', () => {
   let posts: any;
   let dialog: any;
   let pages: Record<string, any>;
+  let observers: {callback: (entries: any[]) => void; options: IntersectionObserverInit; targets: Element[]; connected: boolean}[];
 
   const video = (id: string, overrides = {}) => ({
     kind: 'video', id, url: `https://www.youtube.com/watch?v=${id}`, title: `Video ${id}`, uploader: 'Someone',
@@ -24,10 +25,11 @@ describe('DiscoverComponent', () => {
     uploader: 'Linus Tech Tips', channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', thumbnail: 'https://yt3.example/avatar',
     follower_count: 16900000, duration: null, view_count: null, upload_date: null, live: false, in_library: false
   };
+  const videos = (prefix: string, count: number) => Array.from({length: count}, (_, index) => video(`${prefix}${index}`));
   const page = (items: any[], next_cursor: string | null = null, extra = {}) => ({feed: 'x', source: 'yt-dlp', items, next_cursor, ...extra});
   const key = (request: any) => [request.feed, request.query ?? request.channel ?? '', request.cursor ?? ''].join('|');
 
-  async function render(options = {recommended: false, popular_source: 'youtube_api'}) {
+  async function render(options = {recommended: false, popular_source: 'youtube_api'}, inputs: Record<string, unknown> = {}) {
     dialog = {open: vi.fn()};
     posts = {
       theme: {ghost_primary: '#000', ghost_secondary: '#111'},
@@ -46,11 +48,12 @@ describe('DiscoverComponent', () => {
       providers: [{provide: PostsService, useValue: posts}, {provide: MatDialog, useValue: dialog}]
     });
     await TestBed.compileComponents();
-    create();
+    create(inputs);
   }
 
-  function create() {
+  function create(inputs: Record<string, unknown> = {}) {
     fixture = TestBed.createComponent(DiscoverComponent);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     fixture.detectChanges();
   }
 
@@ -59,10 +62,28 @@ describe('DiscoverComponent', () => {
   const cards = () => Array.from(host().querySelectorAll('app-unified-file-card'));
   const titles = () => cards().map(card => card.querySelector('strong')?.textContent);
   const update = () => fixture.detectChanges();
+  // The newest observer reports the end of the results coming within reach, or leaving it.
+  const scrollNear = (near = true) => {
+    const observer = observers[observers.length - 1];
+    observer.callback([{isIntersecting: near, target: observer.targets[0]}]);
+    update();
+  };
 
   beforeEach(() => {
     pages = {};
+    observers = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      private record: (typeof observers)[number];
+      constructor(callback: (entries: any[]) => void, options: IntersectionObserverInit) {
+        this.record = {callback, options, targets: [], connected: true};
+        observers.push(this.record);
+      }
+      observe(target: Element) { this.record.targets.push(target); }
+      disconnect() { this.record.connected = false; }
+    });
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it('starts on Popular with Not in Library on, and hides what the library has', async () => {
     pages['popular||'] = page([video('aaa'), video('bbb', {in_library: true}), video('ccc')]);
@@ -181,6 +202,44 @@ describe('DiscoverComponent', () => {
     update();
     expect(titles()).toEqual(['Video aaa', 'Video ccc', 'Video ddd', 'Video eee']);
     expect(host().querySelector('.discover-more')).toBeNull();
+    // Off Auto, scrolling never loads anything.
+    expect(observers).toEqual([]);
+  });
+
+  it('on Auto, loads the next page as the end of the results scrolls near, in place of Load more', async () => {
+    const second = new Subject<any>();
+    pages['popular||'] = page(videos('a', 12), '24');
+    pages['popular||24'] = second;
+    pages['popular||48'] = page(videos('c', 12), null);
+    await render(undefined, {autoLoad: true});
+
+    expect(host().querySelector('.discover-more button')).toBeNull();
+    expect(observers.length).toBe(1);
+    expect(observers[0].targets).toEqual([host().querySelector('.discover-more .discover-auto-load-line')]);
+    expect(observers[0].options).toEqual({root: null, rootMargin: '0px 0px 50% 0px'});
+
+    scrollNear(false);
+    expect(posts.discover).toHaveBeenCalledTimes(1);
+
+    scrollNear();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: '24'});
+    expect(host().querySelector('.discover-more mat-spinner')).not.toBeNull();
+    expect(host().querySelector('.discover-auto-load-line')).toBeNull();
+    expect(observers[0].connected).toBe(false);
+
+    // Where the page scrolls in an element, the reach is measured from that element's bottom.
+    host().style.overflowY = 'auto';
+    second.next(page(videos('b', 12), '48'));
+    update();
+    expect(observers.length).toBe(2);
+    expect(observers[1].options.root).toBe(host());
+
+    // A page too short to push the end out of reach asks for the next at once.
+    scrollNear();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: '48'});
+    expect(titles().length).toBe(36);
+    expect(host().querySelector('.discover-more')).toBeNull();
+    expect(observers.every(observer => !observer.connected)).toBe(true);
   });
 
   it('says why it could not load, and tries again', async () => {

@@ -1,4 +1,5 @@
 import { NO_ERRORS_SCHEMA, NgZone } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed, fakeAsync, flush, flushMicrotasks, tick, waitForAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
@@ -9,6 +10,7 @@ import { PostsService } from 'app/posts.services';
 import { MediaLibraryNavigationStateService, PLAYER_NAVIGATOR_STORAGE_KEY } from 'app/media-library-navigation-state.service';
 
 import { MediaLibraryComponent } from './media-library.component';
+import { DiscoverComponent } from '../discover/discover.component';
 import { NARROW_SCREEN_QUERY } from 'app/utils/narrow-screen';
 import { PickerSheetData } from '../picker/picker-sheet.component';
 import { configureTestBed } from '../../../testing/test-bed';
@@ -529,6 +531,22 @@ describe('MediaLibraryComponent', () => {
       fixture.detectChanges();
       expect(fixture.nativeElement.querySelector('app-discover')).toBeNull();
       expect(component.activeLibraryTab).toBe(0);
+    });
+
+    it('has Discover load as it scrolls when Videos are paged on Auto, and not otherwise', () => {
+      const discover = () => fixture.debugElement.query(By.directive(DiscoverComponent)).componentInstance as DiscoverComponent;
+      postsServiceStub.config.Discover = { enabled: true };
+      component.activeLibraryTab = 2;
+      fixture.detectChanges();
+      expect(discover().autoLoad).toBe(false);
+
+      fixture.destroy();
+      localStorage.setItem(component.pageSizeStorageKey, `${component.autoPageSizeOption}`);
+      localStorage.setItem(component.libraryTabStorageKey, '2');
+      fixture = TestBed.createComponent(MediaLibraryComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(discover().autoLoad).toBe(true);
     });
 
     it('shows Videos in place of a remembered Discover once it is turned off, and is never offered for someone else\'s library', () => {

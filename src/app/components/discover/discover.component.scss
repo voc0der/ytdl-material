@@ -253,6 +253,15 @@
   margin: 8px 0 16px;
 }
 
+// The library's line where the next page loads on Auto.
+.discover-auto-load-line {
+  align-self: center;
+  width: min(100%, 168px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.12;
+}
+
 .library-empty-state {
   margin-right: auto;
   margin-bottom: 16px;

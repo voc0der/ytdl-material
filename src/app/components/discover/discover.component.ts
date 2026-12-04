@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -18,6 +18,8 @@ import { DiscoverCard, DiscoverSource, DiscoverStateService } from './discover-s
 const AUTO_FILL_MIN = 12;
 const AUTO_FILL_PAGES = 2;
 const LOADING_CARDS = 8;
+// On Auto, the next page is asked for once the end of the results is within half a screen.
+const AUTO_LOAD_MARGIN = '0px 0px 50% 0px';
 
 /**
  * Discover: YouTube videos to stream or download, beside the library's Videos and Playlists.
@@ -26,6 +28,9 @@ const LOADING_CARDS = 8;
  * and Not in Library hides what the library already has. Searching replaces the feed with a pill
  * of its own. Every video plays as a stream over the page; its card's button, where the library's
  * menu would be, downloads it, as the player's Download button does.
+ *
+ * With the library's Videos paged on Auto, Discover loads its next page as the end of the
+ * results scrolls near, as the library does, in place of the Load more button.
  */
 @Component({
   selector: 'app-discover',
@@ -41,6 +46,8 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   @Input() cardSize = 'medium';
   @Input() cardLayout: FileCardLayout = 'grid';
   @Input() cardColumnClass = '';
+  // The library's Videos are paged on Auto.
+  @Input() autoLoad = false;
 
   query = '';
   loading = false;
@@ -57,6 +64,20 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   private request: Subscription | null = null;
   private optionsRequest: Subscription | null = null;
   private autoFills = 0;
+  private autoLoadObserver: IntersectionObserver | null = null;
+
+  // Shown in place of Load more on Auto, and made again after each page, so a page that leaves
+  // it in view still asks for the next.
+  @ViewChild('autoLoadAnchor') set autoLoadAnchor(anchor: ElementRef<HTMLElement> | undefined) {
+    this.autoLoadObserver?.disconnect();
+    this.autoLoadObserver = null;
+    if (!anchor || typeof IntersectionObserver !== 'function') return;
+    const element = anchor.nativeElement;
+    this.autoLoadObserver = new IntersectionObserver(entries => {
+      if (entries[entries.length - 1].isIntersecting) this.loadMore();
+    }, {root: scrollParent(element), rootMargin: AUTO_LOAD_MARGIN});
+    this.autoLoadObserver.observe(element);
+  }
 
   constructor(public state: DiscoverStateService, public postsService: PostsService,
               public downloads: StreamDownloadsService, private dialog: MatDialog) {}
@@ -84,6 +105,8 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.request?.unsubscribe();
     this.optionsRequest?.unsubscribe();
+    this.autoLoadObserver?.disconnect();
+    this.autoLoadObserver = null;
   }
 
   get source(): DiscoverSource {
@@ -283,4 +306,16 @@ export class DiscoverComponent implements OnInit, OnDestroy {
     this.loadingMore = false;
     this.error = typeof err?.error?.error === 'string' ? err.error.error : this.failedLabel;
   }
+}
+
+/**
+ * The element the page scrolls in, or null for the window. A margin widens only an observer's
+ * root, not the scrolling element between it and the target, which would clip the target to
+ * what is on screen and leave the margin doing nothing.
+ */
+function scrollParent(element: HTMLElement): HTMLElement | null {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) return parent;
+  }
+  return null;
 }
