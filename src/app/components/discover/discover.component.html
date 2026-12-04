@@ -178,6 +178,8 @@
     <div class="discover-more">
       @if (loadingMore) {
         <mat-spinner [diameter]="28"></mat-spinner>
+      } @else if (autoLoad) {
+        <div #autoLoadAnchor class="discover-auto-load-line" aria-hidden="true"></div>
       } @else {
         <button type="button" class="kit-chip" (click)="loadMore()">
           <mat-icon>expand_more</mat-icon>

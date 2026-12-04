@@ -23,7 +23,7 @@ The pills under the switch pick where the videos come from. **Popular** and **No
 
 Searching makes the search its own pill and picks it, so a search for `nvidia` from Popular leaves Popular unselected and shows an **nvidia** pill instead. Channels that match come first, such as **Linus Tech Tips** for `linus`, then the videos, in the same grid. Select a channel to browse its uploads; that adds a pill of its own. Popular stays a click away, and the **×** beside a search or channel pill removes it.
 
-Pages of 24 load as you ask with **Load more**. When Not in Library hides most of a page, the next one or two are loaded straight away.
+Pages of 24 load as you ask with **Load more**. If **Items per page** under **Videos** is set to **Auto**, the next page loads as you scroll near the end instead, as Videos does. When Not in Library hides most of a page, the next one or two are loaded straight away.
 
 ## Play and download
 

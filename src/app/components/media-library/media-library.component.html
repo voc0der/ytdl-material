@@ -1,6 +1,6 @@
 @if (shownLibraryTab === 2) {
   <app-discover [switcher]="librarySwitcher" [narrowScreen]="narrowScreen" [cardSize]="postsService.card_size"
-    [cardLayout]="cardLayout" [cardColumnClass]="cardColumnClass"></app-discover>
+    [cardLayout]="cardLayout" [cardColumnClass]="cardColumnClass" [autoLoad]="autoPaginationEnabled"></app-discover>
 } @else if (shownLibraryTab === 1) {
   <ng-container [ngTemplateOutlet]="playlistLibraryContent"></ng-container>
 } @else {
