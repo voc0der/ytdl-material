@@ -19,11 +19,11 @@ Two other settings change what it shows:
 The pills under the switch pick where the videos come from. **Popular** and **Not in Library** are on when Discover opens.
 
 - **Popular**, **Recommended** and a search or a channel are feeds, and one is picked at a time.
-- **Not in Library** hides videos that are already in your library. Turn it off to see them, marked **In library**.
+- **Not in Library** hides videos that are already in your library, and a line under the pills says how many it has hidden. Turn it off to see them, marked **In library**.
 
 Searching makes the search its own pill and picks it, so a search for `nvidia` from Popular leaves Popular unselected and shows an **nvidia** pill instead. Channels that match come first, such as **Linus Tech Tips** for `linus`, then the videos, in the same grid. Select a channel to browse its uploads; that adds a pill of its own. Popular stays a click away, and the **×** beside a search or channel pill removes it.
 
-Pages of 24 load as you ask with **Load more**. If **Items per page** under **Videos** is set to **Auto**, the next page loads as you scroll near the end instead, as Videos does. When Not in Library hides most of a page, the next one or two are loaded straight away.
+Pages of 24 load as you ask with **Load more**. If **Items per page** under **Videos** is set to **Auto**, the next page loads as you scroll near the end instead, as Videos does. When Not in Library hides most of a page, the next one or two are loaded straight away. Once a feed has no more, *That's the end of this feed.* takes the place of the next page. Popular without an API key is a chart of 100 videos, and a search or a channel stops after 504 (21 pages).
 
 ## Play and download
 

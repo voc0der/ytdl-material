@@ -4767,6 +4767,11 @@
         <target state="translated"> Kasuta kohandatud argumente </target>
         <note priority="1" from="description">Use custom args checkbox</note>
       </trans-unit>
+      <trans-unit id="2858654423424648323" datatype="html">
+        <source>That&apos;s the end of this feed.</source>
+        <target state="translated">See voog on lõppenud.</target>
+        <note priority="1" from="description">Discover note under the last result once a feed has no more pages</note>
+      </trans-unit>
       <trans-unit id="2859348955905483094" datatype="html">
         <source>Failed to enable sharing - server error.</source>
         <target state="translated">Jagamise sisselülitamine ebaõnnestus – serveri viga.</target>

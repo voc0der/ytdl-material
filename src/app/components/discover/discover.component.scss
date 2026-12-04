@@ -104,11 +104,6 @@
   line-height: 1.5;
 }
 
-.discover-hidden-note {
-  text-align: center;
-  margin: 8px 0 16px;
-}
-
 .discover-results {
   margin-bottom: 16px;
 }
@@ -259,11 +254,20 @@
   font-weight: 500;
 }
 
-.discover-more {
+// The end of a feed takes the place of the next page's line or spinner, at the same height.
+.discover-more,
+.discover-end {
   display: flex;
   justify-content: center;
   min-height: 44px;
   margin: 8px 0 16px;
+}
+
+.discover-end {
+  align-items: center;
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+  text-align: center;
 }
 
 // The library's line where the next page loads on Auto.

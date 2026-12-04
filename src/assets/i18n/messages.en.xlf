@@ -7645,6 +7645,13 @@
           <context context-type="sourcefile">src/app/main/main.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2858654423424648323" datatype="html">
+        <source>That&apos;s the end of this feed.</source>
+        <note priority="1" from="description">Discover note under the last result once a feed has no more pages</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2859348955905483094" datatype="html">
         <source>Failed to enable sharing - server error.</source>
         <context-group purpose="location">

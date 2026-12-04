@@ -143,6 +143,19 @@ export class DiscoverComponent implements OnInit, OnDestroy {
     return this.state.notInLibrary ? this.state.items.filter(item => item.kind === 'video' && item.in_library).length : 0;
   }
 
+  // Said above the results, by the filter that hides them. Under the results it sat where the
+  // next page loads, and was the last thing on screen once a feed ran out, so it read as what
+  // had stopped the scrolling.
+  get showHiddenNote(): boolean {
+    return this.hiddenCount > 0 && this.visibleItems.length > 0;
+  }
+
+  // The feed has no more pages. Said where the next page would load, so the end of a feed is not
+  // taken for a page that never came.
+  get feedEnded(): boolean {
+    return !!this.state.loadedFor && !this.state.nextCursor && !this.loading && !this.error && this.visibleItems.length > 0;
+  }
+
   get hiddenLabel(): string {
     const count = this.hiddenCount;
     return count === 1
