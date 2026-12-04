@@ -2069,6 +2069,11 @@
         <target state="translated"> 사용자 지정 인수 사용 </target>
         <note priority="1" from="description">Use custom args checkbox</note>
       </trans-unit>
+      <trans-unit id="2858654423424648323" datatype="html">
+        <source>That&apos;s the end of this feed.</source>
+        <target state="translated">이 피드의 끝입니다.</target>
+        <note priority="1" from="description">Discover note under the last result once a feed has no more pages</note>
+      </trans-unit>
       <trans-unit id="2859348955905483094" datatype="html">
         <source>Failed to enable sharing - server error.</source>
         <target state="translated">공유를 켜지 못했습니다 - 서버 오류.</target>

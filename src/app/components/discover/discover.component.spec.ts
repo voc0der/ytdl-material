@@ -202,6 +202,7 @@ describe('DiscoverComponent', () => {
     update();
     expect(titles()).toEqual(['Video aaa', 'Video ccc', 'Video ddd', 'Video eee']);
     expect(host().querySelector('.discover-more')).toBeNull();
+    expect(host().querySelector('.discover-end').textContent).toContain("That's the end of this feed.");
     // Off Auto, scrolling never loads anything.
     expect(observers).toEqual([]);
   });
@@ -240,6 +241,46 @@ describe('DiscoverComponent', () => {
     expect(titles().length).toBe(36);
     expect(host().querySelector('.discover-more')).toBeNull();
     expect(observers.every(observer => !observer.connected)).toBe(true);
+  });
+
+  it('on Auto, keeps loading past what the filter hides, says so above the results, and says where the feed ends', async () => {
+    pages['popular||'] = page([...videos('a', 12), video('had', {in_library: true})], '24');
+    pages['popular||24'] = page([...videos('b', 12), video('got', {in_library: true})], '48');
+    pages['popular||48'] = page(videos('c', 12), null);
+    await render(undefined, {autoLoad: true});
+    const results = host().querySelector('.discover-results');
+    const hiddenNotes = () => Array.from(host().querySelectorAll('.discover-hidden-note'));
+
+    // By the filter, not under the results where the next page loads.
+    expect(hiddenNotes().map(note => note.textContent.trim())).toEqual(['1 video you already have is hidden.']);
+    expect(hiddenNotes()[0].closest('.library-header')).not.toBeNull();
+    expect(results.lastElementChild.classList.contains('discover-more')).toBe(true);
+
+    scrollNear();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: '24'});
+    expect(hiddenNotes().map(note => note.textContent.trim())).toEqual(['2 videos you already have are hidden.']);
+    expect(results.lastElementChild.classList.contains('discover-more')).toBe(true);
+    expect(host().querySelector('.discover-end')).toBeNull();
+
+    scrollNear();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: '48'});
+    expect(titles().length).toBe(36);
+
+    // Out of pages: the end is said where the next one would have loaded.
+    expect(host().querySelector('.discover-more')).toBeNull();
+    expect(results.lastElementChild.classList.contains('discover-end')).toBe(true);
+    expect(results.lastElementChild.textContent).toContain("That's the end of this feed.");
+    expect(hiddenNotes()).toHaveLength(1);
+  });
+
+  it('says in place of the results when the filter hides all of them, and nothing else', async () => {
+    pages['popular||'] = page([video('aaa', {in_library: true})]);
+    await render(undefined, {autoLoad: true});
+
+    expect(titles()).toEqual([]);
+    expect(host().querySelector('.discover-results .empty-state').textContent).toContain('1 video you already have is hidden.');
+    expect(host().querySelector('.discover-hidden-note')).toBeNull();
+    expect(host().querySelector('.discover-end')).toBeNull();
   });
 
   it.each([

@@ -87,6 +87,9 @@
   @if (popularFromChart) {
     <p class="discover-note" i18n="Discover note when Popular comes from the music chart">Popular is YouTube's chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</p>
   }
+  @if (showHiddenNote) {
+    <p class="discover-note discover-hidden-note">{{hiddenLabel}}</p>
+  }
 </div>
 
 <div class="container discover-results">
@@ -170,8 +173,6 @@
         <p i18n="Discover text when a feed has nothing">YouTube sent nothing for this. Try another search.</p>
       }
     </section>
-  } @else if (hiddenCount > 0 && !loading) {
-    <p class="discover-note discover-hidden-note">{{hiddenLabel}}</p>
   }
 
   @if (state.nextCursor && !loading && !error) {
@@ -187,5 +188,7 @@
         </button>
       }
     </div>
+  } @else if (feedEnded) {
+    <p class="discover-end" i18n="Discover note under the last result once a feed has no more pages">That's the end of this feed.</p>
   }
 </div>
