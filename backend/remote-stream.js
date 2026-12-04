@@ -59,6 +59,9 @@ const DIRECT_PROTOCOLS = new Set(['http', 'https']);
 // ffmpeg reads what these say and nothing else. An HLS playlist can name its segments with any
 // protocol ffmpeg knows, file: and concat: among them, and the playlist comes from the source.
 const REMUX_PROTOCOLS = 'http,https,tls,tcp,crypto,httpproxy';
+// Containers that carry AAC with an ADTS header on every frame. An HLS playlist's segments are
+// usually MPEG-TS too, whatever extension yt-dlp gives the format.
+const ADTS_EXTENSIONS = new Set(['aac', 'ts', 'm2ts', 'mts']);
 // Not passed on to the source: they describe the connection to this server, not to it.
 const DROPPED_SOURCE_HEADERS = new Set(['host', 'range', 'content-length', 'connection', 'transfer-encoding', 'keep-alive', 'cookie']);
 
@@ -153,6 +156,26 @@ function sourceHeaders(headers) {
 }
 
 /*************************************************
+ * Whether a part's audio can be AAC with an ADTS
+ * header on every frame, which is how AAC comes
+ * in MPEG-TS: every HLS format YouTube has, for
+ * one. MP4 does not take those headers, and
+ * ffmpeg's MP4 muxer cannot drop them by itself
+ * here (see buildRemuxArgs).
+ *
+ * The filter that drops them refuses any codec
+ * but AAC, so a codec yt-dlp does not know counts
+ * only where AAC would come with the headers.
+ ************************************************/
+function mayCarryADTS(part, protocol, ext) {
+    const acodec = typeof part['acodec'] === 'string' ? part['acodec'].toLowerCase() : '';
+    if (acodec === 'none') return false;
+    const aac = acodec.startsWith('mp4a') || acodec.startsWith('aac');
+    const unknown = !acodec || acodec === 'unknown';
+    return (aac || unknown) && (protocol.startsWith('m3u8') || ADTS_EXTENSIONS.has(ext));
+}
+
+/*************************************************
  * What yt-dlp chose, and how it will be served:
  *
  * direct -- one file in a container the browser
@@ -165,15 +188,20 @@ function sourceHeaders(headers) {
  ************************************************/
 function describeSource(info) {
     if (!info || typeof info !== 'object') throw new StreamError('yt-dlp found nothing to play at that link.');
-    const inputs = formatParts(info).map(part => ({
-        url: part['url'],
-        headers: sourceHeaders(part['http_headers'] || info['http_headers']),
-        protocol: typeof part['protocol'] === 'string' ? part['protocol'] : '',
-        ext: typeof part['ext'] === 'string' ? part['ext'].toLowerCase() : '',
-        // yt-dlp says 'none' for a stream it knows is absent, and leaves it out when it does not know.
-        has_video: part['vcodec'] !== 'none',
-        has_audio: part['acodec'] !== 'none'
-    }));
+    const inputs = formatParts(info).map(part => {
+        const protocol = typeof part['protocol'] === 'string' ? part['protocol'] : '';
+        const ext = typeof part['ext'] === 'string' ? part['ext'].toLowerCase() : '';
+        return {
+            url: part['url'],
+            headers: sourceHeaders(part['http_headers'] || info['http_headers']),
+            protocol,
+            ext,
+            // yt-dlp says 'none' for a stream it knows is absent, and leaves it out when it does not know.
+            has_video: part['vcodec'] !== 'none',
+            has_audio: part['acodec'] !== 'none',
+            adts_audio: mayCarryADTS(part, protocol, ext)
+        };
+    });
     if (inputs.some(input => !isHttpURL(input.url))) {
         throw new StreamError('This link cannot be streamed: its media is not served over HTTP.');
     }
@@ -206,6 +234,17 @@ function formatHeaders(headers) {
  * streams copied, video starts on the key frame at
  * or before it, so the picture can begin up to one
  * key frame interval early; audio stays in sync.
+ *
+ * The MP4 has an empty index (moov) first and the
+ * media after it in fragments. ffmpeg turns off
+ * its automatic bitstream filters for that, so
+ * AAC with ADTS headers needs aac_adtstoasc asked
+ * for, or the muxer refuses the first frame and
+ * the stream ends a moment in. delay_moov holds
+ * the index back until the first fragment, by
+ * which time the filter has found the AAC config
+ * the index has to carry for a browser to decode
+ * the audio.
  ************************************************/
 function buildRemuxArgs(source, start = 0) {
     const args = ['-hide_banner', '-loglevel', 'error', '-nostdin'];
@@ -220,8 +259,14 @@ function buildRemuxArgs(source, start = 0) {
         if (input.has_video) args.push('-map', `${index}:v:0?`);
         if (input.has_audio) args.push('-map', `${index}:a:0?`);
     });
-    // Fragments the browser can play as they arrive, with no index at the end to wait for.
-    args.push('-c', 'copy', '-f', 'mp4', '-movflags', 'frag_keyframe+empty_moov+default_base_moof');
+    // The filter applies to every audio stream and refuses one that is not AAC, so it is asked
+    // for only when all of them can need it.
+    const audio = source.inputs.filter(input => input.has_audio);
+    if (audio.length > 0 && audio.every(input => input.adts_audio)) args.push('-bsf:a', 'aac_adtstoasc');
+    // Fragments the browser can play as they arrive, with no index at the end to wait for. A held
+    // back index would also get an edit list, with which Firefox gives the stream no duration and
+    // nothing buffered; the player needs what is buffered to seek without asking again.
+    args.push('-c', 'copy', '-f', 'mp4', '-use_editlist', '0', '-movflags', 'frag_keyframe+delay_moov+default_base_moof');
     // Audio is all key frames, so without a length every packet would be a fragment of its own.
     if (!source.has_video) args.push('-frag_duration', '1000000');
     args.push('pipe:1');
@@ -422,6 +467,24 @@ function makeRoomForRemux(owner) {
     return remuxes.size < MAX_REMUXES_TOTAL;
 }
 
+/*************************************************
+ * What the log says about an ffmpeg that failed:
+ * the first line it wrote, which is usually the
+ * cause, and the last, which is how it ended. The
+ * last alone can mislead: a refused AAC frame
+ * ends as "Error writing trailer: Operation not
+ * permitted". The source's links are in ffmpeg's
+ * arguments, and can be in its errors too, so
+ * nothing else goes to the log, and nothing that
+ * looks like a URL.
+ ************************************************/
+function describeFailure(head, tail, code, signal) {
+    const first = head.split('\n').map(line => line.trim()).find(Boolean);
+    const last = tail.split('\n').map(line => line.trim()).filter(Boolean).pop();
+    if (!first || !last) return `exit code ${code}${signal ? ` (${signal})` : ''}`;
+    return (first === last ? first : `${first} (then: ${last})`).replace(/https?:\/\/\S+/g, '<url>');
+}
+
 function serveRemux(req, res, session, start) {
     if (!makeRoomForRemux(session.owner)) {
         res.set('Retry-After', '10');
@@ -451,8 +514,10 @@ function serveRemux(req, res, session, start) {
     const remux = {child, owner: session.owner, started: Date.now()};
     remuxes.add(remux);
 
+    let stderr_head = '';
     let stderr = '';
     child.stderr.on('data', chunk => {
+        if (stderr_head.length < 2000) stderr_head = (stderr_head + chunk.toString()).slice(0, 2000);
         stderr = (stderr + chunk.toString()).slice(-2000);
     });
     child.on('error', err => {
@@ -465,11 +530,8 @@ function serveRemux(req, res, session, start) {
         // ends the response first, so whether the response is over says nothing either way.
         const stopped = remux.stopped || (res.destroyed && !res.writableFinished);
         remuxes.delete(remux);
-        // The source's links are in ffmpeg's arguments, and can be in its errors too, so only
-        // the last line goes to the log, without anything that looks like a URL.
         if (code !== 0 && !stopped) {
-            const last_line = stderr.trim().split('\n').pop() || `exit code ${code}${signal ? ` (${signal})` : ''}`;
-            logger.warn(`Stream ${session.id}: ffmpeg stopped: ${last_line.replace(/https?:\/\/\S+/g, '<url>')}`);
+            logger.warn(`Stream ${session.id}: ffmpeg stopped: ${describeFailure(stderr_head, stderr, code, signal)}`);
         }
         res.end();
     });
