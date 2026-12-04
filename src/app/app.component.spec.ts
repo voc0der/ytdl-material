@@ -10,7 +10,6 @@ import { ArchiveViewerComponent } from './components/archive-viewer/archive-view
 describe('AppComponent', () => {
   let component: AppComponent;
   let posts_service_mock: any;
-  let active_downloads_trigger_mock: any;
   let dialog_mock: any;
   let files_changed_subject: Subject<boolean>;
   let playlists_changed_subject: Subject<boolean>;
@@ -60,13 +59,6 @@ describe('AppComponent', () => {
     const element_ref_mock: any = { nativeElement: { ownerDocument: { body: { style: {} } } } };
 
     component = new AppComponent(posts_service_mock, snack_bar_mock, dialog_mock, router_mock, overlay_container_mock, element_ref_mock, { artworkURL: () => null } as any);
-
-    active_downloads_trigger_mock = {
-      menuOpen: false,
-      openMenu: vi.fn().mockName('openMenu'),
-      closeMenu: vi.fn().mockName('closeMenu')
-    };
-    component.activeDownloadsTrigger = active_downloads_trigger_mock as any;
   });
 
   it('should create component instance', () => {
@@ -172,60 +164,260 @@ describe('AppComponent', () => {
     });
   });
 
-  it('does not auto-open on initial active download load', () => {
-    const show_spy = vi.spyOn(component as any, 'showActiveDownloadsMenuTemporarily').mockReturnValue(undefined);
-    (component as any).active_downloads_initialized = false;
+  // The poll lists only unfinished downloads; a second request, for the ones that left it,
+  // says how each ended. Answers both from one list of what the server holds.
+  function serveDownloads(...downloads: Download[]): void {
+    posts_service_mock.getCurrentDownloads = vi.fn((uids: string[] | null, only_unfinished = false) => of({
+      downloads: downloads.filter(download => (uids ? uids.includes(download.uid) : true)
+        && (!only_unfinished || !download.finished))
+    }));
+  }
 
-    (component as any).setActiveDownloads([createDownload({ uid: 'active-1' })]);
+  function poll(): void {
+    (component as any).refreshActiveDownloads();
+  }
 
-    expect(show_spy).not.toHaveBeenCalled();
+  describe('the downloads ring', () => {
+    beforeEach(() => vi.useFakeTimers());
+
+    afterEach(() => {
+      component.ngOnDestroy();
+      vi.useRealTimers();
+    });
+
+    it('shows the average of the downloads under way, as in 50% and 60% making 55%', () => {
+      serveDownloads(createDownload({ uid: 'a', percent_complete: 50 }), createDownload({ uid: 'b', percent_complete: 60 }));
+      poll();
+
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+      expect(component.downloadRingState).toBe('active');
+      expect(component.overallDownloadPercent).toBe(55);
+      expect(component.downloadsIndicatorLabel).toBe('Downloads in progress: 2, 55% done');
+    });
+
+    it('counts a download that has no percentage yet as not started, and spins while none has one', () => {
+      serveDownloads(createDownload({ uid: 'a', percent_complete: 50 }), createDownload({ uid: 'b', step_index: 1, percent_complete: null }));
+      poll();
+      expect(component.overallDownloadPercent).toBe(25);
+
+      serveDownloads(createDownload({ uid: 'b', step_index: 1, percent_complete: null }));
+      poll();
+      expect(component.overallDownloadPercent).toBeNull();
+      expect(component.downloadsIndicatorLabel).toBe('Downloads in progress: 1');
+    });
+
+    it('turns into a check once everything has finished, then goes', () => {
+      serveDownloads(createDownload({ uid: 'a', percent_complete: 97 }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, percent_complete: 100 }));
+      poll();
+
+      expect(component.downloadRingState).toBe('complete');
+      expect(component.finished_download_count).toBe(1);
+      expect(component.downloadsIndicatorLabel).toBe('Downloads finished');
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+
+      vi.advanceTimersByTime(2499);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
+      expect(component.finished_download_count).toBe(0);
+    });
+
+    it('holds its last reading while it looks up how the last download ended', () => {
+      const lookup = new Subject<any>();
+      serveDownloads(createDownload({ uid: 'a', percent_complete: 97 }));
+      poll();
+      posts_service_mock.getCurrentDownloads = vi.fn((uids: string[] | null) => uids ? lookup : of({ downloads: [] }));
+      poll();
+
+      expect(component.active_download_count).toBe(0);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+      expect(component.downloadRingState).toBe('active');
+      expect(component.downloadRingPercent).toBe(97);
+
+      lookup.next({ downloads: [createDownload({ uid: 'a', finished: true })] });
+      expect(component.downloadRingState).toBe('complete');
+    });
+
+    it('turns red for a failure and stays that way until the menu has shown it', () => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, error: 'HTTP Error 403: Forbidden' }));
+      poll();
+
+      expect(component.downloadRingState).toBe('failed');
+      expect(component.failed_downloads.map(download => download.uid)).toEqual(['a']);
+      expect(component.downloadsIndicatorLabel).toBe('Failed downloads: 1');
+
+      vi.advanceTimersByTime(60000);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+
+      component.activeDownloadsMenuOpened();
+      expect(component.failed_downloads).toHaveLength(1);
+      component.activeDownloadsMenuClosed();
+      expect(component.failed_downloads).toEqual([]);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
+    });
+
+    it('marks a failure while the rest carry on, and does not call the batch finished after it', () => {
+      serveDownloads(createDownload({ uid: 'a' }), createDownload({ uid: 'b', percent_complete: 40 }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, error: 'Gone' }), createDownload({ uid: 'b', percent_complete: 40 }));
+      poll();
+
+      expect(component.downloadRingState).toBe('active');
+      expect(component.failed_downloads).toHaveLength(1);
+      expect(component.downloadsIndicatorLabel).toBe('Downloads in progress: 1, 40% done. Failed downloads: 1');
+
+      serveDownloads(createDownload({ uid: 'a', finished: true, error: 'Gone' }), createDownload({ uid: 'b', finished: true }));
+      poll();
+      expect(component.downloadRingState).toBe('failed');
+      expect(component.finished_download_count).toBe(1);
+      expect(component.show_completion).toBe(false);
+    });
+
+    it.each([
+      ['flagged cancelled', { cancelled: true, error: 'Cancelled', error_type: 'cancelled' }],
+      ['filed as a cancel', { error: 'Cancelled', error_type: 'cancelled' }]
+    ])('treats a download %s as neither finished nor failed', (unused, state) => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, ...state }));
+      poll();
+
+      expect(component.failed_downloads).toEqual([]);
+      expect(component.finished_download_count).toBe(0);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
+    });
+
+    it('counts a download already cleared from the queue as finished, as does a lookup that fails', () => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads();
+      poll();
+      expect(component.downloadRingState).toBe('complete');
+
+      vi.advanceTimersByTime(2500);
+      serveDownloads(createDownload({ uid: 'b' }));
+      poll();
+      posts_service_mock.getCurrentDownloads = vi.fn((uids: string[] | null) => uids ? throwError(() => new Error('offline')) : of({ downloads: [] }));
+      poll();
+      expect(component.downloadRingState).toBe('complete');
+    });
+
+    it('takes the check away as soon as another download starts', () => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true }));
+      poll();
+      expect(component.show_completion).toBe(true);
+
+      serveDownloads(createDownload({ uid: 'a', finished: true }), createDownload({ uid: 'b', percent_complete: 10 }));
+      poll();
+      expect(component.show_completion).toBe(false);
+      expect(component.downloadRingState).toBe('active');
+    });
+
+    it('stays while its menu is open, whatever happens to the downloads, and goes once it closes', () => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      component.activeDownloadsMenuOpened();
+      serveDownloads(createDownload({ uid: 'a', finished: true }));
+      poll();
+      vi.advanceTimersByTime(10000);
+
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+      expect(component.downloadRingState).toBe('complete');
+      component.activeDownloadsMenuClosed();
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
+    });
+
+    it('shows a menu left open on nothing as idle', () => {
+      component.activeDownloadsMenuOpened();
+      expect(component.downloadRingState).toBe('idle');
+      expect(component.downloadsIndicatorLabel).toBe('Downloads');
+    });
+
+    it('keeps the ten most recent failures', () => {
+      const uids = Array.from({ length: 12 }, (unused, index) => `failed-${index}`);
+      serveDownloads(...uids.map(uid => createDownload({ uid })));
+      poll();
+      serveDownloads(...uids.map(uid => createDownload({ uid, finished: true, error: 'Gone' })));
+      poll();
+      expect(component.failed_downloads).toHaveLength(10);
+    });
+
+    it('asks the bell to look again when a download ends, and once more a moment later', () => {
+      posts_service_mock.config = { Advanced: { multi_user_mode: false }, Extra: { enable_notifications: true } };
+      posts_service_mock.notifications_changed = { next: vi.fn() };
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true }));
+      poll();
+
+      expect(posts_service_mock.notifications_changed.next).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(5000);
+      expect(posts_service_mock.notifications_changed.next).toHaveBeenCalledTimes(2);
+    });
+
+    it('leaves the bell alone when notifications are off', () => {
+      posts_service_mock.notifications_changed = { next: vi.fn() };
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true }));
+      poll();
+      vi.advanceTimersByTime(5000);
+      expect(posts_service_mock.notifications_changed.next).not.toHaveBeenCalled();
+    });
+
+    it('restarts a failed download from the menu and lists it again straight away', () => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, error: 'Gone' }));
+      poll();
+      posts_service_mock.restartDownload = vi.fn().mockReturnValue(of({ success: true, new_download_uid: 'a2' }));
+      serveDownloads(createDownload({ uid: 'a2', percent_complete: 5 }));
+      const event = { stopPropagation: vi.fn() } as any;
+
+      component.retryFailedDownload(component.failed_downloads[0], event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(posts_service_mock.restartDownload).toHaveBeenCalledWith('a');
+      expect(component.failed_downloads).toEqual([]);
+      expect(component.active_downloads.map(download => download.uid)).toEqual(['a2']);
+    });
+
+    it.each(['refused', 'offline'])('keeps a failure listed when restarting it is %s', failure => {
+      serveDownloads(createDownload({ uid: 'a' }));
+      poll();
+      serveDownloads(createDownload({ uid: 'a', finished: true, error: 'Gone' }));
+      poll();
+      posts_service_mock.restartDownload = vi.fn().mockReturnValue(failure === 'refused'
+        ? of({ success: false }) : throwError(() => new Error('offline')));
+      posts_service_mock.openSnackBar = vi.fn();
+
+      component.retryFailedDownload(component.failed_downloads[0], { stopPropagation: vi.fn() } as any);
+      component.retryFailedDownload(null, { stopPropagation: vi.fn() } as any);
+
+      expect(posts_service_mock.restartDownload).toHaveBeenCalledTimes(1);
+      expect(posts_service_mock.openSnackBar).toHaveBeenCalledWith('Failed to restart download! See server logs for more info.');
+      expect(component.failed_downloads).toHaveLength(1);
+    });
   });
 
-  it('auto-opens when a new active download appears after initialization', () => {
-    vi.useFakeTimers();
-    const show_spy = vi.spyOn(component as any, 'showActiveDownloadsMenuTemporarily').mockReturnValue(undefined);
-    (component as any).active_downloads_initialized = true;
-    component.active_download_count = 0;
-    (component as any).active_download_uids = new Set<string>();
-
-    (component as any).setActiveDownloads([createDownload({ uid: 'active-1' })]);
-    vi.advanceTimersByTime(1);
-
-    expect(show_spy).toHaveBeenCalled();
-    vi.useRealTimers();
+  it.each([
+    [{ type: 'video' }, 'movie'],
+    [{ type: 'audio' }, 'music_note'],
+    [{ type: 'video', playlist_item_progress: [{ index: 1 }, { index: 2 }] }, 'playlist_play']
+  ])('marks each row with what it is downloading (%s)', (fields, icon) => {
+    expect(component.downloadTypeIcon(createDownload(fields as any))).toBe(icon);
   });
 
-  it('auto-close timer closes the menu when auto-opened', () => {
-    vi.useFakeTimers();
-    active_downloads_trigger_mock.menuOpen = true;
-    (component as any).active_downloads_auto_opened = true;
-
-    (component as any).scheduleActiveDownloadsAutoClose();
-    vi.advanceTimersByTime(5000);
-
-    expect(active_downloads_trigger_mock.closeMenu).toHaveBeenCalled();
-    expect((component as any).active_downloads_auto_opened).toBe(false);
-    vi.useRealTimers();
-  });
-
-  it('shows green completion badge for a short time after final successful completion', () => {
-    vi.useFakeTimers();
-    (component as any).active_downloads_initialized = true;
-    component.active_download_count = 1;
-    (component as any).active_download_uids = new Set<string>(['active-1']);
-
-    (component as any).setActiveDownloads([], true);
-
-    expect(component.show_completion_badge).toBe(true);
-    expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
-    expect(component.getActiveDownloadsBadgeValue()).toBe('✓');
-    expect(component.getActiveDownloadsBadgeColor()).toBe('accent');
-    expect(component.getActiveDownloadsIndicatorIcon()).toBe('download_done');
-
-    vi.advanceTimersByTime(2501);
-    expect(component.show_completion_badge).toBe(false);
-    expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
-    vi.useRealTimers();
+  it('says how far a row has got, or what it is doing, after its subscription', () => {
+    expect(component.getActiveDownloadDetail(createDownload({ percent_complete: 42.9 }))).toBe('42%');
+    expect(component.getActiveDownloadDetail(createDownload({ percent_complete: null, step_index: 1 }))).toBe('Getting info');
+    expect(component.getActiveDownloadDetail(createDownload({ percent_complete: 7, sub_name: 'Channel' }))).toBe('Channel · 7%');
   });
 
   it('emits file refresh when a download disappears from the unfinished queue', () => {
@@ -254,17 +446,6 @@ describe('AppComponent', () => {
 
     expect(files_changed_spy).toHaveBeenCalledWith(true);
     expect(playlists_changed_spy).toHaveBeenCalledWith(true);
-  });
-
-  it('clears completion badge immediately when new active downloads appear', () => {
-    component.show_completion_badge = true;
-    component.active_download_count = 0;
-    (component as any).setActiveDownloads([createDownload({ uid: 'active-1' })], false);
-
-    expect(component.show_completion_badge).toBe(false);
-    expect(component.getActiveDownloadsBadgeValue()).toBe(1);
-    expect(component.getActiveDownloadsBadgeColor()).toBe('warn');
-    expect(component.getActiveDownloadsIndicatorIcon()).toBe('download');
   });
 
   it('detects playlist item progress only when multiple playlist items exist', () => {
@@ -369,16 +550,18 @@ describe('AppComponent', () => {
       vi.advanceTimersByTime(999);
       expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(1);
       vi.advanceTimersByTime(1);
-      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(2);
+      // The poll, then the download that left the list asked for by itself.
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(3);
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenLastCalledWith(['download-1']);
       expect(component.active_download_count).toBe(0);
       vi.advanceTimersByTime(9999);
-      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(2);
-      vi.advanceTimersByTime(1);
       expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(3);
+      vi.advanceTimersByTime(1);
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(4);
 
       component.ngOnDestroy();
       vi.advanceTimersByTime(20000);
-      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(3);
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(4);
     });
 
     it('backs off after a request error and resumes polling after recovery', () => {
@@ -395,28 +578,13 @@ describe('AppComponent', () => {
       vi.advanceTimersByTime(1000);
       expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(3);
     });
-
-    it('keeps a manually opened menu open after a newly queued download appears', () => {
-      posts_service_mock.getCurrentDownloads
-        .mockReturnValueOnce(of({downloads: []}))
-        .mockReturnValue(of({downloads: [createDownload({})]}));
-      component.ngOnInit();
-      vi.advanceTimersByTime(10001);
-      expect(active_downloads_trigger_mock.openMenu).toHaveBeenCalledTimes(1);
-      active_downloads_trigger_mock.menuOpen = true;
-      component.activeDownloadsMenuButtonClicked();
-      component.activeDownloadsMenuOpened();
-      vi.advanceTimersByTime(5001);
-      expect(active_downloads_trigger_mock.closeMenu).not.toHaveBeenCalled();
-      component.activeDownloadsMenuClosed();
-    });
   });
 
   describe.each([
     ['pause', 'pauseDownload', 'pauseActiveDownload'],
     ['cancel', 'cancelDownload', 'cancelActiveDownload']
   ] as const)('%s failures', (action, request, handler) => {
-    it.each(['refused', 'offline'])('reports a %s request without closing the menu', failure => {
+    it.each(['refused', 'offline'])('reports a %s request', failure => {
       const event = {stopPropagation: vi.fn()} as any;
       posts_service_mock[request] = vi.fn().mockReturnValue(failure === 'refused'
         ? of({success: false}) : throwError(() => new Error('Offline')));
@@ -425,7 +593,6 @@ describe('AppComponent', () => {
       expect(event.stopPropagation).toHaveBeenCalledTimes(1);
       expect(posts_service_mock[request]).toHaveBeenCalledWith('selected');
       expect(posts_service_mock.openSnackBar).toHaveBeenCalledWith(`Failed to ${action} download! See server logs for more info.`);
-      expect(active_downloads_trigger_mock.closeMenu).not.toHaveBeenCalled();
     });
 
     it('ignores an absent download', () => {
@@ -436,7 +603,7 @@ describe('AppComponent', () => {
   });
 
   it.each([
-    [42.567, '42.57', 42.567], [-3, '0.00', 0], [120, '100.00', 100],
+    [42.567, '42', 42.567], [-3, '0', 0], [120, '100', 100],
     [null, null, null], [undefined, null, null], [NaN, null, null], [Infinity, null, null]
   ])('formats download progress %s safely', (percent_complete, label, progress) => {
     const download = createDownload({percent_complete});
@@ -485,6 +652,20 @@ describe('AppComponent notification bell', () => {
 
     component.notification_count = 3;
     expect(component.notificationsLabel).toContain('3');
+  });
+
+  it('goes red only when one of the unread says something failed, and says so', () => {
+    component.notificationCountUpdate(3);
+    component.failedNotificationCountUpdate(0);
+    expect(component.notificationsFailed).toBe(false);
+    expect(component.notificationsLabel).toBe('Notifications, 3 unread');
+
+    component.failedNotificationCountUpdate(1);
+    expect(component.notificationsFailed).toBe(true);
+    expect(component.notificationsLabel).toBe('Notifications, 3 unread, 1 failed');
+
+    component.notificationCountUpdate(0);
+    expect(component.notificationsFailed).toBe(false);
   });
 });
 
@@ -873,24 +1054,19 @@ describe('AppComponent shell', () => {
     expect((component as any).playlist_progress_dialog_ref).toBeNull();
   });
 
-  it('closes the downloads menu once nothing is downloading', () => {
-    create();
-    component.activeDownloadsTrigger = { menuOpen: true, closeMenu: vi.fn() } as any;
-    (component as any).setActiveDownloads([]);
-    expect(component.activeDownloadsTrigger.closeMenu).toHaveBeenCalled();
-  });
-
-  it('restarts the completion badge\'s timer when another download finishes', () => {
+  it('restarts the check\'s timer when another batch finishes', () => {
     vi.useFakeTimers();
     try {
       create();
-      (component as any).showCompletionBadgeTemporarily();
-      vi.advanceTimersByTime((component as any).ACTIVE_DOWNLOADS_COMPLETION_BADGE_MS - 1);
-      (component as any).showCompletionBadgeTemporarily();
-      vi.advanceTimersByTime((component as any).ACTIVE_DOWNLOADS_COMPLETION_BADGE_MS - 1);
-      expect(component.show_completion_badge).toBe(true);
+      component.finished_download_count = 1;
+      (component as any).showCompletionTemporarily();
+      vi.advanceTimersByTime((component as any).ACTIVE_DOWNLOADS_COMPLETION_MS - 1);
+      (component as any).showCompletionTemporarily();
+      vi.advanceTimersByTime((component as any).ACTIVE_DOWNLOADS_COMPLETION_MS - 1);
+      expect(component.show_completion).toBe(true);
       vi.advanceTimersByTime(1);
-      expect(component.show_completion_badge).toBe(false);
+      expect(component.show_completion).toBe(false);
+      expect(component.finished_download_count).toBe(0);
     } finally {
       vi.useRealTimers();
     }

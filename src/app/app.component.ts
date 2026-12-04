@@ -24,6 +24,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatBadge } from '@angular/material/badge';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { DownloadProgressRingComponent, DownloadRingState } from './components/download-progress-ring/download-progress-ring.component';
 import { MatNavList, MatListItem, MatListItemIcon, MatListItemTitle, MatDivider } from '@angular/material/list';
 import { AvatarComponent } from 'ngx-avatars';
 import { SubscriptionActionsService } from './subscriptions/subscription-actions.service';
@@ -38,7 +39,7 @@ import { autoTheaterSupported } from './player/auto-theater';
             useValue: {}
         }],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, MatIconButton, MatIcon, RouterLink, RouterLinkActive, MatMenuTrigger, MatBadge, MatMenu, MatTooltip, MatProgressBar, MatMenuItem, NotificationsComponent, MatSidenavContainer, MatSidenav, MatNavList, MatListItem, MatListItemIcon, MatListItemTitle, MatDivider, AvatarComponent, MatSidenavContent, RouterOutlet]
+    imports: [MatToolbar, MatIconButton, MatIcon, RouterLink, RouterLinkActive, MatMenuTrigger, MatBadge, MatMenu, MatTooltip, MatProgressBar, MatMenuItem, NotificationsComponent, DownloadProgressRingComponent, MatSidenavContainer, MatSidenav, MatNavList, MatListItem, MatListItemIcon, MatListItemTitle, MatDivider, AvatarComponent, MatSidenavContent, RouterOutlet]
 })
 export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
@@ -68,7 +69,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @ViewChild('sidenav') sidenav: MatSidenav;
   @ViewChild('notifications') notifications: NotificationsComponent;
-  @ViewChild('activeDownloadsTrigger') activeDownloadsTrigger: MatMenuTrigger;
   @ViewChild('hamburgerMenu', { read: ElementRef }) hamburgerMenuButton: ElementRef;
   navigator: string = null;
 
@@ -77,9 +77,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   notification_count = 0;
+  notification_failed_count = 0;
   active_downloads: Download[] = [];
   active_download_count = 0;
-  show_completion_badge = false;
+  // What became of the downloads that ended since the ring was last out of sight. A failure
+  // stays until the menu has shown it.
+  finished_download_count = 0;
+  failed_downloads: Download[] = [];
+  show_completion = false;
+  active_downloads_menu_open = false;
   readonly ACTIVE_DOWNLOAD_STEP_LABELS: {[key: number]: string} = {
     0: $localize`Creating download`,
     1: $localize`Getting info`,
@@ -87,18 +93,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     3: $localize`Complete`
   };
 
+  readonly pauseLabel = $localize`:Pause active download:Pause`;
+  readonly cancelLabel = $localize`:Cancel active download:Cancel`;
+  readonly playlistProgressLabel = $localize`:View playlist download progress:Playlist progress`;
+  readonly restartLabel = $localize`Restart`;
+
   private readonly ACTIVE_DOWNLOADS_POLL_INTERVAL_MS = 1000;
   private readonly IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS = 10000;
-  private readonly ACTIVE_DOWNLOADS_AUTO_CLOSE_MS = 5000;
-  private readonly ACTIVE_DOWNLOADS_COMPLETION_BADGE_MS = 2500;
+  private readonly ACTIVE_DOWNLOADS_COMPLETION_MS = 2500;
+  // The server can file a download's notification a moment after the download is marked
+  // finished (after Gotify has answered, when it is set up), so the bell asks once more.
+  private readonly NOTIFICATIONS_SETTLE_MS = 5000;
+  private readonly MAX_FAILED_DOWNLOADS_SHOWN = 10;
   private active_downloads_poll_timeout_id: number = null;
-  private active_downloads_auto_close_timeout_id: number = null;
-  private active_downloads_completion_badge_timeout_id: number = null;
-  private active_download_uids = new Set<string>();
+  private active_downloads_completion_timeout_id: number = null;
+  private notifications_refresh_timeout_id: number = null;
   private previous_download_states = new Map<string, {finished: boolean, errored: boolean, is_playlist: boolean}>();
   private active_downloads_initialized = false;
-  private active_downloads_auto_opened = false;
-  private active_downloads_opened_manually = false;
+  // Lookups of downloads that just left the queue, to tell a failure from a finish.
+  private pending_outcome_lookups = 0;
+  // What the ring read while the last downloads were under way, held while their outcome is
+  // looked up.
+  private last_overall_percent: number = null;
   private playlist_progress_dialog_ref: MatDialogRef<PlaylistDownloadProgressDialogComponent> = null;
   private playlist_progress_dialog_key: string = null;
 
@@ -169,8 +185,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearActiveDownloadsPollTimer();
-    this.clearActiveDownloadsAutoCloseTimer();
-    this.clearCompletionBadgeTimer();
+    this.clearCompletionTimer();
+    this.clearNotificationsRefreshTimer();
     if (this.playlist_progress_dialog_ref) {
       this.playlist_progress_dialog_ref.close();
     }
@@ -341,13 +357,26 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get notificationsLabel(): string {
+    if (this.notification_count > 0 && this.notification_failed_count > 0) {
+      return $localize`:Toolbar notifications button, with the number waiting and how many of them say a download failed:Notifications, ${this.notification_count}:count: unread, ${this.notification_failed_count}:failed: failed`;
+    }
     return this.notification_count > 0
       ? $localize`:Toolbar notifications button, with the number waiting:Notifications, ${this.notification_count}:count: unread`
       : $localize`:Toolbar notifications button:Notifications`;
   }
 
+  // Red is kept for something having failed. Finished downloads and tasks are worth a look, not
+  // an alarm.
+  get notificationsFailed(): boolean {
+    return this.notification_count > 0 && this.notification_failed_count > 0;
+  }
+
   notificationCountUpdate(new_count: number): void {
     this.notification_count = new_count;
+  }
+
+  failedNotificationCountUpdate(new_count: number): void {
+    this.notification_failed_count = new_count;
   }
 
   notificationMenuOpened(): void {
@@ -358,23 +387,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.notifications.setNotificationsToRead();
   }
 
-  activeDownloadsMenuButtonClicked(): void {
-    this.active_downloads_opened_manually = true;
-    this.active_downloads_auto_opened = false;
-    this.clearActiveDownloadsAutoCloseTimer();
-  }
-
   activeDownloadsMenuOpened(): void {
-    if (this.active_downloads_opened_manually) {
-      this.active_downloads_auto_opened = false;
-      this.clearActiveDownloadsAutoCloseTimer();
-    }
+    this.active_downloads_menu_open = true;
   }
 
+  // The menu has shown what failed, so the ring stops saying so.
   activeDownloadsMenuClosed(): void {
-    this.active_downloads_opened_manually = false;
-    this.active_downloads_auto_opened = false;
-    this.clearActiveDownloadsAutoCloseTimer();
+    this.active_downloads_menu_open = false;
+    this.failed_downloads = [];
+    this.resetDownloadBatchIfIdle();
   }
 
   pauseActiveDownload(download: Download, event: MouseEvent): void {
@@ -403,24 +424,86 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  retryFailedDownload(download: Download, event: MouseEvent): void {
+    event.stopPropagation();
+    if (!download || !download.uid) return;
+
+    const failed = () => this.postsService.openSnackBar($localize`Failed to restart download! See server logs for more info.`);
+    this.postsService.restartDownload(download.uid).subscribe(res => {
+      if (!res || !res['success']) {
+        failed();
+        return;
+      }
+      this.failed_downloads = this.failed_downloads.filter(failed_download => failed_download.uid !== download.uid);
+      // Straight into the list rather than at the next idle poll, ten seconds away.
+      this.startActiveDownloadsPolling();
+    }, failed);
+  }
+
   canOpenDownloadsPage(): boolean {
     return this.enableDownloadsManager && this.postsService.hasPermission('downloads_manager') && !this.postsService.viewed_library;
   }
 
   shouldShowActiveDownloadsIndicator(): boolean {
-    return this.active_download_count > 0 || this.show_completion_badge;
+    return this.active_download_count > 0
+      || this.pending_outcome_lookups > 0
+      || this.failed_downloads.length > 0
+      || this.show_completion
+      || this.active_downloads_menu_open;
   }
 
-  getActiveDownloadsIndicatorIcon(): string {
-    return this.show_completion_badge && this.active_download_count === 0 ? 'download_done' : 'download';
+  /**
+   * How far the downloads under way have got, all together: the average of their percentages,
+   * with one that has not started on its file yet counted at 0. Null when none of them has a
+   * percentage to give, which the ring shows by spinning.
+   */
+  get overallDownloadPercent(): number | null {
+    const percents = this.active_downloads.map(download => this.getActiveDownloadProgressValue(download));
+    if (percents.every(percent => percent === null)) return null;
+    return percents.reduce((total, percent) => total + (percent ?? 0), 0) / percents.length;
   }
 
-  getActiveDownloadsBadgeValue(): string | number {
-    return this.show_completion_badge && this.active_download_count === 0 ? '✓' : this.active_download_count;
+  get downloadRingPercent(): number | null {
+    return this.active_download_count > 0 ? this.overallDownloadPercent : this.last_overall_percent;
   }
 
-  getActiveDownloadsBadgeColor(): 'warn' | 'accent' {
-    return this.show_completion_badge && this.active_download_count === 0 ? 'accent' : 'warn';
+  get downloadRingState(): DownloadRingState {
+    if (this.active_download_count > 0 || this.pending_outcome_lookups > 0) return 'active';
+    if (this.failed_downloads.length > 0) return 'failed';
+    if (this.finished_download_count > 0) return 'complete';
+    return 'idle';
+  }
+
+  get downloadsIndicatorLabel(): string {
+    const failed_label = $localize`:Toolbar downloads ring, how many downloads failed:Failed downloads: ${this.failed_downloads.length}:count:`;
+    switch (this.downloadRingState) {
+      case 'failed':
+        return failed_label;
+      case 'complete':
+        return $localize`:Toolbar downloads ring once every download has finished:Downloads finished`;
+      case 'idle':
+        return $localize`:Navigation menu Downloads Page title:Downloads`;
+    }
+
+    const count = Math.max(1, this.active_download_count);
+    const percent = this.downloadRingPercent;
+    const progress_label = percent === null
+      ? $localize`:Toolbar downloads ring before any download has a percentage:Downloads in progress: ${count}:count:`
+      : $localize`:Toolbar downloads ring, how many downloads and how far they have got together:Downloads in progress: ${count}:count:, ${Math.floor(percent)}:percent:% done`;
+    return this.failed_downloads.length > 0 ? `${progress_label}. ${failed_label}` : progress_label;
+  }
+
+  // What is being downloaded, at a glance: a playlist, a song or a video.
+  downloadTypeIcon(download: Download): string {
+    if (this.hasPlaylistItemProgress(download)) return 'playlist_play';
+    return download?.type === 'audio' ? 'music_note' : 'movie';
+  }
+
+  getActiveDownloadDetail(download: Download): string {
+    const progress = this.shouldShowActiveDownloadPercent(download)
+      ? `${this.getActiveDownloadPercent(download)}%`
+      : this.getActiveDownloadStepLabel(download);
+    return download?.sub_name ? `${download.sub_name} · ${progress}` : progress;
   }
 
   hasPlaylistItemProgress(download: Download): boolean {
@@ -457,10 +540,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.parseNumericPercent(download.percent_complete) !== null;
   }
 
+  // Whole percent, like the ring: a row creeping by hundredths is noise.
   getActiveDownloadPercent(download: Download): string | null {
-    const numeric_percent = this.parseNumericPercent(download ? download.percent_complete : null);
-    if (numeric_percent === null) return null;
-    return Math.max(0, Math.min(100, numeric_percent)).toFixed(2);
+    const progress = this.getActiveDownloadProgressValue(download);
+    return progress === null ? null : `${Math.floor(progress)}`;
   }
 
   getActiveDownloadProgressValue(download: Download): number | null {
@@ -493,20 +576,25 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private refreshActiveDownloads(): void {
     if (!this.canListDownloads()) {
       this.previous_download_states.clear();
-      this.setActiveDownloads([], false);
+      this.setActiveDownloads([]);
+      this.resetDownloadBatchIfIdle();
       this.scheduleNextActiveDownloadsPoll(this.IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS);
       return;
     }
 
     this.postsService.getCurrentDownloads(null, true).subscribe(res => {
       const downloads = Array.isArray(res && res['downloads']) ? res['downloads'] : [];
-      const completion_summary = this.detectSuccessfulCompletion(downloads);
+      const ended = this.detectEndedDownloads(downloads);
       const active_downloads = downloads
         .filter(download => this.isActiveDownload(download))
         .sort((download1, download2) => Number(download2.timestamp_start) - Number(download1.timestamp_start));
 
-      this.handleCompletedDownloads(completion_summary.completed_downloads, completion_summary.playlist_completion_detected);
-      this.setActiveDownloads(active_downloads, completion_summary.successful_completion_detected);
+      this.handleEndedDownloads(ended.uids, ended.playlist_ended);
+      this.setActiveDownloads(active_downloads);
+      // After the list, so an answer that comes at once sees what is still downloading; and
+      // before letting the ring go, so it waits for the answer.
+      this.lookUpEndedDownloads(ended.uids);
+      this.resetDownloadBatchIfIdle();
       const next_poll_delay = active_downloads.length > 0
         ? this.ACTIVE_DOWNLOADS_POLL_INTERVAL_MS
         : this.IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS;
@@ -532,35 +620,97 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.active_downloads_poll_timeout_id = null;
   }
 
-  private setActiveDownloads(active_downloads: Download[], successful_completion_detected = false): void {
-    const previous_count = this.active_download_count;
-    const previous_uids = this.active_download_uids;
-    const active_download_count_increased = this.active_downloads_initialized && active_downloads.length > previous_count;
-    const has_new_active_download = this.active_downloads_initialized && active_downloads.some(download => !previous_uids.has(download.uid));
-
+  private setActiveDownloads(active_downloads: Download[]): void {
     this.active_downloads = active_downloads;
     this.active_download_count = active_downloads.length;
-    this.active_download_uids = new Set(active_downloads.map(download => download.uid));
     this.refreshOpenPlaylistProgressDialog();
 
     if (this.active_download_count > 0) {
-      this.show_completion_badge = false;
-      this.clearCompletionBadgeTimer();
-    }
-
-    if (this.active_download_count === 0 && this.activeDownloadsTrigger?.menuOpen) {
-      this.activeDownloadsTrigger.closeMenu();
-    }
-
-    if (this.active_download_count === 0 && previous_count > 0 && successful_completion_detected) {
-      this.showCompletionBadgeTemporarily();
-    }
-
-    if (active_download_count_increased || has_new_active_download) {
-      window.setTimeout(() => this.showActiveDownloadsMenuTemporarily(), 0);
+      this.last_overall_percent = this.overallDownloadPercent;
+      this.hideCompletion();
     }
 
     this.active_downloads_initialized = true;
+  }
+
+  /**
+   * The queue only lists what is unfinished, so a download that leaves it has finished, failed
+   * or been cancelled, and only asking for it again says which. A failure stays on the ring
+   * until the menu has shown it; a cancel, which was asked for, is neither.
+   */
+  private lookUpEndedDownloads(uids: string[]): void {
+    if (uids.length === 0) return;
+
+    this.pending_outcome_lookups++;
+    this.postsService.getCurrentDownloads(uids).subscribe(res => {
+      this.recordEndedDownloads(uids, Array.isArray(res && res['downloads']) ? res['downloads'] : []);
+    }, () => {
+      this.recordEndedDownloads(uids, []);
+    });
+  }
+
+  private recordEndedDownloads(uids: string[], found: Download[]): void {
+    this.pending_outcome_lookups = Math.max(0, this.pending_outcome_lookups - 1);
+
+    const found_by_uid = new Map(found.filter(download => download && download.uid).map(download => [download.uid, download]));
+    const failed: Download[] = [];
+    for (const uid of uids) {
+      const download = found_by_uid.get(uid);
+      if (!download) {
+        // Gone from the queue already, which is mostly a finished download being cleared.
+        this.finished_download_count++;
+      } else if (this.isFailedDownload(download)) {
+        failed.push(download);
+      } else if (!this.isCancelledDownload(download)) {
+        this.finished_download_count++;
+      }
+    }
+    if (failed.length > 0) {
+      this.failed_downloads = [...failed, ...this.failed_downloads].slice(0, this.MAX_FAILED_DOWNLOADS_SHOWN);
+    }
+
+    this.refreshNotificationsSoon();
+    if (this.active_download_count === 0 && this.pending_outcome_lookups === 0
+        && this.failed_downloads.length === 0 && this.finished_download_count > 0) {
+      this.showCompletionTemporarily();
+    }
+    this.resetDownloadBatchIfIdle();
+  }
+
+  // The same test the downloads page makes.
+  private isFailedDownload(download: Download): boolean {
+    return !!download && !!download.error && !this.isCancelledDownload(download);
+  }
+
+  private isCancelledDownload(download: Download): boolean {
+    return !!download && (!!download.cancelled || download.error_type === 'cancelled');
+  }
+
+  // Once the ring is gone, what it said about the last batch goes with it.
+  private resetDownloadBatchIfIdle(): void {
+    if (this.shouldShowActiveDownloadsIndicator()) return;
+    this.finished_download_count = 0;
+    this.last_overall_percent = null;
+  }
+
+  // The bell only asks when it is opened or something is watched, so it would not hear of a
+  // download that just finished or failed until then.
+  private refreshNotificationsSoon(): void {
+    if (!this.postsService.config?.Extra?.enable_notifications) return;
+
+    this.postsService.notifications_changed.next();
+    this.clearNotificationsRefreshTimer();
+    this.notifications_refresh_timeout_id = window.setTimeout(() => {
+      this.notifications_refresh_timeout_id = null;
+      this.postsService.notifications_changed.next();
+    }, this.NOTIFICATIONS_SETTLE_MS);
+  }
+
+  private clearNotificationsRefreshTimer(): void {
+    if (this.notifications_refresh_timeout_id) {
+      clearTimeout(this.notifications_refresh_timeout_id);
+      this.notifications_refresh_timeout_id = null;
+    }
   }
 
   private isActiveDownload(download: Download): boolean {
@@ -587,59 +737,33 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  private showActiveDownloadsMenuTemporarily(): void {
-    if (!this.activeDownloadsTrigger) return;
-    if (this.activeDownloadsTrigger.menuOpen && this.active_downloads_opened_manually) return;
-
-    this.active_downloads_opened_manually = false;
-    this.active_downloads_auto_opened = true;
-
-    if (!this.activeDownloadsTrigger.menuOpen) {
-      this.activeDownloadsTrigger.openMenu();
-    }
-    this.scheduleActiveDownloadsAutoClose();
+  private showCompletionTemporarily(): void {
+    this.show_completion = true;
+    this.clearCompletionTimer();
+    this.active_downloads_completion_timeout_id = window.setTimeout(() => {
+      this.active_downloads_completion_timeout_id = null;
+      this.show_completion = false;
+      this.resetDownloadBatchIfIdle();
+    }, this.ACTIVE_DOWNLOADS_COMPLETION_MS);
   }
 
-  private scheduleActiveDownloadsAutoClose(): void {
-    this.clearActiveDownloadsAutoCloseTimer();
-    this.active_downloads_auto_close_timeout_id = window.setTimeout(() => {
-      if (!this.active_downloads_auto_opened) return;
-
-      if (this.activeDownloadsTrigger?.menuOpen) {
-        this.activeDownloadsTrigger.closeMenu();
-      }
-      this.active_downloads_auto_opened = false;
-    }, this.ACTIVE_DOWNLOADS_AUTO_CLOSE_MS);
+  private hideCompletion(): void {
+    this.show_completion = false;
+    this.clearCompletionTimer();
   }
 
-  private clearActiveDownloadsAutoCloseTimer(): void {
-    if (this.active_downloads_auto_close_timeout_id) {
-      clearTimeout(this.active_downloads_auto_close_timeout_id);
-      this.active_downloads_auto_close_timeout_id = null;
+  private clearCompletionTimer(): void {
+    if (this.active_downloads_completion_timeout_id) {
+      clearTimeout(this.active_downloads_completion_timeout_id);
+      this.active_downloads_completion_timeout_id = null;
     }
   }
 
-  private showCompletionBadgeTemporarily(): void {
-    this.show_completion_badge = true;
-    this.clearCompletionBadgeTimer();
-    this.active_downloads_completion_badge_timeout_id = window.setTimeout(() => {
-      this.show_completion_badge = false;
-      this.active_downloads_completion_badge_timeout_id = null;
-    }, this.ACTIVE_DOWNLOADS_COMPLETION_BADGE_MS);
-  }
-
-  private clearCompletionBadgeTimer(): void {
-    if (this.active_downloads_completion_badge_timeout_id) {
-      clearTimeout(this.active_downloads_completion_badge_timeout_id);
-      this.active_downloads_completion_badge_timeout_id = null;
-    }
-  }
-
-  private handleCompletedDownloads(completed_downloads: Download[], playlist_completed = false): void {
-    if (!Array.isArray(completed_downloads) || completed_downloads.length === 0) return;
+  private handleEndedDownloads(ended_uids: string[], playlist_ended = false): void {
+    if (ended_uids.length === 0) return;
 
     this.postsService.files_changed.next(true);
-    if (playlist_completed) {
+    if (playlist_ended) {
       this.postsService.playlists_changed.next(true);
     }
   }
@@ -652,16 +776,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return !!(container && typeof container === 'object' && container['id']);
   }
 
-  private detectSuccessfulCompletion(downloads: Download[]): {successful_completion_detected: boolean, completed_downloads: Download[], playlist_completion_detected: boolean} {
+  private detectEndedDownloads(downloads: Download[]): {uids: string[], playlist_ended: boolean} {
     const current_download_states = new Map<string, {finished: boolean, errored: boolean, is_playlist: boolean}>();
-    const completed_downloads: Download[] = [];
-    let successful_completion_detected = false;
-    let playlist_completion_detected = false;
+    const uids: string[] = [];
+    let playlist_ended = false;
 
-    const current_uids = new Set<string>();
     for (const download of downloads) {
       if (!download || !download.uid) continue;
-      current_uids.add(download.uid);
       current_download_states.set(download.uid, {
         finished: !!download.finished,
         errored: !!download.error,
@@ -671,16 +792,15 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
     if (this.active_downloads_initialized) {
       for (const [uid, prev_state] of this.previous_download_states) {
-        if (!prev_state.finished && !current_uids.has(uid)) {
-          successful_completion_detected = true;
-          if (prev_state.is_playlist) playlist_completion_detected = true;
-          completed_downloads.push({uid} as unknown as Download);
+        if (!prev_state.finished && !current_download_states.has(uid)) {
+          uids.push(uid);
+          if (prev_state.is_playlist) playlist_ended = true;
         }
       }
     }
 
     this.previous_download_states = current_download_states;
-    return {successful_completion_detected, completed_downloads, playlist_completion_detected};
+    return {uids, playlist_ended};
   }
 
   private refreshOpenPlaylistProgressDialog(): void {

@@ -761,6 +761,16 @@
         <source>Delete 1 file</source>
         <target state="translated">Hapus 1 file</target>
       </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">Unduhan selesai</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> selesai</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
+      </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>
         <target state="translated">Edit argumen</target>
@@ -1557,6 +1567,11 @@
         <source>The subscription page will show completed files only.</source>
         <target state="translated">Halaman langganan hanya akan menampilkan file yang sudah selesai.</target>
       </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">Unduhan berlangsung: <x id="count" equiv-text="count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
+      </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
         <target state="translated">Feed RSS</target>
@@ -1670,6 +1685,11 @@
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
         <target state="translated">Satuan</target>
+      </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> sedang diunduh</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
       </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>
@@ -1967,6 +1987,11 @@
       <trans-unit id="8839519668693296575" datatype="html">
         <source>Retold as a story</source>
         <target state="translated">Diceritakan ulang sebagai kisah</target>
+      </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> gagal</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
       </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
@@ -2698,6 +2723,11 @@
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">gagal mematikan semua unduhan! lihat log lebih jelasnya.</target>
       </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">Unduhan gagal: <x id="count" equiv-text="this.failed_downloads.length"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
         <target state="translated">Di atas</target>
@@ -2876,6 +2906,11 @@
       <trans-unit id="6172557208475309519" datatype="html">
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">Grup tidak dibaca sampai bagian ini menyebutkan header yang diatur proxy Anda, jadi tidak ada yang menjadi administrator.</target>
+      </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">Unduhan berlangsung: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% selesai</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
       </trans-unit>
       <trans-unit id="5607669932062416162" datatype="html">
         <source>Default</source>
@@ -5816,6 +5851,11 @@
       <trans-unit id="1236604279860679031" datatype="html">
         <source>Restart</source>
         <target state="translated">Mulai ulang</target>
+      </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">Notifikasi, <x id="count" equiv-text="this.notification_count"/> belum dibaca, <x id="failed" equiv-text="this.notification_failed_count"/> gagal</target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
       </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>

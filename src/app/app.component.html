@@ -1,4 +1,4 @@
-<div [style.background]="postsService.theme ? postsService.theme.background_color : null" style="width: 100%; height: 100%;">
+<div [style.background]="postsService.theme ? postsService.theme.background_color : null" [style.--kit-page]="postsService.theme?.background_color" style="width: 100%; height: 100%;">
   <div class="mat-elevation-z3" style="position: relative; z-index: 10;">
     <mat-toolbar class="sticky-toolbar top-toolbar">
       <div class="container-fluid" style="padding-left: 0px; padding-right: 0px">
@@ -16,61 +16,84 @@
           </div>
           <div class="col-6" style="text-align: right; align-items: flex-end; display: inline-block">
             @if (shouldShowActiveDownloadsIndicator()) {
-              <button #activeDownloadsTrigger="matMenuTrigger" [matMenuTriggerFor]="activeDownloadsMenu" (click)="activeDownloadsMenuButtonClicked()" (menuOpened)="activeDownloadsMenuOpened()" mat-icon-button>
-                <mat-icon
-                  [matBadge]="getActiveDownloadsBadgeValue()"
-                  [matBadgeColor]="getActiveDownloadsBadgeColor()"
-                  [class.active-downloads-complete]="show_completion_badge && active_download_count === 0"
-                  matBadgeSize="small">
-                  {{getActiveDownloadsIndicatorIcon()}}
-                </mat-icon>
+              <button class="downloads-ring-button" [matMenuTriggerFor]="activeDownloadsMenu" (menuOpened)="activeDownloadsMenuOpened()"
+                (menuClosed)="activeDownloadsMenuClosed()" mat-icon-button [attr.aria-label]="downloadsIndicatorLabel" [matTooltip]="downloadsIndicatorLabel">
+                <app-download-progress-ring [percent]="downloadRingPercent" [state]="downloadRingState" [count]="active_download_count"
+                  [failed]="failed_downloads.length > 0"></app-download-progress-ring>
               </button>
-              <mat-menu [classList]="'active-downloads-menu'" (close)="activeDownloadsMenuClosed()" #activeDownloadsMenu="matMenu">
-                <div class="active-downloads-menu-content" (click)="$event.stopPropagation()">
-                  @if (active_downloads.length === 0) {
-                    <div class="active-downloads-empty-state" i18n="No active downloads available">No active downloads</div>
+              <mat-menu class="active-downloads-menu kit-menu" xPosition="before" #activeDownloadsMenu="matMenu">
+                <div class="downloads-panel" (click)="$event.stopPropagation()">
+                  <div class="downloads-panel-header">
+                    <span class="downloads-panel-title" i18n="Navigation menu Downloads Page title">Downloads</span>
+                    <span class="downloads-panel-summary">
+                      @if (active_download_count > 0) {
+                        <span i18n="Downloads menu summary: how many downloads are under way">{{active_download_count}} downloading</span>
+                      }
+                      @if (finished_download_count > 0) {
+                        <span class="is-finished"><mat-icon aria-hidden="true">check_circle</mat-icon><ng-container i18n="Downloads menu summary: how many downloads finished since the menu was last empty">{{finished_download_count}} finished</ng-container></span>
+                      }
+                      @if (failed_downloads.length > 0) {
+                        <span class="is-failed"><mat-icon aria-hidden="true">error</mat-icon><ng-container i18n="Downloads menu summary: how many downloads failed">{{failed_downloads.length}} failed</ng-container></span>
+                      }
+                    </span>
+                  </div>
+
+                  @if (active_downloads.length === 0 && failed_downloads.length === 0) {
+                    <div class="downloads-panel-empty">
+                      <mat-icon aria-hidden="true">{{finished_download_count > 0 ? 'download_done' : 'download'}}</mat-icon>
+                      <span i18n="No active downloads available">No active downloads</span>
+                    </div>
                   }
-                  @if (active_downloads.length > 0) {
-                    <div class="active-downloads-list">
-                      @for (download of active_downloads; track download.uid) {
-                        <div class="active-download-item">
-                          <div class="active-download-item-top-row">
-                            <div class="active-download-title" [matTooltip]="download.title || download.url">
-                              {{download.title || download.url}}
-                            </div>
-                            <div class="active-download-actions">
-                              @if (hasPlaylistItemProgress(download)) {
-                                <button mat-icon-button (click)="openPlaylistProgress(download, $event)" matTooltip="Playlist progress" i18n-matTooltip="View playlist download progress">
-                                  <mat-icon>format_list_bulleted</mat-icon>
-                                </button>
-                              }
-                              <button mat-icon-button (click)="pauseActiveDownload(download, $event)" matTooltip="Pause" i18n-matTooltip="Pause active download">
-                                <mat-icon>pause</mat-icon>
-                              </button>
-                              <button mat-icon-button (click)="cancelActiveDownload(download, $event)" matTooltip="Cancel" i18n-matTooltip="Cancel active download">
-                                <mat-icon>cancel</mat-icon>
-                              </button>
-                            </div>
+
+                  @if (active_downloads.length > 0 || failed_downloads.length > 0) {
+                    <div class="downloads-panel-list">
+                      @for (download of failed_downloads; track download.uid) {
+                        <div class="download-row is-failed">
+                          <span class="download-symbol" aria-hidden="true"><mat-icon>error_outline</mat-icon></span>
+                          <div class="download-text">
+                            <span class="download-title" [matTooltip]="download.title || download.url">{{download.title || download.url}}</span>
+                            <span class="download-detail" [matTooltip]="download.error">{{download.error}}</span>
                           </div>
-                          <div class="active-download-progress-label">
-                            @if (shouldShowActiveDownloadPercent(download)) {
-                              {{getActiveDownloadPercent(download)}}%
+                          <div class="download-actions">
+                            <button type="button" class="kit-icon-button" (click)="retryFailedDownload(download, $event)" [matTooltip]="restartLabel" [attr.aria-label]="restartLabel">
+                              <mat-icon>restart_alt</mat-icon>
+                            </button>
+                          </div>
+                        </div>
+                      }
+                      @for (download of active_downloads; track download.uid) {
+                        <div class="download-row">
+                          <span class="download-symbol" aria-hidden="true"><mat-icon>{{downloadTypeIcon(download)}}</mat-icon></span>
+                          <div class="download-text">
+                            <span class="download-title" [matTooltip]="download.title || download.url">{{download.title || download.url}}</span>
+                            <span class="download-detail">{{getActiveDownloadDetail(download)}}</span>
+                            @if (getActiveDownloadProgressValue(download) !== null) {
+                              <mat-progress-bar class="download-progress" mode="determinate" [value]="getActiveDownloadProgressValue(download)"></mat-progress-bar>
                             } @else {
-                              {{getActiveDownloadStepLabel(download)}}
+                              <mat-progress-bar class="download-progress" mode="indeterminate"></mat-progress-bar>
                             }
                           </div>
-                          @if (getActiveDownloadProgressValue(download) !== null) {
-                            <mat-progress-bar mode="determinate" [value]="getActiveDownloadProgressValue(download)"></mat-progress-bar>
-                          } @else {
-                            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-                          }
+                          <div class="download-actions">
+                            @if (hasPlaylistItemProgress(download)) {
+                              <button type="button" class="kit-icon-button" (click)="openPlaylistProgress(download, $event)" [matTooltip]="playlistProgressLabel" [attr.aria-label]="playlistProgressLabel">
+                                <mat-icon>format_list_bulleted</mat-icon>
+                              </button>
+                            }
+                            <button type="button" class="kit-icon-button" (click)="pauseActiveDownload(download, $event)" [matTooltip]="pauseLabel" [attr.aria-label]="pauseLabel">
+                              <mat-icon>pause</mat-icon>
+                            </button>
+                            <button type="button" class="kit-icon-button" (click)="cancelActiveDownload(download, $event)" [matTooltip]="cancelLabel" [attr.aria-label]="cancelLabel">
+                              <mat-icon>close</mat-icon>
+                            </button>
+                          </div>
                         </div>
                       }
                     </div>
                   }
                 </div>
                 @if (canOpenDownloadsPage()) {
-                  <button mat-menu-item routerLink='/downloads'>
+                  <mat-divider class="downloads-panel-divider"></mat-divider>
+                  <button class="downloads-panel-link" mat-menu-item routerLink='/downloads'>
                     <mat-icon>open_in_new</mat-icon>
                     <span i18n="Active downloads dropdown link to downloads page">View Downloads Page</span>
                   </button>
@@ -86,12 +109,13 @@
             @if (postsService.config?.Extra.enable_notifications && postsService.hasSession() && !postsService.isShadowReadOnly) {
               <button [matMenuTriggerFor]="notificationsMenu" (menuOpened)="notificationMenuOpened()" mat-icon-button
                 [attr.aria-label]="notificationsLabel" [matTooltip]="notificationsLabel">
-                <mat-icon [matBadge]="notificationBadge" [matBadgeHidden]="notification_count === 0"
-                  matBadgeColor="warn" matBadgeSize="small">{{notification_count > 0 ? 'notifications' : 'notifications_none'}}</mat-icon>
+                <mat-icon class="notification-bell" [class.is-failed]="notificationsFailed" [matBadge]="notificationBadge" [matBadgeHidden]="notification_count === 0"
+                  [matBadgeColor]="notificationsFailed ? 'warn' : 'primary'" matBadgeSize="small">{{notificationsFailed ? 'notification_important' : notification_count > 0 ? 'notifications' : 'notifications_none'}}</mat-icon>
               </button>
             }
             <mat-menu [classList]="'notifications-menu kit-menu'" (close)="notificationMenuClosed()" #notificationsMenu="matMenu">
-              <app-notifications #notifications (notificationCount)="notificationCountUpdate($event)" (click)="$event.stopPropagation()"></app-notifications>
+              <app-notifications #notifications (notificationCount)="notificationCountUpdate($event)"
+                (failedNotificationCount)="failedNotificationCountUpdate($event)" (click)="$event.stopPropagation()"></app-notifications>
             </mat-menu>
             <button [matMenuTriggerFor]="menuSettings" mat-icon-button aria-label="More options" i18n-aria-label="Toolbar overflow menu label"><mat-icon>more_vert</mat-icon></button>
             <mat-menu #menuSettings="matMenu" class="kit-menu kit-action-menu">

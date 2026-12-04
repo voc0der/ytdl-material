@@ -363,6 +363,11 @@
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">Det gick inte att avsluta alla nedladdningar! Se loggarna för detaljer.</target>
       </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">Misslyckade nedladdningar: <x id="count" equiv-text="this.failed_downloads.length"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
+      </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
         <target state="translated">Över</target>
@@ -2190,6 +2195,16 @@
         <source>Delete 1 file</source>
         <target state="translated">Ta bort 1 fil</target>
       </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">Nedladdningarna är klara</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> klara</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
+      </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>
         <target state="translated">Redigera argument</target>
@@ -3586,6 +3601,11 @@
         <source>Restart</source>
         <target state="translated">Starta om</target>
       </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">Aviseringar, <x id="count" equiv-text="this.notification_count"/> olästa, <x id="failed" equiv-text="this.notification_failed_count"/> misslyckade</target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
+      </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>
         <target state="translated">Nedladdningen köades.</target>
@@ -4020,6 +4040,11 @@
       <trans-unit id="4108870427444260561" datatype="html">
         <source>The subscription page will show completed files only.</source>
         <target state="translated">Prenumerationssidan visar bara färdiga filer.</target>
+      </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">Pågående nedladdningar: <x id="count" equiv-text="count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
       </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
@@ -4580,6 +4605,11 @@
       <trans-unit id="8932917860978648376" datatype="html">
         <source>Unit</source>
         <target state="translated">Enhet</target>
+      </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> pågår</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
       </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>
@@ -5265,6 +5295,11 @@
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">Grupper läses inte förrän detta anger headern som din proxy sätter, så ingen är administratör.</target>
       </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">Pågående nedladdningar: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/> % klart</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
+      </trans-unit>
       <trans-unit id="6201638315245239510" datatype="html">
         <source>Advanced</source>
         <target state="translated">Avancerat</target>
@@ -5920,6 +5955,11 @@
       <trans-unit id="8839519668693296575" datatype="html">
         <source>Retold as a story</source>
         <target state="translated">Återberättat som en berättelse</target>
+      </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> misslyckade</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
       </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>

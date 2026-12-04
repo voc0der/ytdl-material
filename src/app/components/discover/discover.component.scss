@@ -49,6 +49,19 @@
   min-width: min-content;
 }
 
+// The library's Auto grid: each cell as wide as its card, 16px between them. The row keeps
+// Bootstrap's negative margins, so it is as wide as the library measures its grid to be, and
+// fits the same number of columns: (width + 16) / (card + 16).
+.row.discover-auto-grid {
+  column-gap: 16px;
+
+  > * {
+    width: auto;
+    padding-right: 0;
+    padding-left: 0;
+  }
+}
+
 .discover-pills {
   align-items: center;
 }

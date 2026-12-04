@@ -1591,6 +1591,11 @@
         <source>Groups are not read until this names the header your proxy sets, so nobody is an administrator.</source>
         <target state="translated">I gruppi non vengono letti finché qui non è indicata l’intestazione impostata dal tuo proxy, quindi nessuno è amministratore.</target>
       </trans-unit>
+      <trans-unit id="6193011758329954150" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% done</source>
+        <target state="translated">Download in corso: <x id="count" equiv-text="count"/>, <x id="percent" equiv-text="Math.floor(percent)"/>% completato</target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads and how far they have got together</note>
+      </trans-unit>
       <trans-unit id="5607669932062416162" datatype="html">
         <source>Default</source>
         <target state="translated">Predefinito</target>
@@ -2123,6 +2128,16 @@
         <source>Delete 1 file</source>
         <target state="translated">Elimina 1 file</target>
       </trans-unit>
+      <trans-unit id="3266326810020950393" datatype="html">
+        <source>Downloads finished</source>
+        <target state="translated">Download completati</target>
+        <note priority="1" from="description">Toolbar downloads ring once every download has finished</note>
+      </trans-unit>
+      <trans-unit id="3272387959652697685" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> finished</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{finished_download_count}}"/> completati</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads finished since the menu was last empty</note>
+      </trans-unit>
       <trans-unit id="3275678232124020354" datatype="html">
         <source>Edit arguments</source>
         <target state="translated">Modifica argomenti</target>
@@ -2231,6 +2246,11 @@
       <trans-unit id="4108870427444260561" datatype="html">
         <source>The subscription page will show completed files only.</source>
         <target state="translated">La pagina dell’iscrizione mostrerà solo i file completati.</target>
+      </trans-unit>
+      <trans-unit id="4116959483714250379" datatype="html">
+        <source>Downloads in progress: <x id="count" equiv-text="count"/></source>
+        <target state="translated">Download in corso: <x id="count" equiv-text="count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring before any download has a percentage</note>
       </trans-unit>
       <trans-unit id="4124974730981857267" datatype="html">
         <source>RSS feed</source>
@@ -2803,6 +2823,11 @@
         <source>Unit</source>
         <target state="translated">Unità</target>
       </trans-unit>
+      <trans-unit id="8935668634147592596" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> downloading</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{active_download_count}}"/> in corso</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads are under way</note>
+      </trans-unit>
       <trans-unit id="8936652408122673933" datatype="html">
         <source>View settings</source>
         <target state="translated">Vedi impostazioni</target>
@@ -2877,6 +2902,11 @@
       <trans-unit id="8839519668693296575" datatype="html">
         <source>Retold as a story</source>
         <target state="translated">Raccontato come una storia</target>
+      </trans-unit>
+      <trans-unit id="8839524692578383318" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> non riusciti</target>
+        <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
       </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
@@ -3341,6 +3371,11 @@
       <trans-unit id="2600933489084742998" datatype="html">
         <source>Failed to kill all downloads! Check logs for details.</source>
         <target state="translated">Impossibile uccidere tutti i download! Guarda il registro per più informazioni.</target>
+      </trans-unit>
+      <trans-unit id="2613179351586949589" datatype="html">
+        <source>Failed downloads: <x id="count" equiv-text="this.failed_downloads.length"/></source>
+        <target state="translated">Download non riusciti: <x id="count" equiv-text="this.failed_downloads.length"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many downloads failed</note>
       </trans-unit>
       <trans-unit id="2624226064809724288" datatype="html">
         <source>Over</source>
@@ -5293,6 +5328,11 @@
       <trans-unit id="1236604279860679031" datatype="html">
         <source>Restart</source>
         <target state="translated">Riavvia</target>
+      </trans-unit>
+      <trans-unit id="1239791377553502171" datatype="html">
+        <source>Notifications, <x id="count" equiv-text="this.notification_count"/> unread, <x id="failed" equiv-text="this.notification_failed_count"/> failed</source>
+        <target state="translated">Notifiche, <x id="count" equiv-text="this.notification_count"/> non lette, <x id="failed" equiv-text="this.notification_failed_count"/> non riuscite</target>
+        <note priority="1" from="description">Toolbar notifications button, with the number waiting and how many of them say a download failed</note>
       </trans-unit>
       <trans-unit id="124056800772205080" datatype="html">
         <source>Download queued.</source>

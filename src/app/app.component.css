@@ -135,98 +135,240 @@
     min-width: 280px !important;
 }
 
-::ng-deep .active-downloads-menu {
-    width: 340px !important;
+/* The ring is wider than an icon, so the button gives it the room an icon's padding takes. */
+.downloads-ring-button.mat-mdc-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    vertical-align: middle;
+}
+
+/* The bell's count is a nudge, in the accent's quiet tone. Red is kept for a failure, when
+   the bell also gets its exclamation mark. */
+.notification-bell:not(.is-failed) {
+    --mat-badge-background-color: color-mix(in srgb, var(--kit-accent) 24%, var(--kit-page, var(--kit-sheet)));
+    --mat-badge-text-color: var(--kit-on-tonal);
+}
+
+.notification-bell.is-failed {
+    --mat-badge-background-color: var(--kit-danger);
+    --mat-badge-text-color: var(--kit-on-danger);
+    color: var(--kit-danger);
+}
+
+/* The downloads menu, built like the notifications panel beside it: a title with a summary,
+   then a row per download with what can be done about it on the right. */
+::ng-deep .mat-mdc-menu-panel.active-downloads-menu {
+    width: 380px !important;
     max-width: calc(100vw - 16px) !important;
     min-width: 280px !important;
+    background: var(--kit-sheet);
+    border: 1px solid var(--kit-divider);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    --mat-menu-item-label-text-color: var(--kit-on-surface);
+    --mat-menu-item-label-text-size: 14px;
+    --mat-menu-item-icon-color: var(--kit-on-surface-variant);
+    --mat-menu-item-icon-size: 20px;
+    --mat-menu-item-hover-state-layer-color: var(--kit-surface-hover);
+    --mat-menu-item-focus-state-layer-color: var(--kit-surface-hover);
 }
 
-.active-downloads-menu-content {
-    max-height: 55vh;
-    overflow-y: auto;
-    padding: 8px 10px;
-    color: var(--mat-menu-item-label-text-color, var(--mat-sidenav-container-text-color, inherit));
+::ng-deep .active-downloads-menu .mat-mdc-menu-content {
+    padding: 0 0 6px;
 }
 
-.active-downloads-empty-state {
-    text-align: center;
-    margin: 8px 0;
-    color: var(--mat-menu-item-label-text-color, var(--mat-sidenav-container-text-color, inherit));
-}
-
-:host-context(.dark-theme) .active-downloads-empty-state {
-    color: rgba(255, 255, 255, 0.87);
-}
-
-:host-context(.light-theme) .active-downloads-empty-state {
-    color: rgba(0, 0, 0, 0.87);
-}
-
-.active-downloads-list {
+.downloads-panel {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 4px;
+    padding: 12px 12px 6px;
+    color: var(--kit-on-surface);
 }
 
-.active-download-item {
-    border: 1px solid rgba(127, 127, 127, 0.25);
-    border-radius: 8px;
-    padding: 8px;
-    color: var(--mat-menu-item-label-text-color, var(--mat-sidenav-container-text-color, inherit));
-}
-
-.active-download-item-top-row {
+.downloads-panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: 12px;
+    min-height: 24px;
+    padding: 0 4px 4px;
 }
 
-.active-download-title {
-    flex: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    font-size: 13px;
+.downloads-panel-title {
+    font-size: 15px;
+    font-weight: 500;
 }
 
-.active-download-actions {
-    flex: 0 0 auto;
-}
-
-.active-download-actions .mat-mdc-icon-button {
-    width: 30px;
-    height: 30px;
-    padding: 3px;
-    color: var(--mat-menu-item-label-text-color, var(--mat-sidenav-container-text-color, inherit));
-}
-
-.active-download-actions .mat-mdc-icon-button mat-icon {
-    color: inherit;
-}
-
-.active-download-progress-label {
+.downloads-panel-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 2px 12px;
+    color: var(--kit-on-surface-variant);
     font-size: 12px;
-    margin-bottom: 6px;
-    opacity: 0.8;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
 }
 
-:host-context(.dark-theme) .active-download-item {
-    border-color: rgba(255, 255, 255, 0.18);
-    background: rgba(255, 255, 255, 0.03);
+.downloads-panel-summary > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
-:host-context(.light-theme) .active-download-item,
-:host-context(.default-theme) .active-download-item {
-    border-color: rgba(0, 0, 0, 0.14);
-    background: rgba(0, 0, 0, 0.015);
+.downloads-panel-summary .mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
 }
 
-:host ::ng-deep .active-downloads-complete .mat-badge-content {
-    background-color: #2e7d32 !important;
-    color: #ffffff !important;
-    font-weight: 700;
+.downloads-panel-summary .is-finished .mat-icon {
+    color: var(--kit-success);
+}
+
+.downloads-panel-summary .is-failed {
+    color: var(--kit-on-danger-tonal);
+}
+
+.downloads-panel-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 0 12px;
+    color: var(--kit-on-surface-variant);
+    font-size: 14px;
+}
+
+.downloads-panel-empty .mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+    opacity: 0.7;
+}
+
+.downloads-panel-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 55vh;
+    overflow-y: auto;
+}
+
+.download-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 4px;
+    border-top: 1px solid var(--kit-divider);
+}
+
+.download-row:first-child {
+    border-top: 0;
+}
+
+.download-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background: var(--kit-tonal);
+    color: var(--kit-on-tonal);
+}
+
+.download-symbol .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+}
+
+.download-row.is-failed .download-symbol {
+    background: var(--kit-danger-tonal);
+    color: var(--kit-on-danger-tonal);
+}
+
+.download-text {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.download-title,
+.download-detail {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.download-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.download-detail {
+    color: var(--kit-on-surface-variant);
+    font-size: 12px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.download-row.is-failed .download-detail {
+    color: var(--kit-on-danger-tonal);
+}
+
+.download-row .download-progress {
+    margin-top: 6px;
+    border-radius: 2px;
+    --mat-progress-bar-active-indicator-color: var(--kit-accent);
+    --mat-progress-bar-track-color: var(--kit-tonal);
+    --mat-progress-bar-active-indicator-height: 4px;
+    --mat-progress-bar-track-height: 4px;
+    --mat-progress-bar-track-shape: 2px;
+}
+
+.download-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin: -2px -4px 0 0;
+}
+
+.download-actions .kit-icon-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    color: var(--kit-on-surface-variant);
+}
+
+.download-actions .kit-icon-button .mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+}
+
+.downloads-panel-divider {
+    margin: 0 12px 6px;
+    border-top-color: var(--kit-divider);
+}
+
+.downloads-panel-link.mat-mdc-menu-item {
+    min-height: 44px;
+    margin: 0 6px;
+    padding: 10px 12px;
+    border-radius: 10px;
+}
+
+.downloads-panel-link.mat-mdc-menu-item > .mat-icon {
+    width: 20px;
+    height: 20px;
+    margin-inline-end: 12px;
+    font-size: 20px;
 }
 
 /* Tinted, so browsing someone else's library is hard to mistake for browsing your own. */

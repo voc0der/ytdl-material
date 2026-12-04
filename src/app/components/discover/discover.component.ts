@@ -121,6 +121,17 @@ export class DiscoverComponent implements OnInit, OnDestroy {
     return this.source.feed === 'popular' && this.state.options?.popular_source === 'chart';
   }
 
+  // On Auto the library lays its Videos out in fixed-width columns 16px apart, as many as fit.
+  // Bootstrap's columns are 240px with their gutters and often fit one fewer, so on Auto the
+  // grid here is the library's. Paged by a number, both use Bootstrap's columns.
+  get autoGrid(): boolean {
+    return this.autoLoad && this.cardLayout === 'grid';
+  }
+
+  get cellClass(): string {
+    return this.autoGrid ? '' : this.cardColumnClass;
+  }
+
   get visibleItems(): DiscoverItem[] {
     return this.state.notInLibrary
       ? this.state.items.filter(item => item.kind === 'channel' || !item.in_library)

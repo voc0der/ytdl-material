@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, DefaultUrlSerializer, provideRouter, Router, UrlSerializer } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { AppComponent } from './app.component';
 import { PostsService } from './posts.services';
@@ -159,5 +159,114 @@ describe('AppComponent toolbar menu', () => {
 
     expect(postsService.setAutoTheater).toHaveBeenCalledWith(true);
     expect(item('Auto theater').getAttribute('aria-checked')).toBe('true');
+  });
+});
+
+/*************************************************
+ * The toolbar's downloads ring, rendered: it shows
+ * the average of what is downloading, opens nothing
+ * by itself, and its menu lists the downloads when
+ * it is clicked. Beside it, the bell, quiet unless
+ * something failed.
+ ************************************************/
+describe('AppComponent downloads ring and bell', () => {
+  let fixture: ComponentFixture<AppComponent>;
+  let postsService: any;
+  let downloads: any[];
+
+  const toolbar = (): HTMLElement => fixture.nativeElement.querySelector('.top-toolbar');
+  const ring = (): HTMLButtonElement => toolbar().querySelector('.downloads-ring-button');
+  const menu = () => document.querySelector('.cdk-overlay-container .active-downloads-menu');
+  const bell = (): HTMLElement => toolbar().querySelector('.notification-bell');
+  const download = (uid: string, fields = {}) => ({
+    uid, title: `Video ${uid}`, url: `https://example.com/${uid}`, type: 'video', step_index: 2, percent_complete: 0,
+    running: true, finished: false, paused: false, finished_step: false, timestamp_start: 1, ...fields
+  });
+  const poll = () => {
+    (fixture.componentInstance as any).refreshActiveDownloads();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await configureTestBed({
+      imports: [AppComponent],
+      providers: [
+        provideRouter([]),
+        {provide: Router, useClass: Router},
+        {provide: UrlSerializer, useClass: DefaultUrlSerializer},
+        {provide: ActivatedRoute, useFactory: () => inject(Router).routerState.root}
+      ]
+    }).compileComponents();
+
+    postsService = TestBed.inject(PostsService);
+    postsService.hasPermission = () => true;
+    postsService.hasSession = () => true;
+    postsService.config.Extra.enable_notifications = true;
+    downloads = [];
+    postsService.getCurrentDownloads = vi.fn((uids: string[] | null) => of({
+      downloads: downloads.filter(entry => uids ? uids.includes(entry.uid) : !entry.finished)
+    }));
+    fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => fixture.componentInstance.ngOnDestroy());
+
+  it('shows the average of what is downloading in a ring, and opens nothing until it is clicked', () => {
+    poll();
+    expect(ring()).toBeNull();
+
+    downloads = [download('a', {percent_complete: 50}), download('b', {percent_complete: 60, type: 'audio'})];
+    poll();
+
+    expect(ring().getAttribute('aria-label')).toBe('Downloads in progress: 2, 55% done');
+    expect(ring().querySelector('.ring-center').textContent.trim()).toBe('55%');
+    expect(ring().querySelector('.ring-count').textContent.trim()).toBe('2');
+    expect(menu()).toBeNull();
+
+    ring().click();
+    fixture.detectChanges();
+
+    expect(menu()).not.toBeNull();
+    expect(menu().querySelector('.downloads-panel-summary').textContent).toContain('2 downloading');
+    const rows = Array.from(menu().querySelectorAll('.download-row'));
+    expect(rows.map(row => row.querySelector('.download-title').textContent.trim())).toEqual(['Video a', 'Video b']);
+    expect(rows.map(row => row.querySelector('.download-detail').textContent.trim())).toEqual(['50%', '60%']);
+    expect(rows.map(row => row.querySelector('.download-symbol').textContent.trim())).toEqual(['movie', 'music_note']);
+  });
+
+  it('lists a failure in the menu with a way to restart it', () => {
+    downloads = [download('a')];
+    poll();
+    downloads = [download('a', {finished: true, error: 'HTTP Error 403: Forbidden'})];
+    poll();
+
+    expect(ring().getAttribute('aria-label')).toBe('Failed downloads: 1');
+    expect(ring().querySelector('app-download-progress-ring').getAttribute('data-state')).toBe('failed');
+
+    ring().click();
+    fixture.detectChanges();
+    const row = menu().querySelector('.download-row.is-failed');
+    expect(row.querySelector('.download-detail').textContent).toContain('HTTP Error 403: Forbidden');
+    expect(row.querySelector('button').getAttribute('aria-label')).toBe('Restart');
+    expect(menu().querySelector('.downloads-panel-summary').textContent).toContain('1 failed');
+  });
+
+  it('keeps the bell\'s count quiet for finished downloads, and turns it red for a failure', () => {
+    const app = fixture.componentInstance;
+    app.notificationCountUpdate(2);
+    app.failedNotificationCountUpdate(0);
+    fixture.detectChanges();
+
+    expect(bell().classList).not.toContain('is-failed');
+    expect(bell().classList).not.toContain('mat-badge-warn');
+    expect(bell().textContent).toContain('notifications');
+
+    app.failedNotificationCountUpdate(1);
+    fixture.detectChanges();
+
+    expect(bell().classList).toContain('is-failed');
+    expect(bell().classList).toContain('mat-badge-warn');
+    expect(bell().textContent).toContain('notification_important');
   });
 });
