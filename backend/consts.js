@@ -295,6 +295,11 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_allow_registration',
         'path': 'YtdlMaterial.Users.allow_registration'
     },
+    // Whether users share one copy of a video. Only false today: every user keeps their own.
+    'ytdl_dedupe_library': {
+        'key': 'ytdl_dedupe_library',
+        'path': 'YtdlMaterial.Users.dedupe_library'
+    },
     'ytdl_auth_method': {
         'key': 'ytdl_auth_method',
         'path': 'YtdlMaterial.Users.auth_method'

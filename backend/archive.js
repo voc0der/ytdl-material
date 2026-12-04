@@ -35,13 +35,16 @@ exports.removeFromArchive = async (extractor, id, type, user_uid = null, sub_id 
     return success;
 }
 
-exports.existsInArchive = async (extractor, id, type, user_uid, sub_id) => {
+exports.getArchiveItem = async (extractor, id, type, user_uid, sub_id) => {
     const filter = {extractor: extractor, id: id, type: type, sub_id: sub_id};
     if (config_api.getConfigItem('ytdl_multi_user_mode')) {
         filter['user_uid'] = user_uid;
     }
-    const archive_item = await db_api.getRecord('archives', filter);
-    return !!archive_item;
+    return await db_api.getRecord('archives', filter);
+}
+
+exports.existsInArchive = async (extractor, id, type, user_uid, sub_id) => {
+    return !!(await exports.getArchiveItem(extractor, id, type, user_uid, sub_id));
 }
 
 exports.importArchiveFile = async (archive_text, type, user_uid = null, sub_id = null) => {

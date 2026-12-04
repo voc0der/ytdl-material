@@ -1665,6 +1665,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">மெட்டாடேட்டா ஸ்கேன் முடிந்தது. பயன்பாடு இப்போது பதிவிறக்கப் பணிகளைத் தயாரிக்கிறது.</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">கிளிப்புகளின் பெயரை மாற்று</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">இதற்கு YouTube எதையும் அனுப்பவில்லை. வேறு தேடலை முயலவும்.</target>
@@ -1806,6 +1811,10 @@
         <source>Overwrite</source>
         <target state="translated">மேலெழுது</target>
       </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">1 கிளிப்பின் பெயரை மாற்று</target>
+      </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>
         <target state="translated">1 நாள்</target>
@@ -1864,6 +1873,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">முடக்கப்பட்டது</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">ஒரே கோப்பைச் சுட்டும் ஒன்றுக்கு மேற்பட்ட தரவுத்தளப் பதிவுகளைக் கண்டறியும். &quot;கிளிப்புகளின் பெயரை மாற்று&quot; இயக்கத்தில் இருந்தால், தாம் எடுக்கப்பட்ட வீடியோவின் பெயரையே இன்னும் கொண்டுள்ள கிளிப்புகளையும் கண்டறியும்.</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -2566,6 +2579,11 @@
         <target state="translated">முடக்கினால் சந்தாக்கள் பக்கம் முழுமையாக மறைக்கப்படும்.</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
       </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">நகல்கள் இல்லாத நூலகம்</target>
+        <note priority="1" from="description">De-duped library setting</note>
+      </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
         <target state="translated">இந்தப் பக்கத்திலுள்ள தோல்வியுற்ற ஒவ்வொரு பதிவிறக்கத்தையும் மறுதொடக்கம் செய்யும்</target>
@@ -3112,10 +3130,6 @@
         <source>Task finished</source>
         <target state="translated">பணி முடிந்தது</target>
       </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">ஒரே கோப்பைச் சுட்டும் ஒன்றுக்கு மேற்பட்ட தரவுத்தளப் பதிவுகளைக் கண்டறியும்.</target>
-      </trans-unit>
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper சேவையகம் (விருப்பத்தேர்வு)</target>
@@ -3494,6 +3508,11 @@
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">கண்டறியக்கூடிய எல்லாப் பயனர்கள், சந்தாக்கள், கோப்புகளை மீண்டும் இறக்குமதி செய்யும். முதலில் தரவுத்தளத்தைக் காப்புப்பிரதி எடுக்கும்.</target>
       </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">&quot;கோப்பை வெட்டு&quot; மூலம் பதிவிறக்கப்பட்டு, முழு வீடியோவின் பெயரையே இன்னும் கொண்டுள்ள கிளிப்புகளையும் கண்டறிந்து, அவற்றுக்குக் கிளிப் பெயர் வைக்கும்; அதனால் வீடியோவை அவற்றின் அருகே பதிவிறக்கலாம்.</target>
+        <note priority="1" from="description">Rename clips option hint</note>
+      </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
         <target state="translated"> உருவகப்படுத்திய கட்டளை: </target>
@@ -3856,6 +3875,10 @@
         <source>Snipping… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</source>
         <target state="translated">வெட்டுகிறது… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
+      </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated"><x id="count" equiv-text="clips"/> கிளிப்புகளின் பெயரை மாற்று</target>
       </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>
@@ -4316,6 +4339,11 @@
         <source>Couldn&apos;t load this</source>
         <target state="translated">ஏற்ற முடியவில்லை</target>
         <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">ஒவ்வொரு பயனரும் தாம் பதிவிறக்குவதன் சொந்த நகலை வைத்திருப்பார், வேறொரு பயனரிடம் ஏற்கெனவே உள்ள வீடியோவாக இருந்தாலும் கூட. ஒரே நகலைப் பகிர்வது இன்னும் கிடைக்கவில்லை, எனவே <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> அணைக்கப்பட்டே இருக்கும்.</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -4869,6 +4897,10 @@
       <trans-unit id="7840375760456214518" datatype="html" xml:space="preserve">
         <source>Failed to disable sharing.</source>
         <target state="translated">பகிர்வை முடக்குவதில் தோல்வி.</target>
+      </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated"><x id="duplicates" equiv-text="duplicates"/> அகற்று, <x id="clips" equiv-text="clips"/> பெயர் மாற்று</target>
       </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>

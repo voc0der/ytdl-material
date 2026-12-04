@@ -42,4 +42,4 @@ Use a dedicated hostname for the documented setup. Root-level API, asset, and au
 
 ## What is the difference between crop and snip?
 
-A snip creates another library item from a selected time range and retains the source. The Home page's advanced **Crop file** option trims a new download before adding it to the library. See [player and editing](../usage/player.md).
+A snip creates another library item from a selected time range and retains the source. The Home page's advanced **Crop file** option trims a new download before adding it to the library. Either way the result is a clip, named for its range, and never counts as a duplicate of its video. See [player and editing](../usage/player.md).

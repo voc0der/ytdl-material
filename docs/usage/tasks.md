@@ -9,7 +9,7 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 | Backup DB | Writes a snapshot of the active database to `appdata/db_backup` |
 | Missing files check | Finds database records whose files are absent from disk; review before removing records |
 | Import missing DB records | Registers supported media found in managed directories |
-| Find duplicate files in DB | Finds duplicate entries for review and removal |
+| Find duplicate files in DB | Finds duplicate entries for review and removal; with **Rename clips** on, also renames clips that took their video's name. See [rename clips](#rename-clips) |
 | Update yt-dlp | Checks the selected downloader for an update and offers to apply it; the title names the downloader chosen in **Settings → Advanced** |
 | Delete old files | Finds files older than the configured retention threshold, in the whole library or only from subscriptions; confirmation deletes them |
 | Import legacy archives | Imports older archive and blacklist text files into the database |
@@ -57,6 +57,16 @@ Task options:
 A run can take hours on a large library. It keeps going after the Tasks page is closed, and a second run started meanwhile does not start another conversion. A file that fails keeps its original, and the reason is in the log. Converted files replace the originals, so take a [backup](../deployment/backups.md) of media you cannot download again before the first run.
 
 If the container stops during a conversion, the next start discards the unfinished copy and keeps the original, or finishes deleting the original if the new file had already been saved. The task is left idle; nothing resumes on its own. Work files live beside each original as `*.codec-part` and under `appdata/codec-work`, which lite server backups skip.
+
+## Rename clips
+
+A clip downloaded with **Crop file** used to keep its video's id, title and file name. It then sat where the video would go: a later download of the video was named with `[duplicate-…]`, the Duplicates page grouped the two together, and with download archiving on the archive refused the video outright. New clips are named for their range instead, as in `Title [clip 00.10-00.25].mp4`; see [crop a new download](player.md#crop-a-new-download).
+
+**Rename clips**, off by default in the options of **Find duplicate files in DB**, finds the clips downloaded before that and renames them. A file counts as such a clip when its record runs clearly shorter than the video its `.info.json` describes, and the media itself is that short too. Only **Crop file** ever shortened a record that way: files with SponsorBlock segments cut keep their video's length in the record, and snips already have names of their own. A file without an `.info.json` cannot be told apart, so it is left alone.
+
+Confirming renames the media and its sidecars (`.info.json`, cover art, `.nfo`, player subtitles) to `Title [clip 00.10-00.25]` when the download that made the clip is still listed under **Downloads**, and to `Title [clip 00.15 long]`, by its length, once it is not. A name already taken gets ` (2)` and so on; nothing is overwritten. The record and the `.info.json` become a clip's, with a title and duplicate key of their own, so the clip no longer stands in for the video anywhere. If the clip had put its video in the archive, the entry is removed, but only when nothing else in that library is a copy of the video and the entry dates from the clip's download; one written later, such as by deleting the video with blacklisting, stays. The video itself, if it was downloaded later as `[duplicate-…]`, keeps that name.
+
+Confirming twice renames nothing twice. A clip that cannot be renamed, such as one whose file another record also uses, is left as it was and named in the log, and the task reports how many failed.
 
 ## Local AI transcription
 

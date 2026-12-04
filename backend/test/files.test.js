@@ -796,6 +796,10 @@ describe('Files', function() {
             assert.strictEqual(snip_info.id, 'snip-me-snip-1-3');
             assert.strictEqual(snip_info.chapters, undefined, 'parent chapters describe the untrimmed timeline');
             assert.ok(snip_info.title.includes('snip'));
+            // Kept with the snip, so nothing that asks after its video takes it for the video.
+            assert.deepStrictEqual(snip_info.ytdl_material.clip, {start: 1, end: 3});
+            assert.deepStrictEqual(result.file.clip, {start: 1, end: 3});
+            assert.strictEqual(files_api.isClipFile(result.file), true);
         });
 
         it('copies the thumbnail alongside the snip', async function() {

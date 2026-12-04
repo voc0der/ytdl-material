@@ -180,6 +180,9 @@ const defaultOptions = {
         blacklist_subscription_files: false,
         threshold_days: ''
     },
+    duplicate_files_check: {
+        rename_clips: false
+    },
     codec_discovery: {
         convert_to_preferred: true,
         // 0 means no limit
@@ -505,19 +508,27 @@ async function deleteMissingFiles(data) {
 
 // duplicate files check
 
+// With Rename clips on, it also finds the clips Crop file once saved under their video's name.
 async function checkForDuplicateFiles() {
     const duplicate_files = await db_api.findDuplicatesByKey('files', 'path');
     const duplicate_uids = duplicate_files.map(duplicate_file => duplicate_file['uid']);
-    if (duplicate_uids && duplicate_uids.length > 0) {
-        return {uids: duplicate_uids};
-    }
-    return {uids: []};
+    const task_obj = await db_api.getRecord('tasks', {key: 'duplicate_files_check'});
+    if (!(task_obj && task_obj['options'] && task_obj['options']['rename_clips'])) return {uids: duplicate_uids};
+    return {uids: duplicate_uids, clips: await files_api.findMisnamedClips(duplicate_uids)};
 }
 
 async function removeDuplicates(data) {
     for (let i = 0; i < data['uids'].length; i++) {
         await db_api.removeRecord('files', {uid: data['uids'][i]});
     }
+
+    // Each is checked again first, so confirming twice, or late, renames nothing twice.
+    const clip_uids = Array.isArray(data['clips']) ? data['clips'] : [];
+    let failed_count = 0;
+    for (const clip_uid of clip_uids) {
+        if (await files_api.renameMisnamedClip(clip_uid) === false) failed_count++;
+    }
+    if (failed_count > 0) throw new Error(`Could not rename ${failed_count} of ${clip_uids.length} clips. The log says why.`);
 }
 
 // auto delete files

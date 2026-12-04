@@ -91,6 +91,14 @@
                     <mat-slide-toggle [checked]="true" [disabled]="true" aria-labelledby="settings-oidc-enabled"></mat-slide-toggle>
                   </div>
                 }
+                <!-- Read from the saved config, as the server runs it. It cannot be turned on yet. -->
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-dedupe-library" i18n="De-duped library setting">De-duped library</span>
+                    <span class="settings-row-hint" i18n="De-duped library setting hint">Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <code>ytdl_dedupe_library</code> stays off.</span>
+                  </span>
+                  <mat-slide-toggle [checked]="!!postsService.config?.['Users']?.['dedupe_library']" [disabled]="true" aria-labelledby="settings-dedupe-library"></mat-slide-toggle>
+                </div>
               </div>
             </div>
           </section>

@@ -70,6 +70,10 @@ Snipping requires a registered file, a known duration, and file-management permi
 
 On **Home**, open the advanced download options and enable **Crop file**. Set **Crop from (seconds)** and **Crop to (seconds)** before downloading. The backend downloads and trims the result before registering it in the library; it does not keep a separate full-length library item for you.
 
+The result is a clip, named for its range the way a snip is, as in `Title [clip 00.10-00.25].mp4`. With **Crop to** left empty the range runs to the end of the video, and the name says `end` where the length is not known in advance, as for a playlist. Its `.info.json` gets a title and id of its own and leaves out the video's chapters and SponsorBlock ranges. A clip is never a duplicate of its video, nor the video of a clip: the video can still be downloaded whole, with **Warn on duplicate** or download archiving on, and a clip of it can be downloaded beside a full copy. Only the same clip of the same video counts as a duplicate. Clips are not written to the archive.
+
+Clips downloaded before this kept the video's name. **Tasks → Find duplicate files in DB** can rename them; see [rename clips](tasks.md#rename-clips).
+
 Use **Snip** from the player when you already have a file and want to keep both the full recording and a shorter selection.
 
 Video processing uses ffmpeg on the server. Administrators can enable [hardware acceleration](../deployment/hardware.md); the app checks the encoder and decoder and falls back to software when necessary.

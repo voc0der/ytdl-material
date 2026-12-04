@@ -989,6 +989,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">メタデータのスキャンが完了しました。ダウンロードジョブを準備しています。</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">クリップの名前を変更</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">YouTube から何も返ってきませんでした。別の検索を試してください。</target>
@@ -1130,6 +1135,10 @@
         <source>Overwrite</source>
         <target state="translated">上書き</target>
       </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">1 件のクリップの名前を変更</target>
+      </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>
         <target state="translated">1 日</target>
@@ -1188,6 +1197,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">無効</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">同じファイルを指すデータベースレコードが複数あるものを見つけます。「クリップの名前を変更」がオンのときは、元のビデオの名前のままになっているクリップも見つけます。</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -1889,6 +1902,11 @@
         <source>Off hides the Subscriptions page entirely.</source>
         <target state="translated">オフにするとサブスクリプションのページが完全に非表示になります。</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
+      </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">重複のないライブラリ</target>
+        <note priority="1" from="description">De-duped library setting</note>
       </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
@@ -2768,6 +2786,11 @@
         <target state="translated">読み込めませんでした</target>
         <note priority="1" from="description">Discover failed to load title</note>
       </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">各ユーザーは、ダウンロードしたものの自分用のコピーを持ちます。ほかのユーザーがすでに持っているビデオでも同じです。1 つのコピーを共有する機能はまだないため、<x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> はオフのままです。</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">自分の AI サーバーを接続します。AI タスクが有効になり、タスクページで実行・スケジュールできます。</target>
@@ -3314,6 +3337,10 @@
       <trans-unit id="7840375760456214518" datatype="html">
         <source>Failed to disable sharing.</source>
         <target state="translated">共有の無効化に失敗しました。</target>
+      </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated"><x id="duplicates" equiv-text="duplicates"/> 件を削除、<x id="clips" equiv-text="clips"/> 件の名前を変更</target>
       </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>
@@ -4466,6 +4493,10 @@
         <target state="translated">切り抜き中… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
       </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated"><x id="count" equiv-text="clips"/> 件のクリップの名前を変更</target>
+      </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>
         <target state="translated">リンクを消去</target>
@@ -5064,6 +5095,11 @@
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">見つかるすべてのユーザー、サブスクリプション、ファイルを再インポートします。先にデータベースをバックアップします。</target>
       </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">「ファイルを切り取る」でダウンロードされ、ビデオ全体の名前のままになっているクリップも見つけて、クリップとしての名前を付けます。これでビデオをその隣にダウンロードできます。</target>
+        <note priority="1" from="description">Rename clips option hint</note>
+      </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
         <target state="translated"> シミュレーションされたコマンド: </target>
@@ -5344,10 +5380,6 @@
       <trans-unit id="8443034725057696949" datatype="html">
         <source>Task finished</source>
         <target state="translated">完了したタスク</target>
-      </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">同じファイルを指すデータベースレコードが複数あるものを見つけます。</target>
       </trans-unit>
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>

@@ -37,6 +37,12 @@ describe('task info', () => {
     expect(pendingCount(task())).toBeNull();
   });
 
+  it('counts the clips a duplicate check would rename with its duplicates', () => {
+    expect(pendingCount(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: ['a'], clips: ['b', 'c'] } }))).toBe(3);
+    expect(hasPendingWork(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: [], clips: ['b'] } }))).toBe(true);
+    expect(hasPendingWork(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: [], clips: [] } }))).toBe(false);
+  });
+
   it('has nothing to confirm when a run found nothing', () => {
     expect(hasPendingWork(task({ data: { uids: [] } }))).toBe(false);
     expect(hasPendingWork(task({ data: { files_to_remove: [] } }))).toBe(false);
@@ -48,6 +54,9 @@ describe('task info', () => {
     expect(confirmLabel(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: ['a', 'b', 'c'] } }))).toBe('Remove 3 duplicates');
     expect(confirmLabel(task({ key: TaskType.DELETE_OLD_FILES, data: { files_to_remove: [{}] } }))).toBe('Delete 1 file');
     expect(confirmLabel(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: ['a'] } }))).toBe('Remove 1 duplicate');
+    expect(confirmLabel(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: [], clips: ['b'] } }))).toBe('Rename 1 clip');
+    expect(confirmLabel(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: [], clips: ['b', 'c'] } }))).toBe('Rename 2 clips');
+    expect(confirmLabel(task({ key: TaskType.DUPLICATE_FILES_CHECK, data: { uids: ['a', 'b'], clips: ['c'] } }))).toBe('Remove 2, rename 1');
     expect(confirmLabel(task({ key: TaskType.YOUTUBEDL_UPDATE_CHECK, data: '2026.09.01' }))).toBe('Update to 2026.09.01');
     expect(confirmLabel(task({ key: TaskType.APPLY_CATEGORIES, data: true }))).toBe('Apply');
   });

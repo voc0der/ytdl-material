@@ -167,7 +167,19 @@ describe('Discover', function() {
 
             assert.deepStrictEqual(page.items.map(item => [item.id, item.in_library]),
                 [['UCXuqSBlHAE6Xw-yeJA0Tunw', false], ['aaaaaaaaaaa', true], ['bbbbbbbbbbb', true], ['ccccccccccc', false]]);
-            assert.deepStrictEqual(calls.find(call => call.table).projection, ['source_id', 'source_extractor', 'url']);
+            assert.deepStrictEqual(calls.find(call => call.table).projection, ['source_id', 'source_extractor', 'url', 'clip']);
+        });
+
+        it('does not take a clip of a video, or a snip of it, for the video', async function() {
+            listings.set(searchURL('x'), {entries: [video('aaaaaaaaaaa'), video('bbbbbbbbbbb')]});
+            library = [
+                {source_extractor: 'Youtube', source_id: 'aaaaaaaaaaa-clip-10-25', url: 'https://www.youtube.com/watch?v=aaaaaaaaaaa', clip: {start: 10, end: 25}},
+                {source_extractor: 'Youtube', source_id: 'bbbbbbbbbbb-snip-1-3', url: 'https://youtu.be/bbbbbbbbbbb'}
+            ];
+
+            const page = await discover.discover({feed: 'search', query: 'x'}, null);
+
+            assert.deepStrictEqual(page.items.map(item => [item.id, item.in_library]), [['aaaaaaaaaaa', false], ['bbbbbbbbbbb', false]]);
         });
 
         it('only looks at the asker\'s own files in multi-user mode, and asks again every time', async function() {

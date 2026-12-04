@@ -181,6 +181,10 @@ export class TaskSettingsComponent implements OnChanges {
     return this.task?.key === TaskType.CODEC_DISCOVERY;
   }
 
+  get hasDuplicateOptions(): boolean {
+    return this.task?.key === TaskType.DUPLICATE_FILES_CHECK;
+  }
+
   /**
    * Blank leaves the age unset, and the task deletes nothing. Anything else has to be more
    * than zero days: a negative age puts the cutoff in the future, and every file is older.

@@ -33,3 +33,5 @@ Use the original extractor names and IDs from an actual yt-dlp archive; the line
 **Warn on duplicate** (`ytdl_warn_on_duplicate`) controls duplicate-download warnings and reusing existing files when adding media to playlists. It is separate from archive-based skipping.
 
 **Tasks → Find duplicate files in DB** finds duplicate library records. Review its findings before confirming removal. A library record, a physical file, a download-history entry, and an archive record serve different purposes; deleting one does not mean every other record should also disappear.
+
+A clip, downloaded with **Crop file** or made with **Snip**, is never a duplicate of its video. Neither check counts it as the video, the Duplicates page does not group it with the video, and it is not written to the archive. With **Rename clips** on, the same task renames clips downloaded before they were named for their range; see [rename clips](tasks.md#rename-clips).

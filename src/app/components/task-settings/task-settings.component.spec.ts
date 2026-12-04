@@ -359,6 +359,22 @@ describe('TaskSettingsComponent', () => {
     });
   });
 
+  it('offers Rename clips only to the duplicate check, off until turned on', () => {
+    expect(component.hasDuplicateOptions).toBe(false);
+    expect(fixture.nativeElement.textContent).not.toContain('Rename clips');
+
+    openOn(task({ key: TaskType.DUPLICATE_FILES_CHECK, options: { auto_confirm: false, rename_clips: false } }));
+    expect(component.hasDuplicateOptions).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Rename clips');
+    const toggle = fixture.nativeElement.querySelector('#task-rename-clips-title').closest('.settings-row').querySelector('button[role="switch"]');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+    component.setOption('rename_clips', true);
+    component.save();
+
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.DUPLICATE_FILES_CHECK, { auto_confirm: false, rename_clips: true });
+  });
+
   it('keeps what is being typed while the page polls', () => {
     component.chooseRepeat('daily');
     component.time = '09:15';

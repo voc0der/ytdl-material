@@ -161,6 +161,35 @@ describe('Settings from the environment', function() {
         });
     });
 
+    describe('One copy of a video for every user', function() {
+        let app;
+
+        afterEach(async function() {
+            if (app) await app.stop();
+            app = null;
+        });
+
+        const dedupeLibrary = async () => (await app.api.get('/api/config').expect(200)).body.config_file.YtdlMaterial.Users.dedupe_library;
+
+        it('stays off when the environment asks for it, and says why', async function() {
+            app = await startApp({env: {ytdl_dedupe_library: 'true'}});
+
+            assert.strictEqual(await dedupeLibrary(), false);
+            assert.match(app.output(), /ytdl_dedupe_library cannot be turned on yet/);
+        });
+
+        it('stays off when a saved config turns it on', async function() {
+            app = await startApp();
+            assert.strictEqual(await dedupeLibrary(), false);
+            const {config_file} = (await app.api.get('/api/config').expect(200)).body;
+            config_file.YtdlMaterial.Users.dedupe_library = true;
+
+            await app.api.post('/api/setConfig').send({new_config_file: config_file}).expect(200);
+
+            assert.strictEqual(await dedupeLibrary(), false);
+        });
+    });
+
     describe('Giving unowned files to a user at startup', function() {
         const USERS = [
             {uid: 'alice', name: 'Alice', role: 'user'},

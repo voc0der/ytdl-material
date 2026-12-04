@@ -2139,7 +2139,26 @@ exports.collectInfo = async (download_uid) => {
         return;
     }
     const skip_duplicates = !retry_duplicate && (!!config_api.getConfigItem('ytdl_warn_on_duplicate') || options.skipDuplicates === true);
-    const output_collision_paths = !skip_duplicates ? getExistingOutputCollisionPaths(info) : [];
+
+    // A clip is named for its range, the way a snip is, so it never takes the name the whole
+    // video would have, and is only ever a duplicate of the same clip.
+    const clip_range = files_api.normalizeClipRange(options.cropFileSettings);
+    if (clip_range) {
+        const label_range = info.length === 1 ? files_api.resolveClipRange(clip_range, info[0]['duration']) : clip_range;
+        const clip_output_suffix = ` [${files_api.formatClipLabel('clip', label_range)}]`;
+        args = applyOutputSuffixToArgs(args, clip_output_suffix);
+        info = applyOutputSuffixToInfo(info, clip_output_suffix);
+    }
+    const info_to_match = clip_range
+        ? info.map(info_obj => files_api.buildClipInfo(info_obj, 'clip', files_api.resolveClipRange(clip_range, info_obj['duration'])))
+        : info;
+
+    const duplicate_matches = skip_duplicates
+        ? await findDuplicateMatchesForInfo(info_to_match, type, download['user_uid'])
+        : [];
+    // Whatever is already at a path and is not this download's duplicate, a clip of the video
+    // for one, keeps its file: the download gets a name of its own.
+    const output_collision_paths = getExistingOutputCollisionPaths(getInfoItemsWithoutDuplicates(info, duplicate_matches));
     if (retry_duplicate) {
         // Both choices download to a fresh path. The old media stays usable until registration succeeds.
         info = applyOutputSuffixToInfo(info, ` [redownload-${download_uid}]`);
@@ -2153,9 +2172,6 @@ exports.collectInfo = async (download_uid) => {
     }
 
     const stripped_category = category ? {name: category['name'], uid: category['uid']} : null;
-    const duplicate_matches = skip_duplicates
-        ? await findDuplicateMatchesForInfo(info, type, download['user_uid'])
-        : [];
     const info_without_duplicates = skip_duplicates
         ? getInfoItemsWithoutDuplicates(info, duplicate_matches)
         : info;
@@ -2188,8 +2204,9 @@ exports.collectInfo = async (download_uid) => {
     }
 
     // Library duplicates get the retry choice even when archived. Archive-only entries still stop here.
+    // The archive lists whole videos, so it has nothing to say about a clip of one.
     const useYoutubeDLArchive = config_api.getConfigItem('ytdl_use_youtubedl_archive');
-    if (useYoutubeDLArchive && !options.ignoreArchive && info.length === 1) {
+    if (useYoutubeDLArchive && !options.ignoreArchive && info.length === 1 && !clip_range) {
         const info_obj = info[0];
         const exists_in_archive = await archive_api.existsInArchive(info_obj['extractor'], info_obj['id'], type, download['user_uid'], download['sub_id']);
         if (exists_in_archive) {
@@ -2300,6 +2317,7 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             return false;
         }
 
+        const clip_range = files_api.normalizeClipRange(options.cropFileSettings);
         for (const output_json of parsed_output) {
             if (!output_json) {
                 continue;
@@ -2335,9 +2353,13 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
                 }
             }
 
+            // A clip goes by its own title and length, here and in its info JSON.
+            const clip = clip_range ? files_api.resolveClipRange(clip_range, output_json['duration']) : null;
+            const file_info = clip ? files_api.buildClipInfo(output_json, 'clip', clip) : output_json;
+
             if (type === 'audio') {
                 let tags = {
-                    title: output_json['title'],
+                    title: file_info['title'],
                     artist: output_json['artist'] ? output_json['artist'] : output_json['uploader']
                 }
                 let success = NodeID3.write(tags, utils.removeFileExtension(output_json['_filename']) + '.mp3');
@@ -2345,7 +2367,7 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             }
 
             if (config_api.getConfigItem('ytdl_generate_nfo_files')) {
-                exports.generateNFOFile(output_json, `${filepath_no_extension}.nfo`);
+                exports.generateNFOFile(file_info, `${filepath_no_extension}.nfo`);
             }
 
             // yt-dlp's cuts leave the audio after each one late. Before the crop, which would
@@ -2359,18 +2381,34 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
                 }
             }
 
-            if (options.cropFileSettings) {
+            let crop_settings = options.cropFileSettings;
+            let is_clip = false;
+            if (clip) {
+                // Left whole when the crop fails, it is registered as the video it is.
+                is_clip = await utils.cropFile(full_file_path, clip.start, clip.end, ext);
+                crop_settings = is_clip ? {cropFileStart: clip.start, cropFileEnd: clip.end} : null;
+                if (is_clip) {
+                    try {
+                        await files_api.writeClipInfoJson(full_file_path, type, clip);
+                    } catch (err) {
+                        logger.warn(`Could not mark '${full_file_path}' as a clip in its info JSON: ${err.message}`);
+                    }
+                }
+            } else if (options.cropFileSettings) {
                 await utils.cropFile(full_file_path, options.cropFileSettings.cropFileStart, options.cropFileSettings.cropFileEnd, ext);
             }
 
             // registers file in DB
-            const file_obj = await files_api.registerFileDB(full_file_path, type, download['user_uid'], category, download['sub_id'] ? download['sub_id'] : null, options.cropFileSettings, null, false, options.replaceFileUID);
+            const file_obj = await files_api.registerFileDB(full_file_path, type, download['user_uid'], category, download['sub_id'] ? download['sub_id'] : null, crop_settings, null, false, options.replaceFileUID);
             if (!file_obj) {
                 logger.warn(`Failed to register downloaded file '${full_file_path}' in DB.`);
                 continue;
             }
 
-            await archive_api.addToArchive(output_json['extractor'], output_json['id'], type, output_json['title'], download['user_uid'], download['sub_id']);
+            // The archive lists whole videos. A clip of one in it refused the video itself.
+            if (!is_clip) {
+                await archive_api.addToArchive(output_json['extractor'], output_json['id'], type, output_json['title'], download['user_uid'], download['sub_id']);
+            }
 
             notifications_api.sendDownloadNotification(file_obj, download['user_uid']);
             // Queued, not awaited: a slow hook does not hold up the download.

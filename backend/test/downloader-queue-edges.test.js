@@ -311,6 +311,94 @@ describe('Download queue edges', function() {
             assert.deepStrictEqual(playlists, [['Mix', ['have-clip', 'have-other']]]);
             assert.deepStrictEqual(record.container, { id: 'mix', name: 'Mix', uids: ['have-clip', 'have-other'] });
         });
+
+        describe('for a clip', function() {
+            const link = 'https://example.test/clip';
+            const library = [];
+            const addToLibrary = async (fields) => {
+                const file = { isAudio: false, url: link, registered: Date.now() - 1000, source_id: 'clip', source_extractor: 'generic',
+                    source_metadata_checked: true, ...fields };
+                library.push(file.uid);
+                await db_api.insertRecordIntoTable('files', file);
+                return file;
+            };
+            const outputOf = record => record.args[record.args.indexOf('-o') + 1];
+
+            afterEach(async function() {
+                for (const uid of library.splice(0)) await db_api.removeAllRecords('files', { uid });
+            });
+
+            it('names it for its range, so it never takes the name the whole video would have', async function() {
+                const ranged = await insert(queued({ options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+                const to_the_end = await insert(queued({ options: { cropFileSettings: { cropFileStart: '10' } } }));
+                answers.push([item({ duration: 212 })], [item({ duration: 212 })]);
+
+                await downloader_api.collectInfo(ranged.uid);
+                await downloader_api.collectInfo(to_the_end.uid);
+
+                const ranged_record = await stored(ranged.uid);
+                assert.deepStrictEqual(ranged_record.files_to_check_for_progress, [path.join(media.video, 'Clip [clip 00.10-00.25]')]);
+                assert.strictEqual(path.basename(outputOf(ranged_record)), '%(title)s [clip 00.10-00.25].mp4');
+                assert.deepStrictEqual((await stored(to_the_end.uid)).files_to_check_for_progress, [path.join(media.video, 'Clip [clip 00.10-03.32]')]);
+            });
+
+            it('is a duplicate of the same clip only, not of the video', async function() {
+                config_api.setConfigItem('ytdl_warn_on_duplicate', true);
+                await addToLibrary({ uid: 'whole', duplicate_key: files_api.buildDuplicateKey('generic', 'clip'), duration: 212 });
+                const first = await insert(queued({ options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+                answers.push([item({ duration: 212, webpage_url: link })]);
+
+                await downloader_api.collectInfo(first.uid);
+                assert.deepStrictEqual([(await stored(first.uid)).duplicate_skip_only, (await stored(first.uid)).finished], [false, false]);
+
+                await addToLibrary({ uid: 'same-clip', source_id: 'clip-clip-10-25', duration: 15, clip: { start: 10, end: 25 },
+                    duplicate_key: files_api.buildDuplicateKey('generic', 'clip-clip-10-25') });
+                const again = await insert(queued({ options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+                const other_range = await insert(queued({ options: { cropFileSettings: { cropFileStart: 30, cropFileEnd: 45 } } }));
+                answers.push([item({ duration: 212, webpage_url: link })], [item({ duration: 212, webpage_url: link })]);
+
+                await downloader_api.collectInfo(again.uid);
+                await downloader_api.collectInfo(other_range.uid);
+
+                const again_record = await stored(again.uid);
+                assert.deepStrictEqual([again_record.duplicate_skip_only, again_record.file_uids], [true, ['same-clip']]);
+                assert.strictEqual((await stored(other_range.uid)).duplicate_skip_only, false);
+            });
+
+            it('does not stop the video being downloaded, even with the video\'s key and name', async function() {
+                config_api.setConfigItem('ytdl_warn_on_duplicate', true);
+                // Downloaded with Crop file before clips were marked: the video's key and name, the clip's length.
+                const old_clip_path = path.join(media.video, 'Clip.mp4');
+                fs.writeFileSync(old_clip_path, 'clip');
+                await addToLibrary({ uid: 'old-clip', duplicate_key: files_api.buildDuplicateKey('generic', 'clip'), duration: 15, path: old_clip_path });
+                await addToLibrary({ uid: 'new-clip', source_id: 'clip-clip-30-45', duration: 15, clip: { start: 30, end: 45 },
+                    duplicate_key: files_api.buildDuplicateKey('generic', 'clip-clip-30-45') });
+                const download = await insert(queued());
+                answers.push([item({ duration: 212, webpage_url: link })]);
+
+                await downloader_api.collectInfo(download.uid);
+
+                const record = await stored(download.uid);
+                assert.deepStrictEqual([record.duplicate_skip_only, record.finished, record.error], [false, false, null]);
+                const suffix = ` [duplicate-${download.uid.slice(0, 8)}]`;
+                assert.deepStrictEqual(record.files_to_check_for_progress, [path.join(media.video, `Clip${suffix}`)]);
+                assert(outputOf(record).includes(suffix), 'the clip keeps its file');
+            });
+
+            it('is not refused for its video being in the archive', async function() {
+                config_api.setConfigItem('ytdl_use_youtubedl_archive', true);
+                stub(archive_api, 'existsInArchive', async () => true);
+                const clip = await insert(queued({ options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+                const whole = await insert(queued());
+                answers.push([item({ duration: 212 })], [item({ duration: 212 })]);
+
+                await downloader_api.collectInfo(clip.uid);
+                await downloader_api.collectInfo(whole.uid);
+
+                assert.deepStrictEqual([(await stored(clip.uid)).error, (await stored(clip.uid)).finished_step], [null, true]);
+                assert.strictEqual((await stored(whole.uid)).error_type, 'exists_in_archive');
+            });
+        });
     });
 
     describe('downloading', function() {
@@ -359,6 +447,44 @@ describe('Download queue edges', function() {
             assert.deepStrictEqual(cropped, [[file, 1, 5, '.mp4']]);
             const record = await stored(download.uid);
             assert.deepStrictEqual([record.finished, record.container], [true, { uid: 'file-1' }]);
+        });
+
+        it('makes a clip\'s info JSON its own, and leaves its video out of the archive', async function() {
+            const file = path.join(media.video, 'Clip [clip 00.10-03.32].mp4');
+            const info_path = path.join(media.video, 'Clip [clip 00.10-03.32].info.json');
+            fs.writeFileSync(file, 'video');
+            fs.writeJSONSync(info_path, { id: 'clip', title: 'Clip', duration: 212, extractor: 'generic',
+                chapters: [{ title: 'Intro', start_time: 0, end_time: 30 }] });
+            const download = await insert(queued({ step_index: 1, args: [], options: { cropFileSettings: { cropFileStart: 10 } } }));
+            const cropped = [];
+            const archived = [];
+            stub(utils, 'cropFile', async (...args) => { cropped.push(args); return true; });
+            stub(archive_api, 'addToArchive', async (...args) => { archived.push(args); return true; });
+            output([{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic', duration: 212 }]);
+
+            assert.deepStrictEqual(await downloader_api.downloadQueuedFile(download.uid), ['file-1']);
+
+            assert.deepStrictEqual(cropped, [[file, 10, 212, '.mp4']]);
+            assert.deepStrictEqual(registered, [[file, { cropFileStart: 10, cropFileEnd: 212 }]]);
+            const info = fs.readJSONSync(info_path);
+            assert.deepStrictEqual([info.id, info.title, info.duration, info.chapters, info.ytdl_material],
+                ['clip-clip-10-212', 'Clip [clip 00.10-03.32]', 202, undefined, { clip: { start: 10, end: 212 } }]);
+            assert.deepStrictEqual(archived, []);
+        });
+
+        it('registers a clip whose crop failed as the whole video it still is', async function() {
+            const file = path.join(media.video, 'Clip [clip 00.10-00.25].mp4');
+            fs.writeFileSync(file, 'video');
+            const download = await insert(queued({ step_index: 1, args: [], options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+            const archived = [];
+            stub(utils, 'cropFile', async () => false);
+            stub(archive_api, 'addToArchive', async (...args) => { archived.push(args); return true; });
+            output([{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic', duration: 212 }]);
+
+            assert.deepStrictEqual(await downloader_api.downloadQueuedFile(download.uid), ['file-1']);
+
+            assert.deepStrictEqual(registered, [[file, null]]);
+            assert.deepStrictEqual(archived.map(args => args.slice(0, 3)), [['generic', 'clip', 'video']]);
         });
 
         it('goes on with the file as it is when the stray extension cannot be taken off', async function() {

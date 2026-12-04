@@ -972,6 +972,21 @@ function loadConfigValues() {
     }
 
     configureExpressTrustProxy();
+    keepLibrariesApart();
+}
+
+/*************************************************
+ * Users cannot share one copy of a video yet: each
+ * keeps their own, downloaded into their own
+ * folder. So the setting stays off, as Settings
+ * shows it, whatever the environment or a saved
+ * config file says.
+ ************************************************/
+function keepLibrariesApart() {
+    if (config_api.getConfigItem('ytdl_dedupe_library') === false) return;
+    logger.warn('ytdl_dedupe_library cannot be turned on yet: users do not share one copy of a video, '
+        + 'and each keeps their own. It has been set to false.');
+    config_api.setConfigItem('ytdl_dedupe_library', false);
 }
 
 function initializeDocumentationAPI() {

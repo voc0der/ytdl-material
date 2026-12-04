@@ -614,6 +614,11 @@
         <target state="translated">无法加载</target>
         <note priority="1" from="description">Discover failed to load title</note>
       </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">每个用户都保留自己下载内容的副本，即使其他用户已经有这个视频。目前还不能共享同一份副本，因此 <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> 保持关闭。</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
+      </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
         <target state="translated">连接你自己的 AI 服务器。启用 AI 任务，这些任务在任务页面中运行和安排。</target>
@@ -953,6 +958,11 @@
         <source>Off hides the Subscriptions page entirely.</source>
         <target state="translated">关闭后会完全隐藏订阅页面。</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
+      </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">去重媒体库</target>
+        <note priority="1" from="description">De-duped library setting</note>
       </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
@@ -2053,6 +2063,10 @@
         <source>Overwrite</source>
         <target state="translated">覆盖</target>
       </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">重命名 1 个片段</target>
+      </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>
         <target state="translated">1 天</target>
@@ -2111,6 +2125,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">已停用</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">查找指向同一文件的多条数据库记录。开启“重命名片段”后，还会查找仍沿用来源视频名称的片段。</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -2836,6 +2854,10 @@
       <trans-unit id="7840375760456214518" datatype="html">
         <source>Failed to disable sharing.</source>
         <target state="translated">无法禁用共享。</target>
+      </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated">删除 <x id="duplicates" equiv-text="duplicates"/> 个，重命名 <x id="clips" equiv-text="clips"/> 个</target>
       </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>
@@ -3747,6 +3769,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">元数据扫描已完成。应用正在准备下载任务。</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">重命名片段</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">YouTube 没有返回任何内容。试试其他搜索。</target>
@@ -4514,10 +4541,6 @@
         <source>Task finished</source>
         <target state="translated">任务完成</target>
       </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">查找指向同一文件的多条数据库记录。</target>
-      </trans-unit>
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper 服务器（可选）</target>
@@ -4896,6 +4919,11 @@
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">重新导入能找到的所有用户、订阅和文件。会先备份数据库。</target>
       </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">还会查找用“裁剪文件”下载、仍沿用整个视频名称的片段，并按片段重新命名，以便视频可以下载到它们旁边。</target>
+        <note priority="1" from="description">Rename clips option hint</note>
+      </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
         <target state="translated"> 模拟命令： </target>
@@ -4990,6 +5018,10 @@
         <source>Snipping… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</source>
         <target state="translated">正在剪辑… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
+      </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated">重命名 <x id="count" equiv-text="clips"/> 个片段</target>
       </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>
