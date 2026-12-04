@@ -918,6 +918,11 @@
         <target state="translated">ఆఫ్ చేస్తే సబ్‌స్క్రిప్షన్‌ల పేజీ పూర్తిగా దాగిపోతుంది.</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
       </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">నకళ్లు లేని లైబ్రరీ</target>
+        <note priority="1" from="description">De-duped library setting</note>
+      </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
         <target state="translated">ఈ పేజీలో విఫలమైన ప్రతి డౌన్‌లోడ్‌ను మళ్లీ మొదలుపెడుతుంది</target>
@@ -1050,6 +1055,11 @@
         <source>Couldn&apos;t load this</source>
         <target state="translated">లోడ్ చేయలేకపోయాం</target>
         <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">ప్రతి వినియోగదారు తాము డౌన్‌లోడ్ చేసిన దాని సొంత కాపీని ఉంచుకుంటారు, మరో వినియోగదారు దగ్గర ఇప్పటికే ఉన్న వీడియో అయినా సరే. ఒకే కాపీని పంచుకోవడం ఇంకా అందుబాటులో లేదు, కాబట్టి <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> ఆఫ్‌లోనే ఉంటుంది.</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -1816,6 +1826,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">మెటాడేటా స్కాన్ పూర్తయింది. యాప్ ఇప్పుడు డౌన్‌లోడ్ పనులను సిద్ధం చేస్తోంది.</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">క్లిప్‌ల పేరు మార్చు</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">దీని కోసం YouTube ఏమీ పంపలేదు. వేరే శోధన ప్రయత్నించండి.</target>
@@ -2077,6 +2092,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">నిలిపివేయబడింది</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">ఒకే ఫైల్‌ను సూచించే ఒకటి కంటే ఎక్కువ డేటాబేస్ రికార్డులను కనుగొంటుంది. &quot;క్లిప్‌ల పేరు మార్చు&quot; ఆన్‌లో ఉంటే, తాము వచ్చిన వీడియో పేరునే ఇంకా కలిగి ఉన్న క్లిప్‌లను కూడా కనుగొంటుంది.</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -2442,6 +2461,10 @@
       <trans-unit id="6348472219726735693" datatype="html">
         <source>Overwrite</source>
         <target state="translated">ఓవర్‌రైట్ చేయి</target>
+      </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">1 క్లిప్ పేరు మార్చు</target>
       </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>
@@ -3233,10 +3256,6 @@
       <trans-unit id="8443034725057696949" datatype="html">
         <source>Task finished</source>
         <target state="translated">టాస్క్ పూర్తయింది</target>
-      </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">ఒకే ఫైల్‌ను సూచించే ఒకటి కంటే ఎక్కువ డేటాబేస్ రికార్డులను కనుగొంటుంది.</target>
       </trans-unit>
       <trans-unit id="8456659390937171831" datatype="html">
         <source>Show error</source>
@@ -5188,6 +5207,10 @@
         <source>Failed to disable sharing.</source>
         <target state="translated">షేరింగ్‌ను ఆఫ్ చేయడం విఫలమైంది.</target>
       </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated"><x id="duplicates" equiv-text="duplicates"/> తీసివేయి, <x id="clips" equiv-text="clips"/> పేరు మార్చు</target>
+      </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> ఇంకా ఏ ప్లేలిస్ట్‌లూ సృష్టించలేదు.</target>
@@ -5321,6 +5344,11 @@
       <trans-unit id="7968720899260279170" datatype="html">
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">కనుగొనగల ప్రతి వినియోగదారును, సబ్‌స్క్రిప్షన్‌ను, ఫైల్‌ను మళ్లీ దిగుమతి చేస్తుంది. ముందుగా డేటాబేస్ బ్యాకప్ తీసుకుంటుంది.</target>
+      </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">&quot;ఫైల్‌ను కత్తిరించు&quot;తో డౌన్‌లోడ్ అయి, పూర్తి వీడియో పేరునే ఇంకా కలిగి ఉన్న క్లిప్‌లను కూడా కనుగొని, వాటికి క్లిప్ పేర్లు పెడుతుంది, తద్వారా వీడియోను వాటి పక్కనే డౌన్‌లోడ్ చేయవచ్చు.</target>
+        <note priority="1" from="description">Rename clips option hint</note>
       </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
@@ -5754,6 +5782,10 @@
         <source>Snipping… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</source>
         <target state="translated">స్నిప్ అవుతోంది… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
+      </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated"><x id="count" equiv-text="clips"/> క్లిప్‌ల పేరు మార్చు</target>
       </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>

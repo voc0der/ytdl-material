@@ -21,6 +21,7 @@ describe('Playback links', function() {
         const config = {getConfigItem: () => state.multiUser};
         const files = {
             getVideo: async (uid, owner) => state.records.find(f => f.uid === uid && (!state.multiUser || f.user_uid === owner)),
+            isClipFile: file => !!file.clip,
             extractSourceMetadataFromUrl: url => {
                 if (!url) return null;
                 const parsed = new URL(url);
@@ -115,6 +116,14 @@ describe('Playback links', function() {
         f.state.records = [{...file, path: 'missing.mp4'}, {...file, uid: 'sub-file',
             source_id: undefined, source_extractor: undefined, sub_id: 'subscription', url: 'https://youtu.be/' + ID}];
         assert.equal((await f.create('alice')).body.uid, 'sub-file');
+    });
+
+    it('a clip of the video is not the video, even registered first', async () => {
+        const f = fixture(); const file = f.state.records[0];
+        f.state.records = [{...file, uid: 'clip', clip: {start: 10, end: 25}}, {...file, uid: 'whole'}];
+        assert.equal((await f.create('alice')).body.uid, 'whole');
+        f.state.records = [f.state.records[0]];
+        assert.equal((await f.create('alice')).statusCode, 404);
     });
 
     it('invalid input is rejected and caller-supplied owner is ignored', async () => {

@@ -420,6 +420,10 @@
         <target state="translated">잘라내는 중… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
       </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated">클립 <x id="count" equiv-text="clips"/>개 이름 바꾸기</target>
+      </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>
         <target state="translated">링크 지우기</target>
@@ -797,6 +801,10 @@
         <source>Failed to disable sharing.</source>
         <target state="translated">공유를 끄지 못했습니다.</target>
       </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated"><x id="duplicates" equiv-text="duplicates"/>개 삭제, <x id="clips" equiv-text="clips"/>개 이름 바꾸기</target>
+      </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/>님은 재생목록을 만들지 않았습니다.</target>
@@ -930,6 +938,11 @@
       <trans-unit id="7968720899260279170" datatype="html">
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">찾을 수 있는 모든 사용자, 구독, 파일을 다시 가져옵니다. 먼저 데이터베이스를 백업합니다.</target>
+      </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">파일 자르기로 다운로드되어 전체 동영상의 이름을 그대로 가진 클립도 찾아 클립 이름을 붙이므로, 동영상을 그 옆에 다운로드할 수 있습니다.</target>
+        <note priority="1" from="description">Rename clips option hint</note>
       </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
@@ -1387,6 +1400,11 @@
         <target state="translated">끄면 구독 페이지가 완전히 숨겨집니다.</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
       </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">중복 없는 라이브러리</target>
+        <note priority="1" from="description">De-duped library setting</note>
+      </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
         <target state="translated">이 페이지에서 실패한 다운로드를 모두 다시 시작합니다</target>
@@ -1519,6 +1537,11 @@
         <source>Couldn&apos;t load this</source>
         <target state="translated">불러올 수 없습니다</target>
         <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">각 사용자는 다운로드한 것의 자기 사본을 가집니다. 다른 사용자가 이미 가진 동영상도 마찬가지입니다. 사본 하나를 공유하는 기능은 아직 없으므로 <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>는 꺼진 상태로 유지됩니다.</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -2630,10 +2653,6 @@
         <source>Task finished</source>
         <target state="translated">작업 완료</target>
       </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">같은 파일을 가리키는 데이터베이스 기록이 여러 개인 경우를 찾습니다.</target>
-      </trans-unit>
       <trans-unit id="8456659390937171831" datatype="html">
         <source>Show error</source>
         <target state="translated">오류 보기</target>
@@ -3455,6 +3474,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">메타데이터 검사가 끝났습니다. 다운로드 작업을 준비하고 있습니다.</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">클립 이름 바꾸기</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">YouTube에서 아무것도 보내지 않았습니다. 다른 검색어를 쓰세요.</target>
@@ -3716,6 +3740,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">사용 안 함</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">같은 파일을 가리키는 데이터베이스 기록이 여러 개인 경우를 찾습니다. 클립 이름 바꾸기를 켜면 원본 동영상의 이름을 그대로 가진 클립도 찾습니다.</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -4001,6 +4029,10 @@
       <trans-unit id="6348472219726735693" datatype="html">
         <source>Overwrite</source>
         <target state="translated">덮어쓰기</target>
+      </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">클립 1개 이름 바꾸기</target>
       </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>

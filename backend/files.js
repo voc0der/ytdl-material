@@ -821,6 +821,139 @@ function buildDuplicateKey(source_extractor = null, source_id = null, is_audio =
 }
 exports.buildDuplicateKey = buildDuplicateKey;
 
+/*************************************************
+ * Clips: part of a video, downloaded with Crop
+ * file or snipped from a file in the library.
+ *
+ * A clip is not a copy of the video it came from,
+ * so nothing that asks whether the library has the
+ * video counts one: not the duplicate check, a
+ * pasted list, Discover or a playback link for a
+ * YouTube id. Its info JSON gives it an id of its
+ * own, <id>-clip-<start>-<end>, the way a snip's
+ * has long been <id>-snip-<start>-<end>, so its
+ * duplicate key is its own too. ytdl_material.clip
+ * in the same JSON holds the range, which the
+ * record copies and a rebuild reads back.
+ *
+ * Snips made before the range was kept are told by
+ * their id. Clips downloaded before then took the
+ * video's id, name and duplicate key, and only
+ * their length tells them apart: Crop file was the
+ * one thing that left a record shorter than its
+ * video. Find duplicate files in DB renames them
+ * when Rename clips is on.
+ ************************************************/
+const LEGACY_SNIP_ID_PATTERN = /-snip-\d+-\d+$/;
+
+function isClipFile(file_obj = null) {
+    if (!file_obj || typeof file_obj !== 'object') return false;
+    if (file_obj.clip) return true;
+    return typeof file_obj.source_id === 'string' && LEGACY_SNIP_ID_PATTERN.test(file_obj.source_id);
+}
+exports.isClipFile = isClipFile;
+
+// A record clearly shorter than the video it names: a clip downloaded before clips were marked.
+function runsShorterThan(file_obj = null, video_duration = null) {
+    const duration = Number(file_obj && file_obj.duration);
+    const full_duration = Number(video_duration);
+    return duration > 0 && full_duration > 0 && duration < full_duration && !codecs.durationsMatch(duration, full_duration);
+}
+
+function isPlainObject(value) {
+    return !!value && typeof value === 'object' && !Array.isArray(value);
+}
+
+function finiteOrNull(value) {
+    return value === null || value === undefined || value === '' || !Number.isFinite(Number(value)) ? null : Number(value);
+}
+
+// The clip an info JSON describes, as {start, end}, or null for a whole video.
+function getInfoClip(info_json = null) {
+    const clip = isPlainObject(info_json) && isPlainObject(info_json.ytdl_material) ? info_json.ytdl_material.clip : null;
+    return isPlainObject(clip) ? {start: finiteOrNull(clip.start), end: finiteOrNull(clip.end)} : null;
+}
+
+/**
+ * The range Crop file asks for, in seconds, as {start, end}. The end is null when it runs to
+ * the end of the video. Null when nothing is cut.
+ */
+function normalizeClipRange(crop_settings = null) {
+    if (!isPlainObject(crop_settings)) return null;
+    const start = Math.max(0, Number(crop_settings.cropFileStart) || 0);
+    const end = Number(crop_settings.cropFileEnd);
+    const clip_end = Number.isFinite(end) && end > start ? end : null;
+    return start > 0 || clip_end !== null ? {start, end: clip_end} : null;
+}
+exports.normalizeClipRange = normalizeClipRange;
+
+// What a range covers of a video this long: an end past the video's, or none at all, is the video's.
+function resolveClipRange(range, video_duration = null) {
+    const duration = Number(video_duration);
+    const runs_to_end = duration > 0 && duration > range.start && (range.end === null || range.end > duration);
+    return {start: range.start, end: runs_to_end ? duration : range.end};
+}
+exports.resolveClipRange = resolveClipRange;
+
+// 'clip 00.10-00.25', the way a snip is labelled. A clip whose start is not known goes by its length.
+function formatClipLabel(kind, clip, clip_duration = null) {
+    if (clip.start === null) return `${kind} ${formatSnipTimestamp(clip_duration)} long`;
+    return `${kind} ${formatSnipTimestamp(clip.start)}-${clip.end === null ? 'end' : formatSnipTimestamp(clip.end)}`;
+}
+exports.formatClipLabel = formatClipLabel;
+
+function formatClipIdSuffix(kind, clip, clip_duration = null) {
+    if (clip.start === null) return `-${kind}-${Math.round(Number(clip_duration) || 0)}s`;
+    return `-${kind}-${Math.floor(clip.start)}${clip.end === null ? '' : `-${Math.floor(clip.end)}`}`;
+}
+
+/**
+ * A clip's info JSON, made from its video's: an id and a title of its own, its own length,
+ * and none of the video's chapters or SponsorBlock ranges, which describe the whole timeline.
+ * kind is 'clip' or 'snip'. A clip whose start is not known passes its length instead.
+ */
+function buildClipInfo(info_json, kind, clip, clip_duration = null) {
+    const clip_json = JSON.parse(JSON.stringify(info_json));
+    let duration = null;
+    if (clip.start === null) duration = Number(clip_duration) > 0 ? Number(clip_duration) : null;
+    else if (clip.end !== null) duration = clip.end - clip.start;
+    else if (Number(clip_json['duration']) > 0) duration = Number(clip_json['duration']) - clip.start;
+
+    if (clip_json['id']) clip_json['id'] = `${clip_json['id']}${formatClipIdSuffix(kind, clip, duration)}`;
+    if (clip_json['title']) clip_json['title'] = `${clip_json['title']} [${formatClipLabel(kind, clip, duration)}]`;
+    if (duration !== null) clip_json['duration'] = duration;
+    delete clip_json['chapters'];
+    delete clip_json['sponsorblock_chapters'];
+    clip_json['ytdl_material'] = {
+        ...(isPlainObject(clip_json['ytdl_material']) ? clip_json['ytdl_material'] : {}),
+        clip: {start: clip.start, end: clip.end}
+    };
+    return clip_json;
+}
+exports.buildClipInfo = buildClipInfo;
+
+// The info JSON getJSON reads for this media, or null when there is none.
+function findInfoJsonPath(file_path, type) {
+    const expected_extension = getExpectedMediaExtension(type);
+    const file_path_no_extension = utils.removeFileExtension(file_path);
+    const actual_extension = path.extname(file_path);
+    const candidates = [`${file_path_no_extension}.info.json`, `${file_path_no_extension}${expected_extension}.info.json`];
+    if (actual_extension && actual_extension !== expected_extension) candidates.push(`${file_path_no_extension}${actual_extension}.info.json`);
+    return utils.keepSiblingSidecarPaths(file_path, candidates).find(candidate => fs.existsSync(candidate)) || null;
+}
+
+/**
+ * Makes the info JSON yt-dlp wrote beside a clip the clip's own, before it is registered.
+ * Resolves the JSON written, or null when there was none to rewrite.
+ */
+exports.writeClipInfoJson = async (file_path, type, clip) => {
+    const json_path = findInfoJsonPath(file_path, type);
+    if (!json_path) return null;
+    const clip_json = buildClipInfo(await fs.readJSON(json_path), 'clip', clip);
+    await fs.writeJSON(json_path, clip_json);
+    return clip_json;
+}
+
 function extractYouTubeIDFromUrl(raw_url = '') {
     if (typeof raw_url !== 'string' || raw_url.trim() === '') return null;
 
@@ -975,6 +1108,21 @@ async function backfillMissingDuplicateMetadata(user_uid = null) {
     }
 }
 
+/*************************************************
+ * The files of one duplicate key that really are
+ * copies of each other. Copies of one clip are.
+ * Otherwise clips are left out, along with clips
+ * downloaded before clips were marked: they share
+ * the video's key, and run shorter than the rest.
+ ************************************************/
+function getCopiesInDuplicateGroup(file_objs = []) {
+    const files = file_objs.filter(Boolean);
+    if (files.every(isClipFile)) return files;
+    const whole_files = files.filter(file_obj => !isClipFile(file_obj));
+    const longest_duration = Math.max(0, ...whole_files.map(file_obj => Number(file_obj.duration) || 0));
+    return whole_files.filter(file_obj => !runsShorterThan(file_obj, longest_duration));
+}
+
 function groupDuplicateFiles(file_objs = []) {
     const duplicate_groups_by_key = new Map();
 
@@ -988,8 +1136,7 @@ function groupDuplicateFiles(file_objs = []) {
 
     return [...duplicate_groups_by_key.entries()]
         .map(([duplicate_key, duplicate_files]) => {
-            const ordered_files = duplicate_files
-                .filter(Boolean)
+            const ordered_files = getCopiesInDuplicateGroup(duplicate_files)
                 .sort((file_obj_1, file_obj_2) => Number(file_obj_1.registered || 0) - Number(file_obj_2.registered || 0));
             if (ordered_files.length <= 1) return null;
 
@@ -1013,44 +1160,26 @@ function groupDuplicateFiles(file_objs = []) {
 }
 
 exports.getDuplicateSummary = async (user_uid = null) => {
-    await backfillMissingDuplicateMetadata(user_uid);
-
-    const filter_obj = {duplicate_key: {$ne: null}};
-    if (shouldRestrictToUser(user_uid)) filter_obj['user_uid'] = user_uid;
-
-    if (db_api.isUsingLocalDB()) {
-        const files = await db_api.getRecords('files', filter_obj);
-        const duplicate_groups = groupDuplicateFiles(files);
-        return {
-            has_duplicates: duplicate_groups.length > 0,
-            duplicate_group_count: duplicate_groups.length
-        };
-    }
-
-    const pipeline = [
-        {$match: filter_obj},
-        {$group: {_id: '$duplicate_key', count: {$sum: 1}}},
-        {$match: {count: {$gt: 1}}},
-        {$count: 'duplicate_group_count'}
-    ];
-    const aggregate_result = await db_api.aggregateRecords('files', pipeline);
-    const duplicate_group_count = Array.isArray(aggregate_result) && aggregate_result[0]
-        ? Number(aggregate_result[0]['duplicate_group_count'] || 0)
-        : 0;
+    // Counted from the groups themselves: a key shared by a video and its clips is no group.
+    const duplicate_groups = await findDuplicateGroups(user_uid, ['uid', 'duplicate_key', 'registered', 'duration', 'source_id', 'clip']);
     return {
-        has_duplicates: duplicate_group_count > 0,
-        duplicate_group_count: duplicate_group_count
+        has_duplicates: duplicate_groups.length > 0,
+        duplicate_group_count: duplicate_groups.length
     };
 }
 
 exports.getDuplicateGroups = async (user_uid = null) => {
+    return await findDuplicateGroups(user_uid);
+}
+
+async function findDuplicateGroups(user_uid = null, projection_fields = null) {
     await backfillMissingDuplicateMetadata(user_uid);
 
     const filter_obj = {duplicate_key: {$ne: null}};
     if (shouldRestrictToUser(user_uid)) filter_obj['user_uid'] = user_uid;
 
     if (db_api.isUsingLocalDB()) {
-        const files = await db_api.getRecords('files', filter_obj);
+        const files = await db_api.getRecords('files', filter_obj, false, null, null, projection_fields);
         return groupDuplicateFiles(files);
     }
 
@@ -1070,7 +1199,7 @@ exports.getDuplicateGroups = async (user_uid = null) => {
     const duplicate_files = await db_api.getRecords('files', {
         ...filter_obj,
         duplicate_key: {$in: duplicate_keys}
-    });
+    }, false, null, null, projection_fields);
     return groupDuplicateFiles(duplicate_files);
 }
 
@@ -1108,8 +1237,8 @@ exports.removeDuplicates = async (duplicate_key, removal_mode = 'newest', user_u
     const filter_obj = {duplicate_key: normalized_duplicate_key};
     if (shouldRestrictToUser(user_uid)) filter_obj['user_uid'] = user_uid;
 
-    const duplicate_files = await db_api.getRecords('files', filter_obj, false, {by: 'registered', order: 1});
-    if (!Array.isArray(duplicate_files) || duplicate_files.length <= 1) {
+    const duplicate_files = getCopiesInDuplicateGroup(await db_api.getRecords('files', filter_obj, false, {by: 'registered', order: 1}) || []);
+    if (duplicate_files.length <= 1) {
         return {success: true, removed_uids: []};
     }
 
@@ -1133,26 +1262,237 @@ exports.removeNewestDuplicates = async (duplicate_key, user_uid = null) => {
     return exports.removeDuplicates(duplicate_key, 'newest', user_uid);
 }
 
+/*************************************************
+ * Clips downloaded before clips were marked, under
+ * the name of the video they came from.
+ *
+ * Crop file kept the video's id, title and file
+ * name, so the clip sat where the video would go,
+ * and the video, downloaded after it, was named
+ * [duplicate-...] instead. What still tells such a
+ * clip apart is its record: Crop file was the one
+ * thing that left a record shorter than the info
+ * JSON beside it, which yt-dlp wrote for the whole
+ * video. The media has to be that short too, so a
+ * record that is only wrong is left alone.
+ ************************************************/
+async function getMisnamedClipInfo(file_obj = null) {
+    if (!file_obj || !file_obj.path || isClipFile(file_obj)) return null;
+    const type = file_obj.isAudio ? 'audio' : 'video';
+    const json_path = findInfoJsonPath(file_obj.path, type);
+    if (!json_path) return null;
+
+    let info_json;
+    try {
+        info_json = await fs.readJSON(json_path);
+    } catch {
+        return null;
+    }
+    if (!isPlainObject(info_json) || getInfoClip(info_json) || info_json['_snip_source_path']) return null;
+    if (!runsShorterThan(file_obj, info_json['duration'])) return null;
+
+    const probed = utils.isServableMediaFile(file_obj.path, file_obj.user_uid) ? await transcoding_api.probeMedia(file_obj.path) : null;
+    const media_duration = Number(probed && probed.format && probed.format.duration);
+    return runsShorterThan({duration: media_duration}, info_json['duration']) ? info_json : null;
+}
+
+// The uids of the clips Rename clips would rename, leaving out those given.
+exports.findMisnamedClips = async (excluded_uids = []) => {
+    const excluded = new Set(excluded_uids);
+    const files = await db_api.getRecords('files', null, false, null, null,
+        ['uid', 'path', 'duration', 'isAudio', 'user_uid', 'source_id', 'clip']);
+    const clip_uids = [];
+    for (const file_obj of files || []) {
+        if (excluded.has(file_obj.uid)) continue;
+        if (await getMisnamedClipInfo(file_obj)) clip_uids.push(file_obj.uid);
+    }
+    return clip_uids;
+}
+
+// The range a clip was downloaded with, while its download is still in the list.
+async function findClipDownloadRange(file_obj, info_json) {
+    const downloads = await db_api.getRecords('download_queue', null, false, null, null, ['file_uids', 'options']);
+    for (const download of downloads || []) {
+        if (!Array.isArray(download.file_uids) || !download.file_uids.includes(file_obj.uid)) continue;
+        const range = normalizeClipRange(download.options && download.options.cropFileSettings);
+        if (!range) continue;
+        const clip = resolveClipRange(range, info_json['duration']);
+        if (clip.end !== null && codecs.durationsMatch(clip.end - clip.start, file_obj.duration)) return clip;
+    }
+    return null;
+}
+
+// A name beside the media that neither it nor any of its sidecars would collide with.
+async function findFreeClipBase(media_path, sidecar_paths, label) {
+    const media_base = path.resolve(utils.removeFileExtension(media_path));
+    const media_extension = path.extname(media_path);
+    for (let collision_index = 1; collision_index < 1000; collision_index++) {
+        const disambiguator = collision_index === 1 ? '' : ` (${collision_index})`;
+        const candidate_base = `${media_base} [${label}]${disambiguator}`;
+        const candidate_paths = [`${candidate_base}${media_extension}`,
+            ...sidecar_paths.map(sidecar_path => `${candidate_base}${sidecar_path.substring(media_base.length)}`)];
+        const taken = await Promise.all(candidate_paths.map(candidate_path => fs.pathExists(candidate_path)));
+        if (!taken.some(Boolean)) return candidate_base;
+    }
+    return null;
+}
+
+async function moveAll(moves) {
+    const done = [];
+    try {
+        for (const [from, to] of moves) {
+            await fs.move(from, to, {overwrite: false});
+            done.push([from, to]);
+        }
+        return true;
+    } catch (err) {
+        for (const [from, to] of done.reverse()) {
+            await fs.move(to, from, {overwrite: false}).catch(() => {});
+        }
+        logger.warn(`Could not move '${moves[done.length][0]}' to '${moves[done.length][1]}': ${err.message}`);
+        return false;
+    }
+}
+
+/*************************************************
+ * A clip downloaded with Crop file kept the video
+ * in the archive, which then refused the video.
+ * The entry goes when the clip put it there: there
+ * is no copy of the video in the same library, and
+ * it was written as the clip was registered. One
+ * written any later was a choice, a blacklisting.
+ ************************************************/
+const CLIP_ARCHIVE_ENTRY_WINDOW_MS = 60 * 1000;
+
+async function removeArchiveEntryOfClip(file_obj, info_json, type) {
+    const extractor = normalizeSourceValue(info_json['extractor']);
+    const id = normalizeSourceValue(info_json['id']);
+    const video_metadata = extractSourceMetadataFromInfo(info_json, type);
+    if (!extractor || !id || !video_metadata) return;
+
+    const filter_obj = {duplicate_key: video_metadata.duplicate_key};
+    if (shouldRestrictToUser(file_obj.user_uid)) filter_obj['user_uid'] = file_obj.user_uid;
+    const copies = (await db_api.getRecords('files', filter_obj)).filter(other_file => other_file.uid !== file_obj.uid
+        && !isClipFile(other_file) && !runsShorterThan(other_file, info_json['duration']));
+    if (copies.length > 0) return;
+
+    const archive_item = await archive_api.getArchiveItem(extractor, id, type, file_obj.user_uid || null, file_obj.sub_id || null);
+    if (!archive_item) return;
+    if (Math.abs(Number(archive_item.timestamp) * 1000 - Number(file_obj.registered)) > CLIP_ARCHIVE_ENTRY_WINDOW_MS) return;
+    await archive_api.removeFromArchive(extractor, id, type, file_obj.user_uid || null, file_obj.sub_id || null);
+    logger.info(`Took ${extractor} ${id} out of the archive, which its clip '${file_obj.uid}' had put there.`);
+}
+
+/**
+ * Gives a clip downloaded before clips were marked a clip's name, beside its sidecars, and
+ * makes its record and info JSON a clip's. Resolves true once renamed, false when it could
+ * not be, and null when it is no longer such a clip, as when it was renamed or deleted since.
+ */
+exports.renameMisnamedClip = async (uid) => {
+    const file_obj = await db_api.getRecord('files', {uid: uid});
+    const info_json = await getMisnamedClipInfo(file_obj);
+    if (!info_json) return null;
+
+    const type = file_obj.isAudio ? 'audio' : 'video';
+    const records_on_path = await db_api.getRecords('files', {path: file_obj.path}, true);
+    if (records_on_path > 1) {
+        logger.warn(`Left the clip '${uid}' as it is: another record uses '${file_obj.path}'.`);
+        return false;
+    }
+
+    const clip = await findClipDownloadRange(file_obj, info_json) || {start: null, end: null};
+    const label = formatClipLabel('clip', clip, file_obj.duration);
+    const media_path = path.resolve(file_obj.path);
+    const media_base = path.resolve(utils.removeFileExtension(file_obj.path));
+    const sidecar_paths = (await getExistingSidecarPaths(file_obj.path, type))
+        .filter(sidecar_path => sidecar_path.startsWith(media_base) && sidecar_path !== media_path);
+    const clip_base = await findFreeClipBase(file_obj.path, sidecar_paths, label);
+    if (!clip_base) {
+        logger.warn(`Left the clip '${uid}' as it is: no free name for it beside '${file_obj.path}'.`);
+        return false;
+    }
+
+    const clip_media_path = `${clip_base}${path.extname(file_obj.path)}`;
+    const moves = [[media_path, clip_media_path],
+        ...sidecar_paths.map(sidecar_path => [sidecar_path, `${clip_base}${sidecar_path.substring(media_base.length)}`])];
+    if (!await moveAll(moves)) return false;
+
+    // Stored the way the record stored it, relative or not.
+    const stored_path = path.isAbsolute(file_obj.path) ? clip_media_path : path.join(path.dirname(file_obj.path), path.basename(clip_media_path));
+    const clip_info = buildClipInfo(info_json, 'clip', clip, file_obj.duration);
+    const source_metadata = extractSourceMetadataFromInfo(clip_info, type);
+    const moved_thumbnail = file_obj.thumbnailPath && moves.some(([from]) => from === path.resolve(file_obj.thumbnailPath));
+    const updates = {
+        path: stored_path,
+        id: path.basename(utils.removeFileExtension(stored_path)),
+        title: `${file_obj.title || info_json['title'] || path.basename(utils.removeFileExtension(file_obj.path))} [${label}]`,
+        clip: clip,
+        source_metadata_checked: true,
+        ...(source_metadata ? {
+            source_id: source_metadata.source_id,
+            source_extractor: source_metadata.source_extractor,
+            duplicate_key: source_metadata.duplicate_key
+        } : {}),
+        ...(moved_thumbnail ? {thumbnailPath: utils.getDownloadedThumbnail(stored_path)} : {})
+    };
+    if (!await db_api.updateRecord('files', {uid: uid}, updates)) {
+        await moveAll(moves.map(([from, to]) => [to, from]).reverse());
+        logger.warn(`Left the clip '${uid}' as it is: its record could not be updated.`);
+        return false;
+    }
+
+    // Without it, a rebuild would take the clip for the video again.
+    try {
+        const clip_json_path = findInfoJsonPath(stored_path, type);
+        if (clip_json_path) await fs.writeJSON(clip_json_path, clip_info);
+    } catch (err) {
+        logger.warn(`Renamed the clip '${uid}', but could not mark it as one in its info JSON: ${err.message}`);
+    }
+
+    try {
+        await removeArchiveEntryOfClip(file_obj, info_json, type);
+    } catch (err) {
+        logger.warn(`Renamed the clip '${uid}', but could not check the archive for its video: ${err.message}`);
+    }
+    logger.info(`Renamed the clip '${file_obj.path}' to '${stored_path}'.`);
+    return true;
+}
+
+/*************************************************
+ * The file in the library that this info is: the
+ * same video, or for a clip the same clip of it.
+ *
+ * A clip is never the video it came from, nor the
+ * video one of its clips. Clips downloaded before
+ * they were marked still carry the video's key,
+ * and are known by running shorter than it. A clip
+ * is found by its key alone: it shares its link
+ * with the video and every other clip of it.
+ ************************************************/
 exports.findExistingDuplicateByInfo = async (info_obj = null, type = 'video', user_uid = null) => {
     const source_metadata = extractSourceMetadataFromInfo(info_obj, type);
     const scoped_filter = shouldRestrictToUser(user_uid) ? {user_uid: user_uid} : {};
+    const looking_for_clip = !!getInfoClip(info_obj);
+    const isSameKind = file_obj => looking_for_clip
+        ? isClipFile(file_obj)
+        : !isClipFile(file_obj) && !runsShorterThan(file_obj, info_obj && info_obj['duration']);
 
     if (source_metadata && source_metadata.duplicate_key) {
-        const duplicate_matches = await db_api.getRecords('files', {
+        const duplicate_matches = (await db_api.getRecords('files', {
             duplicate_key: source_metadata.duplicate_key,
             ...scoped_filter
-        }, false, {by: 'registered', order: 1});
+        }, false, {by: 'registered', order: 1})).filter(isSameKind);
         if (duplicate_matches.length > 0) return hydrateFileSourceMetadata(duplicate_matches[0], true);
     }
 
     const fallback_url = normalizeSourceValue(info_obj && info_obj['webpage_url']);
-    if (!fallback_url) return null;
+    if (!fallback_url || looking_for_clip) return null;
 
-    const url_matches = await db_api.getRecords('files', {
+    const url_matches = (await db_api.getRecords('files', {
         url: fallback_url,
         isAudio: type === 'audio',
         ...scoped_filter
-    }, false, {by: 'registered', order: 1});
+    }, false, {by: 'registered', order: 1})).filter(isSameKind);
     if (url_matches.length === 0) return null;
 
     return hydrateFileSourceMetadata(url_matches[0], true);
@@ -1164,7 +1504,8 @@ exports.findExistingDuplicateByInfo = async (info_obj = null, type = 'video', us
  * and id a link carries, or by its being the link
  * a file was downloaded from. Anything else is
  * left to the duplicate check a download makes
- * once it has the link's info.
+ * once it has the link's info. A clip of a video
+ * does not count as having the video.
  ************************************************/
 exports.findLinksAlreadyInLibrary = async (urls = [], type = 'video', user_uid = null) => {
     const found_links = new Set();
@@ -1181,12 +1522,14 @@ exports.findLinksAlreadyInLibrary = async (urls = [], type = 'video', user_uid =
     const file_source_keys = new Set();
     if (source_ids.length > 0) {
         const files_by_source = await db_api.getRecords('files', {...filter_obj, source_id: {$in: source_ids}},
-            false, null, null, ['source_id', 'source_extractor']);
-        for (const file_obj of files_by_source) file_source_keys.add(getSourceKey(file_obj.source_extractor, file_obj.source_id));
+            false, null, null, ['source_id', 'source_extractor', 'clip']);
+        for (const file_obj of files_by_source) {
+            if (!isClipFile(file_obj)) file_source_keys.add(getSourceKey(file_obj.source_extractor, file_obj.source_id));
+        }
     }
 
-    const files_by_url = await db_api.getRecords('files', {...filter_obj, url: {$in: urls}}, false, null, null, ['url']);
-    const file_urls = new Set(files_by_url.map(file_obj => file_obj.url));
+    const files_by_url = await db_api.getRecords('files', {...filter_obj, url: {$in: urls}}, false, null, null, ['url', 'source_id', 'clip']);
+    const file_urls = new Set(files_by_url.filter(file_obj => !isClipFile(file_obj)).map(file_obj => file_obj.url));
 
     for (const [url, source] of link_sources) {
         if (file_urls.has(url) || (source && file_source_keys.has(getSourceKey(source.source_extractor, source.source_id)))) {
@@ -1204,8 +1547,9 @@ exports.registerFileDB = async (file_path, type, user_uid = null, category = nul
         return false;
     }
 
+    const info_json = file_object.path ? utils.getJSON(file_object.path, type) : null;
     if (!file_object.source_metadata_checked) {
-        const source_metadata = file_object.path ? extractSourceMetadataFromInfo(utils.getJSON(file_object.path, type), type) : extractSourceMetadataFromUrl(file_object.url, type);
+        const source_metadata = file_object.path ? extractSourceMetadataFromInfo(info_json, type) : extractSourceMetadataFromUrl(file_object.url, type);
         applySourceMetadataToFileObject(file_object, source_metadata, type);
     }
 
@@ -1222,8 +1566,11 @@ exports.registerFileDB = async (file_path, type, user_uid = null, category = nul
     // if category exists, only include essential info
     if (category) file_object['category'] = {name: category['name'], uid: category['uid']};
 
-    // modify duration
-    if (cropFileSettings) {
+    // A clip's own info JSON already gives its length.
+    const clip = getInfoClip(info_json);
+    if (clip) {
+        file_object['clip'] = clip;
+    } else if (cropFileSettings) {
         file_object['duration'] = (cropFileSettings.cropFileEnd || file_object.duration) - cropFileSettings.cropFileStart;
     }
 
@@ -1368,25 +1715,16 @@ function buildInfoJsonFromRecord(source_file) {
 
 /**
  * Write the snip's info JSON next to it so registerFileDB can build a full file object.
- * Prefers the source's own sidecar and falls back to its database record. The id is
- * rewritten either way so the snip does not land in the same duplicate group as the file
+ * Prefers the source's own sidecar and falls back to its database record. It is a clip's,
+ * with an id of its own, so the snip does not land in the same duplicate group as the file
  * it came from.
  */
 function writeSnipInfoJson(source_path, snip_path, type, start, end, source_file = null) {
     const source_json = utils.getJSON(source_path, type) || buildInfoJsonFromRecord(source_file);
     if (!source_json) return false;
 
-    const snip_json = JSON.parse(JSON.stringify(source_json));
-    const range_label = `${formatSnipTimestamp(start)}-${formatSnipTimestamp(end)}`;
-    if (snip_json['id']) snip_json['id'] = `${snip_json['id']}-snip-${Math.floor(start)}-${Math.floor(end)}`;
-    if (snip_json['title']) snip_json['title'] = `${snip_json['title']} [snip ${range_label}]`;
-    snip_json['duration'] = end - start;
+    const snip_json = buildClipInfo(source_json, 'snip', {start, end});
     snip_json['_snip_source_path'] = source_path;
-
-    // The parent's chapters and SponsorBlock ranges describe the original timeline, so they
-    // would be wrong for the snipped file.
-    delete snip_json['chapters'];
-    delete snip_json['sponsorblock_chapters'];
 
     const snip_json_path = `${utils.removeFileExtension(snip_path)}.info.json`;
     fs.writeFileSync(snip_json_path, JSON.stringify(snip_json));

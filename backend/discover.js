@@ -397,13 +397,15 @@ async function cachedPage(request) {
 /*************************************************
  * The YouTube ids already in the library: the
  * caller's own in multi-user mode, everything in
- * single-user mode, as the library page shows.
+ * single-user mode, as the library page shows. A
+ * clip of a video is not the video.
  ************************************************/
 async function libraryVideoIds(user_uid) {
     const filter = config_api.getConfigItem('ytdl_multi_user_mode') ? {user_uid: user_uid} : null;
-    const files = await db_api.getRecords('files', filter, false, null, null, ['source_id', 'source_extractor', 'url']);
+    const files = await db_api.getRecords('files', filter, false, null, null, ['source_id', 'source_extractor', 'url', 'clip']);
     const ids = new Set();
     for (const file of files || []) {
+        if (files_api.isClipFile(file)) continue;
         if (file.source_extractor === 'youtube' && typeof file.source_id === 'string') {
             ids.add(file.source_id);
             continue;

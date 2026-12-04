@@ -1665,6 +1665,11 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Đã quét xong siêu dữ liệu. Ứng dụng đang chuẩn bị các tác vụ tải xuống.</target>
       </trans-unit>
+      <trans-unit id="5364524242393276144" datatype="html">
+        <source>Rename clips</source>
+        <target state="translated">Đổi tên đoạn cắt</target>
+        <note priority="1" from="description">Rename clips option</note>
+      </trans-unit>
       <trans-unit id="5368099801894668317" datatype="html">
         <source>YouTube sent nothing for this. Try another search.</source>
         <target state="translated">YouTube không gửi gì cho mục này. Hãy thử tìm kiếm khác.</target>
@@ -1806,6 +1811,10 @@
         <source>Overwrite</source>
         <target state="translated">Ghi đè</target>
       </trans-unit>
+      <trans-unit id="6355061156456729420" datatype="html">
+        <source>Rename 1 clip</source>
+        <target state="translated">Đổi tên 1 đoạn cắt</target>
+      </trans-unit>
       <trans-unit id="6364200292298701614" datatype="html">
         <source>1 Day</source>
         <target state="translated">1 ngày</target>
@@ -1864,6 +1873,10 @@
       <trans-unit id="5769292297914455214" datatype="html">
         <source>Disabled</source>
         <target state="translated">Đã tắt</target>
+      </trans-unit>
+      <trans-unit id="576974217308341815" datatype="html">
+        <source>Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.</source>
+        <target state="translated">Tìm nhiều bản ghi cơ sở dữ liệu cùng trỏ đến một tệp. Khi bật Đổi tên đoạn cắt, cũng tìm các đoạn cắt vẫn mang tên của video gốc.</target>
       </trans-unit>
       <trans-unit id="5777549369789945703" datatype="html">
         <source>Couldn&apos;t load the backups.</source>
@@ -2566,6 +2579,11 @@
         <target state="translated">Khi tắt, trang &quot;Mục đăng ký&quot; sẽ bị ẩn hoàn toàn.</target>
         <note priority="1" from="description">Allow subscriptions hint</note>
       </trans-unit>
+      <trans-unit id="4220105017523809498" datatype="html">
+        <source>De-duped library</source>
+        <target state="translated">Thư viện không trùng lặp</target>
+        <note priority="1" from="description">De-duped library setting</note>
+      </trans-unit>
       <trans-unit id="4220678051062184793" datatype="html">
         <source>Restarts every failed download on this page</source>
         <target state="translated">Khởi động lại mọi lượt tải xuống thất bại trên trang này</target>
@@ -3112,10 +3130,6 @@
         <source>Task finished</source>
         <target state="translated">Tác vụ đã hoàn tất</target>
       </trans-unit>
-      <trans-unit id="8443255455605104030" datatype="html">
-        <source>Finds more than one database record pointing at the same file.</source>
-        <target state="translated">Tìm nhiều bản ghi cơ sở dữ liệu cùng trỏ đến một tệp.</target>
-      </trans-unit>
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Máy chủ Whisper (tùy chọn)</target>
@@ -3494,6 +3508,11 @@
         <source>Reimports every user, subscription and file it can find. Backs the database up first.</source>
         <target state="translated">Nhập lại mọi người dùng, mục đăng ký và tệp tìm được. Sao lưu cơ sở dữ liệu trước.</target>
       </trans-unit>
+      <trans-unit id="7973344604419154080" datatype="html">
+        <source>Also finds clips downloaded with Crop file that kept the whole video&apos;s name, and names them as clips, so the video can be downloaded beside them.</source>
+        <target state="translated">Cũng tìm các đoạn cắt được tải xuống bằng Cắt tệp mà vẫn mang tên của cả video, và đặt tên chúng như đoạn cắt, để có thể tải video xuống bên cạnh.</target>
+        <note priority="1" from="description">Rename clips option hint</note>
+      </trans-unit>
       <trans-unit id="7994322384168440983" datatype="html">
         <source> Simulated command: </source>
         <target state="translated"> Lệnh mô phỏng: </target>
@@ -3856,6 +3875,10 @@
         <source>Snipping… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</source>
         <target state="translated">Đang cắt đoạn… <x id="INTERPOLATION" equiv-text="{{snip_percent}}"/>%</target>
         <note priority="1" from="description">Snip progress label</note>
+      </trans-unit>
+      <trans-unit id="3515296733144937695" datatype="html">
+        <source>Rename <x id="count" equiv-text="clips"/> clips</source>
+        <target state="translated">Đổi tên <x id="count" equiv-text="clips"/> đoạn cắt</target>
       </trans-unit>
       <trans-unit id="3517024550083824095" datatype="html">
         <source>Clear links</source>
@@ -4316,6 +4339,11 @@
         <source>Couldn&apos;t load this</source>
         <target state="translated">Không tải được</target>
         <note priority="1" from="description">Discover failed to load title</note>
+      </trans-unit>
+      <trans-unit id="436328829497493544" datatype="html">
+        <source>Every user keeps their own copy of what they download, even a video another user already has. Sharing one copy is not available yet, so <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> stays off.</source>
+        <target state="translated">Mỗi người dùng giữ bản sao riêng của những gì họ tải xuống, kể cả video mà người dùng khác đã có. Chưa thể chia sẻ một bản sao duy nhất, nên <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/>ytdl_dedupe_library<x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/> vẫn tắt.</target>
+        <note priority="1" from="description">De-duped library setting hint</note>
       </trans-unit>
       <trans-unit id="4363522385567279511" datatype="html">
         <source>Connect your own AI server. Enables AI tasks, which run and are scheduled on the Tasks page.</source>
@@ -4869,6 +4897,10 @@
       <trans-unit id="7840375760456214518" datatype="html">
         <source>Failed to disable sharing.</source>
         <target state="translated">Không thể tắt chia sẻ.</target>
+      </trans-unit>
+      <trans-unit id="7861637143485776084" datatype="html">
+        <source>Remove <x id="duplicates" equiv-text="duplicates"/>, rename <x id="clips" equiv-text="clips"/></source>
+        <target state="translated">Xóa <x id="duplicates" equiv-text="duplicates"/>, đổi tên <x id="clips" equiv-text="clips"/></target>
       </trans-unit>
       <trans-unit id="7866488858432819183" datatype="html">
         <source><x id="INTERPOLATION" equiv-text="{{libraryOwnerName}}"/> has not made any playlists.</source>

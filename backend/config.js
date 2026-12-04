@@ -396,6 +396,7 @@ const DEFAULT_CONFIG = {
       "Users": {
         "base_path": "users/",
         "allow_registration": true,
+        "dedupe_library": false,
         "auth_method": "internal",
         "ldap_config": {
             "url": "ldap://localhost:389",

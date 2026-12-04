@@ -132,6 +132,7 @@ JSON section: <code>YtdlMaterial.Users</code>
 | --- | --- | --- |
 | <code>ytdl_users_base_path</code> | <code>base_path</code> | <code>"users/"</code> |
 | <code>ytdl_allow_registration</code> | <code>allow_registration</code> | <code>true</code> |
+| <code>ytdl_dedupe_library</code> | <code>dedupe_library</code> | <code>false</code> |
 | <code>ytdl_auth_method</code> | <code>auth_method</code> | <code>"internal"</code> |
 | <code>ytdl_ldap_config</code> | <code>ldap_config</code> | <code>{"url":"ldap://localhost:389","bindDN":"cn=root","bindCredentials":"secret","searchBase":"ou=people,dc=example,dc=com","searchFilter":"(uid={{username}})"}</code> |
 | <code>ytdl_oidc_enabled</code> | <code>oidc.enabled</code> | <code>false</code> |

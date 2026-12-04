@@ -4,6 +4,8 @@
 
 Single-user mode has no login barrier. Anyone who can reach the app can use its administrative functions. Enable **Settings → Main → Multi-user mode** when you need separate accounts and libraries.
 
+Each account downloads into its own folder under the users base path and keeps its own copy of everything it downloads, even a video another account already has. Duplicate checks and the archive look only at that account's library. **Settings → Main → Users** ends with **De-duped library**, read-only and off: accounts cannot share one copy yet, so `ytdl_dedupe_library` stays `false`, and the server switches it back off, with a warning in the log, if the environment or a saved config sets it.
+
 Complete the initial administrator-password dialog, then sign in as `admin`. Under **Settings → Users**, decide whether to allow registration and create or manage other accounts. Existing single-user media is not automatically assigned to every new account.
 
 Roles and per-user overrides control file management, settings access, subscriptions, sharing, advanced downloads, the download manager, and the task manager. These permissions are enforced on the backend as well as in the interface. Saving server configuration, user management, database administration, and server control require an administrator even if another account can open Settings.

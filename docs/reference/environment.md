@@ -64,6 +64,7 @@ Folder paths, filename normalization, metadata, thumbnails, archive settings, no
 | --- | --- |
 | `ytdl_multi_user_mode` | Enables accounts and authentication; default `false` |
 | `ytdl_allow_registration` | Enables internal self-registration; default `true` |
+| `ytdl_dedupe_library` | Whether accounts share one copy of a video. Only `false` for now: each account keeps its own copy, and the server switches it back off if set |
 | `ytdl_auth_method` | `internal` or `ldap` |
 | `ytdl_oidc_enabled` and `ytdl_oidc_*` | [OIDC setup and claim mapping](../deployment/authentication.md#openid-connect) |
 | `ytdl_header_auth_enabled` and `ytdl_header_auth_*` | [Sign-in by a reverse proxy header](../deployment/authentication.md#reverse-proxy-header-sign-in); off by default |

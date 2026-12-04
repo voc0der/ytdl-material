@@ -138,6 +138,18 @@
     </label>
   }
 
+  @if (hasDuplicateOptions) {
+    <div class="settings-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" id="task-rename-clips-title" i18n="Rename clips option">Rename clips</span>
+        <span class="settings-row-hint" i18n="Rename clips option hint">Also finds clips downloaded with Crop file that kept the whole video's name, and names them as clips, so the video can be downloaded beside them.</span>
+      </span>
+      <mat-slide-toggle name="renameClips" [ngModel]="options['rename_clips']"
+        (ngModelChange)="setOption('rename_clips', $event)" [disabled]="saving"
+        aria-labelledby="task-rename-clips-title"></mat-slide-toggle>
+    </div>
+  }
+
   @if (hasCodecOptions) {
     <div class="settings-row">
       <span class="settings-row-text">

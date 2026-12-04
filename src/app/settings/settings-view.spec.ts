@@ -135,6 +135,19 @@ describe('Settings page controls', () => {
     expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Discover).toEqual({enabled: true, region: 'GB'});
   });
 
+  it('ends Users with De-duped library, which can be read but not switched on', async () => {
+    await render();
+    const users = Array.from(root.querySelectorAll('.settings-section')).find(section => section.querySelector('h2')?.textContent.trim() === 'Users');
+    const rows = Array.from(users.querySelectorAll('.settings-row'));
+    const last = rows[rows.length - 1];
+
+    expect(last.querySelector('.settings-row-title').textContent.trim()).toBe('De-duped library');
+    expect(last.textContent).toContain('ytdl_dedupe_library');
+    const toggle = last.querySelector<HTMLButtonElement>('button[role="switch"]');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+    expect(toggle.disabled).toBe(true);
+  });
+
   it('keeps AI opt-in, lists the models on the server to choose from, and saves the choice with what the model can do', async () => {
     await render();
     await switchTab('advanced');

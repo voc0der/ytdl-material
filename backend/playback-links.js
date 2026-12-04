@@ -21,8 +21,9 @@ async function findFile(body, owner) {
 
     const multiUser = !!config.getConfigItem('ytdl_multi_user_mode');
 
+    // The video, not a clip of it.
     const matches = file => {
-        if (file.isAudio !== false
+        if (file.isAudio !== false || files.isClipFile(file)
             || !utils.isServableMediaFile(file.path, file.user_uid)) {
             return false;
         }

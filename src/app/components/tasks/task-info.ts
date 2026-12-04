@@ -30,7 +30,7 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
   [TaskType.MISSING_FILES_CHECK]: $localize`Finds files the database still lists that are no longer on disk.`,
   [TaskType.MISSING_DB_RECORDS]: $localize`Finds media on disk that the database has no record of, and imports it.`,
   [TaskType.GENERATE_MISSING_THUMBNAILS]: $localize`Gives files with no cover art one, from the source where it can and from the video itself otherwise. A playlist shows the art of the file it plays first, so this fills in its cover too.`,
-  [TaskType.DUPLICATE_FILES_CHECK]: $localize`Finds more than one database record pointing at the same file.`,
+  [TaskType.DUPLICATE_FILES_CHECK]: $localize`Finds more than one database record pointing at the same file. With Rename clips on, also finds clips that kept the name of the video they came from.`,
   [TaskType.YOUTUBEDL_UPDATE_CHECK]: $localize`Checks whether a newer release of the downloader is available.`,
   [TaskType.DELETE_OLD_FILES]: $localize`Deletes downloads older than the age set in its options.`,
   [TaskType.IMPORT_LEGACY_ARCHIVES]: $localize`Imports archive files written before 4.3 into the database.`,
@@ -66,9 +66,15 @@ export function taskState(task: Task): TaskState {
 export function pendingCount(task: Task): number | null {
   const data = task?.data;
   if (!data) return null;
-  if (Array.isArray(data['uids'])) return data['uids'].length;
+  if (Array.isArray(data['uids'])) return data['uids'].length + clipCount(task);
   if (Array.isArray(data['files_to_remove'])) return data['files_to_remove'].length;
   return null;
+}
+
+/** The clips a duplicate check with Rename clips on found to rename. */
+function clipCount(task: Task): number {
+  const clips = task?.data?.['clips'];
+  return Array.isArray(clips) ? clips.length : 0;
 }
 
 /** A run that found nothing leaves an empty result behind; there is nothing to confirm then. */
@@ -84,8 +90,13 @@ export function confirmLabel(task: Task): string {
   switch (task?.key) {
     case TaskType.MISSING_FILES_CHECK:
       return $localize`Remove ${count}:count: from the database`;
-    case TaskType.DUPLICATE_FILES_CHECK:
+    case TaskType.DUPLICATE_FILES_CHECK: {
+      const clips = clipCount(task);
+      const duplicates = count - clips;
+      if (clips > 0 && duplicates > 0) return $localize`Remove ${duplicates}:duplicates:, rename ${clips}:clips:`;
+      if (clips > 0) return clips === 1 ? $localize`Rename 1 clip` : $localize`Rename ${clips}:count: clips`;
       return count === 1 ? $localize`Remove 1 duplicate` : $localize`Remove ${count}:count: duplicates`;
+    }
     case TaskType.DELETE_OLD_FILES:
       return count === 1 ? $localize`Delete 1 file` : $localize`Delete ${count}:count: files`;
     case TaskType.YOUTUBEDL_UPDATE_CHECK:
