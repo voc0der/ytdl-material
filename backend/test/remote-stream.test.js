@@ -243,7 +243,28 @@ describe('Remote streams', function() {
             assert.deepStrictEqual(args.filter((arg, index) => args[index - 1] === '-ss'), ['42.5', '42.5']);
             assert.deepStrictEqual(args.filter((arg, index) => args[index - 1] === '-map'), ['0:v:0?', '1:a:0?']);
             assert.deepStrictEqual(args.filter((arg, index) => args[index - 1] === '-headers'), ['User-Agent: v\r\n', 'User-Agent: a\r\n']);
-            assert.deepStrictEqual(args.slice(-7), ['-c', 'copy', '-f', 'mp4', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', 'pipe:1']);
+            assert.deepStrictEqual(args.slice(-9), ['-c', 'copy', '-f', 'mp4', '-use_editlist', '0', '-movflags', 'frag_keyframe+delay_moov+default_base_moof', 'pipe:1']);
+            assert(!args.includes('-bsf:a'), 'AAC from an M4A file has no ADTS headers to drop');
+        });
+
+        it('drops ADTS headers from AAC that can have them, and asks nothing of other audio', function() {
+            const filtered = info => remote_stream.buildRemuxArgs(remote_stream.describeSource(info), 0).includes('aac_adtstoasc');
+            const hls_video = {url: 'https://media.example/v.m3u8', protocol: 'm3u8_native', ext: 'mp4', vcodec: 'avc1.640028', acodec: 'none'};
+            // How YouTube lists its HLS audio: yt-dlp does not know the codec.
+            const hls_audio = {url: 'https://media.example/a.m3u8', protocol: 'm3u8_native', ext: 'mp4', vcodec: 'none'};
+
+            assert(filtered(split({requested_formats: [hls_video, hls_audio]})), 'YouTube\'s HLS');
+            assert(filtered(progressive({protocol: 'm3u8_native'})), 'HLS with AAC');
+            assert(filtered(progressive({protocol: 'https', ext: 'ts', acodec: undefined})), 'MPEG-TS of an unknown codec');
+            assert(filtered(split({requested_formats: [hls_video, {...hls_audio, protocol: 'https', ext: 'aac', acodec: 'aac'}]})), 'an AAC file');
+
+            assert(!filtered(split()), 'AAC in M4A');
+            assert(!filtered(progressive({protocol: 'm3u8_native', acodec: 'opus'})), 'HLS with Opus');
+            assert(!filtered(progressive({protocol: 'm3u8_native', acodec: 'mp3'})), 'HLS with MP3');
+            assert(!filtered(progressive({protocol: 'https', ext: 'mkv', acodec: undefined})), 'an unknown codec where AAC has no headers');
+            assert(!filtered(split({requested_formats: [hls_video, {...hls_audio, vcodec: 'none', acodec: 'none'}]})), 'no audio');
+            // One filter covers every audio stream, and would refuse the Opus.
+            assert(!filtered(split({requested_formats: [{...hls_video, acodec: 'opus'}, hls_audio]})), 'AAC beside Opus');
         });
 
         it('does not seek from the start, and fragments audio on its own by time', function() {
@@ -270,6 +291,11 @@ describe('Remote streams', function() {
                 '-c:v', 'mpeg4', '-g', '10', path.join(dir, 'video.mp4')]);
             execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=d=4',
                 '-c:a', 'aac', path.join(dir, 'audio.m4a')]);
+            // The audio again as HLS in MPEG-TS segments, which is how YouTube's HLS formats come:
+            // AAC there has an ADTS header on every frame.
+            execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=d=4',
+                '-c:a', 'aac', '-f', 'hls', '-hls_time', '1', '-hls_playlist_type', 'vod',
+                '-hls_segment_filename', path.join(dir, 'audio%d.ts'), path.join(dir, 'audio.m3u8')]);
         });
         after(function() {
             fs.rmSync(dir, {recursive: true, force: true});
@@ -373,6 +399,26 @@ describe('Remote streams', function() {
             assert.deepStrictEqual(warnings, []);
         });
 
+        it('remuxes HLS audio with ADTS headers into an MP4 a browser can decode', async function() {
+            answer([split({duration: 4, requested_formats: [
+                {url: sourceURL('video.mp4'), protocol: 'http', ext: 'mp4', vcodec: 'mp4v', acodec: 'none'},
+                // As yt-dlp lists YouTube's HLS audio, without a codec.
+                {url: sourceURL('audio.m3u8'), protocol: 'm3u8_native', ext: 'mp4', vcodec: 'none'}
+            ]})]);
+            const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+
+            const res = await get(app_server, `/api/streamRemote/${stream.id}`, {'x-user': 'alice'});
+            assert.strictEqual(res.status, 200);
+            const output = path.join(dir, 'out-hls.mp4');
+            fs.writeFileSync(output, res.body);
+            const probe = args => execFileSync('ffprobe', ['-v', 'error', ...args, '-of', 'csv=p=0', output]).toString().trim();
+            // The AAC config the index carries for the decoder; without it the profile is unknown.
+            assert.strictEqual(probe(['-select_streams', 'a', '-show_entries', 'stream=codec_name,profile']), 'aac,LC');
+            const duration = parseFloat(probe(['-show_entries', 'format=duration']));
+            assert(duration > 3.5, `expected all four seconds, got ${duration}`);
+            assert.deepStrictEqual(warnings, []);
+        });
+
         it('logs why ffmpeg could not remux, without the source\'s links', async function() {
             answer([split({duration: 4, requested_formats: [
                 {url: sourceURL('video.mp4'), protocol: 'http', ext: 'mp4', vcodec: 'mp4v', acodec: 'none'},
@@ -444,6 +490,18 @@ describe('Remote streams', function() {
             assert.strictEqual(children[0].killed_with, 'SIGKILL');
             assert.strictEqual(remote_stream._remuxes.size, 0);
             assert.deepStrictEqual(warnings, [], 'a stream nobody watches any more did not fail');
+        });
+
+        it('logs the first thing ffmpeg complained about, not only how it ended', async function() {
+            answer([split()]);
+            const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+            await remote_stream.serve({params: {id: stream.id}, query: {}, headers: {}, method: 'GET', user: {uid: 'alice'}}, response());
+            children[0].stderr.write('[mp4 @ 0x1] Malformed AAC bitstream detected: use the audio bitstream filter \'aac_adtstoasc\'\n');
+            children[0].stderr.write('[out#0/mp4 @ 0x2] Error muxing a packet\n');
+            children[0].stderr.write('[out#0/mp4 @ 0x2] Error writing trailer: Operation not permitted\n');
+            await new Promise(resolve => setImmediate(resolve));
+            children[0].emit('close', 255, null);
+            assert.deepStrictEqual(warnings, [`Stream ${stream.id}: ffmpeg stopped: [mp4 @ 0x1] Malformed AAC bitstream detected: use the audio bitstream filter 'aac_adtstoasc' (then: [out#0/mp4 @ 0x2] Error writing trailer: Operation not permitted)`]);
         });
 
         it('starts no later than a second before the end', async function() {
