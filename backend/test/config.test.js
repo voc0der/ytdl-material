@@ -179,11 +179,32 @@ describe('Config', async function() {
             assert.deepStrictEqual(Object.keys(fs.readJSONSync(test_config_path)), ['YtdlMaterial']);
         });
 
-        it('says so when it cannot be read', function() {
+        it('says so when it cannot be read, and why', function() {
             fs.writeFileSync(test_config_path, '{ not json');
             assert.strictEqual(config_api.getConfigFile(), null);
-            assert.deepStrictEqual(errors, ['Failed to get config file']);
+            assert.strictEqual(errors.length, 1);
+            assert.match(errors[0], /^Failed to get config file: .*JSON/);
         });
+
+        // #764: these crashed in setConfigItem with "Cannot set properties of undefined
+        // (setting 'Host')", over and over as the container restarted.
+        for (const [damage, contents, reason] of [
+            ['empty', '', /it is empty/],
+            ['cut short', '{\n  "YtdlMaterial": {\n    "Host": {\n      "url": "http://exa', /JSON/],
+            ['not an object', 'null', /it does not hold a JSON object/]
+        ]) {
+            it(`stops the start with the reason when it is ${damage}, and leaves it alone`, function() {
+                fs.writeFileSync(test_config_path, contents);
+
+                assert.throws(() => config_api.initialize(), error => {
+                    assert.match(error.message, /^The config file .+ cannot be used: /);
+                    assert.match(error.message, reason);
+                    assert.match(error.message, /move it away to start again with the default settings/);
+                    return true;
+                });
+                assert.strictEqual(fs.readFileSync(test_config_path, 'utf8'), contents);
+            });
+        }
 
         it('has no value for a key it does not know', function() {
             assert.strictEqual(config_api.getConfigItem('ytdl_not_a_setting'), null);

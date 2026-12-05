@@ -21,6 +21,8 @@ Some controls appear only when the relevant feature is enabled. The Users sectio
 
 Production configuration lives at **`appdata/default.json`**, relative to the backend working directory (`/app` inside the container). The JSON root is `YtdlMaterial`. Debug mode uses `src/assets/default.json`; `YTDL_CONFIG_PATH` can override the path.
 
+A missing file is created with the default settings. A file that is empty, is not valid JSON, or cannot be read stops the server at startup, with the reason in the log. The server leaves that file as it is, since replacing it would lose your settings and turn off multi-user sign-in. Restore it from a backup or fix it. To start again with the defaults, move it away.
+
 At startup, recognized environment variables are written into the saved configuration. Lowercase names are used in these guides; uppercase equivalents also work, and the lowercase value wins if both are present. Use quoted `'true'` and `'false'` in Compose.
 
 ```yaml
