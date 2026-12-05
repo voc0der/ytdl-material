@@ -106,6 +106,7 @@ const RETIRED_CONFIG_VALUES = [
 
 exports.initialize = () => {
     ensureConfigFileExists();
+    ensureConfigFileReadable();
     removeRetiredConfigItems();
     replaceRetiredConfigValues();
     ensureConfigItemsExist();
@@ -166,6 +167,30 @@ function ensureConfigFileExists() {
     }
 }
 
+// A config file that is there but cannot be read stops the start here, saying why. Past
+// this point every read of it comes back null, and the first setting it lacked crashed in
+// setConfigItem with a TypeError that said nothing about the file (#764). It is not
+// replaced with the defaults: the settings in it may still be recoverable, and the defaults
+// turn multi-user mode off, which would open a server that had sign-in to anyone.
+function ensureConfigFileReadable() {
+    try {
+        readConfigFile();
+    } catch (err) {
+        throw new Error(`The config file ${configPath} cannot be used: ${err.message}. Restore it from a backup`
+            + ' or fix it, or move it away to start again with the default settings.', {cause: err});
+    }
+}
+
+function readConfigFile() {
+    const raw_data = fs.readFileSync(configPath, 'utf8');
+    if (raw_data.trim() === '') throw new Error('it is empty');
+    const parsed_data = JSON.parse(raw_data);
+    if (!parsed_data || typeof parsed_data !== 'object' || Array.isArray(parsed_data)) {
+        throw new Error('it does not hold a JSON object');
+    }
+    return parsed_data;
+}
+
 function getParentPath(path) {
     let elements = path.split('.');
     elements.splice(elements.length - 1, 1);
@@ -192,16 +217,14 @@ exports.configExistsCheck = () => {
 */
 exports.getConfigFile = () => {
     try {
-        let raw_data = fs.readFileSync(configPath);
-        let parsed_data = JSON.parse(raw_data);
-        const {normalized_config, migrated} = normalizeConfigRoot(parsed_data);
+        const {normalized_config, migrated} = normalizeConfigRoot(readConfigFile());
         if (migrated) {
             fs.writeFileSync(configPath, JSON.stringify(normalized_config, null, 2));
             logger.info(`Migrated config root key to '${CONFIG_ROOT_KEY}'.`);
         }
         return normalized_config;
-    } catch {
-        logger.error('Failed to get config file');
+    } catch (err) {
+        logger.error(`Failed to get config file: ${err.message}`);
         return null;
     }
 }
