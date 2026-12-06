@@ -2,6 +2,8 @@
 
 The extension passes the current tab's URL to your ytdl-material frontend and can select audio-only downloading. It uses your browser's existing app session rather than a shared server API key.
 
+A video your library already has, matched the way the Duplicates page matches it, is not downloaded again from the extension or the bookmarklet, whether or not **Warn on duplicate** is on: the app says it was skipped and offers to keep another copy or overwrite it. This includes a reloaded or reopened tab, which sends its link again. The same video as audio and as video are separate files.
+
 ## Chromium
 
 1. Download the current [Chromium package](https://github.com/voc0der/ytdl-material/raw/main/chrome-extension/ytdl-material-chrome-extension.zip) and extract it, or clone the repository.

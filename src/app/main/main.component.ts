@@ -257,7 +257,9 @@ export class MainComponent implements OnInit {
   async configLoad(): Promise<void> {
     await this.loadConfig();
     if (this.autoStartDownload && !this.postsService.isShadowReadOnly) {
-      this.downloadClicked();
+      // A link from the browser extension or the bookmarklet, which a reloaded or reopened tab
+      // sends again: a video the library already has is not downloaded a second time.
+      this.downloadClicked(false, null, true, false, true);
     }
   }
 
@@ -567,7 +569,8 @@ export class MainComponent implements OnInit {
     this.downloadClicked(false, channel_search_request.url, false, true);
   }
 
-  downloadClicked(disableSponsorBlock = false, urlOverride: string | null = null, sanitizeSingleWatchUrl = true, channelSearchPlaylist = false): void {
+  downloadClicked(disableSponsorBlock = false, urlOverride: string | null = null, sanitizeSingleWatchUrl = true, channelSearchPlaylist = false,
+    skipDuplicates = false): void {
     if (this.inputMode === 'search' && urlOverride === null) return;
     if (this.pastedLinks.length > 0 && urlOverride === null) {
       this.downloadPastedLinks();
@@ -629,7 +632,7 @@ export class MainComponent implements OnInit {
     this.downloadingfile = true;
 
     this.postsService.downloadFile(effective_url, type as FileType, (customQualityConfiguration || selected_quality === '' || typeof selected_quality !== 'string' ? null : selected_quality),
-      customQualityConfiguration, customArgs, additionalArgs, customOutput, youtubeUsername, youtubePassword, cropFileSettings, disableSponsorBlock, channelSearchPlaylist, selected_audio_language, selected_subtitle_language, selected_subtitle_type).subscribe(res => {
+      customQualityConfiguration, customArgs, additionalArgs, customOutput, youtubeUsername, youtubePassword, cropFileSettings, disableSponsorBlock, channelSearchPlaylist, selected_audio_language, selected_subtitle_language, selected_subtitle_type, skipDuplicates).subscribe(res => {
         const queued_downloads = Array.isArray(res['downloads']) && res['downloads'].length > 0
           ? res['downloads']
           : (res['download'] ? [res['download']] : []);

@@ -26,10 +26,10 @@ const REQUESTS: ExpectedRequest[] = [
   // Downloading
   {call: 'retryDuplicateDownload', send: s => s.retryDuplicateDownload('download-1', 'overwrite'), method: 'POST', url: 'retryDuplicateDownload',
     body: {download_uid: 'download-1', action: 'overwrite'}},
-  {call: 'downloadFile', send: s => s.downloadFile('https://example.com/a', FileType.VIDEO, '720', null, '--a', '--b', '%(id)s', 'name', 'pass', null, true, true, 'en', 'de', 'manual'),
+  {call: 'downloadFile', send: s => s.downloadFile('https://example.com/a', FileType.VIDEO, '720', null, '--a', '--b', '%(id)s', 'name', 'pass', null, true, true, 'en', 'de', 'manual', true),
     method: 'POST', url: 'downloadFile', body: {url: 'https://example.com/a', maxHeight: '720', customQualityConfiguration: null, customArgs: '--a', additionalArgs: '--b',
       customOutput: '%(id)s', youtubeUsername: 'name', youtubePassword: 'pass', type: 'video', cropFileSettings: null, disableSponsorBlock: true,
-      channelSearchPlaylist: true, selectedAudioLanguage: 'en', selectedSubtitleLanguage: 'de', selectedSubtitleType: 'manual'}},
+      channelSearchPlaylist: true, selectedAudioLanguage: 'en', selectedSubtitleLanguage: 'de', selectedSubtitleType: 'manual', skipDuplicates: true}},
   {call: 'generateArgs', send: s => s.generateArgs('https://example.com/a', FileType.AUDIO, 'best', null),
     method: 'POST', url: 'generateArgs', body: {url: 'https://example.com/a', maxHeight: 'best', customQualityConfiguration: null, customArgs: null, additionalArgs: null,
       customOutput: null, youtubeUsername: null, youtubePassword: null, type: 'audio', cropFileSettings: null, disableSponsorBlock: false,

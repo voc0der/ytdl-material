@@ -2912,6 +2912,9 @@ components:
         channelSearchPlaylist:
           type: boolean
           description: Treat a YouTube channel search URL as a playlist-style download.
+        skipDuplicates:
+          type: boolean
+          description: Leave out what the library already has, as the Duplicates page matches it, whatever the duplicate warning setting says.
     DownloadResponse:
       type: object
       properties:
