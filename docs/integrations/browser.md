@@ -20,6 +20,8 @@ For local development, extract the Firefox package and load its manifest through
 
 Older wiki links refer to a previous extension listing and Android collection. They are not installation instructions for the current repository package.
 
+An extension from that listing, or any package from before 1.3.3, opens downloads with the old `#/home;url=…` link, which the app still accepts. Only the current package hides its icon away from supported pages.
+
 ## When the icon is unavailable
 
 The extension enables its action only on the source hostnames listed in its implementation; it is narrower than yt-dlp's full supported-site list. Paste other supported links directly into the app, or use the **Bookmarklet** under **Settings → Extra → Browser extensions**.

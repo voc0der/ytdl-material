@@ -5,8 +5,16 @@ import { environment } from './environments/environment';
 
 import { loadTranslations } from '@angular/localize';
 
+import { legacyDownloadLink } from './app/utils/legacy-download-link';
+
 if (environment.production) {
   enableProdMode();
+}
+
+// Before the router reads the address, so the download also survives a trip through sign-in.
+const download_link = legacyDownloadLink(window.location.href);
+if (download_link) {
+  history.replaceState(history.state, '', download_link);
 }
 
 // The app is imported only after translations load, so any $localize evaluated while its
