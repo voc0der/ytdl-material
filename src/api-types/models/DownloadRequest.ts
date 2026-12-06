@@ -69,4 +69,8 @@ export type DownloadRequest = {
      * Treat a YouTube channel search URL as a playlist-style download.
      */
     channelSearchPlaylist?: boolean;
+    /**
+     * Leave out what the library already has, as the Duplicates page matches it, whatever the duplicate warning setting says.
+     */
+    skipDuplicates?: boolean;
 };

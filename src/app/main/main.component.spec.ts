@@ -1555,6 +1555,25 @@ describe('MainComponent', () => {
       expect(component.download_uids).toEqual(['download-1']);
     });
 
+    it('leaves out what the library has for a link given in the address, as the extension sends one, but not for a typed one', async () => {
+      posts.downloadFile = vi.fn(() => of({ download: { uid: 'download-1' } }));
+      const route = { snapshot: { queryParamMap: { get: (key: string) => key === 'url' ? 'https://example.com/clip' : null } } };
+      const services = component as any;
+      const addressed = new MainComponent(posts, services.youtubeSearch, services.snackBar, services.router,
+        services.dialog, services.platform, route as any);
+
+      addressed.ngOnInit();
+      await vi.waitFor(() => expect(posts.downloadFile).toHaveBeenCalled());
+      addressed.ngOnDestroy();
+      expect(posts.downloadFile.mock.calls[0][0]).toBe('https://example.com/clip');
+      expect(posts.downloadFile.mock.calls[0].at(-1)).toBe(true);
+
+      addressed.url = 'https://example.com/other-clip';
+      addressed.downloadClicked();
+      component.downloadClicked();
+      expect(posts.downloadFile.mock.calls.slice(1).map(call => call.at(-1))).toEqual([false, false]);
+    });
+
     it('flags an address it cannot download without asking the server', () => {
       posts.downloadFile = vi.fn(() => of({ download: { uid: 'never' } }));
       component.url = 'not an address';

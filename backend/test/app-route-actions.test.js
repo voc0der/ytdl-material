@@ -63,6 +63,18 @@ describe('Server route actions', function() {
         assert.strictEqual(res.body.download.uid, 'download-3');
     });
 
+    it('passes on a request to leave out what the library already has, and only that request', async function() {
+        const skipped = [];
+        harness = createRouteHarness({ dependencies: { './downloader': { createDownloads: async (url, type, options) => {
+            skipped.push(options.skipDuplicates);
+            return [{ uid: `download-${skipped.length}` }];
+        } } } });
+        for (const skipDuplicates of [true, undefined, 'true', false]) {
+            await harness.request('post', '/api/downloadFile', { setTimeout() {}, body: { url: 'https://example.com/clip', skipDuplicates } });
+        }
+        assert.deepStrictEqual(skipped, [true, false, false, false]);
+    });
+
     it('answers a server error when the downloader queues nothing', async function() {
         harness = createRouteHarness({ dependencies: { './downloader': { createDownloads: async () => [] } } });
         const { res } = await harness.request('post', '/api/downloadFile', { setTimeout() {}, body: { url: 'https://example.com/clip' } });

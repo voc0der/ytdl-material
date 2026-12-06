@@ -1513,7 +1513,9 @@ app.post('/api/downloadFile', optionalJwt, requireAuthenticated, async function(
         cropFileSettings: req.body.cropFileSettings,
         ignoreArchive: req.body.ignoreArchive,
         disableSponsorBlock: req.body.disableSponsorBlock,
-        channelSearchPlaylist: !!req.body.channelSearchPlaylist
+        channelSearchPlaylist: !!req.body.channelSearchPlaylist,
+        // Leaves out what the library already has, whatever the duplicate warning setting says.
+        skipDuplicates: req.body.skipDuplicates === true
     };
 
     const refusal = await refuseUnsafeDownloadOptions(req, options, url);

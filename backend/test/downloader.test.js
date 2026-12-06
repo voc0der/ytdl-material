@@ -1230,6 +1230,28 @@ describe('Downloader', function() {
         }
     });
 
+    it('Collect info skips a duplicate single download asked to skip duplicates, with duplicate warnings off', async function() {
+        const original_find_existing_duplicate = files_api.findExistingDuplicateByInfo;
+        const original_warn_on_duplicate = config_api.getConfigItem('ytdl_warn_on_duplicate');
+        const existing_file_uid = uuid();
+
+        try {
+            config_api.setConfigItem('ytdl_warn_on_duplicate', false);
+            files_api.findExistingDuplicateByInfo = async () => ({uid: existing_file_uid});
+
+            const returned_download = await downloader_api.createDownload(url, 'video', {ui_uid: uuid(), skipDuplicates: true});
+            await downloader_api.collectInfo(returned_download['uid']);
+            const updated_download = await db_api.getRecord('download_queue', {uid: returned_download['uid']});
+
+            assert.strictEqual(updated_download.finished, true);
+            assert.strictEqual(updated_download.duplicate_skip_only, true);
+            assert.deepStrictEqual(updated_download.file_uids, [existing_file_uid]);
+        } finally {
+            files_api.findExistingDuplicateByInfo = original_find_existing_duplicate;
+            config_api.setConfigItem('ytdl_warn_on_duplicate', original_warn_on_duplicate);
+        }
+    });
+
     it('Collect info changes the output path when duplicate warnings are disabled and the target file already exists', async function() {
         const original_warn_on_duplicate = config_api.getConfigItem('ytdl_warn_on_duplicate');
         const original_exists_sync = fs.existsSync;
