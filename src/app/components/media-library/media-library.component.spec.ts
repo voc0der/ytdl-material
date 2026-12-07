@@ -819,6 +819,31 @@ describe('MediaLibraryComponent', () => {
     });
   });
 
+  // Videos on Auto fit (width + 16) / (card + 16) columns; Bootstrap's 240px columns fit 4 of
+  // those 5 in a 1140px container. Playlists follow the Videos tab, as Discover does.
+  it.each([
+    [{ autoPaginationEnabled: true, narrowScreen: false }, true, ''],
+    [{ autoPaginationEnabled: false, narrowScreen: false }, false, 'col-6 col-lg-4 medium-col'],
+    [{ autoPaginationEnabled: true, narrowScreen: true }, false, 'col-12']
+  ])('lays playlists out in the same columns as Videos with %o', (fields, auto_grid, cell_columns) => {
+    // After the first pass, whose initial fetch would otherwise replace the playlists set here.
+    fixture.detectChanges();
+    component.activeLibraryTab = 1;
+    Object.assign(component, fields);
+    component.playlistLibraryReceived = true;
+    component.playlistLibraryItems = [{ id: 'p1', name: 'Road trip' }, { id: 'p2', name: 'Chores' }, { id: 'p3', name: 'Gym' }] as any;
+    fixture.detectChanges();
+
+    const cards: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('app-unified-file-card'));
+    expect(cards).toHaveLength(3);
+    const row = cards[0].parentElement.parentElement;
+    expect(row.classList.contains('library-auto-grid')).toBe(auto_grid);
+    for (const card of cards) {
+      expect(card.parentElement.parentElement).toBe(row);
+      expect(Array.from(card.parentElement.classList).filter(name => name.includes('col')).join(' ')).toBe(cell_columns);
+    }
+  });
+
   describe('search, sort and filters', () => {
     beforeEach(() => {
       postsServiceStub.categories = [{ uid: 'music', name: 'Music', show_as_filter: true }];
