@@ -86,7 +86,9 @@ exports.parsePlaylistId = (input) => {
     return id && SPOTIFY_ID_PATTERN.test(id) ? id : null;
 }
 
-exports.playlistUrl = (spotify_id) => `https://open.spotify.com/playlist/${spotify_id}`;
+// The id is checked to be 22 letters and digits before it gets here; encoding it as a path
+// segment all the same means it can never reach anywhere but Spotify's playlist pages.
+exports.playlistUrl = (spotify_id) => `https://open.spotify.com/playlist/${encodeURIComponent(spotify_id)}`;
 
 function parseTrackId(uri) {
     const match = typeof uri === 'string' ? uri.match(/^spotify:track:([A-Za-z0-9]{22})$/) : null;
@@ -190,7 +192,7 @@ async function getPage(url) {
 exports.fetchPlaylist = async (spotify_id) => {
     if (!SPOTIFY_ID_PATTERN.test(String(spotify_id))) throw new SpotifyPlaylistError('That is not a Spotify playlist link.');
 
-    const embed = await getPage(`https://open.spotify.com/embed/playlist/${spotify_id}`);
+    const embed = await getPage(`https://open.spotify.com/embed/playlist/${encodeURIComponent(spotify_id)}`);
     if (embed.status === 404) throw new SpotifyPlaylistError('Spotify has no public playlist at that link. A private playlist cannot be read.');
     if (embed.status >= 400) throw new SpotifyPlaylistError(`Spotify answered with HTTP ${embed.status}.`);
     const playlist = exports.parseEmbedPage(embed.data, spotify_id);
