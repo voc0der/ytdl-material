@@ -23,6 +23,7 @@ const comments_api = require('./comments');
 const mutex = new Mutex();
 const playlist_batch_finalization_mutex = new Mutex();
 const duplicate_retry_mutex = new Mutex();
+const output_path_mutex = new Mutex();
 let should_check_downloads = true;
 
 const download_to_child_process = {};
@@ -926,12 +927,39 @@ function applyOutputSuffixToInfo(info = [], suffix = '') {
     });
 }
 
-function getExistingOutputCollisionPaths(info = []) {
+/*************************************************
+ * The paths of these items that something else
+ * has: a file on disk, or another download still
+ * under way, which is going to write there.
+ *
+ * yt-dlp names the file it downloads, before an
+ * audio download is turned into the MP3 that is
+ * kept, so the MP3 is looked for as well. Looking
+ * for the downloaded name alone never found an
+ * audio file already there.
+ ************************************************/
+function getExistingOutputCollisionPaths(info = [], type = 'video', claimed_paths = new Set()) {
     if (!Array.isArray(info) || info.length === 0) return [];
+    const kept_extension = type === 'audio' ? '.mp3' : '.mp4';
 
     return info
         .map(info_obj => info_obj && info_obj['_filename'])
-        .filter(filename => typeof filename === 'string' && filename !== '' && fs.existsSync(filename));
+        .filter(filename => {
+            if (typeof filename !== 'string' || filename === '') return false;
+            const base_path = utils.removeFileExtension(filename);
+            return fs.existsSync(filename) || fs.existsSync(base_path + kept_extension) || claimed_paths.has(base_path);
+        });
+}
+
+// Where the other downloads under way are going to write, without extensions.
+async function getOutputPathsClaimedByOtherDownloads(download_uid) {
+    const downloads = await db_api.getRecords('download_queue', {finished: false}, false, null, null, ['uid', 'files_to_check_for_progress']);
+    const claimed_paths = new Set();
+    for (const download of downloads) {
+        if (download['uid'] === download_uid || !Array.isArray(download['files_to_check_for_progress'])) continue;
+        for (const claimed_path of download['files_to_check_for_progress']) claimed_paths.add(claimed_path);
+    }
+    return claimed_paths;
 }
 
 function compressPlaylistIndices(indices = []) {
@@ -2157,19 +2185,28 @@ exports.collectInfo = async (download_uid) => {
         ? await findDuplicateMatchesForInfo(info_to_match, type, download['user_uid'])
         : [];
     // Whatever is already at a path and is not this download's duplicate, a clip of the video
-    // for one, keeps its file: the download gets a name of its own.
-    const output_collision_paths = getExistingOutputCollisionPaths(getInfoItemsWithoutDuplicates(info, duplicate_matches));
-    if (retry_duplicate) {
-        // Both choices download to a fresh path. The old media stays usable until registration succeeds.
-        info = applyOutputSuffixToInfo(info, ` [redownload-${download_uid}]`);
-        const output_template = utils.removeFileExtension(info[0]._filename).replace(/%/g, '%%') + '.%(ext)s';
-        args = stripArgsWithValues(args, ['--download-archive']);
-        args.push('-o', output_template);
-    } else if (output_collision_paths.length > 0) {
-        const duplicate_output_suffix = ` [duplicate-${String(download_uid || '').slice(0, 8)}]`;
-        args = applyOutputSuffixToArgs(args, duplicate_output_suffix);
-        info = applyOutputSuffixToInfo(info, duplicate_output_suffix);
-    }
+    // for one, keeps its file: the download gets a name of its own. So does a path another
+    // download under way is going to write. Two songs of the same name queued together, as a
+    // Spotify playlist's can be, both found their path free, and the second download wrote
+    // over the first. The path is checked and claimed under a lock, so two downloads looked up
+    // at once cannot both find it free.
+    await output_path_mutex.runExclusive(async () => {
+        const claimed_paths = await getOutputPathsClaimedByOtherDownloads(download_uid);
+        const output_collision_paths = getExistingOutputCollisionPaths(getInfoItemsWithoutDuplicates(info, duplicate_matches), type, claimed_paths);
+        if (retry_duplicate) {
+            // Both choices download to a fresh path. The old media stays usable until registration succeeds.
+            info = applyOutputSuffixToInfo(info, ` [redownload-${download_uid}]`);
+            const output_template = utils.removeFileExtension(info[0]._filename).replace(/%/g, '%%') + '.%(ext)s';
+            args = stripArgsWithValues(args, ['--download-archive']);
+            args.push('-o', output_template);
+        } else if (output_collision_paths.length > 0) {
+            const duplicate_output_suffix = ` [duplicate-${String(download_uid || '').slice(0, 8)}]`;
+            args = applyOutputSuffixToArgs(args, duplicate_output_suffix);
+            info = applyOutputSuffixToInfo(info, duplicate_output_suffix);
+        }
+        await db_api.updateRecord('download_queue', {uid: download_uid},
+            {files_to_check_for_progress: getFilesToCheckForProgress(getInfoItemsWithoutDuplicates(info, duplicate_matches))});
+    });
 
     const stripped_category = category ? {name: category['name'], uid: category['uid']} : null;
     const info_without_duplicates = skip_duplicates
@@ -2358,9 +2395,12 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             const file_info = clip ? files_api.buildClipInfo(output_json, 'clip', clip) : output_json;
 
             if (type === 'audio') {
+                // A track found for a Spotify playlist is tagged as the playlist lists it,
+                // rather than as the video it was found as.
+                const track_metadata = options.trackMetadata && typeof options.trackMetadata === 'object' ? options.trackMetadata : {};
                 let tags = {
-                    title: file_info['title'],
-                    artist: output_json['artist'] ? output_json['artist'] : output_json['uploader']
+                    title: track_metadata.title || file_info['title'],
+                    artist: track_metadata.artist || (output_json['artist'] ? output_json['artist'] : output_json['uploader'])
                 }
                 let success = NodeID3.write(tags, utils.removeFileExtension(output_json['_filename']) + '.mp3');
                 if (!success) logger.error('Failed to apply ID3 tag to audio file ' + output_json['_filename']);
@@ -2936,26 +2976,38 @@ const VIDEO_SEARCH_RESULT_COUNT = 5;
  * UI only runs it on submit, never per keystroke.
  * Returns null when the search itself failed.
  ************************************************/
-exports.searchVideos = async (query) => {
+/*************************************************
+ * The entries of a search, listed without looking
+ * each one up: a ytsearchN: query, or a search
+ * page's URL with max_items to cap it. Null when
+ * the search failed, which the log says why.
+ ************************************************/
+exports.searchEntries = async (search_target, max_items = null) => {
     const downloader_fork = 'yt-dlp';
     let search_args = ['--flat-playlist', '--dump-single-json'];
+    if (max_items) search_args.push('--playlist-items', `1:${max_items}`);
     if (await fs.pathExists(path.join(__dirname, 'appdata', 'cookies.txt'))) {
         search_args.push('--cookies', path.join('appdata', 'cookies.txt'));
     }
     search_args = appendYtDlpImpersonationArgs(search_args, downloader_fork);
 
     // The query rides in the URL slot, which runYoutubeDL places after '--'.
-    const run_result = await youtubedl_api.runYoutubeDL(`ytsearch${VIDEO_SEARCH_RESULT_COUNT}:${query}`, search_args, null, downloader_fork);
+    const run_result = await youtubedl_api.runYoutubeDL(search_target, search_args, null, downloader_fork);
     if (!run_result || !run_result.callback) return null;
     const {parsed_output, err} = await run_result.callback;
     const search_root = Array.isArray(parsed_output) ? parsed_output.find(item => item && Array.isArray(item['entries'])) : null;
     if (!search_root) {
-        logger.error(`Video search failed: ${describeInfoLookupError(err, downloader_fork)}`);
+        logger.error(`Search failed: ${describeInfoLookupError(err, downloader_fork)}`);
         return null;
     }
+    return search_root['entries'].filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']));
+}
 
-    return search_root['entries']
-        .filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']))
+exports.searchVideos = async (query) => {
+    const entries = await exports.searchEntries(`ytsearch${VIDEO_SEARCH_RESULT_COUNT}:${query}`);
+    if (!entries) return null;
+
+    return entries
         .map(entry => {
             const thumbnails = Array.isArray(entry['thumbnails']) ? entry['thumbnails'].filter(thumbnail => thumbnail && thumbnail['url']) : [];
             return {

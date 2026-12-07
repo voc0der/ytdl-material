@@ -9,6 +9,7 @@
 - Use cookies, custom arguments, and optional browser impersonation when a source requires them.
 - Subscribe to channels and playlists with a quality limit, date range, custom output, and optional automatic playlist.
 - Check subscriptions manually or on a schedule, and pause subscriptions without removing their files.
+- [Sync a public Spotify playlist](usage/downloads.md#sync-a-spotify-playlist) into a library playlist, as songs from YouTube Music or music videos from YouTube, kept in step every day.
 
 [Start downloading](usage/downloads.md) · [Set up subscriptions](usage/subscriptions.md)
 

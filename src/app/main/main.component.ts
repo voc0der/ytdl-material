@@ -28,6 +28,8 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MediaLibraryComponent as MediaLibraryComponent_1 } from '../components/media-library/media-library.component';
 import { PickerComponent, type PickerOption } from '../components/picker/picker.component';
 import { openStreamPlayer } from 'app/dialogs/stream-player-dialog/stream-player-dialog.component';
+import { openSpotifySyncDialog } from 'app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component';
+import { isSpotifyPlaylistLink } from 'app/utils/spotify-link';
 
 // Links per request, which keeps each well inside the server's request body limit.
 const LIST_REQUEST_SIZE = 250;
@@ -421,7 +423,7 @@ export class MainComponent implements OnInit {
   canStream(): boolean {
     if (this.inputMode !== 'url' || !this.url || this.listMode) return false;
     const url = this.url.trim();
-    if (this.isYouTubePlaylistUrl(url) || this.isYouTubeChannelSearchPlaylistUrl(url)) return false;
+    if (this.isYouTubePlaylistUrl(url) || this.isYouTubeChannelSearchPlaylistUrl(url) || isSpotifyPlaylistLink(url)) return false;
     if (!this.allowQualitySelect) return !!this.safeParseURL(url);
     const entry = this.getCachedFormatsEntry(url);
     return !!entry?.['formats'] && !entry['formats_loading'] && !entry['formats_failed'];
@@ -576,6 +578,10 @@ export class MainComponent implements OnInit {
       this.downloadPastedLinks();
       return;
     }
+    if (urlOverride === null && this.isSpotifyPlaylistInInput()) {
+      this.syncSpotifyPlaylist(this.url.trim());
+      return;
+    }
     // More than one link is a list, so this is one link.
     let effective_url = (typeof urlOverride === 'string' ? urlOverride : (this.url || '')).trim();
 
@@ -668,6 +674,27 @@ export class MainComponent implements OnInit {
       this.url = '';
       this.downloadingfile = false;
     }
+  }
+
+  /**
+   * A Spotify playlist in the box. yt-dlp cannot download one, so it is synced instead: the server
+   * looks each track up on YouTube and keeps a library playlist in step with it. Download asks
+   * first whether its tracks come as audio or video.
+   */
+  isSpotifyPlaylistInInput(): boolean {
+    return this.inputMode === 'url' && !this.listMode && isSpotifyPlaylistLink(this.url || '');
+  }
+
+  private syncSpotifyPlaylist(url: string): void {
+    openSpotifySyncDialog(this.dialog, {url, preferredType: this.audioOnly ? FileType.AUDIO : FileType.VIDEO})
+      .afterClosed().subscribe(res => {
+        if (!res?.success) return;
+        const name = res.playlist?.name || res.sync?.name || '';
+        this.postsService.openSnackBar(res.already_running
+          ? $localize`${name}:playlist name: is syncing already.`
+          : $localize`Syncing ${name}:playlist name:. Its tracks show up in Downloads as they are found.`);
+        if (this.url.trim() === url) this.url = '';
+      });
   }
 
   /**
@@ -973,8 +1000,9 @@ export class MainComponent implements OnInit {
       this.cachedAvailableFormats[url] = Object.create(null);
     }
     const probe_url = this.sanitizeSingleVideoProbeUrl(url);
-    // If URL resolves to a playlist-like feed, skip per-file format probing.
-    if (this.isYouTubePlaylistUrl(probe_url) || this.isYouTubeChannelSearchPlaylistUrl(probe_url)) {
+    // If URL resolves to a playlist-like feed, skip per-file format probing. A Spotify playlist
+    // has no formats either: Download asks how to sync it.
+    if (this.isYouTubePlaylistUrl(probe_url) || this.isYouTubeChannelSearchPlaylistUrl(probe_url) || isSpotifyPlaylistLink(probe_url)) {
       // make it think that formats errored so that users have options
       this.cachedAvailableFormats[url]['formats_loading'] = false;
       this.cachedAvailableFormats[url]['formats_failed'] = true;

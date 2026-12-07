@@ -1,6 +1,6 @@
 import { Task, TaskType } from 'api-types';
 
-import { confirmLabel, hasPendingWork, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
+import { confirmLabel, hasPendingWork, isSpotifyTask, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
 
 describe('task info', () => {
   const task = (overrides: Partial<Task> = {}): Task => ({
@@ -67,5 +67,19 @@ describe('task info', () => {
     expect(taskState(task({ data: { uids: ['a'] } }))).toBe('pending');
     expect(taskState(task({ schedule: { type: 'recurring', data: {} } as any }))).toBe('scheduled');
     expect(taskState(task())).toBe('idle');
+  });
+
+  it('describes a synced Spotify playlist by what it downloads, and for whom', () => {
+    const spotify = (type: 'audio' | 'video', user_name: string = null) => task({
+      key: 'spotify_playlist_1', title: 'Spotify: Mix', options: {type},
+      spotify: {uid: '1', url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M', name: 'Mix', type: type as any, user_name}
+    });
+
+    expect(isSpotifyTask(spotify('audio'))).toBe(true);
+    expect(isSpotifyTask(task())).toBe(false);
+    expect(taskIcon(spotify('audio'))).toBe('queue_music');
+    expect(taskDescription(spotify('audio'))).toContain('songs from YouTube Music');
+    expect(taskDescription(spotify('video'))).toContain('music videos from YouTube');
+    expect(taskDescription(spotify('audio', 'alice'))).toMatch(/For alice\.$/);
   });
 });

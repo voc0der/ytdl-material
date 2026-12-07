@@ -103,6 +103,62 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getSpotifyPlaylist:
+    post:
+      tags:
+        - spotify
+      summary: Read a Spotify playlist
+      description: |-
+        Reads a public Spotify playlist, as the app does when one is pasted where a link goes, with the sync the caller already has of it.
+
+
+        Spotify serves only the first 100 tracks of a playlist without an account, so complete is false for a longer one.
+      operationId: post-get-spotify-playlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpotifyPlaylistRequest'
+      responses:
+        '200':
+          description: OK. When the playlist could not be read, success is false and error says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetSpotifyPlaylistResponse'
+        '400':
+          description: The link is not a Spotify playlist.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/syncSpotifyPlaylist:
+    post:
+      tags:
+        - spotify
+      summary: Sync a Spotify playlist
+      description: |-
+        Keeps a library playlist in step with a public Spotify playlist. Each track is looked up as a song on YouTube Music for audio, or as a video on YouTube for video, and downloaded tagged with Spotify's title and artist.
+
+
+        Makes the sync and its task, which runs daily, or finds the ones the caller has and switches them to the type given. Runs the task now unless it is running already. Each run deletes what the sync downloaded for tracks that left the playlist, but only when Spotify listed the whole playlist.
+      operationId: post-sync-spotify-playlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncSpotifyPlaylistRequest'
+      responses:
+        '200':
+          description: OK. When the playlist could not be read, success is false and error says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncSpotifyPlaylistResponse'
+        '400':
+          description: The link is not a Spotify playlist, or the type is neither audio nor video.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/generateArgs:
     post:
       tags:
@@ -2278,6 +2334,28 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UpdateTaskDataRequest'
+  /api/removeSpotifySync:
+    post:
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+      tags:
+        - tasks
+      summary: Stop syncing a Spotify playlist
+      description: Removes a synced Spotify playlist's sync and task. Its tracks and its library playlist stay in the library.
+      operationId: post-api-remove-spotify-sync
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessObject'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetTaskRequest'
   /api/getDBBackups:
     post:
       security:
@@ -2932,6 +3010,115 @@ components:
             type: string
         type:
           $ref: '#/components/schemas/FileType'
+    SpotifyPlaylistRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: A link to the playlist on open.spotify.com, or its Spotify URI.
+    SyncSpotifyPlaylistRequest:
+      type: object
+      required:
+        - url
+        - type
+      properties:
+        url:
+          type: string
+          description: A link to the playlist on open.spotify.com, or its Spotify URI.
+        type:
+          $ref: '#/components/schemas/FileType'
+    SpotifyPlaylist:
+      type: object
+      required:
+        - id
+        - url
+        - name
+        - track_count
+        - complete
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        name:
+          type: string
+        owner:
+          type: string
+          nullable: true
+        cover_url:
+          type: string
+          nullable: true
+        track_count:
+          description: Tracks Spotify listed.
+          type: integer
+        total:
+          description: Tracks the playlist has, as its page says, or null when it does not say.
+          type: integer
+          nullable: true
+        complete:
+          description: Whether Spotify listed every track. It lists the first 100 at most.
+          type: boolean
+    SpotifySync:
+      type: object
+      required:
+        - uid
+        - url
+        - name
+        - type
+      properties:
+        uid:
+          type: string
+        url:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/FileType'
+        cover_url:
+          type: string
+          nullable: true
+        playlist_id:
+          description: The library playlist it fills, once it has a track.
+          type: string
+          nullable: true
+        user_uid:
+          type: string
+          nullable: true
+        user_name:
+          description: Whose library it fills, in multi-user mode.
+          type: string
+          nullable: true
+    GetSpotifyPlaylistResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessObject'
+        - type: object
+          properties:
+            playlist:
+              $ref: '#/components/schemas/SpotifyPlaylist'
+            sync:
+              description: The caller's sync of this playlist, or null.
+              allOf:
+                - $ref: '#/components/schemas/SpotifySync'
+              nullable: true
+    SyncSpotifyPlaylistResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessObject'
+        - type: object
+          properties:
+            created:
+              description: False when the caller was already syncing this playlist.
+              type: boolean
+            already_running:
+              description: True when it was running already, so no new run started.
+              type: boolean
+            task_key:
+              $ref: '#/components/schemas/TaskKey'
+            playlist:
+              $ref: '#/components/schemas/SpotifyPlaylist'
+            sync:
+              $ref: '#/components/schemas/SpotifySync'
     BulkDownloadResponse:
       allOf:
         - $ref: '#/components/schemas/SuccessObject'
@@ -3029,14 +3216,14 @@ components:
       type: object
       properties:
         task_key:
-          $ref: '#/components/schemas/TaskType'
+          $ref: '#/components/schemas/TaskKey'
       required:
         - task_key
     UpdateTaskScheduleRequest:
       type: object
       properties:
         task_key:
-          $ref: '#/components/schemas/TaskType'
+          $ref: '#/components/schemas/TaskKey'
         new_schedule:
           $ref: '#/components/schemas/Schedule'
       required:
@@ -3046,7 +3233,7 @@ components:
       type: object
       properties:
         task_key:
-          $ref: '#/components/schemas/TaskType'
+          $ref: '#/components/schemas/TaskKey'
         new_data:
           type: object
       required:
@@ -3056,7 +3243,7 @@ components:
       type: object
       properties:
         task_key:
-          $ref: '#/components/schemas/TaskType'
+          $ref: '#/components/schemas/TaskKey'
         new_options:
           type: object
       required:
@@ -4578,7 +4765,7 @@ components:
       type: object
       properties:
         key:
-          $ref: '#/components/schemas/TaskType'
+          $ref: '#/components/schemas/TaskKey'
         title:
           type: string
         last_ran:
@@ -4596,7 +4783,7 @@ components:
         schedule:
           $ref: '#/components/schemas/Schedule'
         result:
-          description: Counts from the last Auto-transcribe or Retrieve comments run.
+          description: Counts from the last Auto-transcribe, Retrieve comments or Spotify playlist run.
           type: object
           properties:
             transcribed:
@@ -4613,11 +4800,44 @@ components:
               type: integer
             deleted:
               type: integer
+            tracks:
+              description: Tracks Spotify listed that have a file in the library.
+              type: integer
+            listed:
+              description: Tracks Spotify listed.
+              type: integer
+            total:
+              description: Tracks the playlist has, as its page says, or null when it does not say.
+              type: integer
+              nullable: true
+            complete:
+              description: Whether Spotify listed the whole playlist. A partial list removes nothing.
+              type: boolean
+            added:
+              type: integer
+            removed:
+              type: integer
+            kept:
+              description: Tracks gone from a partial list, which stay.
+              type: integer
+            waiting:
+              description: Tracks whose download was still paused or queued when the run ended.
+              type: integer
+            not_found:
+              type: integer
+        spotify:
+          $ref: '#/components/schemas/SpotifySync'
         next_invocation:
           description: When the schedule next fires, in milliseconds since the epoch. Only set while the task is scheduled.
           type: number
         options:
           type: object
+    TaskKey:
+      description: A task's key. A synced Spotify playlist's task is spotify_playlist_ followed by the uid of its sync.
+      anyOf:
+        - $ref: '#/components/schemas/TaskType'
+        - type: string
+          pattern: '^spotify_playlist_.+$'
     TaskType:
       type: string
       enum:

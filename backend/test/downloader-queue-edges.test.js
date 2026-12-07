@@ -312,6 +312,59 @@ describe('Download queue edges', function() {
             assert.deepStrictEqual(record.container, { id: 'mix', name: 'Mix', uids: ['have-clip', 'have-other'] });
         });
 
+        describe('naming its file', function() {
+            const suffixOf = record => ` [duplicate-${record.uid.slice(0, 8)}]`;
+
+            it('gives two different songs of the same name a file each, looked up one after the other', async function() {
+                // Two songs called Babydoll, queued together: neither file exists yet when the second is looked up.
+                const first = await insert(queued({ url: 'https://example.test/one' }));
+                const second = await insert(queued({ url: 'https://example.test/two' }));
+                answers.push([item({ _filename: path.join(media.video, 'Babydoll.mp4'), id: 'one' })],
+                    [item({ _filename: path.join(media.video, 'Babydoll.mp4'), id: 'two' })]);
+
+                await downloader_api.collectInfo(first.uid);
+                await downloader_api.collectInfo(second.uid);
+
+                assert.deepStrictEqual((await stored(first.uid)).files_to_check_for_progress, [path.join(media.video, 'Babydoll')]);
+                assert.deepStrictEqual((await stored(second.uid)).files_to_check_for_progress,
+                    [path.join(media.video, `Babydoll${suffixOf(second)}`)]);
+            });
+
+            it('gives them a file each when they are looked up at once', async function() {
+                const first = await insert(queued({ url: 'https://example.test/one' }));
+                const second = await insert(queued({ url: 'https://example.test/two' }));
+                answers.push([item({ _filename: path.join(media.video, 'Babydoll.mp4'), id: 'one' })],
+                    [item({ _filename: path.join(media.video, 'Babydoll.mp4'), id: 'two' })]);
+
+                await Promise.all([downloader_api.collectInfo(first.uid), downloader_api.collectInfo(second.uid)]);
+
+                const paths = [(await stored(first.uid)).files_to_check_for_progress[0], (await stored(second.uid)).files_to_check_for_progress[0]];
+                assert.notStrictEqual(paths[0], paths[1]);
+                assert(paths.includes(path.join(media.video, 'Babydoll')));
+            });
+
+            it('sees the MP3 an audio download of the same name left, not only the file yt-dlp names', async function() {
+                fs.writeFileSync(path.join(media.audio, 'Babydoll.mp3'), 'another song');
+                const download = await insert(queued({ type: 'audio' }));
+                answers.push([item({ _filename: path.join(media.audio, 'Babydoll.webm'), id: 'two', ext: 'webm' })]);
+
+                await downloader_api.collectInfo(download.uid);
+
+                assert.deepStrictEqual((await stored(download.uid)).files_to_check_for_progress,
+                    [path.join(media.audio, `Babydoll${suffixOf(download)}`)]);
+            });
+
+            it('takes the name a finished download used, once its file is gone', async function() {
+                await insert(queued({ uid: 'done-earlier', finished: true, files_to_check_for_progress: [path.join(media.video, 'Babydoll')] }));
+                const download = await insert(queued());
+                answers.push([item({ _filename: path.join(media.video, 'Babydoll.mp4') })]);
+
+                await downloader_api.collectInfo(download.uid);
+
+                assert.deepStrictEqual((await stored(download.uid)).files_to_check_for_progress, [path.join(media.video, 'Babydoll')]);
+            });
+        });
+
         describe('for a clip', function() {
             const link = 'https://example.test/clip';
             const library = [];

@@ -17,7 +17,7 @@ const READ_ROUTES = new Set([
         'getAllCategories', 'getSubscription', 'getSubscriptions', 'getPlaylist', 'getPlaylists',
         'getSnipStatus', 'getArchives', 'downloadArchive', 'downloadFileFromServer', 'downloads',
         'download', 'getFileFormats', 'searchVideos', 'getSharedLibraries', 'getNotifications',
-        'getComments', 'getCommentRetrievalStatus', 'getDiscoverOptions', 'discover']
+        'getComments', 'getCommentRetrievalStatus', 'getDiscoverOptions', 'discover', 'getSpotifyPlaylist']
         .map(route => `POST /api/${route.toLowerCase()}`)
 ]);
 const WRITE_ROUTES = new Set([
@@ -30,7 +30,7 @@ const WRITE_ROUTES = new Set([
     'importArchive', 'deleteArchiveItems', 'createPlaybackLink', 'clearDownloads', 'clearDownload',
     'pauseDownload', 'pauseAllDownloads', 'resumeDownload', 'resumeAllDownloads',
     'retryDuplicateDownload', 'restartDownload', 'cancelDownload', 'setNotificationsToRead',
-    'deleteNotification', 'deleteAllNotifications', 'retrieveComments', 'createStream'
+    'deleteNotification', 'deleteAllNotifications', 'retrieveComments', 'createStream', 'syncSpotifyPlaylist'
 ].map(route => `POST /api/${route.toLowerCase()}`));
 const ACCOUNT_ROUTES = new Set(['stopShadow', 'listAPITokens', 'generateAPIToken', 'revokeAPIToken']
     .map(route => `POST /api/${route.toLowerCase()}`));

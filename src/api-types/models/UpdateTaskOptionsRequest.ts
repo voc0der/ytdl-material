@@ -2,9 +2,9 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import type { TaskType } from './TaskType';
+import type { TaskKey } from './TaskKey';
 
 export type UpdateTaskOptionsRequest = {
-    task_key: TaskType;
+    task_key: TaskKey;
     new_options: any;
 };

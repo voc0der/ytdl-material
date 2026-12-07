@@ -457,4 +457,16 @@ describe('TaskSettingsComponent', () => {
     expect(component.repeat).toBe('off');
     expect(closed).toHaveBeenCalled();
   });
+
+  it('offers a synced Spotify playlist its type, and nothing to confirm', () => {
+    openOn(task({key: 'spotify_playlist_1', title: 'Spotify: Mix', options: {type: 'audio'}}));
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Download as');
+    expect(text).toContain('Switching downloads every track again as the other type.');
+    expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();
+
+    component.setOption('type', 'video');
+    component.save();
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith('spotify_playlist_1', {type: 'video'});
+  });
 });

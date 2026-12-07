@@ -51,6 +51,7 @@ const codec_discovery = require('./codec-discovery');
 const local_ai = require('./local-ai');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
+const spotify_api = require('./spotify');
 const notifications_api = require('./notifications');
 const transcoding_api = require('./transcoding');
 const thumbnails_api = require('./thumbnails');
@@ -1524,6 +1525,12 @@ app.post('/api/downloadFile', optionalJwt, requireAuthenticated, async function(
         return;
     }
 
+    // yt-dlp cannot read one, so it would only fail in the queue.
+    if (spotify_api.parsePlaylistId(url)) {
+        res.status(400).send({success: false, error: 'A Spotify playlist is synced, not downloaded: send it to /api/syncSpotifyPlaylist as audio or video.'});
+        return;
+    }
+
     const downloads = await downloader_api.createDownloads(url, type, options, user_uid);
 
     if (downloads && downloads.length > 0) {
@@ -1558,6 +1565,97 @@ app.post('/api/downloadFiles', optionalJwt, requireAuthenticated, async function
     const user_uid = req.isAuthenticated() ? req.user.uid : null;
     const result = await downloader_api.createBulkDownloads(urls, type, user_uid);
     res.send({success: true, ...result});
+});
+
+// Spotify playlists
+
+function describeSpotifyPlaylist(playlist) {
+    return {
+        id: playlist.id,
+        url: playlist.url,
+        name: playlist.name,
+        owner: playlist.owner,
+        cover_url: playlist.cover_url,
+        track_count: playlist.tracks.length,
+        total: playlist.total,
+        complete: playlist.complete
+    };
+}
+
+// Spotify's own failures are told to the user as they are. Anything else is a bug here.
+function sendSpotifyFailure(res, err) {
+    if (!(err instanceof spotify_api.SpotifyPlaylistError)) logger.error(`Reading a Spotify playlist failed: ${err && err.stack ? err.stack : err}`);
+    res.send({success: false, error: err instanceof spotify_api.SpotifyPlaylistError ? err.message : 'Could not read the playlist. The server log says why.'});
+}
+
+/*************************************************
+ * A Spotify playlist pasted where a link goes, read
+ * for the dialog that asks whether to sync it as
+ * audio or video, with this user's sync of it if
+ * there is one.
+ ************************************************/
+app.post('/api/getSpotifyPlaylist', optionalJwt, requireAuthenticated, async function(req, res) {
+    const spotify_id = spotify_api.parsePlaylistId(req.body.url);
+    if (!spotify_id) {
+        res.status(400).send({success: false, error: 'That is not a Spotify playlist link.'});
+        return;
+    }
+    const user_uid = req.isAuthenticated() ? req.user.uid : null;
+
+    let playlist;
+    try {
+        playlist = await spotify_api.fetchPlaylist(spotify_id);
+    } catch (err) {
+        sendSpotifyFailure(res, err);
+        return;
+    }
+    const sync = await spotify_api.findSync(spotify_id, user_uid);
+    res.send({success: true, playlist: describeSpotifyPlaylist(playlist), sync: spotify_api.describeSync(sync)});
+});
+
+/*************************************************
+ * Syncs a Spotify playlist into the library, as
+ * audio or video: makes its sync and the task that
+ * runs it, or finds the ones it has, and runs it
+ * now unless it is running already.
+ ************************************************/
+app.post('/api/syncSpotifyPlaylist', optionalJwt, requireAuthenticated, async function(req, res) {
+    const spotify_id = spotify_api.parsePlaylistId(req.body.url);
+    if (!spotify_id) {
+        res.status(400).send({success: false, error: 'That is not a Spotify playlist link.'});
+        return;
+    }
+    const type = req.body.type;
+    if (!spotify_api.isValidType(type)) {
+        res.status(400).send({success: false, error: 'The type has to be audio or video.'});
+        return;
+    }
+    const user_uid = req.isAuthenticated() ? req.user.uid : null;
+
+    let playlist;
+    try {
+        playlist = await spotify_api.fetchPlaylist(spotify_id);
+    } catch (err) {
+        sendSpotifyFailure(res, err);
+        return;
+    }
+
+    const {sync, created} = await spotify_api.createOrUpdateSync(playlist, type, user_uid);
+    const task_key = await tasks_api.ensureSpotifyTask(sync);
+    const task = await db_api.getRecord('tasks', {key: task_key});
+    const already_running = !!(task && (task.running || task.confirming));
+    if (!already_running) {
+        tasks_api.executeRun(task_key).catch(err => logger.error(`Task '${task_key}' failed: ${err.message}`));
+    }
+
+    res.send({
+        success: true,
+        created: created,
+        already_running: already_running,
+        task_key: task_key,
+        playlist: describeSpotifyPlaylist(playlist),
+        sync: spotify_api.describeSync(sync)
+    });
 });
 
 app.post('/api/killAllDownloads', optionalJwt, requireAdmin, async function(req, res) {
@@ -3732,7 +3830,7 @@ function taskWithNextRun(task) {
     if (!task) return task;
     const task_with_next_run = {...task};
     delete task_with_next_run['next_invocation'];
-    if (!tasks_api.TASKS[task['key']]) {
+    if (!tasks_api.getTaskDefinition(task['key'])) {
         logger.verbose(`Task ${task['key']} does not exist!`);
         return task_with_next_run;
     }
@@ -3741,9 +3839,27 @@ function taskWithNextRun(task) {
     return task_with_next_run;
 }
 
+/*************************************************
+ * A synced Spotify playlist's task, with the sync
+ * it runs: the playlist's link and name, what it
+ * downloads, and whose library it fills.
+ ************************************************/
+async function withSpotifyDetails(tasks) {
+    if (!tasks.some(task => task && spotify_api.syncUidFromTaskKey(task.key))) return tasks;
+    const syncs = new Map((await spotify_api.getSyncSummaries()).map(sync => [sync.uid, sync]));
+    const user_names = new Map();
+    if (config_api.getConfigItem('ytdl_multi_user_mode')) {
+        for (const user of await db_api.getRecords('users')) user_names.set(user.uid, user.name);
+    }
+    return tasks.map(task => {
+        const sync = task ? syncs.get(spotify_api.syncUidFromTaskKey(task.key)) : null;
+        return sync ? {...task, spotify: spotify_api.describeSync(sync, user_names.get(sync.user_uid))} : task;
+    });
+}
+
 app.post('/api/getTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const tasks = await db_api.getRecords('tasks');
-    res.send({tasks: tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun)});
+    res.send({tasks: await withSpotifyDetails(tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun))});
 });
 
 app.post('/api/resetTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
@@ -3760,7 +3876,8 @@ app.post('/api/resetTasks', optionalJwt, requirePermission('tasks_manager'), asy
 app.post('/api/getTask', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const task_key = req.body.task_key;
     const task = await db_api.getRecord('tasks', {key: task_key});
-    res.send({task: taskWithNextRun(task) || null});
+    const [task_with_details] = await withSpotifyDetails([taskWithNextRun(task) || null]);
+    res.send({task: task_with_details});
 });
 
 // Tasks for a feature that is turned off are neither listed nor run by hand.
@@ -3772,7 +3889,7 @@ function isTaskAvailable(task_key) {
 
 // A task this version does not have. Running or confirming one failed the request with a 500.
 async function getKnownTask(task_key) {
-    if (typeof task_key !== 'string' || !Object.hasOwn(tasks_api.TASKS, task_key)) return null;
+    if (!tasks_api.getTaskDefinition(task_key)) return null;
     return await db_api.getRecord('tasks', {key: task_key});
 }
 
@@ -3782,7 +3899,7 @@ app.post('/api/runTask', optionalJwt, requirePermission('tasks_manager'), async 
 
     let success = true;
     if (!task || task['running'] || task['confirming'] || !isTaskAvailable(task_key)) success = false;
-    else if (tasks_api.TASKS[task_key] && tasks_api.TASKS[task_key]['runInBackground']) {
+    else if (tasks_api.getTaskDefinition(task_key)['runInBackground']) {
         // The tasks page polls, so it sees the run start and finish without waiting on this.
         tasks_api.executeRun(task_key).catch(err => logger.error(`Task '${task_key}' failed: ${err.message}`));
     } else await tasks_api.executeRun(task_key);
@@ -3832,9 +3949,21 @@ app.post('/api/updateTaskData', optionalJwt, requirePermission('tasks_manager'),
 app.post('/api/updateTaskOptions', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const task_key = req.body.task_key;
     const new_options = req.body.new_options;
+
+    if (spotify_api.syncUidFromTaskKey(task_key)) {
+        res.send({success: await tasks_api.updateSpotifyTaskOptions(task_key, new_options)});
+        return;
+    }
   
     const success = await db_api.updateRecord('tasks', {key: task_key}, {options: new_options});
 
+    res.send({success: success});
+});
+
+// Stops syncing a Spotify playlist. What it downloaded stays in the library.
+app.post('/api/removeSpotifySync', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
+    const task_key = req.body.task_key;
+    const success = !!spotify_api.syncUidFromTaskKey(task_key) && await tasks_api.removeSpotifyTask(task_key);
     res.send({success: success});
 });
 

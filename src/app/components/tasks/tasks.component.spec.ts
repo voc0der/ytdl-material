@@ -350,4 +350,42 @@ describe('TasksComponent', () => {
     expect(component.pendingCount(found)).toBe(2);
     expect(component.confirmLabel(found)).toBe('Delete 2 files');
   });
+
+  describe('a synced Spotify playlist', () => {
+    const spotify = task({
+      key: 'spotify_playlist_1', title: 'Spotify: Mix', options: {type: 'audio'},
+      spotify: {uid: '1', url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M', name: 'Mix', type: 'audio' as any}
+    });
+
+    beforeEach(() => {
+      postsService.removeSpotifySync = vi.fn().mockName('removeSpotifySync').mockReturnValue(of({ success: true }));
+    });
+
+    it('stops syncing once asked twice, and says so when it could not', () => {
+      listReturns(spotify);
+      component.ngOnInit();
+      expect(component.isSpotify(component.tasks[0])).toBe(true);
+
+      dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+      component.stopSyncing(spotify);
+      expect(postsService.removeSpotifySync).not.toHaveBeenCalled();
+
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      component.open_settings_key = spotify.key;
+      component.stopSyncing(spotify);
+      expect(dialog.open.mock.calls.at(-1)[1].data.dialogText).toContain('Stop syncing Mix?');
+      expect(postsService.removeSpotifySync).toHaveBeenCalledWith('spotify_playlist_1');
+      expect(component.open_settings_key).toBeNull();
+
+      postsService.removeSpotifySync.mockReturnValue(of({ success: false }));
+      component.stopSyncing(spotify);
+      expect(postsService.openSnackBar).toHaveBeenCalledWith('Couldn\'t stop syncing the playlist.');
+    });
+
+    it('runs without asking first', () => {
+      component.runTask(spotify.key);
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(postsService.runTask).toHaveBeenCalledWith('spotify_playlist_1');
+    });
+  });
 });

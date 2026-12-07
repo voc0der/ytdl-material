@@ -21,6 +21,7 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 | Auto-transcribe | Has a Whisper server or the local AI model write up library audio and video in the style set in its options, with what is on screen when Vision is on, and saves it in metadata sidecars. Visible when AI integration is enabled; see [local AI transcription](#local-ai-transcription) |
 | Retrieve comments | Saves the top comments of library video and audio beside each file. Visible when comments are enabled; see [retrieve comments](#retrieve-comments) |
 | Fix audio sync after SponsorBlock cuts | Puts the audio back in sync in videos where it runs late after a SponsorBlock cut, without re-encoding. New downloads are fixed as they finish; this fixes older ones. Only MP4, M4V, MOV and WebM files are rewritten |
+| Spotify: *playlist name* | One for each [synced Spotify playlist](downloads.md#sync-a-spotify-playlist): downloads the tracks that joined it and deletes what it downloaded for tracks that left. See [Spotify playlists](#spotify-playlists) |
 
 ## Run and review
 
@@ -35,6 +36,14 @@ Open the task's schedule dialog and select a one-time or recurring schedule. The
 The default **Check subscriptions** and **Delete old playback transcodes** schedules run daily at midnight in server time. An unset recurring field means every value of that field: leaving the minute unspecified can run a task every minute during the selected hour. Select both hour and minute for a once-daily schedule.
 
 A task that is already running or waiting for confirmation is skipped at its next scheduled invocation. Complete or dismiss pending work if the schedule appears to stop running.
+
+## Spotify playlists
+
+Pasting a Spotify playlist on **Home** and choosing audio or video adds a task for it, titled **Spotify:** and the playlist's name, with the playlist's link under **Open in Spotify**. It is scheduled daily at 03:00 in server time plus a few minutes, a different minute for each playlist so they do not all search YouTube at once. Change or turn off the schedule as for any task. **Reset tasks** puts the task back with that schedule; it does not stop the sync.
+
+After a run the card counts the tracks Spotify listed that are in the library, and those that were new, removed, not found on YouTube or failed to download. A track not found or failed is tried again on the next run. When Spotify listed only part of the playlist, the card says that nothing was removed.
+
+Its only option, **Download as**, switches the sync between audio and video. **Stop syncing** removes the sync and its task; the tracks and the library playlist stay as they are.
 
 ## Codec discovery
 

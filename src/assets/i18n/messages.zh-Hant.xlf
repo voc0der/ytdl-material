@@ -123,6 +123,11 @@
         <target state="translated">驗證請求過多。請稍候再試。</target>
         <note priority="1" from="description">Login rate limited</note>
       </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">切換後，每首曲目都會以另一種類型重新下載。已下載的內容會保留在媒體庫中。</target>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>
         <target state="translated">複製影片網址</target>
@@ -444,6 +449,11 @@
         <source>Reverse proxy whitelist</source>
         <target state="translated">反向 Proxy 白名單</target>
       </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <target state="translated">要以音訊還是影片下載這些曲目？</target>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
+      </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>
         <target state="translated">上傳者</target>
@@ -549,6 +559,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {其中的 1 個檔案也會被永久刪除。} other {其中的 <x id="INTERPOLATION"/> 個檔案也會被永久刪除。}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <target state="translated">正在讀取播放清單…</target>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
         <source>What has already been downloaded. Anything listed here is skipped next time.</source>
@@ -762,6 +777,11 @@
         <source>Preview</source>
         <target state="translated">預覽</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <target state="translated">Spotify 播放清單</target>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -1185,6 +1205,10 @@
         <source>Last check didn&apos;t finish</source>
         <target state="translated">上次檢查未完成</target>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <target state="translated">無法讀取播放清單。</target>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <target state="translated">停止</target>
@@ -1252,6 +1276,10 @@
       <trans-unit id="3237259892062495775" datatype="html">
         <source>Couldn&apos;t remove those items from your archive.</source>
         <target state="translated">無法從你的封存中移除這些項目。</target>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">讓媒體庫中的一個播放清單與這個 Spotify 播放清單保持同步，歌曲來自 YouTube Music。已下載的曲目離開播放清單後會被刪除。</target>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
         <source>Remove oldest</source>
@@ -1449,6 +1477,10 @@
         <target state="translated">日期</target>
         <note priority="1" from="description">Task schedule date setting</note>
       </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <target state="translated"><x id="count" equiv-text="count"/> 首曲目</target>
+      </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html" xml:space="preserve">
         <source>Cleared downloads!</source>
         <target state="translated">已清除下載！</target>
@@ -1619,6 +1651,11 @@
         <source>1 download queued</source>
         <target state="translated">已將 1 個下載加入佇列</target>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <target state="translated">下載為</target>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">記錄層級</target>
@@ -1753,6 +1790,10 @@
         <source>Use arg value</source>
         <target state="translated">使用參數值</target>
         <note priority="1" from="description">Use arg value checkbox</note>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <target state="translated">正在同步 <x id="playlist name" equiv-text="name"/>。找到的曲目會陸續出現在「下載」中。</target>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
         <source>Couldn&apos;t read that link. Check that it points to a channel or a playlist.</source>
@@ -2304,6 +2345,11 @@
         <target state="translated">豐富的 API</target>
         <note priority="1" from="description">About API</note>
       </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <target state="translated">在 Spotify 中開啟</target>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
+      </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
         <target state="translated">改寫檔案系統不接受的字元。</target>
@@ -2470,6 +2516,11 @@
         <source>Hardware acceleration</source>
         <target state="translated">硬體加速</target>
         <note priority="1" from="description">Hardware acceleration setting label</note>
+      </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <target state="translated">停止同步</target>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
       </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
         <source>Clear all</source>
@@ -3205,6 +3256,10 @@
         <target state="translated">你的媒體，集中一處。</target>
         <note priority="1" from="description">About subtitle</note>
       </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <target state="translated">無法開始同步播放清單。</target>
+      </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html" xml:space="preserve">
         <source>View error</source>
         <target state="translated">查看錯誤</target>
@@ -3366,6 +3421,10 @@
         <target state="translated">繼續</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <target state="translated">1 首曲目</target>
+      </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
         <target state="translated"><x id="count" equiv-text="count"/> 則留言</target>
@@ -3489,6 +3548,10 @@
         <source>auto</source>
         <target state="translated">自動</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated">要停止同步 <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/> 嗎？它的曲目和播放清單會保留在媒體庫中，之後不會再為它下載或刪除任何內容。</target>
       </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
         <source>The stream stopped. Try again to pick it up.</source>
@@ -3824,6 +3887,11 @@
         <target state="translated">每頁項目數</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <target state="translated">這是一個 Spotify 播放清單。下載時會詢問要以音訊還是影片同步它的曲目。</target>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
+      </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
         <target state="translated">API</target>
@@ -4066,6 +4134,10 @@
         <source>No playlists yet</source>
         <target state="translated">尚無播放清單</target>
         <note priority="1" from="description">No playlists title</note>
+      </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <target state="translated">來自 YouTube 的音樂影片</target>
       </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
         <source>Edit</source>
@@ -4565,6 +4637,11 @@
         <target state="translated">關閉進階模式並清除這些選項</target>
         <note priority="1" from="description">Close advanced mode tooltip</note>
       </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <target state="translated">你已經在同步這個播放清單。再次同步會立即檢查它的變更。</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
+      </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
         <target state="translated">裁剪起點（秒）</target>
@@ -4679,6 +4756,11 @@
         <source>Resolution</source>
         <target state="translated">解析度</target>
         <note priority="1" from="description">Video resolution property</note>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <target state="translated">Spotify 只公開這個播放清單的前 <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> 首曲目，因此只會同步這些曲目，也不會刪除任何曲目。</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4979,6 +5061,10 @@
         <source>All</source>
         <target state="translated">全部</target>
       </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <target state="translated">無法停止同步播放清單。</target>
+      </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
         <target state="translated">API 權杖</target>
@@ -5087,6 +5173,10 @@
         <source>Exact</source>
         <target state="translated">精確</target>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> 已在同步中。</target>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <target state="translated">檔案建立遮罩</target>
@@ -5137,6 +5227,11 @@
         <source>Editing category</source>
         <target state="translated">編輯類別</target>
         <note priority="1" from="description">Editing category dialog title</note>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">媒體庫中有 <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/>/<x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> 首曲目 · 新增 <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> · 移除 <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> · 找不到 <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> · 失敗 <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/></target>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
         <source>Archive imported.</source>
@@ -5201,6 +5296,10 @@
         <source>Extra arguments</source>
         <target state="translated">額外參數</target>
         <note priority="1" from="description">Custom args</note>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">讓媒體庫中的一個播放清單與這個 Spotify 播放清單保持同步，音樂影片來自 YouTube。已下載的曲目離開播放清單後會被刪除。</target>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
         <source>Finds media on disk that the database has no record of, and imports it.</source>
@@ -5476,6 +5575,11 @@
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <target state="translated">授予伺服器設定與所有使用者媒體庫的完整存取權。</target>
       </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <target state="translated">音訊來自 YouTube Music，影片來自 YouTube。你媒體庫中的一個播放清單會跟隨這個播放清單，並每天檢查：新曲目會被下載，已下載的曲目離開後會被刪除。</target>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">循環播放已開啟</target>
@@ -5740,6 +5844,10 @@
         <target state="translated">規則</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <target state="translated">來自 YouTube Music 的歌曲</target>
+      </trans-unit>
       <trans-unit id="4257962986336738751" datatype="html">
         <source>Successfully killed all downloads!</source>
         <target state="translated">已終止所有下載！</target>
@@ -5817,6 +5925,10 @@
       <trans-unit id="1904348859097077465" datatype="html">
         <source>Get comments</source>
         <target state="translated">取得留言</target>
+      </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <target state="translated">使用者：<x id="user name" equiv-text="user_name"/>。</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -6144,6 +6256,11 @@
       <trans-unit id="6069933407599322318" datatype="html">
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <target state="translated">無法訂閱。請稍後再試。</target>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">Spotify 只列出了播放清單的一部分，因此未移除任何內容。</target>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">
         <source>Browsing <x id="owner name" equiv-text="this.postsService.viewed_library?.name"/>&apos;s library. Back to yours</source>

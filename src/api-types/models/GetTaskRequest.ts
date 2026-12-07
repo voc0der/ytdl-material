@@ -2,8 +2,8 @@
 /* tslint:disable */
 /* eslint-disable */
 
-import type { TaskType } from './TaskType';
+import type { TaskKey } from './TaskKey';
 
 export type GetTaskRequest = {
-    task_key: TaskType;
+    task_key: TaskKey;
 };
