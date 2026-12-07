@@ -1,0 +1,53 @@
+<header class="dialog-header">
+  <span class="dialog-symbol spotify-cover" aria-hidden="true">
+    @if (playlist?.cover_url) {
+      <img [src]="playlist.cover_url" alt="" referrerpolicy="no-referrer">
+    } @else {
+      <mat-icon>queue_music</mat-icon>
+    }
+  </span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title class="dialog-title kit-one-line">{{playlist?.name || headingText}}</h2>
+    @if (playlist) {
+      <p class="dialog-subtitle kit-one-line">{{trackCountText}}</p>
+    }
+  </div>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  @if (loading) {
+    <div class="spotify-loading" aria-busy="true">
+      <mat-spinner [diameter]="24"></mat-spinner>
+      <span i18n="Shown while a pasted Spotify playlist is read">Reading the playlist…</span>
+    </div>
+  } @else if (playlist) {
+    <p class="dialog-text" i18n="Question asked before a pasted Spotify playlist is synced">Download its tracks as audio or video?</p>
+    <p class="dialog-hint spotify-explainer" i18n="What syncing a Spotify playlist does">Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</p>
+    @if (sync) {
+      <p class="dialog-hint spotify-synced" i18n="Note in the Spotify playlist dialog when the playlist is synced already">You sync this playlist already. Syncing it again checks it for changes now.</p>
+    }
+    @if (!playlist.complete) {
+      <p class="dialog-hint spotify-partial" i18n="Note in the Spotify playlist dialog when Spotify lists only part of a playlist">Spotify shares only the first {{playlist.track_count}} tracks of this playlist, so only those are synced, and none are deleted.</p>
+    }
+  }
+  @if (error) {
+    <p class="dialog-text spotify-error" role="alert">{{error}}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions">
+  @if (syncing) {
+    <mat-spinner class="dialog-actions-spinner" [diameter]="20"></mat-spinner>
+  }
+  <button type="button" class="kit-chip dialog-actions-end" mat-dialog-close>{{cancelText}}</button>
+  @if (playlist) {
+    <button type="button" class="kit-chip spotify-video" [class.kit-primary]="suggestedType === FileType.VIDEO" [disabled]="!!syncing"
+      (click)="syncAs(FileType.VIDEO)">
+      <mat-icon>movie</mat-icon><span>{{videoText}}</span>
+    </button>
+    <button type="button" class="kit-chip spotify-audio" [class.kit-primary]="suggestedType === FileType.AUDIO" [disabled]="!!syncing"
+      (click)="syncAs(FileType.AUDIO)">
+      <mat-icon>music_note</mat-icon><span>{{audioText}}</span>
+    </button>
+  }
+</mat-dialog-actions>

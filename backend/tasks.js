@@ -13,6 +13,7 @@ const codec_discovery = require('./codec-discovery');
 const cut_audio = require('./cut-audio');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
+const spotify_api = require('./spotify');
 const utils = require('./utils');
 const logger = require('./logger');
 const CONSTS = require('./consts');
@@ -149,6 +150,26 @@ for (const taskKey of Object.keys(TASKS)) {
     ensureTaskJobAccessor(taskKey);
 }
 
+/*************************************************
+ * What a task does, by its key. Most tasks are
+ * fixed, in TASKS. A synced Spotify playlist has a
+ * task of its own, keyed by its sync, which only
+ * exists while the sync does.
+ ************************************************/
+function getTaskDefinition(task_key) {
+    if (typeof task_key !== 'string') return null;
+    if (Object.hasOwn(TASKS, task_key)) return TASKS[task_key];
+    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
+    if (!sync_uid) return null;
+    return {
+        run: () => spotify_api.runSync(sync_uid),
+        // A first sync waits for every track it queued, which can take an hour.
+        runInBackground: true,
+        // It usually runs every day, and a notice each time would only be noise.
+        notifyOnFinish: false
+    };
+}
+
 function getDefaultTaskSchedule(task_key) {
     const default_schedule = TASKS[task_key] && TASKS[task_key]['defaultSchedule'];
     if (!default_schedule) return null;
@@ -254,6 +275,11 @@ function resolveTimezone(tz, task_key) {
 function scheduleJob(task_key, schedule) {
     const runTask = async () => {
         const task_state = await db_api.getRecord('tasks', {key: task_key});
+        // Removed since it was scheduled, as a Spotify playlist's task is when its sync stops.
+        if (!task_state) {
+            cancelTaskJob(task_key);
+            return;
+        }
         if (task_state['running'] || task_state['confirming']) {
             logger.verbose(`Skipping running task ${task_state['key']} as it is already in progress.`);
             return;
@@ -350,21 +376,122 @@ async function setupTasks() {
             // reset task if necessary, and refresh the title so a renamed task does not keep
             // the name it was first stored with
             await db_api.updateRecord('tasks', {key: task_key}, {running: false, confirming: false, title: TASKS[task_key]['title']});
-
-            // schedule task and save job
-            if (task_in_db['schedule']) {
-                // prevent timestamp schedules from being set to the past
-                if (task_in_db['schedule']['type'] === 'timestamp' && task_in_db['schedule']['data']['timestamp'] < Date.now()) {
-                    cancelTaskJob(task_key);
-                    await db_api.updateRecord('tasks', {key: task_key}, {schedule: null});
-                    continue;
-                }
-                scheduleTaskJob(task_key, task_in_db['schedule']);
-            } else {
-                cancelTaskJob(task_key);
-            }
+            await restoreTaskSchedule(task_key, task_in_db['schedule']);
         }
     }
+
+    await setupSpotifyTasks();
+}
+
+// Puts a stored schedule back on its task, unless it was a single run whose time has gone by.
+async function restoreTaskSchedule(task_key, schedule) {
+    if (!schedule) {
+        cancelTaskJob(task_key);
+        return;
+    }
+    if (schedule['type'] === 'timestamp' && schedule['data']['timestamp'] < Date.now()) {
+        cancelTaskJob(task_key);
+        await db_api.updateRecord('tasks', {key: task_key}, {schedule: null});
+        return;
+    }
+    scheduleTaskJob(task_key, schedule);
+}
+
+/*************************************************
+ * A task per synced Spotify playlist. The syncs
+ * are what is kept: a reset or a restored backup
+ * that drops their tasks gets them back, and a
+ * task whose sync is gone goes too.
+ ************************************************/
+async function setupSpotifyTasks() {
+    const sync_task_keys = new Set();
+    for (const sync of await spotify_api.getSyncs()) {
+        const task_key = spotify_api.taskKeyFor(sync.uid);
+        sync_task_keys.add(task_key);
+        const task_in_db = await db_api.getRecord('tasks', {key: task_key});
+        if (!task_in_db) {
+            await insertSpotifyTask(sync);
+            continue;
+        }
+        await db_api.updateRecord('tasks', {key: task_key}, {
+            running: false,
+            confirming: false,
+            title: spotifyTaskTitle(sync),
+            'options.type': sync.type
+        }, true);
+        await restoreTaskSchedule(task_key, task_in_db['schedule']);
+    }
+
+    for (const task of await db_api.getRecords('tasks')) {
+        if (!spotify_api.syncUidFromTaskKey(task.key) || sync_task_keys.has(task.key)) continue;
+        cancelTaskJob(task.key);
+        await db_api.removeRecord('tasks', {key: task.key});
+    }
+}
+
+function spotifyTaskTitle(sync) {
+    return `Spotify: ${sync.name}`;
+}
+
+/*************************************************
+ * A new sync runs daily, early in the morning in
+ * the server's time. Each gets its own minute, so
+ * a dozen playlists do not all search YouTube at
+ * once.
+ ************************************************/
+function spotifyDefaultSchedule(sync_uid) {
+    const minute = parseInt(String(sync_uid).replace(/[^0-9a-f]/gi, '').slice(0, 6) || '0', 16) % 60;
+    return {type: 'recurring', data: {hour: 3, minute}};
+}
+
+async function insertSpotifyTask(sync) {
+    const task_key = spotify_api.taskKeyFor(sync.uid);
+    const schedule = spotifyDefaultSchedule(sync.uid);
+    await db_api.insertRecordIntoTable('tasks', {
+        key: task_key,
+        title: spotifyTaskTitle(sync),
+        last_ran: null,
+        last_confirmed: null,
+        running: false,
+        confirming: false,
+        data: null,
+        error: null,
+        result: null,
+        schedule,
+        options: {type: sync.type}
+    });
+    scheduleTaskJob(task_key, schedule);
+    return task_key;
+}
+
+/*************************************************
+ * The task of a sync, made if it has none yet,
+ * with its title and type brought up to date.
+ ************************************************/
+exports.ensureSpotifyTask = async (sync) => {
+    const task_key = spotify_api.taskKeyFor(sync.uid);
+    if (!(await db_api.getRecord('tasks', {key: task_key}))) return await insertSpotifyTask(sync);
+    await db_api.updateRecord('tasks', {key: task_key}, {title: spotifyTaskTitle(sync), 'options.type': sync.type}, true);
+    return task_key;
+}
+
+exports.removeSpotifyTask = async (task_key) => {
+    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
+    if (!sync_uid) return false;
+    await spotify_api.removeSync(sync_uid);
+    cancelTaskJob(task_key);
+    await db_api.removeRecord('tasks', {key: task_key});
+    return true;
+}
+
+// A sync's only option is its type, which the sync itself keeps.
+exports.updateSpotifyTaskOptions = async (task_key, options) => {
+    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
+    const type = options && typeof options === 'object' ? options['type'] : null;
+    if (!sync_uid || !spotify_api.isValidType(type)) return false;
+    if (!(await spotify_api.setType(sync_uid, type))) return false;
+    await db_api.updateRecord('tasks', {key: task_key}, {'options.type': type}, true);
+    return true;
 }
 
 if (db_api.database_initialized) {
@@ -376,19 +503,20 @@ if (db_api.database_initialized) {
 }
 
 exports.executeTask = async (task_key) => {
-    if (!TASKS[task_key]) {
+    const task_definition = getTaskDefinition(task_key);
+    if (!task_definition) {
         logger.error(`Task ${task_key} does not exist!`);
         return;
     }
     logger.verbose(`Executing task ${task_key}`);
     await exports.executeRun(task_key);
-    if (!TASKS[task_key]['confirm']) return;
+    if (!task_definition['confirm']) return;
     await exports.executeConfirm(task_key);
     logger.verbose(`Finished executing ${task_key}`);
 }
 
 exports.executeRunOnStartup = async (task_key) => {
-    if (!TASKS[task_key]) {
+    if (!getTaskDefinition(task_key)) {
         logger.error(`Task ${task_key} does not exist!`);
         return false;
     }
@@ -410,22 +538,27 @@ exports.executeRunOnStartup = async (task_key) => {
 }
 
 exports.executeRun = async (task_key) => {
+    const task_definition = getTaskDefinition(task_key);
+    if (!task_definition) {
+        logger.error(`Task ${task_key} does not exist!`);
+        return;
+    }
     logger.verbose(`Running task ${task_key}`);
     await db_api.updateRecord('tasks', {key: task_key}, {error: null})
     // don't set running to true when backup up DB as it will be stick "running" if restored
     if (task_key !== 'backup_local_db') await db_api.updateRecord('tasks', {key: task_key}, {running: true});
     let data = null;
     try {
-        data = await TASKS[task_key].run();
+        data = await task_definition.run();
     } catch (err) {
         // Left running, a task that threw would refuse every later run until a restart.
         logger.error(`Task '${task_key}' failed: ${err && err.message ? err.message : err}`);
         await db_api.updateRecord('tasks', {key: task_key}, {error: err && err.message ? err.message : String(err)});
     }
-    await db_api.updateRecord('tasks', {key: task_key}, {data: TASKS[task_key]['confirm'] ? data : null, last_ran: Date.now()/1000, running: false});
+    await db_api.updateRecord('tasks', {key: task_key}, {data: task_definition['confirm'] ? data : null, last_ran: Date.now()/1000, running: false});
     logger.verbose(`Finished running task ${task_key}`);
     const task_obj = await db_api.getRecord('tasks', {key: task_key});
-    if (TASKS[task_key]['notifyOnFinish'] !== false) await notifications_api.sendTaskNotification(task_obj, false);
+    if (task_definition['notifyOnFinish'] !== false) await notifications_api.sendTaskNotification(task_obj, false);
 
     // Only a run that turned something up has anything to act on, the same rule a confirm
     // by hand follows. Confirming nothing threw in the delete task, and since nothing waits
@@ -441,14 +574,15 @@ exports.executeRun = async (task_key) => {
 exports.executeConfirm = async (task_key) => {
     logger.verbose(`Confirming task ${task_key}`);
     await db_api.updateRecord('tasks', {key: task_key}, {error: null})
-    if (!TASKS[task_key]['confirm']) {
+    const task_definition = getTaskDefinition(task_key);
+    if (!task_definition || !task_definition['confirm']) {
         return false;
     }
     await db_api.updateRecord('tasks', {key: task_key}, {confirming: true});
     const task_obj = await db_api.getRecord('tasks', {key: task_key});
     const data = task_obj['data'];
     try {
-        await TASKS[task_key].confirm(data);
+        await task_definition.confirm(data);
     } catch (err) {
         // Left confirming, the task refused every later run, by hand or on its schedule,
         // until a restart. Its findings stay, to be confirmed again once the cause is fixed.
@@ -459,17 +593,19 @@ exports.executeConfirm = async (task_key) => {
     }
     await db_api.updateRecord('tasks', {key: task_key}, {confirming: false, last_confirmed: Date.now()/1000, data: null});
     logger.verbose(`Finished confirming task ${task_key}`);
-    if (TASKS[task_key]['notifyOnFinish'] !== false) await notifications_api.sendTaskNotification(task_obj, false);
+    if (task_definition['notifyOnFinish'] !== false) await notifications_api.sendTaskNotification(task_obj, false);
     return true;
 }
 
 exports.updateTaskSchedule = async (task_key, schedule) => {
     logger.verbose(`Updating schedule for task ${task_key}`);
-    if (!Object.prototype.hasOwnProperty.call(TASKS, task_key)) {
+    const is_fixed_task = typeof task_key === 'string' && Object.hasOwn(TASKS, task_key);
+    // A Spotify playlist's task exists only while its sync does.
+    if (!is_fixed_task && !(getTaskDefinition(task_key) && await db_api.getRecord('tasks', {key: task_key}))) {
         logger.error(`Cannot update schedule for unknown task key '${task_key}'.`);
         return false;
     }
-    ensureTaskJobAccessor(task_key);
+    if (is_fixed_task) ensureTaskJobAccessor(task_key);
     // A schedule that can never run, like a single run at a time already gone by, used to
     // be saved all the same, and the task was shown as scheduled with nothing to run it.
     // The schedule it had stays instead.
@@ -656,7 +792,7 @@ const guessSubscriptions = async (isPlaylist, basePath = null) => {
  * go quiet again.
  ************************************************/
 exports.getNextRun = (task_key) => {
-    const job = TASKS[task_key] && TASKS[task_key]['job'];
+    const job = TASK_JOBS.get(task_key);
     if (!job) return null;
     if (typeof job.nextRun === 'function') return job.nextRun();
     if (typeof job.nextInvocation === 'function') return job.nextInvocation();
@@ -664,4 +800,5 @@ exports.getNextRun = (task_key) => {
 }
 
 exports.TASKS = TASKS;
+exports.getTaskDefinition = getTaskDefinition;
 exports.buildCronPattern = buildCronPattern;

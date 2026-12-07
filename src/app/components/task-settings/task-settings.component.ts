@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
-import { Schedule, Task, TaskType } from 'api-types';
+import { Schedule, Task, TaskKey, TaskType } from 'api-types';
+import { isSpotifyTask } from 'app/components/tasks/task-info';
 import { PostsService } from 'app/posts.services';
 import { PickerComponent, type PickerOption } from 'app/components/picker/picker.component';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -67,6 +68,12 @@ const VISUAL_CUE_OPTIONS: PickerOption<string>[] = [
   {value: 'novel', label: $localize`Novel`, detail: $localize`Woven in as scenery`}
 ];
 
+// What a synced Spotify playlist downloads its tracks as.
+const SPOTIFY_TYPE_OPTIONS: PickerOption<string>[] = [
+  {value: 'audio', label: $localize`Audio`, detail: $localize`Songs from YouTube Music`},
+  {value: 'video', label: $localize`Video`, detail: $localize`Music videos from YouTube`}
+];
+
 @Component({
   selector: 'app-task-settings',
   templateUrl: './task-settings.component.html',
@@ -89,6 +96,8 @@ export class TaskSettingsComponent implements OnChanges {
   readonly visualCuesLabel = $localize`Visual cues`;
   readonly speechOptions = SPEECH_OPTIONS;
   readonly visualCueOptions = VISUAL_CUE_OPTIONS;
+  readonly spotifyTypeOptions = SPOTIFY_TYPE_OPTIONS;
+  readonly spotifyTypeLabel = $localize`:Setting of what a synced Spotify playlist downloads:Download as`;
 
   repeat: RepeatChoice = 'off';
   days_of_week: number[] = [];
@@ -101,7 +110,7 @@ export class TaskSettingsComponent implements OnChanges {
 
   private saved_schedule = '';
   private saved_options = '';
-  private loaded_key: TaskType = null;
+  private loaded_key: TaskKey = null;
 
   constructor(private postsService: PostsService) { }
 
@@ -179,6 +188,10 @@ export class TaskSettingsComponent implements OnChanges {
 
   get hasCodecOptions(): boolean {
     return this.task?.key === TaskType.CODEC_DISCOVERY;
+  }
+
+  get hasSpotifyOptions(): boolean {
+    return isSpotifyTask(this.task);
   }
 
   get hasDuplicateOptions(): boolean {

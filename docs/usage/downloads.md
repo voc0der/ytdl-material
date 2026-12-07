@@ -31,6 +31,27 @@ Duplicates are skipped without asking: a link the list repeats, one already wait
 
 The links can be one per line or copied out of other text: anything starting with `http://`, `https://` or `www.` counts, as does a watch link written without either. A link pasted with a line of something else, such as its title, is a list of one. API clients can queue a list with `POST /api/downloadFiles`.
 
+## Sync a Spotify playlist
+
+Paste a link to a public Spotify playlist, such as `https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M`, and select **Download**. yt-dlp cannot download from Spotify, so instead of queuing the link, a dialog shows the playlist and asks whether to sync its tracks as **Audio** or **Video**:
+
+- **Audio** looks each track up as a song on YouTube Music, searching for its first artist and its title, and takes the first song found. The MP3 is tagged with the title and artists Spotify gives.
+- **Video** searches YouTube for "Artist - Title" and takes the first result, which is usually the music video. A result whose length could not be the song's, under half of it or over twice it plus a minute, such as an hour-long loop, is passed over.
+
+Each track is then queued as an ordinary download, so it shows under **Downloads** and follows the queue's limits. A video your library already has is used rather than downloaded again. As tracks arrive, a library playlist named after the Spotify playlist fills up in Spotify's order.
+
+The sync gets a task of its own, **Spotify: *playlist name***, on the [Tasks](tasks.md#spotify-playlists) page, which runs it again every day. Each run:
+
+- downloads the tracks that joined the playlist, and any track whose file has gone from the library;
+- deletes the file of each track that left the playlist, if the sync downloaded it. A file the library had before, or one that another synced playlist or any other library playlist holds, is only taken out of this playlist;
+- leaves everything as it was when Spotify cannot be read, and the task shows why.
+
+Spotify shows only the first 100 tracks of a playlist without an account, so a longer playlist syncs its first 100, and its runs remove nothing: a track that seems gone may only have moved past the 100th place. The dialog warns about this, and so does the task after each run. A run that finds no tracks at all removes nothing either. A private playlist cannot be read.
+
+Pasting a playlist you sync already starts a run straight away, and choosing the other type switches the sync to it, as **Download as** in the task's options does. Switching downloads every track again as the new type; files already downloaded stay in the library. **Stop syncing** on the task ends the sync and keeps its tracks and playlist.
+
+In multi-user mode each account syncs into its own library, and anyone who may download may sync. The Tasks page shows whose library each sync fills. API clients read a playlist with `POST /api/getSpotifyPlaylist`, start a sync with `POST /api/syncSpotifyPlaylist` and an `audio` or `video` type, and stop one with `POST /api/removeSpotifySync`. `POST /api/downloadFile` turns a Spotify playlist down with a 400 that says so.
+
 ## Follow progress
 
 While anything downloads, a ring in the toolbar fills with how far your downloads have got together, with the percentage in the middle. It is the average of every download under way, so 50% and 60% show as 55%, and a small count beside the ring says how many there are. A download still getting its info counts as 0%, and the ring spins until one of them has a percentage. Nothing opens by itself: select the ring to see each download's progress, pause or cancel it, or open the **Downloads** page.

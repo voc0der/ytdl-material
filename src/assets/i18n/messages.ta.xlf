@@ -123,6 +123,11 @@
         <target state="translated">அங்கீகாரக் கோரிக்கைகள் அதிகம். சற்றுக் காத்திருந்து மீண்டும் முயலவும்.</target>
         <note priority="1" from="description">Login rate limited</note>
       </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">மாற்றினால், ஒவ்வொரு டிராக்கும் மற்ற வகையாக மீண்டும் பதிவிறக்கப்படும். ஏற்கனவே பதிவிறக்கியவை நூலகத்தில் இருக்கும்.</target>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>
         <target state="translated">வீடியோ URL-ஐ நகலெடு</target>
@@ -444,6 +449,11 @@
         <source>Reverse proxy whitelist</source>
         <target state="translated">ரிவர்ஸ் ப்ராக்ஸி அனுமதிப் பட்டியல்</target>
       </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <target state="translated">டிராக்குகளை ஆடியோவாகப் பதிவிறக்கவா, வீடியோவாகப் பதிவிறக்கவா?</target>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
+      </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>
         <target state="translated">பதிவேற்றியவர்</target>
@@ -549,6 +559,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {அதன் 1 கோப்பும் நிரந்தரமாக நீக்கப்படும்.} other {அதன் <x id="INTERPOLATION"/> கோப்புகளும் நிரந்தரமாக நீக்கப்படும்.}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <target state="translated">பிளேலிஸ்டைப் படிக்கிறது…</target>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
         <source>What has already been downloaded. Anything listed here is skipped next time.</source>
@@ -762,6 +777,11 @@
         <source>Preview</source>
         <target state="translated">முன்னோட்டம்</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <target state="translated">Spotify பிளேலிஸ்ட்</target>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -1185,6 +1205,10 @@
         <source>Last check didn&apos;t finish</source>
         <target state="translated">கடைசிச் சரிபார்ப்பு முடியவில்லை</target>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <target state="translated">பிளேலிஸ்டைப் படிக்க முடியவில்லை.</target>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <target state="translated">நிறுத்து</target>
@@ -1252,6 +1276,10 @@
       <trans-unit id="3237259892062495775" datatype="html">
         <source>Couldn&apos;t remove those items from your archive.</source>
         <target state="translated">அந்த உருப்படிகளை உங்கள் காப்பகத்திலிருந்து அகற்ற முடியவில்லை.</target>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">நூலகத்தில் உள்ள ஒரு பிளேலிஸ்டை இந்த Spotify பிளேலிஸ்டுடன் ஒத்திசைவாக வைத்திருக்கும், YouTube Music பாடல்களுடன். பதிவிறக்கிய டிராக் பிளேலிஸ்டிலிருந்து நீங்கும்போது நீக்கப்படும்.</target>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
         <source>Remove oldest</source>
@@ -1449,6 +1477,10 @@
         <target state="translated">தேதி</target>
         <note priority="1" from="description">Task schedule date setting</note>
       </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <target state="translated"><x id="count" equiv-text="count"/> டிராக்குகள்</target>
+      </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html" xml:space="preserve">
         <source>Cleared downloads!</source>
         <target state="translated">அழிக்கப்பட்ட பதிவிறக்கங்கள்!</target>
@@ -1619,6 +1651,11 @@
         <source>1 download queued</source>
         <target state="translated">1 பதிவிறக்கம் வரிசையில்</target>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <target state="translated">இவ்வாறு பதிவிறக்கு</target>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">பதிவு நிலை</target>
@@ -1753,6 +1790,10 @@
         <source>Use arg value</source>
         <target state="translated">ஆர்க்யுமென்ட் மதிப்பைப் பயன்படுத்து</target>
         <note priority="1" from="description">Use arg value checkbox</note>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> ஒத்திசைக்கப்படுகிறது. அதன் டிராக்குகள் கண்டறியப்படும்போது பதிவிறக்கங்களில் தோன்றும்.</target>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
         <source>Couldn&apos;t read that link. Check that it points to a channel or a playlist.</source>
@@ -2304,6 +2345,11 @@
         <target state="translated">விரிவான API</target>
         <note priority="1" from="description">About API</note>
       </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <target state="translated">Spotify-இல் திற</target>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
+      </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
         <target state="translated">கோப்பு முறைமை ஏற்காத எழுத்துகளை மாற்றி எழுதும்.</target>
@@ -2470,6 +2516,11 @@
         <source>Hardware acceleration</source>
         <target state="translated">வன்பொருள் முடுக்கம்</target>
         <note priority="1" from="description">Hardware acceleration setting label</note>
+      </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <target state="translated">ஒத்திசைவை நிறுத்து</target>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
       </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
         <source>Clear all</source>
@@ -3205,6 +3256,10 @@
         <target state="translated">உங்கள் மீடியா, ஒரே இடத்தில்.</target>
         <note priority="1" from="description">About subtitle</note>
       </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <target state="translated">பிளேலிஸ்டை ஒத்திசைக்கத் தொடங்க முடியவில்லை.</target>
+      </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html" xml:space="preserve">
         <source>View error</source>
         <target state="translated">பிழையைக் காண்க</target>
@@ -3366,6 +3421,10 @@
         <target state="translated">தொடர்</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <target state="translated">1 டிராக்</target>
+      </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
         <target state="translated"><x id="count" equiv-text="count"/> கருத்துகள்</target>
@@ -3489,6 +3548,10 @@
         <source>auto</source>
         <target state="translated">தானியங்கு</target>
         <note priority="1" from="description">Automatic subtitle label</note>
+      </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated"><x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/> ஒத்திசைவை நிறுத்தவா? அதன் டிராக்குகளும் பிளேலிஸ்டும் நூலகத்தில் இருக்கும்; இனி அதற்காக எதுவும் பதிவிறக்கப்படவோ நீக்கப்படவோ மாட்டாது.</target>
       </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
         <source>The stream stopped. Try again to pick it up.</source>
@@ -3824,6 +3887,11 @@
         <target state="translated">ஒரு பக்கத்திற்கான உருப்படிகள்</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <target state="translated">ஒரு Spotify பிளேலிஸ்ட். பதிவிறக்கும்போது, அதன் டிராக்குகளை ஆடியோவாக ஒத்திசைக்கவா வீடியோவாக ஒத்திசைக்கவா என்று கேட்கும்.</target>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
+      </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
         <target state="translated">API</target>
@@ -4066,6 +4134,10 @@
         <source>No playlists yet</source>
         <target state="translated">இன்னும் பிளேலிஸ்ட்கள் இல்லை</target>
         <note priority="1" from="description">No playlists title</note>
+      </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <target state="translated">YouTube இசை வீடியோக்கள்</target>
       </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
         <source>Edit</source>
@@ -4565,6 +4637,11 @@
         <target state="translated">மேம்பட்ட பயன்முறையை மூடி இந்த விருப்பங்களை அழி</target>
         <note priority="1" from="description">Close advanced mode tooltip</note>
       </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <target state="translated">இந்த பிளேலிஸ்டை ஏற்கனவே ஒத்திசைக்கிறீர்கள். மீண்டும் ஒத்திசைத்தால் இப்போதே மாற்றங்களைச் சரிபார்க்கும்.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
+      </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
         <target state="translated">இதிலிருந்து வெட்டு (விநாடிகள்)</target>
@@ -4679,6 +4756,11 @@
         <source>Resolution</source>
         <target state="translated">தெளிவுத்திறன்</target>
         <note priority="1" from="description">Video resolution property</note>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <target state="translated">இந்த பிளேலிஸ்டின் முதல் <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> டிராக்குகளை மட்டுமே Spotify பகிர்கிறது, எனவே அவை மட்டுமே ஒத்திசைக்கப்படும், எதுவும் நீக்கப்படாது.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4979,6 +5061,10 @@
         <source>All</source>
         <target state="translated">அனைத்தும்</target>
       </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <target state="translated">பிளேலிஸ்ட் ஒத்திசைவை நிறுத்த முடியவில்லை.</target>
+      </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
         <target state="translated">API டோக்கன்கள்</target>
@@ -5087,6 +5173,10 @@
         <source>Exact</source>
         <target state="translated">துல்லியம்</target>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> ஏற்கனவே ஒத்திசைக்கப்படுகிறது.</target>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <target state="translated">கோப்பு உருவாக்க மாஸ்க்</target>
@@ -5137,6 +5227,11 @@
         <source>Editing category</source>
         <target state="translated">வகையைத் திருத்துகிறது</target>
         <note priority="1" from="description">Editing category dialog title</note>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">நூலகத்தில் <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> இல் <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> டிராக்குகள் · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> புதியவை · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> அகற்றப்பட்டன · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> கிடைக்கவில்லை · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> தோல்வி</target>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
         <source>Archive imported.</source>
@@ -5201,6 +5296,10 @@
         <source>Extra arguments</source>
         <target state="translated">கூடுதல் ஆர்க்யுமென்ட்கள்</target>
         <note priority="1" from="description">Custom args</note>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">நூலகத்தில் உள்ள ஒரு பிளேலிஸ்டை இந்த Spotify பிளேலிஸ்டுடன் ஒத்திசைவாக வைத்திருக்கும், YouTube இசை வீடியோக்களுடன். பதிவிறக்கிய டிராக் பிளேலிஸ்டிலிருந்து நீங்கும்போது நீக்கப்படும்.</target>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
         <source>Finds media on disk that the database has no record of, and imports it.</source>
@@ -5476,6 +5575,11 @@
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <target state="translated">சேவையக அமைப்புகளுக்கும் அனைத்துப் பயனர்களின் நூலகங்களுக்கும் முழு அணுகலை வழங்குகிறது.</target>
       </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <target state="translated">ஆடியோ YouTube Music-இலிருந்தும் வீடியோ YouTube-இலிருந்தும் வருகிறது. உங்கள் நூலகத்தில் உள்ள ஒரு பிளேலிஸ்ட் இதைப் பின்தொடர்ந்து தினமும் சரிபார்க்கப்படும்: புதிய டிராக்குகள் பதிவிறக்கப்படும், பதிவிறக்கியவை வெளியேறும்போது நீக்கப்படும்.</target>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">சுழற்சி இயக்கம்</target>
@@ -5740,6 +5844,10 @@
         <target state="translated">விதிகள்</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <target state="translated">YouTube Music பாடல்கள்</target>
+      </trans-unit>
       <trans-unit id="4257962986336738751" datatype="html" xml:space="preserve">
         <source>Successfully killed all downloads!</source>
         <target state="translated">எல்லா பதிவிறக்கங்களையும் வெற்றிகரமாக கொன்றது!</target>
@@ -5817,6 +5925,10 @@
       <trans-unit id="1904348859097077465" datatype="html">
         <source>Get comments</source>
         <target state="translated">கருத்துகளைப் பெறு</target>
+      </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <target state="translated"><x id="user name" equiv-text="user_name"/> க்காக.</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -6144,6 +6256,11 @@
       <trans-unit id="6069933407599322318" datatype="html">
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <target state="translated">சந்தா செலுத்த முடியவில்லை. சற்று நேரத்தில் மீண்டும் முயலவும்.</target>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">Spotify பிளேலிஸ்டின் ஒரு பகுதியை மட்டுமே பட்டியலிட்டது, எனவே எதுவும் அகற்றப்படவில்லை.</target>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">
         <source>Browsing <x id="owner name" equiv-text="this.postsService.viewed_library?.name"/>&apos;s library. Back to yours</source>

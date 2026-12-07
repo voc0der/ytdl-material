@@ -109,6 +109,10 @@
         <source>Last check didn&apos;t finish</source>
         <target state="translated">마지막 확인이 끝나지 않음</target>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <target state="translated">재생목록을 읽을 수 없습니다.</target>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <target state="translated">중지</target>
@@ -176,6 +180,10 @@
       <trans-unit id="3237259892062495775" datatype="html">
         <source>Couldn&apos;t remove those items from your archive.</source>
         <target state="translated">해당 항목을 아카이브에서 제거하지 못했습니다.</target>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">라이브러리의 재생목록을 이 Spotify 재생목록과 맞춰 유지하며, 노래는 YouTube Music에서 가져옵니다. 다운로드한 트랙은 재생목록에서 빠지면 삭제됩니다.</target>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
         <source>Remove oldest</source>
@@ -355,6 +363,11 @@
         <source>Create playlist</source>
         <target state="translated">재생목록 만들기</target>
         <note priority="1" from="description">Create first playlist button</note>
+      </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">전환하면 모든 트랙을 다른 형식으로 다시 다운로드합니다. 이미 다운로드한 항목은 라이브러리에 남습니다.</target>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
       </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>
@@ -921,6 +934,10 @@
         <target state="translated">자동</target>
         <note priority="1" from="description">Automatic subtitle label</note>
       </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated"><x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/> 동기화를 중지할까요? 트랙과 재생목록은 라이브러리에 남고, 더 이상 이 재생목록을 위해 다운로드하거나 삭제하지 않습니다.</target>
+      </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
         <source>The stream stopped. Try again to pick it up.</source>
         <target state="translated">스트림이 중단되었습니다. 계속하려면 다시 시도하세요.</target>
@@ -1179,6 +1196,11 @@
         <source>Shadowing <x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> · Full library access</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/>님의 섀도 · 라이브러리 전체 액세스</target>
         <note priority="1" from="description">Full shadow banner</note>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <target state="translated">재생목록을 읽는 중…</target>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
         <source>What has already been downloaded. Anything listed here is skipped next time.</source>
@@ -1754,6 +1776,10 @@
         <target state="translated">규칙</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <target state="translated">YouTube Music의 노래</target>
+      </trans-unit>
       <trans-unit id="4657458643042609041" datatype="html">
         <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
         <target state="translated">인기는 YouTube에서 가장 많이 재생된 뮤직비디오 차트입니다. 설정에 YouTube API 키가 있으면 모든 종류의 인기 동영상을 보여 줍니다.</target>
@@ -2115,6 +2141,10 @@
         <source>Exact</source>
         <target state="translated">정확</target>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/>은(는) 이미 동기화 중입니다.</target>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <target state="translated">파일 생성 마스크</target>
@@ -2165,6 +2195,11 @@
         <source>Editing category</source>
         <target state="translated">카테고리 편집 중</target>
         <note priority="1" from="description">Editing category dialog title</note>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">라이브러리의 트랙 <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/>/<x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> · 새 트랙 <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> · 제거 <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> · 찾지 못함 <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> · 실패 <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/></target>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
         <source>Archive imported.</source>
@@ -2433,6 +2468,10 @@
         <target state="translated">아직 재생목록이 없습니다</target>
         <note priority="1" from="description">No playlists title</note>
       </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <target state="translated">YouTube의 뮤직비디오</target>
+      </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
         <source>Edit</source>
         <target state="translated">편집</target>
@@ -2520,6 +2559,10 @@
         <source>Extra arguments</source>
         <target state="translated">추가 인수</target>
         <note priority="1" from="description">Custom args</note>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">라이브러리의 재생목록을 이 Spotify 재생목록과 맞춰 유지하며, 뮤직비디오는 YouTube에서 가져옵니다. 다운로드한 트랙은 재생목록에서 빠지면 삭제됩니다.</target>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
         <source>Finds media on disk that the database has no record of, and imports it.</source>
@@ -2729,6 +2772,10 @@
         <source>Play</source>
         <target state="translated">재생</target>
       </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <target state="translated">재생목록 동기화를 시작할 수 없습니다.</target>
+      </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html">
         <source>View error</source>
         <target state="translated">오류 보기</target>
@@ -2864,6 +2911,10 @@
       <trans-unit id="5801924165267871854" datatype="html">
         <source>Paused downloads</source>
         <target state="needs-translation">일시중지된 다운로드</target>
+      </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <target state="translated">트랙 <x id="count" equiv-text="count"/>개</target>
       </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html">
         <source>Cleared downloads!</source>
@@ -3143,6 +3194,11 @@
       <trans-unit id="713215761844160848" datatype="html">
         <source>Display name claim</source>
         <target state="translated">표시 이름 클레임</target>
+      </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <target state="translated">이미 이 재생목록을 동기화하고 있습니다. 다시 동기화하면 지금 변경 사항을 확인합니다.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
       </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
@@ -3433,6 +3489,11 @@
         <source>1 download queued</source>
         <target state="translated">다운로드 1개를 대기열에 추가함</target>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <target state="translated">다운로드 형식</target>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">로그 수준</target>
@@ -3567,6 +3628,10 @@
         <source>Use arg value</source>
         <target state="translated">인수 값 사용</target>
         <note priority="1" from="description">Use arg value checkbox</note>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> 동기화 중입니다. 트랙은 찾는 대로 다운로드에 표시됩니다.</target>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
         <source>Couldn&apos;t read that link. Check that it points to a channel or a playlist.</source>
@@ -3807,6 +3872,11 @@
       <trans-unit id="6069933407599322318" datatype="html">
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <target state="translated">구독하지 못했습니다. 잠시 후 다시 시도하세요.</target>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">Spotify가 재생목록의 일부만 보여 주었으므로 아무것도 제거되지 않았습니다.</target>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">
         <source>Browsing <x id="owner name" equiv-text="this.postsService.viewed_library?.name"/>&apos;s library. Back to yours</source>
@@ -4326,6 +4396,11 @@
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <target state="translated">서버 설정과 모든 사용자의 라이브러리에 대한 전체 접근 권한을 부여합니다.</target>
       </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <target state="translated">오디오는 YouTube Music에서, 동영상은 YouTube에서 가져옵니다. 라이브러리의 재생목록이 이 재생목록을 따르며 매일 확인됩니다. 새 트랙은 다운로드되고, 다운로드한 트랙은 빠지면 삭제됩니다.</target>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">반복 켬</target>
@@ -4491,6 +4566,10 @@
         <target state="translated">계속</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <target state="translated">트랙 1개</target>
+      </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
         <target state="translated">댓글 <x id="count" equiv-text="count"/>개</target>
@@ -4574,6 +4653,11 @@
         <source>Extensive API</source>
         <target state="translated">풍부한 API</target>
         <note priority="1" from="description">About API</note>
+      </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <target state="translated">Spotify에서 열기</target>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
       </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
@@ -4692,6 +4776,11 @@
         <source>Preview</source>
         <target state="translated">미리보기</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <target state="translated">Spotify 재생목록</target>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -4920,6 +5009,10 @@
       <trans-unit id="1616102757855967475" datatype="html">
         <source>All</source>
         <target state="translated">전체</target>
+      </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <target state="translated">재생목록 동기화를 중지할 수 없습니다.</target>
       </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
@@ -5182,6 +5275,10 @@
         <source>Get comments</source>
         <target state="translated">댓글 가져오기</target>
       </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <target state="translated"><x id="user name" equiv-text="user_name"/> 사용자용.</target>
+      </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
         <target state="translated">헤더 없음</target>
@@ -5222,6 +5319,11 @@
         <source>Resolution</source>
         <target state="translated">해상도</target>
         <note priority="1" from="description">Video resolution property</note>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <target state="translated">Spotify가 이 재생목록의 처음 <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/>개 트랙만 공개하므로 그 트랙만 동기화되며 아무것도 삭제되지 않습니다.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -5392,6 +5494,11 @@
         <source>Items per page</source>
         <target state="translated">페이지당 항목 수</target>
         <note priority="1" from="description">Page size picker title</note>
+      </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <target state="translated">Spotify 재생목록입니다. 다운로드할 때 트랙을 오디오로 동기화할지 동영상으로 동기화할지 묻습니다.</target>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
       </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
@@ -5933,6 +6040,11 @@
         <target state="translated">하드웨어 가속</target>
         <note priority="1" from="description">Hardware acceleration setting label</note>
       </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <target state="translated">동기화 중지</target>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
+      </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
         <source>Clear all</source>
         <target state="translated">모두 지우기</target>
@@ -6155,6 +6267,11 @@
       <trans-unit id="8204896326720629354" datatype="html">
         <source>Reverse proxy whitelist</source>
         <target state="translated">리버스 프록시 허용 목록</target>
+      </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <target state="translated">트랙을 오디오로 다운로드할까요, 동영상으로 다운로드할까요?</target>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
       </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>

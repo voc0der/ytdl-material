@@ -3,9 +3,9 @@
 /* eslint-disable */
 
 import type { Schedule } from './Schedule';
-import type { TaskType } from './TaskType';
+import type { TaskKey } from './TaskKey';
 
 export type UpdateTaskScheduleRequest = {
-    task_key: TaskType;
+    task_key: TaskKey;
     new_schedule: Schedule;
 };

@@ -123,6 +123,11 @@
         <source>Display name claim</source>
         <target state="translated">ప్రదర్శన పేరు claim</target>
       </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <target state="translated">మీరు ఈ ప్లేలిస్ట్‌ను ఇప్పటికే సమకాలీకరిస్తున్నారు. మళ్లీ సమకాలీకరిస్తే ఇప్పుడే మార్పుల కోసం తనిఖీ చేస్తుంది.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
+      </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
         <target state="translated">ఇక్కడి నుండి కత్తిరించు (సెకన్లు)</target>
@@ -162,6 +167,10 @@
         <source>Extra arguments</source>
         <target state="translated">అదనపు ఆర్గ్యుమెంట్‌లు</target>
         <note priority="1" from="description">Custom args</note>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">లైబ్రరీలోని ఒక ప్లేలిస్ట్‌ను ఈ Spotify ప్లేలిస్ట్‌తో సమకాలీకరణలో ఉంచుతుంది, YouTube మ్యూజిక్ వీడియోలతో. డౌన్‌లోడ్ చేసిన ట్రాక్ ప్లేలిస్ట్ నుండి వెళ్లిపోయినప్పుడు తొలగించబడుతుంది.</target>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
         <source>Finds media on disk that the database has no record of, and imports it.</source>
@@ -476,6 +485,10 @@
         <target state="translated">ఇంకా ప్లేలిస్ట్‌లు లేవు</target>
         <note priority="1" from="description">No playlists title</note>
       </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <target state="translated">YouTube నుండి మ్యూజిక్ వీడియోలు</target>
+      </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
         <source>Edit</source>
         <target state="translated">సవరించు</target>
@@ -666,6 +679,10 @@
         <source>Exact</source>
         <target state="translated">ఖచ్చితం</target>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> ఇప్పటికే సమకాలీకరించబడుతోంది.</target>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <target state="translated">ఫైల్ సృష్టి మాస్క్</target>
@@ -716,6 +733,11 @@
         <source>Editing category</source>
         <target state="translated">వర్గాన్ని సవరిస్తోంది</target>
         <note priority="1" from="description">Editing category dialog title</note>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">లైబ్రరీలో <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> లో <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> ట్రాక్‌లు · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> కొత్తవి · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> తీసివేయబడ్డాయి · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> దొరకలేదు · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> విఫలమయ్యాయి</target>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
         <source>Archive imported.</source>
@@ -1277,6 +1299,10 @@
         <target state="translated">నియమాలు</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <target state="translated">YouTube Music నుండి పాటలు</target>
+      </trans-unit>
       <trans-unit id="4657458643042609041" datatype="html">
         <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
         <target state="translated">జనాదరణ పొందినవి అనేది YouTubeలో ఎక్కువగా ప్లే చేసిన మ్యూజిక్ వీడియోల చార్ట్. సెట్టింగ్‌లలో YouTube API కీ ఉంటే, అన్ని రకాల అత్యంత జనాదరణ పొందిన వీడియోలను చూపిస్తుంది.</target>
@@ -1785,6 +1811,11 @@
         <source>1 download queued</source>
         <target state="translated">1 డౌన్‌లోడ్ క్యూలో</target>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <target state="translated">ఇలా డౌన్‌లోడ్ చేయి</target>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">లాగ్ స్థాయి</target>
@@ -1919,6 +1950,10 @@
         <source>Use arg value</source>
         <target state="translated">ఆర్గ్యుమెంట్ విలువను ఉపయోగించు</target>
         <note priority="1" from="description">Use arg value checkbox</note>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> సమకాలీకరించబడుతోంది. దాని ట్రాక్‌లు దొరికినప్పుడల్లా డౌన్‌లోడ్‌లలో కనిపిస్తాయి.</target>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
         <source>Couldn&apos;t read that link. Check that it points to a channel or a playlist.</source>
@@ -2134,6 +2169,10 @@
         <source>Paused downloads</source>
         <target state="translated">పాజ్ అయిన డౌన్‌లోడ్‌లు</target>
       </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <target state="translated"><x id="count" equiv-text="count"/> ట్రాక్‌లు</target>
+      </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html">
         <source>Cleared downloads!</source>
         <target state="translated">డౌన్‌లోడ్‌లు క్లియర్ అయ్యాయి!</target>
@@ -2239,6 +2278,11 @@
       <trans-unit id="6069933407599322318" datatype="html">
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <target state="translated">సబ్‌స్క్రయిబ్ చేయలేకపోయింది. కాసేపటిలో మళ్లీ ప్రయత్నించండి.</target>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">Spotify ప్లేలిస్ట్‌లో కొంత భాగాన్ని మాత్రమే చూపింది, కాబట్టి ఏదీ తీసివేయబడలేదు.</target>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">
         <source>Browsing <x id="owner name" equiv-text="this.postsService.viewed_library?.name"/>&apos;s library. Back to yours</source>
@@ -2758,6 +2802,11 @@
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <target state="translated">సర్వర్ సెట్టింగ్‌లకు, వినియోగదారులందరి లైబ్రరీలకు పూర్తి ప్రాప్యతను ఇస్తుంది.</target>
       </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <target state="translated">ఆడియో YouTube Music నుండి, వీడియో YouTube నుండి వస్తుంది. మీ లైబ్రరీలోని ఒక ప్లేలిస్ట్ దీన్ని అనుసరిస్తుంది, ప్రతిరోజూ తనిఖీ చేయబడుతుంది: కొత్త ట్రాక్‌లు డౌన్‌లోడ్ అవుతాయి, డౌన్‌లోడ్ అయినవి వెళ్లిపోయినప్పుడు తొలగించబడతాయి.</target>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
+      </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
         <target state="translated">లూప్ ఆన్</target>
@@ -2923,6 +2972,10 @@
         <target state="translated">కొనసాగించు</target>
         <note priority="1" from="description">OIDC login continue button</note>
       </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <target state="translated">1 ట్రాక్</target>
+      </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
         <target state="translated"><x id="count" equiv-text="count"/> కామెంట్‌లు</target>
@@ -2935,6 +2988,11 @@
         <source>Warn on duplicate</source>
         <target state="translated">నకలు ఉంటే హెచ్చరించు</target>
         <note priority="1" from="description">Warn on duplicate setting</note>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <target state="translated">ప్లేలిస్ట్‌ను చదువుతోంది…</target>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
         <source>What has already been downloaded. Anything listed here is skipped next time.</source>
@@ -3077,6 +3135,11 @@
       <trans-unit id="8204896326720629354" datatype="html">
         <source>Reverse proxy whitelist</source>
         <target state="translated">రివర్స్ ప్రాక్సీ వైట్‌లిస్ట్</target>
+      </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <target state="translated">ట్రాక్‌లను ఆడియోగా డౌన్‌లోడ్ చేయాలా, వీడియోగానా?</target>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
       </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>
@@ -3333,6 +3396,10 @@
         <source>Play</source>
         <target state="translated">ప్లే చేయి</target>
       </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <target state="translated">ప్లేలిస్ట్ సమకాలీకరణను ప్రారంభించలేకపోయాం.</target>
+      </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html">
         <source>View error</source>
         <target state="translated">లోపాన్ని చూడు</target>
@@ -3549,6 +3616,11 @@
         <target state="translated">విస్తృతమైన API</target>
         <note priority="1" from="description">About API</note>
       </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <target state="translated">Spotifyలో తెరువు</target>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
+      </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
         <target state="translated">ఫైల్ సిస్టమ్ అంగీకరించని అక్షరాలను మార్చి రాస్తుంది.</target>
@@ -3666,6 +3738,11 @@
         <source>Preview</source>
         <target state="translated">ప్రివ్యూ</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <target state="translated">Spotify ప్లేలిస్ట్</target>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -3894,6 +3971,10 @@
       <trans-unit id="1616102757855967475" datatype="html">
         <source>All</source>
         <target state="translated">అన్నీ</target>
+      </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <target state="translated">ప్లేలిస్ట్ సమకాలీకరణను ఆపలేకపోయాం.</target>
       </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
@@ -4156,6 +4237,10 @@
         <source>Get comments</source>
         <target state="translated">కామెంట్‌లను పొందు</target>
       </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <target state="translated"><x id="user name" equiv-text="user_name"/> కోసం.</target>
+      </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
         <target state="translated">హెడర్ లేదు</target>
@@ -4196,6 +4281,11 @@
         <source>Resolution</source>
         <target state="translated">రిజల్యూషన్</target>
         <note priority="1" from="description">Video resolution property</note>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <target state="translated">Spotify ఈ ప్లేలిస్ట్‌లోని మొదటి <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> ట్రాక్‌లను మాత్రమే పంచుకుంటుంది, కాబట్టి అవి మాత్రమే సమకాలీకరించబడతాయి, ఏదీ తొలగించబడదు.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4415,6 +4505,11 @@
         <source>Hardware acceleration</source>
         <target state="translated">హార్డ్‌వేర్ యాక్సిలరేషన్</target>
         <note priority="1" from="description">Hardware acceleration setting label</note>
+      </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <target state="translated">సమకాలీకరణను ఆపు</target>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
       </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
         <source>Clear all</source>
@@ -4905,6 +5000,11 @@
         <target state="translated">ఒక్కో పేజీకి అంశాలు</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <target state="translated">ఒక Spotify ప్లేలిస్ట్. డౌన్‌లోడ్ చేసేటప్పుడు దాని ట్రాక్‌లను ఆడియోగా సమకాలీకరించాలా, వీడియోగానా అని అడుగుతుంది.</target>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
+      </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
         <target state="translated">API</target>
@@ -5332,6 +5432,10 @@
         <target state="translated">ఆటో</target>
         <note priority="1" from="description">Automatic subtitle label</note>
       </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated"><x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/> సమకాలీకరణను ఆపాలా? దాని ట్రాక్‌లు, ప్లేలిస్ట్ లైబ్రరీలోనే ఉంటాయి, ఇకపై దాని కోసం ఏదీ డౌన్‌లోడ్ లేదా తొలగించబడదు.</target>
+      </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
         <source>The stream stopped. Try again to pick it up.</source>
         <target state="translated">స్ట్రీమ్ ఆగిపోయింది. కొనసాగించడానికి మళ్లీ ప్రయత్నించండి.</target>
@@ -5477,6 +5581,10 @@
         <source>Last check didn&apos;t finish</source>
         <target state="translated">చివరి తనిఖీ పూర్తి కాలేదు</target>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <target state="translated">ప్లేలిస్ట్‌ను చదవలేకపోయాం.</target>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <target state="translated">ఆపు</target>
@@ -5544,6 +5652,10 @@
       <trans-unit id="3237259892062495775" datatype="html">
         <source>Couldn&apos;t remove those items from your archive.</source>
         <target state="translated">ఆ అంశాలను మీ ఆర్కైవ్ నుండి తీసివేయలేకపోయింది.</target>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">లైబ్రరీలోని ఒక ప్లేలిస్ట్‌ను ఈ Spotify ప్లేలిస్ట్‌తో సమకాలీకరణలో ఉంచుతుంది, YouTube Music పాటలతో. డౌన్‌లోడ్ చేసిన ట్రాక్ ప్లేలిస్ట్ నుండి వెళ్లిపోయినప్పుడు తొలగించబడుతుంది.</target>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
         <source>Remove oldest</source>
@@ -5723,6 +5835,11 @@
         <source>Create playlist</source>
         <target state="translated">ప్లేలిస్ట్ సృష్టించు</target>
         <note priority="1" from="description">Create first playlist button</note>
+      </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">మార్చినప్పుడు, ప్రతి ట్రాక్ మరో రకంగా మళ్లీ డౌన్‌లోడ్ అవుతుంది. ఇప్పటికే డౌన్‌లోడ్ అయినవి లైబ్రరీలోనే ఉంటాయి.</target>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
       </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>

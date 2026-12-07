@@ -204,6 +204,11 @@
         <source>Reverse proxy whitelist</source>
         <target state="translated">Hvidliste for omvendt proxy</target>
       </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <target state="translated">Download numrene som lyd eller video?</target>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
+      </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>
         <target state="translated">Uploader</target>
@@ -309,6 +314,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {Dens fil slettes også, for altid.} other {Dens <x id="INTERPOLATION"/> filer slettes også, for altid.}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <target state="translated">Læser playlisten…</target>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
         <source>What has already been downloaded. Anything listed here is skipped next time.</source>
@@ -491,6 +501,10 @@
         <source>Last check didn&apos;t finish</source>
         <target state="translated">Seneste tjek blev ikke færdigt</target>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <target state="translated">Playlisten kunne ikke læses.</target>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <target state="translated">Stop</target>
@@ -558,6 +572,10 @@
       <trans-unit id="3237259892062495775" datatype="html">
         <source>Couldn&apos;t remove those items from your archive.</source>
         <target state="translated">Elementerne kunne ikke fjernes fra dit arkiv.</target>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">Holder en playliste i biblioteket i trit med denne Spotify-playliste, med sange fra YouTube Music. Et downloadet nummer slettes, når det forlader playlisten.</target>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
         <source>Remove oldest</source>
@@ -927,6 +945,10 @@
         <target state="translated">Dato</target>
         <note priority="1" from="description">Task schedule date setting</note>
       </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <target state="translated"><x id="count" equiv-text="count"/> numre</target>
+      </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html">
         <source>Cleared downloads!</source>
         <target state="translated">Downloads ryddet!</target>
@@ -1203,6 +1225,11 @@
         <source>1 download queued</source>
         <target state="translated">1 download sat i kø</target>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <target state="translated">Download som</target>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">Logniveau</target>
@@ -1337,6 +1364,10 @@
         <source>Use arg value</source>
         <target state="translated">Brug argumentværdi</target>
         <note priority="1" from="description">Use arg value checkbox</note>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <target state="translated">Synkroniserer <x id="playlist name" equiv-text="name"/>. Numrene dukker op under Downloads, efterhånden som de findes.</target>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
         <source>Couldn&apos;t read that link. Check that it points to a channel or a playlist.</source>
@@ -1941,6 +1972,11 @@
         <target state="translated">Omfattende API</target>
         <note priority="1" from="description">About API</note>
       </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <target state="translated">Åbn i Spotify</target>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
+      </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
         <target state="translated">Omskriver tegn, som et filsystem ikke accepterer.</target>
@@ -2058,6 +2094,11 @@
         <source>Preview</source>
         <target state="translated">Eksempel</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <target state="translated">Spotify-playliste</target>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -2287,6 +2328,10 @@
         <source>All</source>
         <target state="translated">Alle</target>
       </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <target state="translated">Synkroniseringen af playlisten kunne ikke stoppes.</target>
+      </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
         <target state="translated">API-tokens</target>
@@ -2468,6 +2513,11 @@
         <source>Hardware acceleration</source>
         <target state="translated">Hardwareacceleration</target>
         <note priority="1" from="description">Hardware acceleration setting label</note>
+      </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <target state="translated">Stop synkronisering</target>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
       </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
         <source>Clear all</source>
@@ -2678,6 +2728,10 @@
       <trans-unit id="8564202903947049539" datatype="html">
         <source>Play</source>
         <target state="translated">Afspil</target>
+      </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <target state="translated">Synkroniseringen af playlisten kunne ikke startes.</target>
       </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html">
         <source>View error</source>
@@ -3152,6 +3206,11 @@
         <target state="translated">Opret playliste</target>
         <note priority="1" from="description">Create first playlist button</note>
       </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">Et skift downloader hvert nummer igen som den anden type. Det, der allerede er downloadet, bliver i biblioteket.</target>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
+      </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>
         <target state="translated">Kopiér videoens URL</target>
@@ -3467,6 +3526,10 @@
         <target state="translated">Ingen playlister endnu</target>
         <note priority="1" from="description">No playlists title</note>
       </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <target state="translated">Musikvideoer fra YouTube</target>
+      </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
         <source>Edit</source>
         <target state="translated">Rediger</target>
@@ -3599,6 +3662,11 @@
         <source>Items per page</source>
         <target state="translated">Elementer pr. side</target>
         <note priority="1" from="description">Page size picker title</note>
+      </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <target state="translated">En Spotify-playliste. Download spørger, om numrene skal synkroniseres som lyd eller video.</target>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
       </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
@@ -4172,6 +4240,11 @@
         <target state="translated">Luk avanceret tilstand, og ryd disse indstillinger</target>
         <note priority="1" from="description">Close advanced mode tooltip</note>
       </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <target state="translated">Du synkroniserer allerede denne playliste. Synkroniserer du igen, tjekkes den for ændringer nu.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
+      </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
         <target state="translated">Beskær fra (sekunder)</target>
@@ -4358,6 +4431,11 @@
         <source>Resolution</source>
         <target state="translated">Opløsning</target>
         <note priority="1" from="description">Video resolution property</note>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <target state="translated">Spotify deler kun de første <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> numre i denne playliste, så kun de synkroniseres, og ingen slettes.</target>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4811,6 +4889,10 @@
         <target state="translated">auto</target>
         <note priority="1" from="description">Automatic subtitle label</note>
       </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated">Stop synkronisering af <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Numrene og playlisten bliver i biblioteket, og der downloades eller slettes ikke mere for den.</target>
+      </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
         <source>The stream stopped. Try again to pick it up.</source>
         <target state="translated">Streamen stoppede. Prøv igen for at fortsætte.</target>
@@ -4894,6 +4976,10 @@
         <source>Exact</source>
         <target state="translated">Præcis</target>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> synkroniseres allerede.</target>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <target state="translated">Maske for filoprettelse</target>
@@ -4944,6 +5030,11 @@
         <source>Editing category</source>
         <target state="translated">Redigerer kategori</target>
         <note priority="1" from="description">Editing category dialog title</note>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> af <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> numre i biblioteket · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> nye · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> fjernet · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> ikke fundet · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> mislykket</target>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
         <source>Archive imported.</source>
@@ -5004,6 +5095,10 @@
         <source>Extra arguments</source>
         <target state="translated">Ekstra argumenter</target>
         <note priority="1" from="description">Custom args</note>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">Holder en playliste i biblioteket i trit med denne Spotify-playliste, med musikvideoer fra YouTube. Et downloadet nummer slettes, når det forlader playlisten.</target>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
         <source>Finds media on disk that the database has no record of, and imports it.</source>
@@ -5157,6 +5252,11 @@
       <trans-unit id="6713494636866753828" datatype="html">
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <target state="translated">Giver fuld adgang til serverindstillingerne og alle brugeres biblioteker.</target>
+      </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <target state="translated">Lyd kommer fra YouTube Music, video fra YouTube. En playliste i dit bibliotek følger denne og tjekkes dagligt: nye numre downloades, og de downloadede slettes, når de forlader den.</target>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
       </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
         <source>Loop on</source>
@@ -5322,6 +5422,10 @@
         <source>Continue</source>
         <target state="translated">Fortsæt</target>
         <note priority="1" from="description">OIDC login continue button</note>
+      </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <target state="translated">1 nummer</target>
       </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
@@ -5582,6 +5686,10 @@
         <target state="translated">Regler</target>
         <note priority="1" from="description">Rules</note>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <target state="translated">Sange fra YouTube Music</target>
+      </trans-unit>
       <trans-unit id="4657458643042609041" datatype="html">
         <source>Popular is YouTube&apos;s chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</source>
         <target state="translated">Populære er YouTubes hitliste over de mest afspillede musikvideoer. Med en YouTube API-nøgle i indstillingerne vises de mest populære videoer af enhver art.</target>
@@ -5682,6 +5790,10 @@
       <trans-unit id="1904348859097077465" datatype="html">
         <source>Get comments</source>
         <target state="translated">Hent kommentarer</target>
+      </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <target state="translated">For <x id="user name" equiv-text="user_name"/>.</target>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
         <source>No header</source>
@@ -6023,6 +6135,11 @@
       <trans-unit id="6069933407599322318" datatype="html">
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <target state="translated">Kunne ikke abonnere. Prøv igen om et øjeblik.</target>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">Spotify viste kun en del af playlisten, så intet blev fjernet.</target>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">
         <source>Browsing <x id="owner name" equiv-text="this.postsService.viewed_library?.name"/>&apos;s library. Back to yours</source>

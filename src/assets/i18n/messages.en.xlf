@@ -11,6 +11,12 @@
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.ts</context>
         </context-group>
         <context-group purpose="location">
@@ -202,6 +208,13 @@
           <context context-type="sourcefile">src/app/components/manage-user/manage-user.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3448620356992183880" datatype="html">
+        <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
+        <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3457747220773747758" datatype="html">
         <source>Copy video URL</source>
         <note priority="1" from="description">Copy video URL menu item</note>
@@ -250,6 +263,12 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.ts</context>
@@ -685,6 +704,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8212550386248444066" datatype="html">
+        <source>Download its tracks as audio or video?</source>
+        <note priority="1" from="description">Question asked before a pasted Spotify playlist is synced</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8218280001453379924" datatype="html">
         <source>Uploader</source>
         <note priority="1" from="description">Uploader</note>
@@ -853,6 +879,13 @@
         <note priority="1" from="description">Delete playlist and files hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/delete-playlist-dialog/delete-playlist-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7701680489639094244" datatype="html">
+        <source>Reading the playlist…</source>
+        <note priority="1" from="description">Shown while a pasted Spotify playlist is read</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7716597347390240350" datatype="html">
@@ -1205,6 +1238,13 @@
         <note priority="1" from="description">Preview snip button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1301128027472651759" datatype="html">
+        <source>Spotify playlist</source>
+        <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
@@ -1703,6 +1743,9 @@
           <context context-type="sourcefile">src/app/dialogs/restore-db-dialog/restore-db-dialog.component.html</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.html</context>
         </context-group>
         <context-group purpose="location">
@@ -1945,6 +1988,12 @@
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3115191938587309720" datatype="html">
+        <source>Couldn&apos;t read the playlist.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3133539296286953705" datatype="html">
         <source>Stop</source>
         <note priority="1" from="description">Stop watching together</note>
@@ -2044,6 +2093,12 @@
         <source>Couldn&apos;t remove those items from your archive.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/archive-viewer/archive-viewer.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3238607496659731998" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3240807802635774750" datatype="html">
@@ -2341,6 +2396,12 @@
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5814623807722416834" datatype="html">
+        <source><x id="count" equiv-text="count"/> tracks</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5823550543348347814" datatype="html">
         <source>Cleared downloads!</source>
         <context-group purpose="location">
@@ -2603,6 +2664,13 @@
           <context context-type="sourcefile">src/app/main/main.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5298290075495224115" datatype="html">
+        <source>Download as</source>
+        <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <context-group purpose="location">
@@ -2815,6 +2883,12 @@
         <note priority="1" from="description">Use arg value checkbox</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/arg-modifier-dialog/arg-modifier-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5491863229157727748" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its tracks show up in Downloads as they are found.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/main/main.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5496591114704535810" datatype="html">
@@ -3738,6 +3812,13 @@
           <context context-type="sourcefile">src/app/dialogs/about-dialog/about-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1112461615945573401" datatype="html">
+        <source>Open in Spotify</source>
+        <note priority="1" from="description">Link from a Spotify playlist&apos;s task to the playlist</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="111987228572838203" datatype="html">
         <source>Rewrites characters a filesystem will not take.</source>
         <note priority="1" from="description">Replace invalid filename characters hint</note>
@@ -4008,6 +4089,16 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2302350565943686592" datatype="html">
+        <source>Stop syncing</source>
+        <note priority="1" from="description">Button that stops syncing a Spotify playlist</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2303489635985691360" datatype="html">
@@ -5181,6 +5272,12 @@
           <context context-type="sourcefile">src/app/dialogs/about-dialog/about-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8571085590180984057" datatype="html">
+        <source>Couldn&apos;t start syncing the playlist.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8571838164752006148" datatype="html">
         <source>View error</source>
         <context-group purpose="location">
@@ -5427,6 +5524,12 @@
           <context context-type="sourcefile">src/app/components/login/login.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="6973959419626210764" datatype="html">
+        <source>1 track</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="698150111678911971" datatype="html">
         <source><x id="count" equiv-text="count"/> comments</source>
         <context-group purpose="location">
@@ -5623,6 +5726,12 @@
         <note priority="1" from="description">Automatic subtitle label</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/main/main.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7965865409034277370" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.spotify?.name ?? task.title"/>? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7966850013786367078" datatype="html">
@@ -6120,6 +6229,13 @@
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="89419252217449218" datatype="html">
+        <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
+        <note priority="1" from="description">Note beside a Spotify playlist link in the URL box</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/main/main.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8942351587754185907" datatype="html">
         <source>API</source>
         <note priority="1" from="description">Settings API section</note>
@@ -6494,6 +6610,12 @@
         <note priority="1" from="description">No playlists title</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7585502688705325056" datatype="html">
+        <source>Music videos from YouTube</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7585826646011739428" datatype="html">
@@ -7235,6 +7357,13 @@
           <context context-type="sourcefile">src/app/main/main.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7140033057411274975" datatype="html">
+        <source>You sync this playlist already. Syncing it again checks it for changes now.</source>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when the playlist is synced already</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7145775075873952967" datatype="html">
         <source>Crop from (seconds)</source>
         <note priority="1" from="description">Crop from (seconds)</note>
@@ -7406,6 +7535,13 @@
         <note priority="1" from="description">Video resolution property</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="196575354990879217" datatype="html">
+        <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
+        <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
@@ -7881,6 +8017,12 @@
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1622477615538013862" datatype="html">
+        <source>Couldn&apos;t stop syncing the playlist.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1633334574973133740" datatype="html">
         <source>API tokens</source>
         <note priority="1" from="description">API tokens heading</note>
@@ -8050,6 +8192,12 @@
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2895136105142125652" datatype="html">
+        <source><x id="playlist name" equiv-text="name"/> is syncing already.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/main/main.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2899765511338334073" datatype="html">
         <source>File creation mask</source>
         <context-group purpose="location">
@@ -8124,6 +8272,13 @@
         <note priority="1" from="description">Editing category dialog title</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/edit-category-dialog/edit-category-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2967616405286608896" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> tracks in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.not_found}}"/> not found · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <note priority="1" from="description">Result of a Spotify playlist sync</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2970711849045102676" datatype="html">
@@ -8216,6 +8371,12 @@
         <note priority="1" from="description">Custom args</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7209244876168155777" datatype="html">
+        <source>Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7209370935399058441" datatype="html">
@@ -8620,6 +8781,13 @@
         <source>Grants full access to server settings and every user&apos;s library.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/admin-api-key.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6720758145267949002" datatype="html">
+        <source>Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</source>
+        <note priority="1" from="description">What syncing a Spotify playlist does</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="672393394290499058" datatype="html">
@@ -9040,6 +9208,12 @@
           <context context-type="sourcefile">src/app/dialogs/edit-category-dialog/edit-category-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4648373301237371239" datatype="html">
+        <source>Songs from YouTube Music</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4257962986336738751" datatype="html">
         <source>Successfully killed all downloads!</source>
         <context-group purpose="location">
@@ -9156,6 +9330,12 @@
         <source>Get comments</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1906858886179497952" datatype="html">
+        <source>For <x id="user name" equiv-text="user_name"/>.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1920323034691569679" datatype="html">
@@ -9652,6 +9832,13 @@
         <source>Couldn&apos;t subscribe. Try again in a moment.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6080292225112845447" datatype="html">
+        <source>Spotify listed only part of the playlist, so nothing was removed.</source>
+        <note priority="1" from="description">Note on a Spotify playlist sync that read only part of the playlist</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/tasks.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6084577557852255370" datatype="html">

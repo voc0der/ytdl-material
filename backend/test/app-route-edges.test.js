@@ -163,7 +163,10 @@ describe('Server route edges', function() {
             const failed = new Promise(resolve => { fail = resolve; });
             harness = createRouteHarness({ dependencies: {
                 './db': { initialize() {}, getRecord: async (table, filter) => ({ key: filter.key }) },
-                './tasks': { TASKS: { long_task: { runInBackground: true } }, executeRun: () => failed.then(() => { throw new Error('ran out of disk'); }) }
+                './tasks': {
+                    getTaskDefinition: task_key => task_key === 'long_task' ? { runInBackground: true } : null,
+                    executeRun: () => failed.then(() => { throw new Error('ran out of disk'); })
+                }
             }});
 
             const { res } = await harness.request('post', '/api/runTask', { body: { task_key: 'long_task' } });

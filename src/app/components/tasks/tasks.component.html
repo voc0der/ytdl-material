@@ -61,6 +61,13 @@
             }
           }
 
+          @if (isSpotify(task) && task.result) {
+            <p class="task-description" i18n="Result of a Spotify playlist sync">{{task.result.tracks}} of {{task.result.listed}} tracks in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.not_found}} not found · {{task.result.failed}} failed</p>
+            @if (task.result.complete === false) {
+              <p class="task-description" i18n="Note on a Spotify playlist sync that read only part of the playlist">Spotify listed only part of the playlist, so nothing was removed.</p>
+            }
+          }
+
           @if (task.error) {
             <div class="task-error-row">
               <button type="button" class="task-error kit-one-line" (click)="showError(task)" [matTooltip]="errorSummary(task)">
@@ -93,6 +100,18 @@
               <mat-icon>tune</mat-icon>
               <span i18n="Task schedule and options button">Schedule &amp; options</span>
             </button>
+            @if (isSpotify(task) && task.spotify?.url) {
+              <a class="kit-chip" [href]="task.spotify.url" target="_blank" rel="noopener noreferrer">
+                <mat-icon>open_in_new</mat-icon>
+                <span i18n="Link from a Spotify playlist's task to the playlist">Open in Spotify</span>
+              </a>
+            }
+            @if (isSpotify(task)) {
+              <button type="button" class="kit-chip chip-warn" (click)="stopSyncing(task)" [disabled]="task.confirming">
+                <mat-icon>sync_disabled</mat-icon>
+                <span i18n="Button that stops syncing a Spotify playlist">Stop syncing</span>
+              </button>
+            }
           </div>
 
           @if (open_settings_key === task.key) {

@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { openConfirmDialog } from 'app/dialogs/confirm-dialog/confirm-dialog.component';
 import { RestoreDbDialogComponent } from 'app/dialogs/restore-db-dialog/restore-db-dialog.component';
 import { PostsService } from 'app/posts.services';
-import { Task, TaskType } from 'api-types';
+import { Task, TaskKey, TaskType } from 'api-types';
 import { TaskSettingsComponent } from '../task-settings/task-settings.component';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { Subscription } from 'rxjs';
@@ -12,7 +12,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { formatRelativeTime } from 'app/utils/relative-time';
-import { TaskState, confirmLabel, hasPendingWork, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
+import { TaskState, confirmLabel, hasPendingWork, isSpotifyTask, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
 import { AppDatePipe } from 'app/pipes/app-date.pipe';
 
 // Tasks sit still most of the time; only a run is worth watching closely.
@@ -31,7 +31,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   tasks: Task[] = null;
   tasks_retrieved = false;
   load_failed = false;
-  open_settings_key: TaskType = null;
+  open_settings_key: TaskKey = null;
   readonly dismissErrorLabel = $localize`Dismiss error`;
 
   private poll_timer: number = null;
@@ -179,6 +179,10 @@ export class TasksComponent implements OnInit, OnDestroy {
     return Number.isFinite(next_invocation) && next_invocation > 0 ? next_invocation : null;
   }
 
+  isSpotify(task: Task): boolean {
+    return isSpotifyTask(task);
+  }
+
   isRepeating(task: Task): boolean {
     return task?.schedule?.type === 'recurring';
   }
@@ -201,7 +205,7 @@ export class TasksComponent implements OnInit, OnDestroy {
   }
 
   // Set to delete, Retrieve comments asks first: what it deletes may be gone from the source.
-  private commentDeletionDialog(task_key: TaskType) {
+  private commentDeletionDialog(task_key: TaskKey) {
     if (task_key !== TaskType.RETRIEVE_COMMENTS || !this.tasks?.find(task => task.key === task_key)?.options?.['delete_all']) return null;
     return {
       dialogTitle: $localize`Delete all comments`,
@@ -211,8 +215,8 @@ export class TasksComponent implements OnInit, OnDestroy {
     };
   }
 
-  runTask(task_key: TaskType): void {
-    const taskToRequireDialog = this.TASKS_TO_REQUIRE_DIALOG[task_key] ?? this.commentDeletionDialog(task_key);
+  runTask(task_key: TaskKey): void {
+    const taskToRequireDialog = this.TASKS_TO_REQUIRE_DIALOG[task_key as TaskType] ?? this.commentDeletionDialog(task_key);
     if (taskToRequireDialog) {
       const dialogRef = openConfirmDialog(this.dialog, {
         dialogTitle: taskToRequireDialog['dialogTitle'],
@@ -231,7 +235,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this._runTask(task_key);
   }
 
-  _runTask(task_key: TaskType): void {
+  _runTask(task_key: TaskKey): void {
     this.postsService.runTask(task_key).subscribe(res => {
       this.refreshNow();
       if (!res['success']) this.postsService.openSnackBar($localize`Failed to run task!`);
@@ -241,13 +245,36 @@ export class TasksComponent implements OnInit, OnDestroy {
     });
   }
 
-  confirmTask(task_key: TaskType): void {
+  confirmTask(task_key: TaskKey): void {
     this.postsService.confirmTask(task_key).subscribe(res => {
       this.refreshNow();
       if (!res['success']) this.postsService.openSnackBar($localize`Failed to confirm task!`);
     }, err => {
       this.postsService.openSnackBar($localize`Failed to confirm task!`);
       console.error(err);
+    });
+  }
+
+  // Stops syncing a Spotify playlist. What it downloaded, and the playlist it made, stay.
+  stopSyncing(task: Task): void {
+    openConfirmDialog(this.dialog, {
+      dialogTitle: $localize`Stop syncing`,
+      dialogText: $localize`Stop syncing ${task.spotify?.name ?? task.title}:playlist name:? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.`,
+      submitText: $localize`Stop syncing`,
+      warnSubmitColor: true
+    }).afterClosed().subscribe(confirmed => {
+      if (!confirmed) return;
+      this.postsService.removeSpotifySync(task.key).subscribe({
+        next: res => {
+          if (this.open_settings_key === task.key) this.open_settings_key = null;
+          this.refreshNow();
+          if (!res?.success) this.postsService.openSnackBar($localize`Couldn't stop syncing the playlist.`);
+        },
+        error: err => {
+          this.postsService.openSnackBar($localize`Couldn't stop syncing the playlist.`);
+          console.error(err);
+        }
+      });
     });
   }
 

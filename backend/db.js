@@ -221,6 +221,25 @@ const tables = {
             { keys: { sub_id: 1, user_uid: 1, type: 1 } }
         ]
     },
+    /*************************************************
+     * Spotify playlists kept in step with a library
+     * playlist: one record per playlist and user,
+     * holding each track and the file found for it.
+     * Each has a task of its own on the Tasks page,
+     * named for the record's uid.
+     ************************************************/
+    spotify_playlists: {
+        name: 'spotify_playlists',
+        primary_key: 'uid',
+        field_types: {
+            uid: 'text',
+            spotify_id: 'text',
+            user_uid: 'text'
+        },
+        indexes: [
+            { keys: { user_uid: 1, spotify_id: 1 } }
+        ]
+    },
     test: {
         name: 'test',
         field_types: {

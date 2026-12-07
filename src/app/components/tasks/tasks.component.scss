@@ -180,6 +180,11 @@
   color: #ef5350;
 }
 
+// A link to a Spotify playlist, dressed as the buttons beside it.
+a.kit-chip {
+  text-decoration: none;
+}
+
 @media (max-width: 576px) {
   .task-grid {
     grid-template-columns: 1fr;

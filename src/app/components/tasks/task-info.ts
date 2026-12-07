@@ -1,4 +1,15 @@
-import { Task, TaskType } from 'api-types';
+import { Task, TaskKey, TaskType } from 'api-types';
+
+const SPOTIFY_TASK_PREFIX = 'spotify_playlist_';
+
+/** A synced Spotify playlist's task, one of which there is for each playlist synced. */
+export function isSpotifyTask(task: Task | null | undefined): boolean {
+  return isSpotifyTaskKey(task?.key);
+}
+
+export function isSpotifyTaskKey(key: TaskKey | null | undefined): boolean {
+  return typeof key === 'string' && key.startsWith(SPOTIFY_TASK_PREFIX);
+}
 
 /**
  * What each task is for, which the page needs because a key like "missing_db_records" says
@@ -44,11 +55,21 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
 };
 
 export function taskIcon(task: Task): string {
-  return TASK_ICONS[task?.key] ?? 'settings_suggest';
+  if (isSpotifyTask(task)) return 'queue_music';
+  return TASK_ICONS[task?.key as TaskType] ?? 'settings_suggest';
 }
 
 export function taskDescription(task: Task): string {
-  return TASK_DESCRIPTIONS[task?.key] ?? '';
+  if (isSpotifyTask(task)) return spotifyTaskDescription(task);
+  return TASK_DESCRIPTIONS[task?.key as TaskType] ?? '';
+}
+
+function spotifyTaskDescription(task: Task): string {
+  const description = (task.spotify?.type ?? task.options?.['type']) === 'video'
+    ? $localize`Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.`
+    : $localize`Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.`;
+  const user_name = task.spotify?.user_name;
+  return user_name ? `${description} ${$localize`For ${user_name}:user name:.`}` : description;
 }
 
 export type TaskState = 'running' | 'failed' | 'pending' | 'scheduled' | 'idle';

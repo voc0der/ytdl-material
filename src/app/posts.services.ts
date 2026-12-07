@@ -134,8 +134,12 @@ import {
     Archive,
     Subscription,
     RestartDownloadResponse,
-    TaskType,
+    TaskKey,
     CheckSubscriptionRequest,
+    GetSpotifyPlaylistResponse,
+    SpotifyPlaylistRequest,
+    SyncSpotifyPlaylistRequest,
+    SyncSpotifyPlaylistResponse,
     GetSharedLibrariesResponse,
     SharedLibrary
 } from '../api-types';
@@ -493,6 +497,22 @@ export class PostsService {
     downloadFiles(urls: string[], type: FileType) {
         const body: BulkDownloadRequest = {urls: urls, type: type};
         return this.http.post<BulkDownloadResponse>(this.path + 'downloadFiles', body, this.httpOptions);
+    }
+
+    // A Spotify playlist pasted where a link goes, read for the dialog that asks how to sync it.
+    getSpotifyPlaylist(url: string) {
+        const body: SpotifyPlaylistRequest = {url: url};
+        return this.http.post<GetSpotifyPlaylistResponse>(this.path + 'getSpotifyPlaylist', body, this.httpOptions);
+    }
+
+    syncSpotifyPlaylist(url: string, type: FileType) {
+        const body: SyncSpotifyPlaylistRequest = {url: url, type: type};
+        return this.http.post<SyncSpotifyPlaylistResponse>(this.path + 'syncSpotifyPlaylist', body, this.httpOptions);
+    }
+
+    removeSpotifySync(task_key: TaskKey) {
+        const body: GetTaskRequest = {task_key: task_key};
+        return this.http.post<SuccessObject>(this.path + 'removeSpotifySync', body, this.httpOptions);
     }
 
     generateArgs(url: string, type: FileType, selectedQuality: string, customQualityConfiguration: string, customArgs: string = null, additionalArgs: string = null, customOutput: string = null, youtubeUsername: string = null, youtubePassword: string = null, cropFileSettings = null, disableSponsorBlock: boolean = false, selectedAudioLanguage: string = null, selectedSubtitleLanguage: string = null, selectedSubtitleType: string = null) {
@@ -1056,37 +1076,37 @@ export class PostsService {
         return this.http.post<SuccessObject>(this.path + 'resetTasks', {}, this.httpOptions);
     }
 
-    getTask(task_key: TaskType) {
+    getTask(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
         return this.http.post<GetTaskResponse>(this.path + 'getTask', body, this.httpOptions);
     }
 
-    runTask(task_key: TaskType) {
+    runTask(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
         return this.http.post<SuccessObject>(this.path + 'runTask', body, this.httpOptions);
     }
 
-    confirmTask(task_key: TaskType) {
+    confirmTask(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
         return this.http.post<SuccessObject>(this.path + 'confirmTask', body, this.httpOptions);
     }
 
-    dismissTaskError(task_key: TaskType) {
+    dismissTaskError(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
         return this.http.post<SuccessObject>(this.path + 'dismissTaskError', body, this.httpOptions);
     }
 
-    updateTaskSchedule(task_key: TaskType, schedule: Schedule) {
+    updateTaskSchedule(task_key: TaskKey, schedule: Schedule) {
         const body: UpdateTaskScheduleRequest = {task_key: task_key, new_schedule: schedule};
         return this.http.post<SuccessObject>(this.path + 'updateTaskSchedule', body, this.httpOptions);
     }
 
-    updateTaskData(task_key: TaskType, data: any) {
+    updateTaskData(task_key: TaskKey, data: any) {
         const body: UpdateTaskDataRequest = {task_key: task_key, new_data: data};
         return this.http.post<SuccessObject>(this.path + 'updateTaskData', body, this.httpOptions);
     }
 
-    updateTaskOptions(task_key: TaskType, options: any) {
+    updateTaskOptions(task_key: TaskKey, options: any) {
         const body: UpdateTaskOptionsRequest = {task_key: task_key, new_options: options};
         return this.http.post<SuccessObject>(this.path + 'updateTaskOptions', body, this.httpOptions);
     }
