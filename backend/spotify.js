@@ -626,7 +626,7 @@ exports.runSync = async (sync_uid) => {
         }
 
         const download = await downloader_api.createDownload(source_url, type,
-            {skipDuplicates: true, trackMetadata: {title: track.title, artist: track.artist}},
+            {skipDuplicates: true, spotifySyncUid: sync.uid, trackMetadata: {title: track.title, artist: track.artist}},
             user_uid, null, null, null, false, displayTitle(track));
         if (!download) {
             Object.assign(track, {status: 'failed', error: 'The download could not be queued.'});

@@ -1,0 +1,150 @@
+<div class="music-page">
+  <!-- The playlist's art, blurred into the page behind its name. -->
+  @if (cover; as art) {
+    <div class="music-backdrop" aria-hidden="true">
+      <img [src]="art" alt="" (error)="imageFailed(art)">
+    </div>
+  }
+
+  <div class="music-layout" [class.with-shelf]="playlists.length > 0">
+    <main class="music-main">
+      <header class="music-header">
+        <div class="music-cover">
+          @if (cover; as art) {
+            <img [src]="art" alt="" (error)="imageFailed(art)">
+          } @else {
+            <mat-icon>queue_music</mat-icon>
+          }
+        </div>
+        <div class="music-heading">
+          <span class="music-kind">{{playlistLabel}}</span>
+          <h1 class="music-title">{{title}}</h1>
+          <p class="music-meta">
+            <span i18n="Music player track count">{items.length, plural, =1 {1 track} other {{{items.length}} tracks}}</span>
+            @if (totalDuration) {
+              <span aria-hidden="true"> · </span><span>{{totalDuration}}</span>
+            }
+          </p>
+          <div class="music-actions">
+            <button type="button" class="kit-icon-button kit-primary music-play-all" (click)="togglePlay()"
+              [attr.aria-label]="playing ? pauseLabel : playLabel" [matTooltip]="playing ? pauseLabel : playLabel">
+              <mat-icon>{{playing ? 'pause' : 'play_arrow'}}</mat-icon>
+            </button>
+            <ng-content select="[musicActions]"></ng-content>
+          </div>
+        </div>
+      </header>
+
+      <ol #tracks class="music-tracks" [attr.aria-label]="title">
+        @for (item of items; track item.uid ?? $index; let i = $index) {
+          <li>
+            <button type="button" class="music-track" [class.current]="i === currentIndex" (click)="selectTrack(i)"
+              [attr.aria-current]="i === currentIndex ? 'true' : null">
+              <span class="music-track-index" aria-hidden="true">
+                @if (i === currentIndex) {
+                  <span class="music-eq" [class.paused]="!playing"><span></span><span></span><span></span></span>
+                } @else {
+                  <span class="music-track-number">{{i + 1}}</span>
+                  <mat-icon class="music-track-hover">play_arrow</mat-icon>
+                }
+              </span>
+              <span class="music-track-art">
+                @if (image(item.thumbnail); as art) {
+                  <img [src]="art" alt="" loading="lazy" decoding="async" (error)="imageFailed(art)">
+                } @else {
+                  <mat-icon>music_note</mat-icon>
+                }
+              </span>
+              <span class="music-track-text">
+                <span class="music-track-title">{{item.label}}</span>
+                @if (item.uploader) {
+                  <span class="music-track-artist">{{item.uploader}}</span>
+                }
+              </span>
+              <span class="music-track-duration">{{item.duration}}</span>
+            </button>
+          </li>
+        }
+      </ol>
+    </main>
+
+    @if (playlists.length > 0) {
+      <aside class="music-shelf" aria-labelledby="music-shelf-title">
+        <h2 class="music-shelf-title" id="music-shelf-title" i18n="Title of the pane beside a music playlist that lists the other playlists of audio">More music</h2>
+        <ul class="music-shelf-list">
+          @for (playlist of playlists; track playlist.id) {
+            <li>
+              <a class="music-shelf-item" [routerLink]="playlist.commands" [queryParams]="playlist.queryParams">
+                <span class="music-shelf-cover">
+                  @if (image(playlist.cover); as art) {
+                    <img [src]="art" alt="" loading="lazy" decoding="async" (error)="imageFailed(art)">
+                  } @else {
+                    <mat-icon>queue_music</mat-icon>
+                  }
+                </span>
+                <span class="music-shelf-text">
+                  <span class="music-shelf-name">{{playlist.name}}</span>
+                  <span class="music-shelf-meta" i18n="Music player track count">{playlist.count, plural, =1 {1 track} other {{{playlist.count}} tracks}}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </aside>
+    }
+  </div>
+</div>
+
+<!-- Along the bottom of the screen, over the page, which scrolls under it. -->
+<div class="music-scrim" aria-hidden="true"></div>
+<section class="music-bar" aria-label="Music playback" i18n-aria-label="Label of the bar along the bottom of the music player">
+  <div class="music-now">
+    <span class="music-now-art">
+      @if (image(current?.thumbnail); as art) {
+        <img [src]="art" alt="" (error)="imageFailed(art)">
+      } @else {
+        <mat-icon>music_note</mat-icon>
+      }
+    </span>
+    <span class="music-now-text">
+      <span class="music-now-title">{{current?.label}}</span>
+      @if (current?.uploader) {
+        <span class="music-now-artist">{{current.uploader}}</span>
+      }
+    </span>
+  </div>
+
+  <div class="music-transport">
+    <div class="music-buttons">
+      <button type="button" class="kit-icon-button music-previous" (click)="previous()" [attr.aria-label]="previousLabel" [matTooltip]="previousLabel">
+        <mat-icon>skip_previous</mat-icon>
+      </button>
+      <button type="button" class="kit-icon-button kit-primary music-play" (click)="togglePlay()"
+        [attr.aria-label]="playing ? pauseLabel : playLabel" [matTooltip]="playing ? pauseLabel : playLabel">
+        <mat-icon>{{playing ? 'pause' : 'play_arrow'}}</mat-icon>
+      </button>
+      <button type="button" class="kit-icon-button music-next" (click)="next()" [disabled]="!hasNext" [attr.aria-label]="nextLabel" [matTooltip]="nextLabel">
+        <mat-icon>skip_next</mat-icon>
+      </button>
+    </div>
+    <div class="music-seek">
+      <span class="music-time">{{formatTime(time)}}</span>
+      <input type="range" class="music-range" min="0" [max]="duration || 0" step="any" [value]="time" [style.--fill]="progress + '%'"
+        (input)="seek($event)" aria-label="Seek" i18n-aria-label="Seek bar label" [attr.aria-valuetext]="formatTime(time) + ' / ' + formatTime(duration)">
+      <span class="music-time">{{formatTime(duration)}}</span>
+    </div>
+  </div>
+
+  <div class="music-extras">
+    <button type="button" class="kit-icon-button music-loop" [class.active]="repeat" [attr.aria-pressed]="repeat" (click)="toggleRepeat.emit()"
+      [attr.aria-label]="loopLabel" [matTooltip]="loopLabel">
+      <mat-icon>repeat_one</mat-icon>
+    </button>
+    <button type="button" class="kit-icon-button music-mute" (click)="toggleMute()" [attr.aria-label]="muted ? unmuteLabel : muteLabel"
+      [matTooltip]="muted ? unmuteLabel : muteLabel">
+      <mat-icon>{{shownVolume === 0 ? 'volume_off' : shownVolume < 0.5 ? 'volume_down' : 'volume_up'}}</mat-icon>
+    </button>
+    <input type="range" class="music-range music-volume" min="0" max="1" step="0.01" [value]="shownVolume" [style.--fill]="(shownVolume * 100) + '%'"
+      (input)="setVolume($event)" aria-label="Volume" i18n-aria-label="Volume slider label">
+  </div>
+</section>

@@ -268,7 +268,37 @@ describe('Comments', function() {
             assert.strictEqual(tasks_api.TASKS.retrieve_comments.title, 'Retrieve comments');
             assert.strictEqual(tasks_api.TASKS.retrieve_comments.runInBackground, true);
             assert.deepStrictEqual(comments_api.DEFAULT_OPTIONS,
-                {update_existing: false, max_comments: 100, include_threads: true, delete_all: false});
+                {update_existing: false, max_comments: 100, include_threads: true, delete_all: false, exclude_spotify: false});
+        });
+
+        it('leaves out the tracks of synced Spotify playlists only when told to', async function() {
+            const song = await addFile('song');
+            const clip = await addFile('clip');
+            await db_api.insertRecordIntoTable('spotify_playlists', {uid: 'sync-1', tracks: [{id: 't1', file_uid: song.uid}, {id: 't2', status: 'not_found'}]});
+            try {
+                await setOptions({exclude_spotify: true});
+                assert.strictEqual(await comments_api.excludesSpotify(), true);
+                const left_out = await comments_api.run();
+                assert.deepStrictEqual(calls.map(call => call.url), [clip.url]);
+                assert.deepStrictEqual([left_out.retrieved, left_out.skipped], [1, 1]);
+                assert(!await fs.pathExists(sidecar(song)));
+
+                await setOptions();
+                assert.strictEqual(await comments_api.excludesSpotify(), false);
+                calls = [];
+                const included = await comments_api.run();
+                assert.deepStrictEqual(calls.map(call => call.url), [song.url]);
+                assert.strictEqual(included.retrieved, 1);
+            } finally {
+                await db_api.removeAllRecords('spotify_playlists', {uid: 'sync-1'});
+            }
+        });
+
+        it('says Spotify playlists are left out even with a limit the task would refuse', async function() {
+            await setOptions({exclude_spotify: true, max_comments: 0});
+            assert.strictEqual(await comments_api.excludesSpotify(), true);
+            await db_api.removeAllRecords('tasks', {key: 'retrieve_comments'});
+            assert.strictEqual(await comments_api.excludesSpotify(), false);
         });
 
         it('retrieves for files without comments and skips the rest', async function() {
@@ -375,30 +405,53 @@ describe('Comments', function() {
             assert(!comments_api.isRetrieving(second.uid));
         });
 
-        it('is asked for by the download that registers a file', async function() {
+        it('is asked for by the download that registers a file, saying whether a Spotify playlist made it', async function() {
             const queue_for_download = comments_api.queueForDownload;
             const queued = [];
-            comments_api.queueForDownload = file => queued.push(file);
+            comments_api.queueForDownload = (file, extra) => queued.push({file, extra});
             // The real launcher, which hands a download to the handler given here.
             youtubedl_api.runYoutubeDL = original_run;
-            const file_path = path.join(media.video, 'new.mp4');
-            const info = {id: 'new', title: 'New', extractor: 'youtube', webpage_url: 'https://www.youtube.com/watch?v=new',
-                duration: 1, _filename: file_path};
             try {
-                await db_api.insertRecordIntoTable('download_queue', {uid: 'comment-download', url: info.webpage_url, type: 'video',
-                    title: 'New', args: [], options: {customFileFolderPath: media.video + path.sep}, user_uid: null, finished: false, paused: false});
+                for (const [name, extra_options] of [['new', {}], ['track', {spotifySyncUid: 'sync-1'}]]) {
+                    const file_path = path.join(media.video, `${name}.mp4`);
+                    const info = {id: name, title: name, extractor: 'youtube', webpage_url: `https://www.youtube.com/watch?v=${name}`,
+                        duration: 1, _filename: file_path};
+                    await db_api.insertRecordIntoTable('download_queue', {uid: `comment-download-${name}`, url: info.webpage_url, type: 'video',
+                        title: name, args: [], options: {customFileFolderPath: media.video + path.sep, ...extra_options}, user_uid: null,
+                        finished: false, paused: false});
 
-                const uids = await downloader_api.downloadQueuedFile('comment-download', async (url, args, options, callback) => {
-                    await fs.writeFile(file_path, 'media');
-                    await fs.writeJSON(path.join(media.video, 'new.info.json'), info);
-                    return await callback(null, [JSON.stringify(info)]);
-                });
+                    const uids = await downloader_api.downloadQueuedFile(`comment-download-${name}`, async (url, args, options, callback) => {
+                        await fs.writeFile(file_path, 'media');
+                        await fs.writeJSON(path.join(media.video, `${name}.info.json`), info);
+                        return await callback(null, [JSON.stringify(info)]);
+                    });
+                    assert.deepStrictEqual(queued.at(-1).file.uid, uids[0]);
+                }
 
-                assert.deepStrictEqual(queued.map(file => [file.uid, file.url]), [[uids[0], info.webpage_url]]);
+                assert.deepStrictEqual(queued.map(({file, extra}) => [file.url, extra]), [
+                    ['https://www.youtube.com/watch?v=new', {spotify: false}],
+                    ['https://www.youtube.com/watch?v=track', {spotify: true}]
+                ]);
             } finally {
                 comments_api.queueForDownload = queue_for_download;
-                await db_api.removeAllRecords('download_queue', {uid: 'comment-download'});
+                for (const name of ['new', 'track']) await db_api.removeAllRecords('download_queue', {uid: `comment-download-${name}`});
             }
+        });
+
+        it('drops a track from a Spotify playlist when its turn comes, if they are left out', async function() {
+            const song = await addFile('song');
+            const clip = await addFile('clip');
+            await setOptions({exclude_spotify: true});
+            comments_api.queueForDownload(song, {spotify: true});
+            await comments_api.queueForDownload(clip, {spotify: false});
+
+            assert.deepStrictEqual(calls.map(call => call.url), [clip.url]);
+            assert.strictEqual(comments_api.isRetrieving(song.uid), false);
+            assert.strictEqual(comments_api.getStatus(song.uid, 1), null);
+
+            await setOptions();
+            await comments_api.queueForDownload(song, {spotify: true});
+            assert.deepStrictEqual(calls.map(call => call.url), [clip.url, song.url]);
         });
 
         it('lets the player jump the queue', async function() {

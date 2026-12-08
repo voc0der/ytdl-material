@@ -632,6 +632,11 @@
         <source>Failed to run task!</source>
         <target>No s&apos;ha pogut executar la tasca!</target>
       </trans-unit>
+      <trans-unit id="211161755687422619" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 track} other {<x id="INTERPOLATION"/> tracks}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 pista} other {<x id="INTERPOLATION"/> pistes}}</target>
+        <note priority="1" from="description">Music player track count</note>
+      </trans-unit>
       <trans-unit id="2125874541022015688" datatype="html">
         <source>Watch together</source>
         <target state="translated">Mireu-ho junts</target>
@@ -1847,6 +1852,11 @@
         <target state="translated">Camí base per als usuaris i els vídeos que han baixat.</target>
         <note priority="1" from="description">Users base path hint</note>
       </trans-unit>
+      <trans-unit id="7468196084624944918" datatype="html">
+        <source>Leaves out the tracks of synced Spotify playlists, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Deixa fora les pistes de les llistes de reproducció de Spotify sincronitzades, aquí i en les baixades noves. Una llista sincronitzada d&apos;àudio es reprodueix llavors com a música.</target>
+        <note priority="1" from="description">Exclude Spotify playlists option hint</note>
+      </trans-unit>
       <trans-unit id="7469641142627168111" datatype="html">
         <source>Couldn’t search YouTube. Check your connection or API settings.</source>
         <target state="translated">No s&apos;ha pogut cercar a YouTube. Comprova la connexió o la configuració de l&apos;API.</target>
@@ -2811,6 +2821,11 @@
         <source>Show them</source>
         <target state="translated">Mostra&apos;ls</target>
         <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
+      </trans-unit>
+      <trans-unit id="1013086505483641125" datatype="html">
+        <source>Previous track</source>
+        <target state="translated">Pista anterior</target>
+        <note priority="1" from="description">Music player button that goes back a track</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -3833,6 +3848,11 @@
         <target state="translated">No s&apos;han pogut comprovar els duplicats</target>
         <note priority="1" from="description">Duplicates failed to load title</note>
       </trans-unit>
+      <trans-unit id="878672805910448284" datatype="html">
+        <source>Exclude Spotify playlists</source>
+        <target state="translated">Exclou les llistes de reproducció de Spotify</target>
+        <note priority="1" from="description">Exclude Spotify playlists option</note>
+      </trans-unit>
       <trans-unit id="8798932904948432529" datatype="html">
         <source>Wednesday</source>
         <target state="translated">Dimecres</target>
@@ -4063,6 +4083,11 @@
         <source>Cancel</source>
         <target state="translated">_Cancel·la</target>
         <note priority="1" from="description">Cancel active download</note>
+      </trans-unit>
+      <trans-unit id="2171924702136929158" datatype="html">
+        <source>More music</source>
+        <target state="translated">Més música</target>
+        <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
@@ -5693,6 +5718,11 @@
         <target state="translated">Restaura</target>
         <note priority="1" from="description">Restore button</note>
       </trans-unit>
+      <trans-unit id="6781946699299562508" datatype="html">
+        <source>Next track</source>
+        <target state="translated">Pista següent</target>
+        <note priority="1" from="description">Music player button that goes on to the next track</note>
+      </trans-unit>
       <trans-unit id="6783180373062554873" datatype="html">
         <source>Match my language</source>
         <target state="translated">Segons el meu idioma</target>
@@ -6203,6 +6233,11 @@
         <source>Too many authentication requests. Please wait and try again.</source>
         <target state="translated">Massa sol·licituds d&apos;autenticació. Espera i torna-ho a provar.</target>
         <note priority="1" from="description">Login rate limited</note>
+      </trans-unit>
+      <trans-unit id="3447592824890498203" datatype="html">
+        <source>Music playback</source>
+        <target state="translated">Reproducció de música</target>
+        <note priority="1" from="description">Label of the bar along the bottom of the music player</note>
       </trans-unit>
       <trans-unit id="3448620356992183880" datatype="html">
         <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>

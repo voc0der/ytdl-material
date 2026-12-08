@@ -735,3 +735,12 @@
 .playback-mode-button.active {
     background-color: rgba(128, 128, 128, 0.28);
 }
+
+/* The playlist's buttons sit in the music player's row of actions, beside its play button. */
+.music-header-actions {
+    display: contents;
+}
+
+.music-header-spinner {
+    margin: 0 8px;
+}

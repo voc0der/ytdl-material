@@ -2558,9 +2558,14 @@ app.post('/api/getPlaylist', optionalJwt, requireAuthenticatedOrShared, resolveL
         // TODO: remove file from playlist if could not be found
     }
 
+    // Retrieve comments leaves out a synced Spotify playlist when told to, and the player then
+    // plays it as music if every file is audio.
+    const comments_excluded = !!(playlist && playlist.source_spotify_uid) && await comments_api.excludesSpotify();
+
     res.send({
         playlist: playlist,
         file_objs: file_objs,
+        comments_excluded: comments_excluded,
         success: !!playlist
     });
 });
@@ -2568,10 +2573,14 @@ app.post('/api/getPlaylist', optionalJwt, requireAuthenticatedOrShared, resolveL
 app.post('/api/getPlaylists', optionalJwt, requireAuthenticated, resolveLibraryOwner, async (req, res) => {
     const uuid = libraryOwnerUid(req);
     const include_categories = req.body.include_categories;
+    const audio_only = req.body.audio_only === true;
     const filter_obj = getScopedFilterByUser(uuid);
 
-    let playlists = await files_api.withPlaylistCovers(await db_api.getRecords('playlists', filter_obj), uuid);
-    if (include_categories) {
+    let playlists = await db_api.getRecords('playlists', filter_obj);
+    // Only those whose files are all audio. A category is not one of them.
+    if (audio_only) playlists = (await files_api.withAudioOnly(playlists, uuid)).filter(playlist => playlist.audio_only);
+    playlists = await files_api.withPlaylistCovers(playlists, uuid);
+    if (include_categories && !audio_only) {
         const categories = await categories_api.getCategoriesAsPlaylists(uuid);
         if (categories) {
             playlists = playlists.concat(categories);

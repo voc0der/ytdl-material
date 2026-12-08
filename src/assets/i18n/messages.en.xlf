@@ -208,6 +208,13 @@
           <context context-type="sourcefile">src/app/components/manage-user/manage-user.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3447592824890498203" datatype="html">
+        <source>Music playback</source>
+        <note priority="1" from="description">Label of the bar along the bottom of the music player</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3448620356992183880" datatype="html">
         <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
         <note priority="1" from="description">Hint under what a synced Spotify playlist downloads</note>
@@ -1634,6 +1641,9 @@
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.html</context>
         </context-group>
         <context-group purpose="location">
@@ -1762,6 +1772,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2171924702136929158" datatype="html">
+        <source>More music</source>
+        <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
@@ -2728,6 +2745,9 @@
         <source>Playlist</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.html</context>
@@ -3734,6 +3754,13 @@
           <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1013086505483641125" datatype="html">
+        <source>Previous track</source>
+        <note priority="1" from="description">Music player button that goes back a track</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
         <note priority="1" from="description">Add arg button</note>
@@ -3972,6 +3999,13 @@
         <note priority="1" from="description">Duplicates failed to load title</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="878672805910448284" datatype="html">
+        <source>Exclude Spotify playlists</source>
+        <note priority="1" from="description">Exclude Spotify playlists option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8798932904948432529" datatype="html">
@@ -4843,6 +4877,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.html</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
@@ -5188,6 +5225,9 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="863475751255280068" datatype="html">
@@ -5828,6 +5868,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="6458842935721891868" datatype="html">
         <source><x id="running download count" equiv-text="refresh_status.running_download_count"/> running now</source>
@@ -6454,6 +6497,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="7410432243549869948" datatype="html">
         <source>Duration</source>
@@ -6513,6 +6559,13 @@
         <note priority="1" from="description">Users base path hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7468196084624944918" datatype="html">
+        <source>Leaves out the tracks of synced Spotify playlists, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <note priority="1" from="description">Exclude Spotify playlists option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7469641142627168111" datatype="html">
@@ -6744,6 +6797,13 @@
         <source>Failed to run task!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="211161755687422619" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 track} other {<x id="INTERPOLATION"/> tracks}}</source>
+        <note priority="1" from="description">Music player track count</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2125874541022015688" datatype="html">
@@ -6978,6 +7038,9 @@
         <note priority="1" from="description">Volume slider label</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="434585212758604852" datatype="html">
@@ -8584,6 +8647,9 @@
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.html</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.html</context>
         </context-group>
       </trans-unit>
@@ -8830,6 +8896,13 @@
         <note priority="1" from="description">Restore button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/restore-db-dialog/restore-db-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6781946699299562508" datatype="html">
+        <source>Next track</source>
+        <note priority="1" from="description">Music player button that goes on to the next track</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="6783180373062554873" datatype="html">

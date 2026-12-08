@@ -364,6 +364,11 @@
         <target state="translated">재생목록 만들기</target>
         <note priority="1" from="description">Create first playlist button</note>
       </trans-unit>
+      <trans-unit id="3447592824890498203" datatype="html">
+        <source>Music playback</source>
+        <target state="translated">음악 재생</target>
+        <note priority="1" from="description">Label of the bar along the bottom of the music player</note>
+      </trans-unit>
       <trans-unit id="3448620356992183880" datatype="html">
         <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
         <target state="translated">전환하면 모든 트랙을 다른 형식으로 다시 다운로드합니다. 이미 다운로드한 항목은 라이브러리에 남습니다.</target>
@@ -2399,6 +2404,11 @@
         <target state="translated">사용자와 그들이 다운로드한 동영상의 기본 경로입니다.</target>
         <note priority="1" from="description">Users base path hint</note>
       </trans-unit>
+      <trans-unit id="7468196084624944918" datatype="html">
+        <source>Leaves out the tracks of synced Spotify playlists, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">동기화된 Spotify 재생목록의 트랙을 여기와 새 다운로드에서 제외합니다. 동기화된 오디오 재생목록은 음악으로 재생됩니다.</target>
+        <note priority="1" from="description">Exclude Spotify playlists option hint</note>
+      </trans-unit>
       <trans-unit id="7469641142627168111" datatype="html">
         <source>Couldn’t search YouTube. Check your connection or API settings.</source>
         <target state="translated">YouTube를 검색할 수 없습니다. 연결이나 API 설정을 확인하세요.</target>
@@ -4428,6 +4438,11 @@
         <target state="translated">복원</target>
         <note priority="1" from="description">Restore button</note>
       </trans-unit>
+      <trans-unit id="6781946699299562508" datatype="html">
+        <source>Next track</source>
+        <target state="translated">다음 트랙</target>
+        <note priority="1" from="description">Music player button that goes on to the next track</note>
+      </trans-unit>
       <trans-unit id="6783180373062554873" datatype="html">
         <source>Match my language</source>
         <target state="translated">내 언어에 맞춤</target>
@@ -4600,6 +4615,11 @@
         <source>Show them</source>
         <target state="translated">표시</target>
         <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
+      </trans-unit>
+      <trans-unit id="1013086505483641125" datatype="html">
+        <source>Previous track</source>
+        <target state="translated">이전 트랙</target>
+        <note priority="1" from="description">Music player button that goes back a track</note>
       </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
@@ -5386,6 +5406,11 @@
         <target state="translated">중복 항목을 확인할 수 없습니다</target>
         <note priority="1" from="description">Duplicates failed to load title</note>
       </trans-unit>
+      <trans-unit id="878672805910448284" datatype="html">
+        <source>Exclude Spotify playlists</source>
+        <target state="translated">Spotify 재생목록 제외</target>
+        <note priority="1" from="description">Exclude Spotify playlists option</note>
+      </trans-unit>
       <trans-unit id="8798932904948432529" datatype="html">
         <source>Wednesday</source>
         <target state="translated">수요일</target>
@@ -5930,6 +5955,11 @@
         <source>Failed to run task!</source>
         <target state="translated">작업을 실행하지 못했습니다!</target>
       </trans-unit>
+      <trans-unit id="211161755687422619" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 track} other {<x id="INTERPOLATION"/> tracks}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {트랙 1개} other {트랙 <x id="INTERPOLATION"/>개}}</target>
+        <note priority="1" from="description">Music player track count</note>
+      </trans-unit>
       <trans-unit id="2125874541022015688" datatype="html">
         <source>Watch together</source>
         <target state="translated">함께 보기</target>
@@ -5960,6 +5990,11 @@
         <source>Cancel</source>
         <target state="translated">취소</target>
         <note priority="1" from="description">Cancel active download</note>
+      </trans-unit>
+      <trans-unit id="2171924702136929158" datatype="html">
+        <source>More music</source>
+        <target state="translated">더 많은 음악</target>
+        <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>

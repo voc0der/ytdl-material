@@ -1,4 +1,26 @@
-@if (playlist.length > 0 && show_player && currentItem) {
+@if (playlist.length > 0 && show_player && currentItem && music_layout) {
+  <!-- Only heard: the player drives it as it does a video, and the music player shows it. -->
+  <video #media class="music-media" [src]="currentItem.src" preload="auto" playsinline hidden></video>
+  <app-music-player [media]="media" [items]="playlist"
+    [currentIndex]="currentIndex" [title]="queueTitle()" [playlists]="music_shelf" [repeat]="repeat_enabled"
+    (selectItem)="onClickPlaylistItem(playlist[$event], $event)" (toggleRepeat)="toggleRepeat()">
+    <span musicActions class="music-header-actions">
+      <!-- As under a video: someone else's library is only watched. -->
+      @if (db_playlist && !library && !postsService.isShadowReadOnly) {
+        @if (!downloading) {
+          <button type="button" class="kit-icon-button" (click)="downloadContent()" matTooltip="Download the whole playlist as a zip" i18n-matTooltip="Download playlist tooltip" aria-label="Download the whole playlist as a zip" i18n-aria-label="Download playlist label"><mat-icon>folder_zip</mat-icon></button>
+        } @else {
+          <button type="button" class="kit-icon-button" (click)="cancelPlaylistDownload()" matTooltip="Cancel playlist download" i18n-matTooltip="Cancel playlist download tooltip" aria-label="Cancel playlist download" i18n-aria-label="Cancel playlist download label"><mat-icon>cancel</mat-icon></button>
+          <mat-spinner class="music-header-spinner" [diameter]="24"></mat-spinner>
+        }
+      }
+      @if (db_playlist && (!postsService.isLoggedIn || postsService.permissions.includes('sharing')) && !auto && !library && !postsService.isShadowReadOnly) {
+        <button type="button" class="kit-icon-button" (click)="openShareDialog()" matTooltip="Share" i18n-matTooltip="Share tooltip" aria-label="Share" i18n-aria-label="Share label"><mat-icon>share</mat-icon></button>
+      }
+      <button type="button" class="kit-icon-button" (click)="openFileInfoDialog()" matTooltip="Details" i18n-matTooltip="Details tooltip" aria-label="Details" i18n-aria-label="Details label"><mat-icon>info</mat-icon></button>
+    </span>
+  </app-music-player>
+} @else if (playlist.length > 0 && show_player && currentItem) {
   <div class="player-page" [class.theater-mode-active]="theater_mode_enabled" style="height: 100%">
     <div style="height: 100%" [ngClass]="(currentItem.type === 'audio/mp3') ? null : 'container-video'">
       <div style="max-width: 100%; margin-left: 0px; height: 100%">

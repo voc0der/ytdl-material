@@ -157,3 +157,39 @@ describe('Spotify playlist routes', function() {
         assert.match(res.body.error, /syncSpotifyPlaylist/);
     });
 });
+
+describe('A synced Spotify playlist in the player', function() {
+    let harness;
+    let excluded;
+    const stored = {
+        synced: {id: 'p-synced', name: 'Road trip', uids: ['f1'], source_spotify_uid: 'sync-1'},
+        plain: {id: 'p-plain', name: 'Mix', uids: ['f1']}
+    };
+
+    beforeEach(function() {
+        excluded = true;
+        harness = createRouteHarness({ dependencies: {
+            './files': {
+                ...require(path.join(__dirname, '..', 'files')),
+                getPlaylist: async (playlist_id) => stored[playlist_id.slice(2)] || null,
+                getVideosByUIDs: async () => [],
+                attachFileChaptersCollection: file_objs => file_objs
+            },
+            './comments': {...require(path.join(__dirname, '..', 'comments')), excludesSpotify: async () => excluded}
+        }});
+    });
+
+    afterEach(function() { if (harness) harness.close(); });
+
+    const getPlaylist = async (playlist_id) => (await harness.request('post', '/api/getPlaylist',
+        {body: {playlist_id, include_file_metadata: true}})).res.body;
+
+    it('is left out of comments, and so plays as music, only while Retrieve comments leaves Spotify playlists out', async function() {
+        assert.strictEqual((await getPlaylist('p-synced')).comments_excluded, true);
+        assert.strictEqual((await getPlaylist('p-plain')).comments_excluded, false);
+        assert.deepStrictEqual(plain(await getPlaylist('p-missing')), {playlist: null, file_objs: [], comments_excluded: false, success: false});
+
+        excluded = false;
+        assert.strictEqual((await getPlaylist('p-synced')).comments_excluded, false);
+    });
+});

@@ -56,6 +56,21 @@ describe('TaskSettingsComponent', () => {
     expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.RETRIEVE_COMMENTS, {...options, max_comments: 250});
   });
 
+  it('leaves Spotify playlists in until told to leave them out', () => {
+    // As a task saved before the option existed has them.
+    const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: false};
+    openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector('button[role="switch"][name="excludeSpotify"]');
+    expect(fixture.nativeElement.querySelector('#task-exclude-spotify-title').textContent).toBe('Exclude Spotify playlists');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+    saveButton().click();
+
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.RETRIEVE_COMMENTS, {...options, exclude_spotify: true});
+  });
+
   it('does not save Delete all comments back on after a run switched it off', () => {
     const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: true};
     openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));

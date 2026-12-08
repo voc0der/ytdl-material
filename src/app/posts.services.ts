@@ -68,6 +68,7 @@ import {
     YesNo,
     GenerateArgsResponse,
     GetPlaylistsRequest,
+    GetPlaylistsResponse,
     UpdateCategoryRequest,
     UpdateCategoriesRequest,
     DeleteCategoryRequest,
@@ -902,8 +903,9 @@ export class PostsService {
         return this.http.post<GetPlaylistResponse>(this.path + 'getPlaylist', body, this.libraryOptions(library));
     }
 
-    getPlaylists(include_categories = false, library: string = null) {
-        return this.http.post<GetPlaylistsRequest>(this.path + 'getPlaylists', {include_categories: include_categories}, this.libraryOptions(library));
+    getPlaylists(include_categories = false, library: string = null, audio_only = false) {
+        const body: GetPlaylistsRequest = audio_only ? {include_categories, audio_only} : {include_categories};
+        return this.http.post<GetPlaylistsResponse>(this.path + 'getPlaylists', body, this.libraryOptions(library));
     }
 
     incrementViewCount(file_uid, sub_id, uuid, playlist_id = null) {

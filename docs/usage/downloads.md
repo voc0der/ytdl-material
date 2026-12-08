@@ -48,6 +48,8 @@ The sync gets a task of its own, **Spotify: *playlist name***, on the [Tasks](ta
 
 Spotify shows only the first 100 tracks of a playlist without an account, so a longer playlist syncs its first 100, and its runs remove nothing: a track that seems gone may only have moved past the 100th place. The dialog warns about this, and so does the task after each run. A run that finds no tracks at all removes nothing either. A private playlist cannot be read.
 
+With **Exclude Spotify playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), comments are not retrieved for a sync's tracks, and a sync of audio [plays as music](player.md#music-playlists).
+
 Pasting a playlist you sync already starts a run straight away, and choosing the other type switches the sync to it, as **Download as** in the task's options does. Switching downloads every track again as the new type; files already downloaded stay in the library. **Stop syncing** on the task ends the sync and keeps its tracks and playlist.
 
 In multi-user mode each account syncs into its own library, and anyone who may download may sync. The Tasks page shows whose library each sync fills. API clients read a playlist with `POST /api/getSpotifyPlaylist`, start a sync with `POST /api/syncSpotifyPlaylist` and an `audio` or `video` type, and stop one with `POST /api/removeSpotifySync`. `POST /api/downloadFile` turns a Spotify playlist down with a 400 that says so.
