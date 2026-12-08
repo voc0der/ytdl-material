@@ -4,8 +4,8 @@
 
 ignore:
   # npm's own tar. The Dockerfile installs the newest npm 12, and npm 12.2.3 bundles
-  # tar 7.5.22. GitHub published these 19 high-severity advisories against it on 1 and
-  # 2 December 2026, all about unpacking a hostile archive. tar 8.0.2 fixes them all,
+  # tar 7.5.22. GitHub published these 22 high-severity advisories against it from 1 to
+  # 7 December 2026, all about unpacking a hostile archive. tar 8.0.2 fixes them all,
   # but npm 12 still requires tar ^7.5.22, so no npm release ships a fixed copy yet.
   #
   # npm's tar only unpacks the packages npm installs: while the image is built, and
@@ -26,10 +26,16 @@ ignore:
       version: 7.5.22
       type: npm
       location: "/usr/local/nvm/versions/node/*/lib/node_modules/npm/node_modules/tar/**"
+  - vulnerability: GHSA-343g-5v7x-x325
+    reason: *npm-tar-reason
+    package: *npm-tar
   - vulnerability: GHSA-3wwj-8j6r-q339
     reason: *npm-tar-reason
     package: *npm-tar
   - vulnerability: GHSA-4pf9-5fpx-xmr6
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-5qxq-cgm8-6j7r
     reason: *npm-tar-reason
     package: *npm-tar
   - vulnerability: GHSA-6wwr-g865-f46r
@@ -39,6 +45,9 @@ ignore:
     reason: *npm-tar-reason
     package: *npm-tar
   - vulnerability: GHSA-7c32-79xj-j3jp
+    reason: *npm-tar-reason
+    package: *npm-tar
+  - vulnerability: GHSA-9239-v992-p74f
     reason: *npm-tar-reason
     package: *npm-tar
   - vulnerability: GHSA-98v3-7xjr-fg83
