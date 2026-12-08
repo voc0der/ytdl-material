@@ -2072,10 +2072,12 @@ exports.createPlaylist = async (playlist_name, uids, user_uid = null) => {
 
     new_playlist.user_uid = user_uid ? user_uid : undefined;
 
-    await db_api.insertRecordIntoTable('playlists', new_playlist);
+    // One read of its files, for how long it runs and whether they are all audio.
+    const file_objs = await exports.getVideosByUIDs(uids, user_uid);
+    new_playlist.duration = await exports.calculatePlaylistDuration(new_playlist, file_objs);
+    new_playlist.audio_only = allAudio(file_objs);
 
-    const duration = await exports.calculatePlaylistDuration(new_playlist);
-    await db_api.updateRecord('playlists', {id: new_playlist.id}, {duration: duration});
+    await db_api.insertRecordIntoTable('playlists', new_playlist);
 
     return new_playlist;
 }
@@ -2370,6 +2372,65 @@ exports.withPlaylistCovers = async (playlists = [], user_uid = null) => {
     });
 }
 
+// Whether a playlist of these files is all audio. One with none is not.
+function allAudio(file_objs) {
+    return file_objs.length > 0 && file_objs.every(file_obj => file_obj.isAudio === true);
+}
+
+/*************************************************
+ * Works out audio_only for these playlists from
+ * one read of their files, and stores it where it
+ * changed. Resolves it by playlist id.
+ ************************************************/
+async function storeAudioOnly(playlists, user_uid = null) {
+    const uids = [...new Set(playlists.flatMap(playlist => Array.isArray(playlist.uids) ? playlist.uids : []))];
+    const filter_obj = {uid: {$in: uids}};
+    if (shouldRestrictToUser(user_uid)) filter_obj['user_uid'] = user_uid;
+    const files = uids.length > 0 ? await db_api.getRecords('files', filter_obj, false, null, null, ['uid', 'isAudio']) : [];
+    const file_by_uid = new Map(files.map(file_obj => [file_obj.uid, file_obj]));
+
+    const audio_only_by_id = new Map();
+    for (const playlist of playlists) {
+        const present = (Array.isArray(playlist.uids) ? playlist.uids : []).map(uid => file_by_uid.get(uid)).filter(Boolean);
+        const audio_only = allAudio(present);
+        audio_only_by_id.set(playlist.id, audio_only);
+        if (playlist.audio_only !== audio_only) await db_api.updateRecord('playlists', {id: playlist.id}, {audio_only});
+    }
+    return audio_only_by_id;
+}
+
+/*************************************************
+ * Each playlist with audio_only, whether every
+ * file of it is audio. It is kept on the playlist,
+ * set whenever its files change, so this reads it
+ * straight back. Only a playlist from before it
+ * was kept is worked out here, once, and stored.
+ ************************************************/
+exports.withAudioOnly = async (playlists = [], user_uid = null) => {
+    if (!Array.isArray(playlists) || playlists.length === 0) return [];
+    const unknown = playlists.filter(playlist => typeof playlist.audio_only !== 'boolean');
+    const worked_out = unknown.length > 0 ? await storeAudioOnly(unknown, user_uid) : new Map();
+    // A copy: the local database hands out the records it stores.
+    return playlists.map(playlist => ({
+        ...playlist,
+        audio_only: worked_out.has(playlist.id) ? worked_out.get(playlist.id) : playlist.audio_only
+    }));
+}
+
+/*************************************************
+ * A deleted file stays in its playlists' uids, so
+ * whether they are all audio is worked out again
+ * for those it was in: one without its last video
+ * now is, and one without its last file is not.
+ ************************************************/
+exports.refreshAudioOnlyForFiles = async (file_uids = []) => {
+    const removed = new Set((Array.isArray(file_uids) ? file_uids : []).filter(Boolean));
+    if (removed.size === 0) return;
+    const playlists = await db_api.getRecords('playlists', null, false, null, null, ['id', 'uids', 'audio_only']);
+    const affected = playlists.filter(playlist => Array.isArray(playlist.uids) && playlist.uids.some(uid => removed.has(uid)));
+    if (affected.length > 0) await storeAudioOnly(affected);
+}
+
 /*************************************************
  * Fields the playlist editor may change. The whole
  * client object used to be written straight to the
@@ -2400,6 +2461,7 @@ exports.updatePlaylist = async (playlist, user_uid = null) => {
     for (const field of EDITABLE_PLAYLIST_FIELDS) {
         if (Object.prototype.hasOwnProperty.call(playlist, field)) update_obj[field] = playlist[field];
     }
+    let playlist_file_objs = null;
 
     if (Object.prototype.hasOwnProperty.call(update_obj, 'uids')) {
         if (!Array.isArray(update_obj['uids'])) {
@@ -2417,12 +2479,15 @@ exports.updatePlaylist = async (playlist, user_uid = null) => {
                 + `${unowned_uids.join(', ')} ${unowned_uids.length === 1 ? 'does' : 'do'} not belong to the caller.`);
             return false;
         }
+        // Kept with the files, from the read that checked them, which the duration uses too.
+        update_obj['audio_only'] = allAudio(owned_files);
+        playlist_file_objs = owned_files;
     }
 
     update_obj['duration'] = await exports.calculatePlaylistDuration({
         ...stored_playlist,
         ...update_obj
-    });
+    }, playlist_file_objs);
 
     return await db_api.updateRecord('playlists', filter_obj, update_obj);
 }
@@ -2454,7 +2519,7 @@ exports.calculatePlaylistDuration = async (playlist, playlist_file_objs = null) 
     return playlist_file_objs.reduce((a, b) => a + utils.durationStringToNumber(b.duration), 0);
 }
 
-exports.deleteFileObject = async (file_obj, blacklistMode = false) => {
+exports.deleteFileObject = async (file_obj, blacklistMode = false, {refresh_playlists = true} = {}) => {
     if (!file_obj) return false;
     const type = file_obj.isAudio ? 'audio' : 'video';
     const media_path_to_delete = await resolveExistingMediaPathForFileObject(file_obj, type);
@@ -2504,6 +2569,7 @@ exports.deleteFileObject = async (file_obj, blacklistMode = false) => {
 
     if (file_obj.uid) {
         await db_api.removeRecord('files', {uid: file_obj.uid});
+        if (refresh_playlists) await exports.refreshAudioOnlyForFiles([file_obj.uid]);
     }
 
     return true;
@@ -2538,7 +2604,7 @@ exports.deleteFilesInBatches = async (uids = [], blacklistMode = false, user_uid
     for (let i = 0; i < file_objs.length; i += bounded_batch_size) {
         const batch_file_objs = file_objs.slice(i, i + bounded_batch_size);
         const batch_results = await Promise.allSettled(
-            batch_file_objs.map(file_obj => exports.deleteFileObject(file_obj, blacklistMode))
+            batch_file_objs.map(file_obj => exports.deleteFileObject(file_obj, blacklistMode, {refresh_playlists: false}))
         );
 
         for (const result of batch_results) {

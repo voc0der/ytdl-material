@@ -55,6 +55,17 @@ With interactive scrolling on, reaching the end of the list reads further at the
 
 How many comments to keep, and whether to include replies, come from the [Retrieve comments task](tasks.md#retrieve-comments).
 
+## Music playlists
+
+With **Exclude Spotify playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), a [synced Spotify playlist](downloads.md#sync-a-spotify-playlist) whose files are all audio opens as music rather than under a video player:
+
+- The tracks are in the middle of the page, under the playlist's art, name, track count and length, with its download, share and details buttons beside a play button. Select a track to play it, or the one playing to pause it.
+- A bar along the bottom of the screen shows what plays, with previous, play and next, a seek bar, Loop and the volume. The page scrolls under it. On a phone it keeps the track and its buttons, and the seek bar runs along its top edge.
+- A pane to the right, **More music**, lists your other playlists whose files are all audio, Spotify or not; each opens in the player. On a narrow screen it follows the tracks. It is not shown for someone else's playlist reached by a share link.
+- The playlist plays through to its end, whatever **Autoplay** is set to, and no comments are shown. Space plays and pauses, and the track shows on the system's media controls and lock screen, whose next and previous buttons work.
+
+Whether a playlist's files are all audio is kept with the playlist and set whenever its files change, so listing them is instant.
+
 ## Save a snip
 
 A snip saves part of an existing file as a **new library item**, leaving the source intact.

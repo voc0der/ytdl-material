@@ -1467,6 +1467,7 @@ exports.unsubscribe = async (sub_id, deleteMode, user_uid = null) => {
 
     await db_api.removeRecord('subscriptions', remove_sub_filter);
     await db_api.removeAllRecords('files', {sub_id: id, ...(shouldRestrictToUser(user_uid) ? {user_uid: user_uid} : {})});
+    await files_api.refreshAudioOnlyForFiles(sub_files.map(file => file.uid));
     const artwork_path = getSubscriptionArtworkFilePath(sub.artwork_file);
     if (artwork_path) await fs.remove(artwork_path);
 

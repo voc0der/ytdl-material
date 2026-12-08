@@ -26,7 +26,10 @@ const MAX_PLAYER_JOBS = 3;
 // How long a finished retrieval is kept for the player that asked to collect it.
 const JOB_RETENTION_MS = 5 * 60 * 1000;
 
-const DEFAULT_OPTIONS = Object.freeze({update_existing: false, max_comments: 100, include_threads: true, delete_all: false});
+// exclude_spotify leaves out the tracks of synced Spotify playlists, and lets the player show an
+// audio one as music.
+const DEFAULT_OPTIONS = Object.freeze({update_existing: false, max_comments: 100, include_threads: true, delete_all: false,
+    exclude_spotify: false});
 
 // The sites yt-dlp can read comments from. Only some heed a limit, YouTube among them; what
 // the others send is cut to it afterwards.
@@ -89,7 +92,8 @@ exports.readOptions = (options = {}) => {
         max_comments,
         include_threads: options?.include_threads !== false,
         update_existing: options?.update_existing === true,
-        delete_all: options?.delete_all === true
+        delete_all: options?.delete_all === true,
+        exclude_spotify: options?.exclude_spotify === true
     };
 };
 
@@ -98,6 +102,24 @@ async function readTaskOptions() {
     const task = await db_api.getRecord('tasks', {key: TASK_KEY});
     return exports.readOptions(task?.options);
 }
+
+// Read on its own, so that a limit the task would refuse does not change how a playlist plays.
+exports.excludesSpotify = async () => {
+    const task = await db_api.getRecord('tasks', {key: TASK_KEY});
+    return task?.options?.exclude_spotify === true;
+};
+
+// The files of the tracks of every synced Spotify playlist.
+exports.spotifyFileUids = async () => {
+    const syncs = await db_api.getRecords('spotify_playlists', null, false, null, null, ['tracks']);
+    const uids = new Set();
+    for (const sync of syncs) {
+        for (const track of Array.isArray(sync.tracks) ? sync.tracks : []) {
+            if (track?.file_uid) uids.add(track.file_uid);
+        }
+    }
+    return uids;
+};
 
 function pickNetworkArgs(custom_args) {
     if (typeof custom_args !== 'string' || !custom_args) return [];
@@ -338,7 +360,7 @@ exports.describeFile = async (file) => {
 async function drainDownloadQueue() {
     try {
         while (download_queue.length > 0) {
-            const {file, job} = download_queue.shift();
+            const {file, job, spotify} = download_queue.shift();
             // The player may have asked for it in the meantime.
             if (job.started || job.status !== 'running') continue;
             if (!exports.isEnabled()) {
@@ -347,6 +369,10 @@ async function drainDownloadQueue() {
             }
             try {
                 const options = await readTaskOptions();
+                if (spotify && options.exclude_spotify) {
+                    dropJob(job);
+                    continue;
+                }
                 if (!job.started) await runJob(file, job, options);
             } catch (error) {
                 logger.warn(`Could not retrieve the comments of file ${file.uid}: ${error.message}`);
@@ -361,11 +387,13 @@ async function drainDownloadQueue() {
 /**
  * Retrieves the comments of a newly downloaded file, when that is turned on. The download does
  * not wait for it. Returns the queue's progress, for tests, or null when nothing was queued.
+ * spotify: the file is a track a synced Spotify playlist downloaded, which the task's options
+ * may leave out. They are read when its turn comes.
  */
-exports.queueForDownload = (file) => {
+exports.queueForDownload = (file, {spotify = false} = {}) => {
     if (!exports.isEnabled() || config_api.getConfigItem('ytdl_auto_retrieve_comments') !== true) return null;
     if (!file?.uid || !exports.supportsSource(file.url) || jobs.get(jobKey(file.uid, 1))?.status === 'running') return null;
-    download_queue.push({file, job: createJob(file.uid, 1)});
+    download_queue.push({file, job: createJob(file.uid, 1), spotify: spotify === true});
     if (!draining) {
         // Set first: a queue with nothing left to wait for would otherwise finish before this.
         draining = true;
@@ -412,10 +440,12 @@ async function run() {
     if (options.delete_all) return await deleteAllComments();
 
     const result = {retrieved: 0, updated: 0, skipped: 0, empty: 0, failed: 0};
+    const spotify_uids = options.exclude_spotify ? await exports.spotifyFileUids() : new Set();
     for (const file of [...await db_api.getRecords('files')]) {
         if (!exports.isEnabled()) break;
-        // Unsupported sources are left alone, as is a file already being retrieved.
-        if (!exports.supportsSource(file.url) || exports.isRetrieving(file.uid)) {
+        // Unsupported sources are left alone, as is a file already being retrieved, and with
+        // Spotify playlists left out, their tracks.
+        if (!exports.supportsSource(file.url) || exports.isRetrieving(file.uid) || spotify_uids.has(file.uid)) {
             result.skipped++;
             continue;
         }

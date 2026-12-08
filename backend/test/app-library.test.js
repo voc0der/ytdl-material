@@ -250,6 +250,27 @@ describe('The library through the server', function() {
             }
         });
 
+        it('lists only the playlists whose files are all audio when asked, without categories', async function() {
+            const songs = (await app.api.post('/api/createPlaylist').send({playlistName: 'Songs', uids: [files.song.uid]}).expect(200)).body.new_playlist;
+            const category = (await app.api.post('/api/createCategory').send({name: 'Audio category'}).expect(200)).body.new_category;
+            try {
+                const listed = await app.api.post('/api/getPlaylists').send({audio_only: true, include_categories: true}).expect(200);
+                assert.deepStrictEqual(listed.body.playlists.map(item => [item.id, item.audio_only]), [[songs.id, true]]);
+
+                // Kept with the playlist, and set again when its files change.
+                const kept = await app.api.post('/api/getPlaylist').send({playlist_id: songs.id}).expect(200);
+                assert.strictEqual(kept.body.playlist.audio_only, true);
+                assert.strictEqual(kept.body.comments_excluded, false);
+
+                await app.api.post('/api/addFileToPlaylist').send({playlist_id: songs.id, file_uid: files.first.uid}).expect(200);
+                const changed = await app.api.post('/api/getPlaylists').send({audio_only: true}).expect(200);
+                assert.deepStrictEqual(changed.body.playlists, []);
+            } finally {
+                await app.api.post('/api/deleteCategory').send({category_uid: category.uid}).expect(200);
+                await app.api.post('/api/deletePlaylist').send({playlist_id: songs.id}).expect(200);
+            }
+        });
+
         it('deletes the playlist and keeps its files', async function() {
             const res = await app.api.post('/api/deletePlaylist').send({playlist_id: playlist.id}).expect(200);
             assert.deepStrictEqual(res.body, {success: true, playlist_removed: true, deleted_file_count: 0, failed_file_count: 0});

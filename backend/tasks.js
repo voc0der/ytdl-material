@@ -640,6 +640,7 @@ async function deleteMissingFiles(data) {
         const uid = uids[i];
         await db_api.removeRecord('files', {uid: uid});
     }
+    await files_api.refreshAudioOnlyForFiles(uids);
 }
 
 // duplicate files check
@@ -657,6 +658,7 @@ async function removeDuplicates(data) {
     for (let i = 0; i < data['uids'].length; i++) {
         await db_api.removeRecord('files', {uid: data['uids'][i]});
     }
+    await files_api.refreshAudioOnlyForFiles(data['uids']);
 
     // Each is checked again first, so confirming twice, or late, renames nothing twice.
     const clip_uids = Array.isArray(data['clips']) ? data['clips'] : [];

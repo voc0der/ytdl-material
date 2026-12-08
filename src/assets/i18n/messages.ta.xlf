@@ -123,6 +123,11 @@
         <target state="translated">அங்கீகாரக் கோரிக்கைகள் அதிகம். சற்றுக் காத்திருந்து மீண்டும் முயலவும்.</target>
         <note priority="1" from="description">Login rate limited</note>
       </trans-unit>
+      <trans-unit id="3447592824890498203" datatype="html">
+        <source>Music playback</source>
+        <target state="translated">இசை இயக்கம்</target>
+        <note priority="1" from="description">Label of the bar along the bottom of the music player</note>
+      </trans-unit>
       <trans-unit id="3448620356992183880" datatype="html">
         <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
         <target state="translated">மாற்றினால், ஒவ்வொரு டிராக்கும் மற்ற வகையாக மீண்டும் பதிவிறக்கப்படும். ஏற்கனவே பதிவிறக்கியவை நூலகத்தில் இருக்கும்.</target>
@@ -1069,6 +1074,11 @@
         <source>Cancel</source>
         <target state="translated">ரத்துசெய்</target>
         <note priority="1" from="description">Cancel active download</note>
+      </trans-unit>
+      <trans-unit id="2171924702136929158" datatype="html">
+        <source>More music</source>
+        <target state="translated">மேலும் இசை</target>
+        <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
@@ -2292,6 +2302,11 @@
         <target state="translated">அவற்றைக் காட்டு</target>
         <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
+      <trans-unit id="1013086505483641125" datatype="html">
+        <source>Previous track</source>
+        <target state="translated">முந்தைய டிராக்</target>
+        <note priority="1" from="description">Music player button that goes back a track</note>
+      </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
         <target state="translated">ஆர்க்யுமென்ட்டைச் சேர்</target>
@@ -2443,6 +2458,11 @@
         <source>Couldn&apos;t check for duplicates</source>
         <target state="translated">நகல்களைச் சரிபார்க்க முடியவில்லை</target>
         <note priority="1" from="description">Duplicates failed to load title</note>
+      </trans-unit>
+      <trans-unit id="878672805910448284" datatype="html">
+        <source>Exclude Spotify playlists</source>
+        <target state="translated">Spotify பிளேலிஸ்ட்களைத் தவிர்</target>
+        <note priority="1" from="description">Exclude Spotify playlists option</note>
       </trans-unit>
       <trans-unit id="8798932904948432529" datatype="html">
         <source>Wednesday</source>
@@ -4066,6 +4086,11 @@
         <target state="translated">பயனர்களுக்கும் அவர்கள் பதிவிறக்கிய வீடியோக்களுக்குமான அடிப்படைப் பாதை.</target>
         <note priority="1" from="description">Users base path hint</note>
       </trans-unit>
+      <trans-unit id="7468196084624944918" datatype="html">
+        <source>Leaves out the tracks of synced Spotify playlists, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">ஒத்திசைக்கப்பட்ட Spotify பிளேலிஸ்ட்களின் டிராக்குகளை இங்கும் புதிய பதிவிறக்கங்களிலும் தவிர்க்கும். ஒத்திசைக்கப்பட்ட ஆடியோ பிளேலிஸ்ட் பின்னர் இசையாக இயங்கும்.</target>
+        <note priority="1" from="description">Exclude Spotify playlists option hint</note>
+      </trans-unit>
       <trans-unit id="7469641142627168111" datatype="html">
         <source>Couldn’t search YouTube. Check your connection or API settings.</source>
         <target state="translated">YouTube-இல் தேட முடியவில்லை. உங்கள் இணைப்பு அல்லது API அமைப்புகளைச் சரிபார்க்கவும்.</target>
@@ -4225,6 +4250,11 @@
       <trans-unit id="2106110452479146311" datatype="html" xml:space="preserve">
         <source>Failed to run task!</source>
         <target state="translated">பணியை இயக்குவதில் தோல்வி!</target>
+      </trans-unit>
+      <trans-unit id="211161755687422619" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 track} other {<x id="INTERPOLATION"/> tracks}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 டிராக்} other {<x id="INTERPOLATION"/> டிராக்குகள்}}</target>
+        <note priority="1" from="description">Music player track count</note>
       </trans-unit>
       <trans-unit id="2125874541022015688" datatype="html">
         <source>Watch together</source>
@@ -5606,6 +5636,11 @@
         <source>Restore</source>
         <target state="translated">மீட்டெடு</target>
         <note priority="1" from="description">Restore button</note>
+      </trans-unit>
+      <trans-unit id="6781946699299562508" datatype="html">
+        <source>Next track</source>
+        <target state="translated">அடுத்த டிராக்</target>
+        <note priority="1" from="description">Music player button that goes on to the next track</note>
       </trans-unit>
       <trans-unit id="6783180373062554873" datatype="html">
         <source>Match my language</source>

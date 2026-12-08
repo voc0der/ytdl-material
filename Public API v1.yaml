@@ -3803,11 +3803,20 @@ components:
           description: File objects for every uid in the playlist's uids property, in the same order
           items:
             $ref: '#/components/schemas/DatabaseFile'
+        comments_excluded:
+          type: boolean
+          description: >-
+            Whether Retrieve comments leaves this playlist out: it is a synced Spotify playlist, and
+            the task's Exclude Spotify playlists option is on. The player then plays it as music when
+            every file is audio.
     GetPlaylistsRequest:
       type: object
       properties:
         include_categories:
           type: boolean
+        audio_only:
+          type: boolean
+          description: Only the playlists whose files are all audio, each with audio_only. Categories are left out.
     GetPlaylistsResponse:
       required:
         - playlists
@@ -4687,6 +4696,14 @@ components:
         source_playlist_id:
           type: string
           description: For a playlist copied from a subscribed channel, the id of the channel's playlist
+        source_spotify_uid:
+          type: string
+          description: For the playlist a synced Spotify playlist fills, the uid of the sync
+        audio_only:
+          type: boolean
+          description: >-
+            Whether every file of the playlist is audio. Kept with the playlist and set whenever its
+            files change, or one of them is deleted. A playlist with no files is not.
     Download:
       required:
         - url

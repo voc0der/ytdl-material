@@ -44,4 +44,13 @@ export type Playlist = {
      * For a playlist copied from a subscribed channel, the id of the channel's playlist
      */
     source_playlist_id?: string;
+    /**
+     * For the playlist a synced Spotify playlist fills, the uid of the sync
+     */
+    source_spotify_uid?: string;
+    /**
+     * Whether every file of the playlist is audio. Kept with the playlist and set whenever its
+     * files change, or one of them is deleted. A playlist with no files is not.
+     */
+    audio_only?: boolean;
 };

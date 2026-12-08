@@ -1,0 +1,640 @@
+:host {
+  --music-bar-height: 88px;
+  display: block;
+  min-height: 100%;
+}
+
+.music-page {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: 0 24px calc(var(--music-bar-height) + 48px);
+}
+
+/* The art, blurred and faded into the page, behind the playlist's name. A mask fades it, so
+   it meets whatever colour the theme paints the page. */
+.music-backdrop {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 380px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+
+.music-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+  filter: blur(72px) saturate(1.4);
+  transform: scale(1.3);
+}
+
+.music-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-top: 32px;
+}
+
+/* The tracks stay in the middle, with the pane as a narrow column to their right. */
+.music-layout.with-shelf {
+  grid-template-columns: minmax(0, 1fr) 260px;
+  max-width: 1200px;
+}
+
+.music-main {
+  min-width: 0;
+}
+
+.music-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.music-cover {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 184px;
+  height: 184px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--kit-surface);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+}
+
+.music-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.music-cover .mat-icon {
+  width: 72px;
+  height: 72px;
+  font-size: 72px;
+  color: var(--kit-on-surface-variant);
+}
+
+.music-heading {
+  min-width: 0;
+}
+
+.music-kind {
+  color: var(--kit-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.music-title {
+  display: -webkit-box;
+  margin: 4px 0 8px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--kit-on-surface);
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.music-meta {
+  margin: 0;
+  color: var(--kit-on-surface-variant);
+  font-size: 14px;
+}
+
+.music-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.music-play-all {
+  width: 52px;
+  height: 52px;
+  border-radius: 26px;
+}
+
+.music-play-all .mat-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 32px;
+}
+
+/* The tracks */
+
+.music-tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.music-track {
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* Into view clear of the bar along the bottom. */
+  scroll-margin-bottom: calc(var(--music-bar-height) + 24px);
+}
+
+.music-track:hover {
+  background: var(--kit-surface-hover);
+}
+
+.music-track:focus-visible {
+  outline: 2px solid var(--kit-accent);
+  outline-offset: -2px;
+}
+
+.music-track.current {
+  background: var(--kit-tonal);
+}
+
+.music-track-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--kit-on-surface-variant);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.music-track-hover {
+  display: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--kit-on-surface);
+}
+
+.music-track:hover .music-track-number {
+  display: none;
+}
+
+.music-track:hover .music-track-hover {
+  display: inline-block;
+}
+
+/* Bars that bounce while the current track plays, and hold still while it is paused. */
+.music-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.music-eq span {
+  width: 3px;
+  height: 14px;
+  border-radius: 1px;
+  background: var(--kit-accent);
+  animation: music-eq 800ms ease-in-out infinite alternate;
+}
+
+.music-eq span:nth-child(2) {
+  animation-delay: -270ms;
+}
+
+.music-eq span:nth-child(3) {
+  animation-delay: -530ms;
+}
+
+.music-eq.paused span {
+  animation-play-state: paused;
+}
+
+@keyframes music-eq {
+  from { height: 3px; }
+  to { height: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-eq span {
+    height: 10px;
+    animation: none;
+  }
+}
+
+.music-track-art,
+.music-shelf-cover,
+.music-now-art {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--kit-surface);
+}
+
+.music-track-art,
+.music-shelf-cover {
+  width: 44px;
+  height: 44px;
+}
+
+.music-track-art img,
+.music-shelf-cover img,
+.music-now-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.music-track-art .mat-icon,
+.music-shelf-cover .mat-icon,
+.music-now-art .mat-icon {
+  color: var(--kit-on-surface-variant);
+}
+
+.music-track-text,
+.music-shelf-text,
+.music-now-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.music-track-title,
+.music-track-artist,
+.music-shelf-name,
+.music-shelf-meta,
+.music-now-title,
+.music-now-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-track-title {
+  color: var(--kit-on-surface);
+  font-size: 15px;
+}
+
+.music-track.current .music-track-title {
+  color: var(--kit-on-tonal);
+  font-weight: 500;
+}
+
+.music-track-artist,
+.music-track-duration,
+.music-shelf-meta,
+.music-now-artist {
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+}
+
+.music-track-duration {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The other playlists of audio */
+
+.music-shelf {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  padding: 16px 8px;
+  border-radius: 16px;
+  background: var(--kit-surface);
+}
+
+.music-shelf-title {
+  margin: 0 8px 8px;
+  color: var(--kit-on-surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.music-shelf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(100vh - 64px - var(--music-bar-height) - 120px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.music-shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.music-shelf-item:hover {
+  background: var(--kit-surface-hover);
+}
+
+.music-shelf-item:focus-visible {
+  outline: 2px solid var(--kit-accent);
+  outline-offset: -2px;
+}
+
+.music-shelf-name {
+  color: var(--kit-on-surface);
+  font-size: 14px;
+}
+
+/* The bar along the bottom */
+
+.music-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  height: var(--music-bar-height);
+  padding: 0 20px;
+  border-top: 1px solid var(--kit-divider);
+  background: color-mix(in srgb, var(--kit-sheet) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.22);
+}
+
+/* Just above the bar, what scrolls under it blurs out of sight gradually rather than at a hard
+   edge. Its own element: one inside the bar would blur only the bar. */
+.music-scrim {
+  position: fixed;
+  right: 0;
+  bottom: var(--music-bar-height);
+  left: 0;
+  z-index: 19;
+  height: 40px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+.music-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.music-now-art {
+  width: 56px;
+  height: 56px;
+}
+
+.music-now-title {
+  color: var(--kit-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.music-transport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.music-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.music-play {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+
+.music-play .mat-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 28px;
+}
+
+.music-seek {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.music-time {
+  color: var(--kit-on-surface-variant);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.music-extras {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.music-loop.active {
+  color: var(--kit-accent);
+}
+
+.music-range.music-volume {
+  flex: none;
+  width: 104px;
+}
+
+/* A slider: a thin track filled to where it is, with a knob that shows on hover and focus. */
+.music-range {
+  --fill: 0%;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.music-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--kit-on-surface) var(--fill), var(--kit-surface-hover) var(--fill));
+}
+
+.music-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--kit-on-surface) var(--fill), var(--kit-surface-hover) var(--fill));
+}
+
+.music-range:hover::-webkit-slider-runnable-track,
+.music-range:focus-visible::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--kit-accent) var(--fill), var(--kit-surface-hover) var(--fill));
+}
+
+.music-range:hover::-moz-range-track,
+.music-range:focus-visible::-moz-range-track {
+  background: linear-gradient(to right, var(--kit-accent) var(--fill), var(--kit-surface-hover) var(--fill));
+}
+
+.music-range::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kit-on-surface);
+  opacity: 0;
+  transition: opacity 120ms ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.music-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kit-on-surface);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.music-range:hover::-webkit-slider-thumb,
+.music-range:focus-visible::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.music-range:hover::-moz-range-thumb,
+.music-range:focus-visible::-moz-range-thumb {
+  opacity: 1;
+}
+
+.music-range:focus-visible {
+  outline: 2px solid var(--kit-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Too narrow for the pane beside the tracks: it follows them. */
+@media (max-width: 1000px) {
+  .music-layout.with-shelf {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+  }
+
+  .music-shelf {
+    position: static;
+  }
+
+  .music-shelf-list {
+    max-height: none;
+  }
+}
+
+/* A phone: the bar keeps the track and its buttons, and the seek bar runs along its top edge. */
+@media (max-width: 700px) {
+  :host {
+    --music-bar-height: 72px;
+  }
+
+  .music-page {
+    padding: 0 12px calc(var(--music-bar-height) + 32px);
+  }
+
+  .music-layout {
+    padding-top: 20px;
+  }
+
+  .music-header {
+    gap: 16px;
+  }
+
+  .music-cover {
+    width: 112px;
+    height: 112px;
+  }
+
+  .music-track {
+    grid-template-columns: 24px 40px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 6px 8px;
+  }
+
+  .music-track-art {
+    width: 40px;
+    height: 40px;
+  }
+
+  .music-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .music-now-art {
+    width: 44px;
+    height: 44px;
+  }
+
+  .music-seek {
+    position: absolute;
+    top: -8px;
+    right: 0;
+    left: 0;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: none;
+  }
+
+  .music-time,
+  .music-extras {
+    display: none;
+  }
+
+  .music-range::-webkit-slider-runnable-track {
+    border-radius: 0;
+  }
+
+  .music-range::-moz-range-track {
+    border-radius: 0;
+  }
+}

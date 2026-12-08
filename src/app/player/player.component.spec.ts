@@ -2476,4 +2476,88 @@ describe('PlayerComponent', () => {
       expect(component.castSource).toBe('unavailable');
     }));
   });
+
+  describe('a synced Spotify playlist of audio', () => {
+    const track = (uid: string, isAudio = true) => ({uid, title: `Song ${uid}`, uploader: `Artist ${uid}`, isAudio, duration: 180,
+      url: `https://music.youtube.com/watch?v=${uid}`}) as unknown as DatabaseFile;
+    const query = (selector: string): HTMLElement => fixture.nativeElement.querySelector(selector);
+
+    function open(files: DatabaseFile[], comments_excluded = true, playlist = {}) {
+      postsServiceStub.getPlaylist = vi.fn().mockReturnValue(of({
+        playlist: {id: 'p1', name: 'Road trip', uids: files.map(file_obj => file_obj.uid), source_spotify_uid: 'sync-1', ...playlist},
+        file_objs: files, comments_excluded, success: true
+      }));
+      component.baseStreamPath = '/api/';
+      component.playlist_id = 'p1';
+      component.getPlaylistFiles();
+      fixture.detectChanges();
+    }
+
+    beforeEach(() => {
+      postsServiceStub.config.Extra = {enable_comments: true};
+      postsServiceStub.getComments = vi.fn().mockReturnValue(of({success: true, comments: []}));
+      postsServiceStub.getPlaylists = vi.fn().mockReturnValue(of({playlists: [
+        {id: 'p1', name: 'Road trip', uids: ['a', 'b']},
+        {id: 'p2', name: 'Chill', uids: ['x', 'y', 'z'], share_id: 'ChillLink'},
+        {id: 'p3', name: 'Old', uids: ['o'], thumbnailFileUid: 'o', thumbnailPath: 'audio/o.jpg', thumbnailURL: 'local'}
+      ]}));
+      postsServiceStub.permissions = [];
+      postsServiceStub.isShadowReadOnly = false;
+    });
+
+    it('plays as music, with the other playlists of audio beside it and no comments', () => {
+      open([track('a'), track('b')]);
+
+      expect(component.music_layout).toBe(true);
+      expect(query('.player-page')).toBeNull();
+      const media = query('video.music-media') as HTMLVideoElement;
+      expect(media.hidden).toBe(true);
+      expect(media.getAttribute('src')).toBe(component.playlist[0].src);
+      expect(query('app-music-player')).not.toBeNull();
+      expect(postsServiceStub.getComments).not.toHaveBeenCalled();
+
+      expect(postsServiceStub.getPlaylists).toHaveBeenCalledWith(false, null, true);
+      expect(component.music_shelf).toEqual([
+        {id: 'p2', name: 'Chill', cover: null, count: 3, commands: ['/'], queryParams: {list: 'ChillLink'}},
+        {id: 'p3', name: 'Old', cover: '/api/thumbnail/o', count: 1, commands: ['/'], queryParams: {playlist_id: 'p3'}}
+      ]);
+      // The playlist's own buttons sit beside the music player's play button.
+      const actions = [...fixture.nativeElement.querySelectorAll('.music-actions button')].map((button: HTMLElement) => button.getAttribute('aria-label'));
+      expect(actions).toEqual(['Play', 'Download the whole playlist as a zip', 'Share', 'Details']);
+    });
+
+    it('plays on to the next track whatever Autoplay is set to', () => {
+      open([track('a'), track('b')]);
+      component.autoplay_enabled = false;
+
+      component.nextVideo();
+      expect(component.currentIndex).toBe(1);
+      component.nextVideo();
+      expect(component.currentIndex).toBe(1);
+    });
+
+    it('plays as before while Spotify playlists are not left out of comments, or with a video among them', () => {
+      open([track('a'), track('b')], false);
+      expect(component.music_layout).toBe(false);
+      expect(query('.player-page')).not.toBeNull();
+      expect(query('app-music-player')).toBeNull();
+
+      open([track('a'), track('v', false)]);
+      expect(component.music_layout).toBe(false);
+      expect(query('app-music-player')).toBeNull();
+      expect(postsServiceStub.getPlaylists).not.toHaveBeenCalled();
+    });
+
+    it('lists no other playlists for someone else\'s, reached by a share link', () => {
+      postsServiceStub.config.Advanced.multi_user_mode = true;
+      postsServiceStub.isLoggedIn = true;
+      postsServiceStub.user = {uid: 'bob'};
+      open([track('a')], true, {user_uid: 'alice'});
+      expect(component.music_layout).toBe(true);
+      expect(postsServiceStub.getPlaylists).not.toHaveBeenCalled();
+
+      open([track('a')], true, {user_uid: 'bob'});
+      expect(postsServiceStub.getPlaylists).toHaveBeenCalledWith(false, null, true);
+    });
+  });
 });

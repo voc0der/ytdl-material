@@ -30,6 +30,7 @@ import { AutoTheaterWatch, autoTheaterSupported } from './auto-theater';
 import { TwitchChatComponent as TwitchChatComponent_1 } from '../components/twitch-chat/twitch-chat.component';
 import { VideoCommentsComponent } from '../components/video-comments/video-comments.component';
 import { PlayerComments } from './player-comments';
+import { MusicPlayerComponent, MusicShelfItem } from './music-player/music-player.component';
 
 
 export interface IMedia {
@@ -99,7 +100,7 @@ const QUEUE_TOUCH_DRAG_DELAY_MS = 400;
     templateUrl: './player.component.html',
     styleUrls: ['./player.component.css'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, MatDrawerContainer, MediaControlsComponent, MatIcon, MatSlider, MatSliderRangeThumb, MatProgressBar, MatButton, MatTooltip, SeeMoreComponent, MatIconButton, MatProgressSpinner, CdkDropList, CdkDrag, ConcurrentStreamComponent, MatDrawer, TwitchChatComponent_1, VideoCommentsComponent]
+    imports: [NgClass, MatDrawerContainer, MediaControlsComponent, MatIcon, MatSlider, MatSliderRangeThumb, MatProgressBar, MatButton, MatTooltip, SeeMoreComponent, MatIconButton, MatProgressSpinner, CdkDropList, CdkDrag, ConcurrentStreamComponent, MatDrawer, TwitchChatComponent_1, VideoCommentsComponent, MusicPlayerComponent]
 })
 export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked, OnDestroy {
 
@@ -158,6 +159,11 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   db_playlist: Playlist = null;
   db_file: DatabaseFile = null;
   currentFile: DatabaseFile = null;
+  // A synced Spotify playlist of audio, while Retrieve comments leaves those out, plays as music:
+  // its tracks in the middle of the page, the other playlists of audio beside them, and what
+  // plays in a bar along the bottom. It plays through, and shows no comments.
+  music_layout = false;
+  music_shelf: MusicShelfItem[] = [];
 
   baseStreamPath = null;
   audioFolderPath = null;
@@ -439,7 +445,10 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
         this.file_objs = res['file_objs'];
         this.uids = this.db_playlist.uids;
         this.type = res['type'];
+        const files = (this.file_objs ?? []).filter(Boolean);
+        this.music_layout = res['comments_excluded'] === true && files.length > 0 && files.every(file_obj => file_obj.isAudio);
         this.parseFileNames();
+        if (this.music_layout) this.loadMusicShelf();
       } else {
         this.postsService.openSnackBar($localize`Failed to load playlist!`);
       }
@@ -611,7 +620,8 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
         return;
       }
 
-      if (!this.autoplay_enabled) {
+      // Music plays on through the playlist, whatever Autoplay is set to for videos.
+      if (!this.autoplay_enabled && !this.music_layout) {
         return;
       }
 
@@ -658,11 +668,37 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   // Comments of the file playing, while they are turned on. A URL streamed as it is has none.
   private syncCurrentComments(): void {
     const uid = this.currentItem?.uid;
-    if (!uid || this.url || this.postsService.config?.['Extra']?.['enable_comments'] !== true) {
+    if (!uid || this.url || this.music_layout || this.postsService.config?.['Extra']?.['enable_comments'] !== true) {
       this.comments.show(null);
       return;
     }
     this.comments.show({uid, uuid: this.uuid, playlist_id: this.playlist_id, library: this.library});
+  }
+
+  // The other playlists of audio, for the pane beside the tracks. Only from a library the
+  // viewer may browse: someone else's playlist reached by a share link has none.
+  private loadMusicShelf(): void {
+    if (this.postsService.config?.['Advanced']?.['multi_user_mode']) {
+      const owner = this.library ?? this.postsService.user?.uid;
+      if (!this.postsService.isLoggedIn || !owner || this.db_playlist?.user_uid !== owner) return;
+    }
+    const playlist_id = this.db_playlist?.id;
+    const jwt = this.postsService.isLoggedIn ? this.postsService.token : null;
+    this.postsService.getPlaylists(false, this.library, true).subscribe({
+      next: res => {
+        if (this.destroyed) return;
+        this.music_shelf = (res?.playlists ?? []).filter(playlist => playlist.id !== playlist_id).map(playlist => {
+          const link = playerLink(playlist, true, this.library ? {library: this.library} : {});
+          // The art of the file it plays first, as on its card in the library.
+          const cover = fileThumbnailURL({uid: playlist.thumbnailFileUid, thumbnailPath: playlist.thumbnailPath,
+            thumbnailURL: playlist.thumbnailURL, thumbnail_updated_at: playlist.thumbnail_updated_at}, this.baseStreamPath, jwt, this.library);
+          return {id: playlist.id, name: playlist.name, cover, count: playlist.uids?.length ?? 0,
+            commands: link.commands, queryParams: link.queryParams};
+        });
+      },
+      // The tracks are there to play without it.
+      error: () => { this.music_shelf = []; }
+    });
   }
 
   // Without comments the page is laid out as it always was.

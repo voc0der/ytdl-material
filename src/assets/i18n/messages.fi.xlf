@@ -20,6 +20,11 @@
         <target state="translated">Näytä ne</target>
         <note priority="1" from="description">Turn Not in Library off to show downloaded videos</note>
       </trans-unit>
+      <trans-unit id="1013086505483641125" datatype="html">
+        <source>Previous track</source>
+        <target state="translated">Edellinen kappale</target>
+        <note priority="1" from="description">Music player button that goes back a track</note>
+      </trans-unit>
       <trans-unit id="1014075402717090995" datatype="html">
         <source>Add arg</source>
         <target state="translated">Lisää argumentti</target>
@@ -853,6 +858,11 @@
         <source>Failed to run task!</source>
         <target state="translated">Tehtävän suorittaminen epäonnistui!</target>
       </trans-unit>
+      <trans-unit id="211161755687422619" datatype="html">
+        <source>{VAR_PLURAL, plural, =1 {1 track} other {<x id="INTERPOLATION"/> tracks}}</source>
+        <target state="translated">{VAR_PLURAL, plural, =1 {1 kappale} other {<x id="INTERPOLATION"/> kappaletta}}</target>
+        <note priority="1" from="description">Music player track count</note>
+      </trans-unit>
       <trans-unit id="2125874541022015688" datatype="html">
         <source>Watch together</source>
         <target state="translated">Katso yhdessä</target>
@@ -883,6 +893,11 @@
         <source>Cancel</source>
         <target state="translated">Peruuta</target>
         <note priority="1" from="description">Cancel active download</note>
+      </trans-unit>
+      <trans-unit id="2171924702136929158" datatype="html">
+        <source>More music</source>
+        <target state="translated">Lisää musiikkia</target>
+        <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
@@ -1852,6 +1867,11 @@
         <source>Create playlist</source>
         <target state="translated">Luo soittolista</target>
         <note priority="1" from="description">Create first playlist button</note>
+      </trans-unit>
+      <trans-unit id="3447592824890498203" datatype="html">
+        <source>Music playback</source>
+        <target state="translated">Musiikin toisto</target>
+        <note priority="1" from="description">Label of the bar along the bottom of the music player</note>
       </trans-unit>
       <trans-unit id="3448620356992183880" datatype="html">
         <source>Switching downloads every track again as the other type. What it already downloaded stays in the library.</source>
@@ -4408,6 +4428,11 @@
         <target state="translated">Palauta</target>
         <note priority="1" from="description">Restore button</note>
       </trans-unit>
+      <trans-unit id="6781946699299562508" datatype="html">
+        <source>Next track</source>
+        <target state="translated">Seuraava kappale</target>
+        <note priority="1" from="description">Music player button that goes on to the next track</note>
+      </trans-unit>
       <trans-unit id="6783180373062554873" datatype="html">
         <source>Match my language</source>
         <target state="translated">Kieleni mukaan</target>
@@ -4976,6 +5001,11 @@
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">Käyttäjien ja heidän lataamiensa videoiden peruspolku.</target>
         <note priority="1" from="description">Users base path hint</note>
+      </trans-unit>
+      <trans-unit id="7468196084624944918" datatype="html">
+        <source>Leaves out the tracks of synced Spotify playlists, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Jättää synkronoitujen Spotify-soittolistojen kappaleet pois, täällä ja uusissa latauksissa. Synkronoitu äänisoittolista toistetaan silloin musiikkina.</target>
+        <note priority="1" from="description">Exclude Spotify playlists option hint</note>
       </trans-unit>
       <trans-unit id="7469641142627168111" datatype="html">
         <source>Couldn’t search YouTube. Check your connection or API settings.</source>
@@ -5958,6 +5988,11 @@
         <source>Couldn&apos;t check for duplicates</source>
         <target state="translated">Kaksoiskappaleita ei voitu tarkistaa</target>
         <note priority="1" from="description">Duplicates failed to load title</note>
+      </trans-unit>
+      <trans-unit id="878672805910448284" datatype="html">
+        <source>Exclude Spotify playlists</source>
+        <target state="translated">Jätä Spotify-soittolistat pois</target>
+        <note priority="1" from="description">Exclude Spotify playlists option</note>
       </trans-unit>
       <trans-unit id="8798932904948432529" datatype="html">
         <source>Wednesday</source>

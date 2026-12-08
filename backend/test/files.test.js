@@ -1068,3 +1068,86 @@ describe('Playlist covers', function() {
         assert.strictEqual(playlist.thumbnailURL, 'https://images.example.test/kept.jpg');
     });
 });
+
+describe('Audio-only playlists', function() {
+    const files = {
+        song: {uid: 'audio_only_song', isAudio: true},
+        tune: {uid: 'audio_only_tune', isAudio: true},
+        clip: {uid: 'audio_only_clip', isAudio: false}
+    };
+    const created = [];
+
+    async function create(name, uids) {
+        const playlist = await files_api.createPlaylist(name, uids);
+        created.push(playlist.id);
+        return playlist;
+    }
+
+    const stored = async (playlist) => (await db_api.getRecord('playlists', {id: playlist.id})).audio_only;
+    const setUids = (playlist, uids) => files_api.updatePlaylist({id: playlist.id, uids});
+
+    beforeEach(async function() {
+        for (const file_obj of Object.values(files)) {
+            await db_api.removeAllRecords('files', {uid: file_obj.uid});
+            await db_api.insertRecordIntoTable('files', {duration: 10, title: file_obj.uid, ...file_obj});
+        }
+    });
+
+    afterEach(async function() {
+        for (const id of created.splice(0)) await db_api.removeAllRecords('playlists', {id});
+        for (const file_obj of Object.values(files)) await db_api.removeAllRecords('files', {uid: file_obj.uid});
+    });
+
+    it('is set when a playlist is made, and kept as its files change', async function() {
+        const playlist = await create('Songs', [files.song.uid]);
+        assert.strictEqual(playlist.audio_only, true);
+        assert.strictEqual(await stored(playlist), true);
+        assert.strictEqual(playlist.duration, 10);
+
+        // More audio: still all audio. A video: no longer. More audio beside the video: still not.
+        for (const [uids, audio_only] of [
+            [[files.song.uid, files.tune.uid], true],
+            [[files.song.uid, files.tune.uid, files.clip.uid], false],
+            [[files.song.uid, files.clip.uid, files.tune.uid], false],
+            [[files.tune.uid, files.song.uid], true]
+        ]) {
+            assert.strictEqual(await setUids(playlist, uids), true);
+            assert.strictEqual(await stored(playlist), audio_only, JSON.stringify(uids));
+        }
+        assert.strictEqual((await db_api.getRecord('playlists', {id: playlist.id})).duration, 20);
+
+        assert.strictEqual((await create('Clips', [files.clip.uid])).audio_only, false);
+    });
+
+    it('reads it straight back, and works it out once for a playlist from before it was kept', async function() {
+        const playlist = await create('Songs', [files.song.uid, files.tune.uid]);
+        const old = await create('Old', [files.song.uid, files.clip.uid]);
+        await db_api.removePropertyFromRecord('playlists', {id: old.id}, {audio_only: true});
+
+        // Read back as stored, without looking at the files again.
+        await db_api.updateRecord('files', {uid: files.tune.uid}, {isAudio: false});
+        const records = await db_api.getRecords('playlists', {id: {$in: [playlist.id, old.id]}});
+        const shown = await files_api.withAudioOnly(records);
+        assert.deepStrictEqual(shown.map(item => [item.id, item.audio_only]).sort(), [[playlist.id, true], [old.id, false]].sort());
+        assert.notStrictEqual(shown[0], records[0]);
+        assert.strictEqual(await stored(old), false);
+        assert.deepStrictEqual(await files_api.withAudioOnly([]), []);
+    });
+
+    it('works it out again for the playlists a deleted file was in, and only those', async function() {
+        const mixed = await create('Mixed', [files.song.uid, files.clip.uid]);
+        const songs = await create('Songs', [files.tune.uid]);
+        const other = await create('Other', [files.song.uid]);
+
+        await db_api.removeRecord('files', {uid: files.clip.uid});
+        await files_api.refreshAudioOnlyForFiles([files.clip.uid]);
+        assert.strictEqual(await stored(mixed), true);
+
+        await db_api.removeRecord('files', {uid: files.tune.uid});
+        await files_api.refreshAudioOnlyForFiles([files.tune.uid, null]);
+        assert.strictEqual(await stored(songs), false);
+        assert.strictEqual(await stored(other), true);
+
+        await files_api.refreshAudioOnlyForFiles([]);
+    });
+});

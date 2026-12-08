@@ -260,7 +260,7 @@ describe('Spotify playlists', function() {
                 `https://music.youtube.com/search?q=Artist%20${n}%20Song%20${n}#songs`));
             assert.deepStrictEqual(queued.map(item => [item.url, item.type, item.title]), [1, 2, 3].map(n => [
                 `https://music.youtube.com/watch?v=${videoIdFor(searches[n - 1].target)}`, 'audio', `Artist ${n} - Song ${n}`]));
-            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true, trackMetadata: {title: 'Song 1', artist: 'Artist 1'}});
+            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true, spotifySyncUid: sync.uid, trackMetadata: {title: 'Song 1', artist: 'Artist 1'}});
 
             const stored = await getSync(sync.uid);
             assert.strictEqual(stored.name, 'Road trip');
