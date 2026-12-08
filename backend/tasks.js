@@ -366,8 +366,13 @@ async function setupTasks() {
             // verify all options exist in task
             for (const key of Object.keys(mergedDefaultOptions)) {
                 const option_key = `options.${key}`;
-                // Remove any potential mangled option keys (#861)
-                await db_api.removePropertyFromRecord('tasks', {key: task_key}, {[option_key]: true});
+                // Remove a mangled option key (#861): one stored under its dotted name beside the
+                // options, which an older local database wrote. Only one that is there: every
+                // database reads a dotted name as the path to the option itself, so removing it
+                // regardless put every option back to its default each time the server started.
+                if (Object.hasOwn(task_in_db, option_key)) {
+                    await db_api.removePropertyFromRecord('tasks', {key: task_key}, {[option_key]: true});
+                }
                 if (!(task_in_db.options && Object.hasOwn(task_in_db.options, key))) {
                     await db_api.updateRecord('tasks', {key: task_key}, {[option_key]: mergedDefaultOptions[key]}, true);
                 }

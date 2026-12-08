@@ -111,6 +111,31 @@ describe('Tasks', function() {
         assert.strictEqual(task['title'], 'Update yt-dlp');
     });
 
+    it('Keeps the options a task was given when the server starts again', async function() {
+        await setTaskOptions('retrieve_comments', {max_comments: 250, include_threads: false, update_existing: true});
+        await setTaskOptions('delete_old_files', {threshold_days: 30});
+        await tasks_api.setupTasks();
+
+        const comments = await getTask('retrieve_comments');
+        assert.strictEqual(comments['options']['max_comments'], 250);
+        assert.strictEqual(comments['options']['include_threads'], false);
+        assert.strictEqual(comments['options']['update_existing'], true);
+        assert.strictEqual((await getTask('delete_old_files'))['options']['threshold_days'], 30);
+    });
+
+    it('Removes an option stored under its dotted name, and only that (#861)', async function() {
+        await setTaskOptions('retrieve_comments', {max_comments: 250});
+        // As an older local database stored it, beside the options rather than in them.
+        await db_api.updateRecord('tasks', {key: 'retrieve_comments'}, {'options.max_comments': 5});
+        assert.strictEqual((await getTask('retrieve_comments'))['options.max_comments'], 5);
+
+        await tasks_api.setupTasks();
+
+        const task = await getTask('retrieve_comments');
+        assert.strictEqual(Object.hasOwn(task, 'options.max_comments'), false);
+        assert.strictEqual(task['options']['max_comments'], 250);
+    });
+
     it('Runs subscription checks from the task manager', async function() {
         const original_check_subscriptions = subscriptions_api.checkSubscriptions;
         let check_subscriptions_called = false;
