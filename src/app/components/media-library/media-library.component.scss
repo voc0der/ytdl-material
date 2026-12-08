@@ -17,6 +17,19 @@
     min-width: min-content;
 }
 
+// The Videos grid on Auto: each cell as wide as its card, 16px between them. The row keeps
+// Bootstrap's negative margins, so it is as wide as the grid is measured to be, and fits the
+// same number of columns: (width + 16) / (card + 16).
+.row.library-auto-grid {
+    column-gap: 16px;
+
+    > * {
+        width: auto;
+        padding-right: 0;
+        padding-left: 0;
+    }
+}
+
 .flex-grid {
     width: 100%;
     display: block;

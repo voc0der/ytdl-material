@@ -636,6 +636,17 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
+  // On Auto, Videos are laid out in fixed-width columns 16px apart, as many as fit. Bootstrap's
+  // columns are 240px with their gutters and often fit one fewer, so on Auto the Playlists tab
+  // uses the Videos grid too, as Discover does. Paged by a number, all three use Bootstrap's.
+  get playlistAutoGrid(): boolean {
+    return this.autoPaginationEnabled && this.cardLayout === 'grid';
+  }
+
+  get playlistCellClass(): string {
+    return this.playlistAutoGrid ? '' : this.cardColumnClass;
+  }
+
   // Whose library this is showing when it is not the viewer's own. A subscription's files are
   // always the viewer's, so only the home page's library can be someone else's.
   get libraryUid(): string | null {
