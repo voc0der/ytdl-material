@@ -1150,6 +1150,23 @@ async function finalizeDuplicateOnlyDownload(download_uid, download, playlist_it
         duplicate_skip_count: ordered_file_uids.length
     });
     await finalizePlaylistBatchContainer(download_uid);
+    notifyPlaylistSync(download_uid, options);
+}
+
+/*************************************************
+ * A download a synced playlist queued tells the
+ * sync when it has finished, however it was
+ * started: by the sync's run, or by Restart or
+ * Retry failed after it failed, which queue a new
+ * download with the same options. Queued, not
+ * awaited, as the download's hooks are.
+ ************************************************/
+function notifyPlaylistSync(download_uid, options) {
+    if (!options || !options.playlistSync) return;
+    // Required here rather than at the top: playlist-sync.js requires this module.
+    require('./playlist-sync').downloadFinished(download_uid).catch(err => {
+        logger.error(`Could not give finished download ${download_uid} to its synced playlist: ${err && err.stack ? err.stack : err}`);
+    });
 }
 
 function sortBatchDownloadsForMerge(download1, download2) {
@@ -1226,7 +1243,7 @@ async function finalizePlaylistBatchContainer(download_uid = null) {
     if (finalized_batch_download) {
         const existing_playlist = await db_api.getRecord('playlists', {id: finalized_batch_download.playlist_batch_container_id});
         if (existing_playlist) {
-            final_container = existing_playlist;
+            final_container = await addRetriedChunkToPlaylist(existing_playlist, completed_download, successful_batch_downloads);
         }
     }
 
@@ -1292,6 +1309,42 @@ async function finalizePlaylistBatchContainer(download_uid = null) {
     });
 }
 exports.finalizePlaylistBatchContainer = finalizePlaylistBatchContainer;
+
+/*************************************************
+ * A chunk of a batch that failed and was started
+ * again, with Restart or Retry failed, finishes
+ * after the batch's playlist was made without it.
+ * Its files join that playlist, where its chunk
+ * belongs, unless the playlist was reordered by
+ * hand since: then they go at the end. Only this
+ * chunk's files are added, so one taken out of the
+ * playlist on purpose stays out.
+ ************************************************/
+async function addRetriedChunkToPlaylist(playlist, completed_download, successful_batch_downloads) {
+    const existing_uids = Array.isArray(playlist.uids) ? playlist.uids : [];
+    const chunk_uids = Array.isArray(completed_download.file_uids) ? completed_download.file_uids.filter(Boolean) : [];
+    const added = chunk_uids.filter(uid => !existing_uids.includes(uid));
+    if (added.length === 0) return playlist;
+
+    const merged_uids = [];
+    for (const download of successful_batch_downloads) {
+        for (const uid of download.file_uids) {
+            if (uid && !merged_uids.includes(uid)) merged_uids.push(uid);
+        }
+    }
+    const kept_order = existing_uids.map(uid => merged_uids.indexOf(uid));
+    const in_batch_order = kept_order.every((index, i) => index !== -1 && (i === 0 || index > kept_order[i - 1]));
+    const uids = in_batch_order
+        ? merged_uids.filter(uid => existing_uids.includes(uid) || added.includes(uid))
+        : [...existing_uids, ...added];
+
+    const updated = await files_api.updatePlaylist({...playlist, uids}, completed_download.user_uid);
+    if (!updated) {
+        logger.warn(`Could not add the files of a playlist chunk started again to playlist '${playlist.name}'.`);
+        return playlist;
+    }
+    return await db_api.getRecord('playlists', {id: playlist.id}) || playlist;
+}
 
 async function getPlaylistChunkingMetadata(url, options = {}) {
     const downloader_fork = getPreferredDownloaderFork(options);
@@ -2454,7 +2507,9 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             // Queued, not awaited: a slow hook does not hold up the download.
             hooks_api.queueDownloadFinishedHooks(file_obj, download);
             // Queued as well, and does nothing unless comments are retrieved for new downloads.
-            comments_api.queueForDownload(file_obj, {spotify: !!options.spotifySyncUid});
+            const sync = options.playlistSync;
+            comments_api.queueForDownload(file_obj, {spotify: !!options.spotifySyncUid,
+                youtube_sync_uid: sync && sync.source === 'youtube' ? sync.sync_uid : null});
 
             file_objs.push(file_obj);
         }
@@ -2481,6 +2536,7 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
         const playlist_item_progress = finalizePlaylistItemProgress(latest_download ? latest_download['playlist_item_progress'] : null, parsed_output);
         await db_api.updateRecord('download_queue', {uid: download_uid}, {finished_step: true, finished: true, running: false, step_index: 3, percent_complete: 100, playlist_item_progress: playlist_item_progress, file_uids: file_uids, container: container});
         await finalizePlaylistBatchContainer(download_uid);
+        notifyPlaylistSync(download_uid, options);
         return file_uids;
     }
 }
@@ -2982,26 +3038,42 @@ const VIDEO_SEARCH_RESULT_COUNT = 5;
  * page's URL with max_items to cap it. Null when
  * the search failed, which the log says why.
  ************************************************/
-exports.searchEntries = async (search_target, max_items = null) => {
+/*************************************************
+ * yt-dlp's flat listing of a playlist or a search:
+ * the playlist's own fields and its entries, read
+ * without looking into each video. Returns
+ * {playlist} or, when yt-dlp gave nothing usable,
+ * {error} with what it said.
+ ************************************************/
+async function readFlatListing(target, max_items = null) {
     const downloader_fork = 'yt-dlp';
-    let search_args = ['--flat-playlist', '--dump-single-json'];
-    if (max_items) search_args.push('--playlist-items', `1:${max_items}`);
+    let args = ['--flat-playlist', '--dump-single-json'];
+    if (max_items) args.push('--playlist-items', `1:${max_items}`);
     if (await fs.pathExists(path.join(__dirname, 'appdata', 'cookies.txt'))) {
-        search_args.push('--cookies', path.join('appdata', 'cookies.txt'));
+        args.push('--cookies', path.join('appdata', 'cookies.txt'));
     }
-    search_args = appendYtDlpImpersonationArgs(search_args, downloader_fork);
+    args = appendYtDlpImpersonationArgs(args, downloader_fork);
 
-    // The query rides in the URL slot, which runYoutubeDL places after '--'.
-    const run_result = await youtubedl_api.runYoutubeDL(search_target, search_args, null, downloader_fork);
-    if (!run_result || !run_result.callback) return null;
+    // The target rides in the URL slot, which runYoutubeDL places after '--'.
+    const run_result = await youtubedl_api.runYoutubeDL(target, args, null, downloader_fork);
+    if (!run_result || !run_result.callback) return {error: `${downloader_fork} could not be started.`};
     const {parsed_output, err} = await run_result.callback;
-    const search_root = Array.isArray(parsed_output) ? parsed_output.find(item => item && Array.isArray(item['entries'])) : null;
-    if (!search_root) {
-        logger.error(`Search failed: ${describeInfoLookupError(err, downloader_fork)}`);
+    const root = Array.isArray(parsed_output) ? parsed_output.find(item => item && Array.isArray(item['entries'])) : null;
+    if (!root) return {error: describeInfoLookupError(err, downloader_fork)};
+    return {playlist: root};
+}
+
+exports.searchEntries = async (search_target, max_items = null) => {
+    const {playlist, error} = await readFlatListing(search_target, max_items);
+    if (!playlist) {
+        logger.error(`Search failed: ${error}`);
         return null;
     }
-    return search_root['entries'].filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']));
+    return playlist['entries'].filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']));
 }
+
+// A whole playlist, every entry as yt-dlp lists it. Unavailable videos are listed too.
+exports.readFlatPlaylist = async (url) => await readFlatListing(url);
 
 exports.searchVideos = async (query) => {
     const entries = await exports.searchEntries(`ytsearch${VIDEO_SEARCH_RESULT_COUNT}:${query}`);

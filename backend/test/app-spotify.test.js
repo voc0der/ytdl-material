@@ -52,7 +52,7 @@ describe('Spotify playlist routes', function() {
             },
             './tasks': {
                 setupTasks: async () => {},
-                ensureSpotifyTask: async (sync) => `spotify_playlist_${sync.uid}`,
+                ensureSyncTask: async (sync_api, sync) => `spotify_playlist_${sync.uid}`,
                 executeRun: async (task_key) => { runs.push(task_key); },
                 getTaskDefinition: () => ({runInBackground: true})
             },
@@ -158,16 +158,19 @@ describe('Spotify playlist routes', function() {
     });
 });
 
-describe('A synced Spotify playlist in the player', function() {
+describe('A synced playlist in the player', function() {
     let harness;
     let excluded;
+    let asked;
     const stored = {
         synced: {id: 'p-synced', name: 'Road trip', uids: ['f1'], source_spotify_uid: 'sync-1'},
+        music: {id: 'p-music', name: 'Chill', uids: ['f1'], source_youtube_uid: 'yt-1'},
         plain: {id: 'p-plain', name: 'Mix', uids: ['f1']}
     };
 
     beforeEach(function() {
         excluded = true;
+        asked = [];
         harness = createRouteHarness({ dependencies: {
             './files': {
                 ...require(path.join(__dirname, '..', 'files')),
@@ -175,7 +178,11 @@ describe('A synced Spotify playlist in the player', function() {
                 getVideosByUIDs: async () => [],
                 attachFileChaptersCollection: file_objs => file_objs
             },
-            './comments': {...require(path.join(__dirname, '..', 'comments')), excludesSpotify: async () => excluded}
+            // Which playlists the task leaves out is the comments module's to say, and tested there.
+            './comments': {...require(path.join(__dirname, '..', 'comments')), excludesPlaylist: async (playlist) => {
+                asked.push(playlist ? playlist.id : null);
+                return excluded && !!playlist && !!(playlist.source_spotify_uid || playlist.source_youtube_uid);
+            }}
         }});
     });
 
@@ -184,12 +191,15 @@ describe('A synced Spotify playlist in the player', function() {
     const getPlaylist = async (playlist_id) => (await harness.request('post', '/api/getPlaylist',
         {body: {playlist_id, include_file_metadata: true}})).res.body;
 
-    it('is left out of comments, and so plays as music, only while Retrieve comments leaves Spotify playlists out', async function() {
+    it('is left out of comments, and so plays as music, only while Retrieve comments leaves its playlists out', async function() {
         assert.strictEqual((await getPlaylist('p-synced')).comments_excluded, true);
+        assert.strictEqual((await getPlaylist('p-music')).comments_excluded, true);
         assert.strictEqual((await getPlaylist('p-plain')).comments_excluded, false);
         assert.deepStrictEqual(plain(await getPlaylist('p-missing')), {playlist: null, file_objs: [], comments_excluded: false, success: false});
+        assert.deepStrictEqual(asked, ['p-synced', 'p-music', 'p-plain', null]);
 
         excluded = false;
         assert.strictEqual((await getPlaylist('p-synced')).comments_excluded, false);
+        assert.strictEqual((await getPlaylist('p-music')).comments_excluded, false);
     });
 });

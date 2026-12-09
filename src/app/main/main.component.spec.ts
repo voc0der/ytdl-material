@@ -958,13 +958,25 @@ describe('MainComponent', () => {
     expect(component.canSelectSubtitleLanguage()).toBe(false);
   });
 
-  it('maps playlist menu action to canonical playlist URL', () => {
+  it('maps playlist menu action to canonical playlist URL, which is synced', () => {
     component.url = 'https://www.youtube.com/watch?v=wOWhfNB_r-0&list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL&index=6';
+    const download_spy = vi.spyOn(component, 'downloadClicked').mockReturnValue(undefined);
+    const sync_spy = vi.spyOn(component as any, 'syncPlaylist').mockReturnValue(undefined);
+
+    component.downloadPlaylistClicked();
+
+    expect(download_spy).not.toHaveBeenCalled();
+    expect(sync_spy).toHaveBeenCalledWith('youtube', 'https://www.youtube.com/playlist?list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL',
+      'https://www.youtube.com/watch?v=wOWhfNB_r-0&list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL&index=6');
+  });
+
+  it('maps the playlist menu action for a Mix to its canonical URL, downloaded once', () => {
+    component.url = 'https://www.youtube.com/watch?v=wOWhfNB_r-0&list=RDwOWhfNB_r-0&start_radio=1';
     const download_spy = vi.spyOn(component, 'downloadClicked').mockReturnValue(undefined);
 
     component.downloadPlaylistClicked();
 
-    expect(download_spy).toHaveBeenCalledWith(false, 'https://www.youtube.com/playlist?list=PLIhvC56v63IJIujb5cyE13oLuyORZpdkL', false);
+    expect(download_spy).toHaveBeenCalledWith(false, 'https://www.youtube.com/playlist?list=RDwOWhfNB_r-0', false);
   });
 
   it('falls back to normal download when playlist action is unavailable', () => {

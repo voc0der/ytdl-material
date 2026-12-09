@@ -14,6 +14,8 @@ const cut_audio = require('./cut-audio');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
 const spotify_api = require('./spotify');
+const youtube_playlist_api = require('./youtube-playlist');
+const playlist_sync = require('./playlist-sync');
 const utils = require('./utils');
 const logger = require('./logger');
 const CONSTS = require('./consts');
@@ -150,19 +152,32 @@ for (const taskKey of Object.keys(TASKS)) {
     ensureTaskJobAccessor(taskKey);
 }
 
+// The modules of the playlists a task can keep in step with a library playlist.
+const SYNC_APIS = [spotify_api, youtube_playlist_api];
+
+// The sync a task runs, by its key: the module of its source, and the sync's uid.
+function findSyncForTaskKey(task_key) {
+    for (const sync_api of SYNC_APIS) {
+        const sync_uid = sync_api.syncUidFromTaskKey(task_key);
+        if (sync_uid) return {sync_api, sync_uid};
+    }
+    return null;
+}
+
 /*************************************************
  * What a task does, by its key. Most tasks are
- * fixed, in TASKS. A synced Spotify playlist has a
- * task of its own, keyed by its sync, which only
- * exists while the sync does.
+ * fixed, in TASKS. A synced Spotify or YouTube
+ * playlist has a task of its own, keyed by its
+ * sync, which only exists while the sync does.
  ************************************************/
 function getTaskDefinition(task_key) {
     if (typeof task_key !== 'string') return null;
     if (Object.hasOwn(TASKS, task_key)) return TASKS[task_key];
-    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
-    if (!sync_uid) return null;
+    const found = findSyncForTaskKey(task_key);
+    if (!found) return null;
+    const {sync_api, sync_uid} = found;
     return {
-        run: () => spotify_api.runSync(sync_uid),
+        run: () => sync_api.runSync(sync_uid),
         // A first sync waits for every track it queued, which can take an hour.
         runInBackground: true,
         // It usually runs every day, and a notice each time would only be noise.
@@ -275,7 +290,7 @@ function resolveTimezone(tz, task_key) {
 function scheduleJob(task_key, schedule) {
     const runTask = async () => {
         const task_state = await db_api.getRecord('tasks', {key: task_key});
-        // Removed since it was scheduled, as a Spotify playlist's task is when its sync stops.
+        // Removed since it was scheduled, as a synced playlist's task is when its sync stops.
         if (!task_state) {
             cancelTaskJob(task_key);
             return;
@@ -385,7 +400,7 @@ async function setupTasks() {
         }
     }
 
-    await setupSpotifyTasks();
+    await setupSyncTasks();
 }
 
 // Puts a stored schedule back on its task, unless it was a single run whose time has gone by.
@@ -403,58 +418,60 @@ async function restoreTaskSchedule(task_key, schedule) {
 }
 
 /*************************************************
- * A task per synced Spotify playlist. The syncs
- * are what is kept: a reset or a restored backup
- * that drops their tasks gets them back, and a
- * task whose sync is gone goes too.
+ * A task per synced playlist. The syncs are what
+ * is kept: a reset or a restored backup that drops
+ * their tasks gets them back, and a task whose
+ * sync is gone goes too.
  ************************************************/
-async function setupSpotifyTasks() {
+async function setupSyncTasks() {
     const sync_task_keys = new Set();
-    for (const sync of await spotify_api.getSyncs()) {
-        const task_key = spotify_api.taskKeyFor(sync.uid);
-        sync_task_keys.add(task_key);
-        const task_in_db = await db_api.getRecord('tasks', {key: task_key});
-        if (!task_in_db) {
-            await insertSpotifyTask(sync);
-            continue;
+    for (const sync_api of SYNC_APIS) {
+        for (const sync of await sync_api.getSyncs()) {
+            const task_key = sync_api.taskKeyFor(sync.uid);
+            sync_task_keys.add(task_key);
+            const task_in_db = await db_api.getRecord('tasks', {key: task_key});
+            if (!task_in_db) {
+                await insertSyncTask(sync_api, sync);
+                continue;
+            }
+            await db_api.updateRecord('tasks', {key: task_key}, {
+                running: false,
+                confirming: false,
+                title: syncTaskTitle(sync_api, sync),
+                'options.type': sync.type
+            }, true);
+            await restoreTaskSchedule(task_key, task_in_db['schedule']);
         }
-        await db_api.updateRecord('tasks', {key: task_key}, {
-            running: false,
-            confirming: false,
-            title: spotifyTaskTitle(sync),
-            'options.type': sync.type
-        }, true);
-        await restoreTaskSchedule(task_key, task_in_db['schedule']);
     }
 
     for (const task of await db_api.getRecords('tasks')) {
-        if (!spotify_api.syncUidFromTaskKey(task.key) || sync_task_keys.has(task.key)) continue;
+        if (!findSyncForTaskKey(task.key) || sync_task_keys.has(task.key)) continue;
         cancelTaskJob(task.key);
         await db_api.removeRecord('tasks', {key: task.key});
     }
 }
 
-function spotifyTaskTitle(sync) {
-    return `Spotify: ${sync.name}`;
+function syncTaskTitle(sync_api, sync) {
+    return playlist_sync.taskTitleFor(sync_api.SOURCE, sync.name);
 }
 
 /*************************************************
  * A new sync runs daily, early in the morning in
  * the server's time. Each gets its own minute, so
- * a dozen playlists do not all search YouTube at
+ * a dozen playlists do not all ask YouTube at
  * once.
  ************************************************/
-function spotifyDefaultSchedule(sync_uid) {
+function syncDefaultSchedule(sync_uid) {
     const minute = parseInt(String(sync_uid).replace(/[^0-9a-f]/gi, '').slice(0, 6) || '0', 16) % 60;
     return {type: 'recurring', data: {hour: 3, minute}};
 }
 
-async function insertSpotifyTask(sync) {
-    const task_key = spotify_api.taskKeyFor(sync.uid);
-    const schedule = spotifyDefaultSchedule(sync.uid);
+async function insertSyncTask(sync_api, sync) {
+    const task_key = sync_api.taskKeyFor(sync.uid);
+    const schedule = syncDefaultSchedule(sync.uid);
     await db_api.insertRecordIntoTable('tasks', {
         key: task_key,
-        title: spotifyTaskTitle(sync),
+        title: syncTaskTitle(sync_api, sync),
         last_ran: null,
         last_confirmed: null,
         running: false,
@@ -472,29 +489,33 @@ async function insertSpotifyTask(sync) {
 /*************************************************
  * The task of a sync, made if it has none yet,
  * with its title and type brought up to date.
+ * sync_api is the module of the sync's source,
+ * spotify.js or youtube-playlist.js.
  ************************************************/
-exports.ensureSpotifyTask = async (sync) => {
-    const task_key = spotify_api.taskKeyFor(sync.uid);
-    if (!(await db_api.getRecord('tasks', {key: task_key}))) return await insertSpotifyTask(sync);
-    await db_api.updateRecord('tasks', {key: task_key}, {title: spotifyTaskTitle(sync), 'options.type': sync.type}, true);
+exports.ensureSyncTask = async (sync_api, sync) => {
+    const task_key = sync_api.taskKeyFor(sync.uid);
+    if (!(await db_api.getRecord('tasks', {key: task_key}))) return await insertSyncTask(sync_api, sync);
+    await db_api.updateRecord('tasks', {key: task_key}, {title: syncTaskTitle(sync_api, sync), 'options.type': sync.type}, true);
     return task_key;
 }
 
-exports.removeSpotifyTask = async (task_key) => {
-    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
-    if (!sync_uid) return false;
-    await spotify_api.removeSync(sync_uid);
+exports.isSyncTask = (task_key) => !!findSyncForTaskKey(task_key);
+
+exports.removeSyncTask = async (task_key) => {
+    const found = findSyncForTaskKey(task_key);
+    if (!found) return false;
+    await found.sync_api.removeSync(found.sync_uid);
     cancelTaskJob(task_key);
     await db_api.removeRecord('tasks', {key: task_key});
     return true;
 }
 
 // A sync's only option is its type, which the sync itself keeps.
-exports.updateSpotifyTaskOptions = async (task_key, options) => {
-    const sync_uid = spotify_api.syncUidFromTaskKey(task_key);
+exports.updateSyncTaskOptions = async (task_key, options) => {
+    const found = findSyncForTaskKey(task_key);
     const type = options && typeof options === 'object' ? options['type'] : null;
-    if (!sync_uid || !spotify_api.isValidType(type)) return false;
-    if (!(await spotify_api.setType(sync_uid, type))) return false;
+    if (!found || !found.sync_api.isValidType(type)) return false;
+    if (!(await found.sync_api.setType(found.sync_uid, type))) return false;
     await db_api.updateRecord('tasks', {key: task_key}, {'options.type': type}, true);
     return true;
 }
@@ -605,7 +626,7 @@ exports.executeConfirm = async (task_key) => {
 exports.updateTaskSchedule = async (task_key, schedule) => {
     logger.verbose(`Updating schedule for task ${task_key}`);
     const is_fixed_task = typeof task_key === 'string' && Object.hasOwn(TASKS, task_key);
-    // A Spotify playlist's task exists only while its sync does.
+    // A synced playlist's task exists only while its sync does.
     if (!is_fixed_task && !(getTaskDefinition(task_key) && await db_api.getRecord('tasks', {key: task_key}))) {
         logger.error(`Cannot update schedule for unknown task key '${task_key}'.`);
         return false;

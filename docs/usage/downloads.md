@@ -54,6 +54,32 @@ Pasting a playlist you sync already starts a run straight away, and choosing the
 
 In multi-user mode each account syncs into its own library, and anyone who may download may sync. The Tasks page shows whose library each sync fills. API clients read a playlist with `POST /api/getSpotifyPlaylist`, start a sync with `POST /api/syncSpotifyPlaylist` and an `audio` or `video` type, and stop one with `POST /api/removeSpotifySync`. `POST /api/downloadFile` turns a Spotify playlist down with a 400 that says so.
 
+
+## Sync a YouTube playlist
+
+Select **Download** with a link to a YouTube or YouTube Music playlist in the box, such as `https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI`, and a dialog shows the playlist and asks whether to sync its videos as **Audio** or **Video**. A link to a video in a playlist, such as `watch?v=…&list=…`, downloads that video; **Download Playlist** in the **⋯** menu syncs its playlist instead.
+
+Each video is queued as an ordinary download, so it shows under **Downloads** and follows the queue's limits. A video your library already has is used rather than downloaded again. As videos arrive, a library playlist named after the YouTube playlist fills up in its order.
+
+The sync gets a task of its own, **YouTube: *playlist name***, on the [Tasks](tasks.md#youtube-playlists) page, which runs it again every day. Each run:
+
+- downloads the videos that joined the playlist, and any video whose file has gone from the library;
+- deletes the file of each video that left the playlist, if the sync downloaded it. A file the library had before, or one that another synced playlist or any other library playlist holds, is only taken out of this playlist;
+- keeps a video that was made private or deleted. YouTube still lists it, as *[Private video]* or *[Deleted video]*, so it has not left the playlist: its file stays, and nothing is downloaded for it;
+- leaves everything as it was when the playlist cannot be read, and the task shows why.
+
+A run removes nothing when YouTube lists fewer videos than the playlist says it has, or does not say how many it has. The dialog says so before you sync, and so does the task after each run.
+
+A Mix, whose link has a `list=` starting with `RD`, is made for whoever opens it and changes every time, so it cannot be synced: it is downloaded once, as before. YouTube Music's own playlists, which start with `RDCLAK`, can be synced. **Watch later** and **Liked videos** can be read only with a [cookies file](#cookies-and-browser-impersonation) for the account they belong to, and a sync of one shows that account's list to whoever made the sync.
+
+A [subscription](subscriptions.md) to a playlist is the other way to follow one: it downloads new videos into the subscription's own folder, and never deletes any. A sync fills a library playlist instead, and follows the videos that leave.
+
+Pasting a playlist you sync already starts a run straight away, and choosing the other type switches the sync to it, as **Download as** in the task's options does. Switching downloads every video again as the new type; files already downloaded stay in the library. **Stop syncing** on the task ends the sync and keeps its videos and playlist.
+
+A sync is of a YouTube Music playlist when its link was to `music.youtube.com`, or when the playlist is one only YouTube Music makes, an album or one of its own playlists, whose `list=` starts with `OLAK5uy_` or `RDCLAK`. Pasting the playlist again decides that afresh from the new link. With **Exclude YouTube Music playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), comments are not retrieved for a YouTube Music sync's videos, and a sync of audio [plays as music](player.md#music-playlists). Other synced YouTube playlists keep their comments.
+
+In multi-user mode each account syncs into its own library, and anyone who may download may sync. API clients read a playlist with `POST /api/getYouTubePlaylist`, start a sync with `POST /api/syncYouTubePlaylist` and an `audio` or `video` type, and stop one with `POST /api/removeYouTubeSync`. `POST /api/downloadFile` still downloads a playlist once, without a sync.
+
 ## Follow progress
 
 While anything downloads, a ring in the toolbar fills with how far your downloads have got together, with the percentage in the middle. It is the average of every download under way, so 50% and 60% show as 55%, and a small count beside the ring says how many there are. A download still getting its info counts as 0%, and the ring spins until one of them has a percentage. Nothing opens by itself: select the ring to see each download's progress, pause or cancel it, or open the **Downloads** page.
@@ -62,7 +88,7 @@ Once everything has finished, the ring turns into a green check for a moment and
 
 The **Downloads** page shows queued, running, completed, and failed work. Inspect a failed download's error before retrying it. Cancellation stops the associated downloader processes; removing an entry from history is separate from managing the saved media in your library.
 
-Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection.
+Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection. When the batches have finished, their files make one library playlist. A batch that failed and is started again with **Restart** or **Retry failed** adds its files to that playlist, in their place, when it finishes; if the playlist has been reordered since, they go at the end.
 
 ## Control load
 

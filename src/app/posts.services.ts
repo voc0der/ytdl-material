@@ -141,6 +141,10 @@ import {
     SpotifyPlaylistRequest,
     SyncSpotifyPlaylistRequest,
     SyncSpotifyPlaylistResponse,
+    GetYouTubePlaylistResponse,
+    YouTubePlaylistRequest,
+    SyncYouTubePlaylistRequest,
+    SyncYouTubePlaylistResponse,
     GetSharedLibrariesResponse,
     SharedLibrary
 } from '../api-types';
@@ -514,6 +518,22 @@ export class PostsService {
     removeSpotifySync(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
         return this.http.post<SuccessObject>(this.path + 'removeSpotifySync', body, this.httpOptions);
+    }
+
+    // A YouTube playlist downloaded from the home page, read for the dialog that asks how to sync it.
+    getYouTubePlaylist(url: string) {
+        const body: YouTubePlaylistRequest = {url: url};
+        return this.http.post<GetYouTubePlaylistResponse>(this.path + 'getYouTubePlaylist', body, this.httpOptions);
+    }
+
+    syncYouTubePlaylist(url: string, type: FileType) {
+        const body: SyncYouTubePlaylistRequest = {url: url, type: type};
+        return this.http.post<SyncYouTubePlaylistResponse>(this.path + 'syncYouTubePlaylist', body, this.httpOptions);
+    }
+
+    removeYouTubeSync(task_key: TaskKey) {
+        const body: GetTaskRequest = {task_key: task_key};
+        return this.http.post<SuccessObject>(this.path + 'removeYouTubeSync', body, this.httpOptions);
     }
 
     generateArgs(url: string, type: FileType, selectedQuality: string, customQualityConfiguration: string, customArgs: string = null, additionalArgs: string = null, customOutput: string = null, youtubeUsername: string = null, youtubePassword: string = null, cropFileSettings = null, disableSponsorBlock: boolean = false, selectedAudioLanguage: string = null, selectedSubtitleLanguage: string = null, selectedSubtitleType: string = null) {

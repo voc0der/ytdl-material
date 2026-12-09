@@ -26,6 +26,11 @@
         <source>Successfully created playlist!</source>
         <target state="translated">正常にプレイリストが作成されました！</target>
       </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">YouTube Music のプレイリストを除外</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
+      </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
         <target state="translated">元のページ</target>
@@ -191,6 +196,10 @@
         <target state="translated">チャンネル</target>
         <note priority="1" from="description">Subscriptions channels title</note>
       </trans-unit>
+      <trans-unit id="8188408688602435544" datatype="html">
+        <source>Each video as it is</source>
+        <target state="translated">各動画をそのまま</target>
+      </trans-unit>
       <trans-unit id="8189972369495207275" datatype="html">
         <source>Multi-user mode</source>
         <target state="translated">マルチユーザーモード</target>
@@ -264,6 +273,11 @@
         <target state="translated">前回の更新</target>
         <note priority="1" from="description">Subscription refresh status label while inactive</note>
       </trans-unit>
+      <trans-unit id="2807313133485602922" datatype="html">
+        <source>Download its videos as audio or video?</source>
+        <target state="translated">動画を音声と動画のどちらでダウンロードしますか？</target>
+        <note priority="1" from="description">Question asked before a YouTube playlist is synced</note>
+      </trans-unit>
       <trans-unit id="2807800733729323332" datatype="html">
         <source>Yes</source>
         <target state="translated">はい</target>
@@ -314,6 +328,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {含まれる 1 件のファイルも完全に削除されます。} other {含まれる <x id="INTERPOLATION"/> 件のファイルも完全に削除されます。}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="4037176831884361643" datatype="html">
+        <source>Switching downloads every video again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">切り替えると、各動画がもう一方の形式で再ダウンロードされます。すでにダウンロードしたものはライブラリに残ります。</target>
+        <note priority="1" from="description">Hint under what a synced YouTube playlist downloads</note>
       </trans-unit>
       <trans-unit id="7701680489639094244" datatype="html">
         <source>Reading the playlist…</source>
@@ -554,6 +573,11 @@
       <trans-unit id="3211508814722120515" datatype="html">
         <source>API key (optional)</source>
         <target state="translated">API キー（任意）</target>
+      </trans-unit>
+      <trans-unit id="3216512515743926156" datatype="html">
+        <source>YouTube doesn&apos;t say how many videos this playlist has, so the sync deletes none.</source>
+        <target state="translated">YouTube がこのプレイリストの動画数を示さないため、同期では何も削除されません。</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube does not say how many videos the playlist has</note>
       </trans-unit>
       <trans-unit id="3218672403913933699" datatype="html">
         <source>The last refresh did not find any new videos to download.</source>
@@ -970,6 +994,10 @@
         <target state="translated">ダウンロード形式</target>
         <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
       </trans-unit>
+      <trans-unit id="5309968328446241069" datatype="html">
+        <source>The audio of each video</source>
+        <target state="translated">各動画の音声</target>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">ログレベル</target>
@@ -1351,6 +1379,16 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">これまでに <x id="discovered count" equiv-text="refresh_status.discovered_count"/> 件見つかりました</target>
+      </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">YouTube Music のリンクから同期した YouTube プレイリストの動画を、ここでも新しいダウンロードでも対象外にします。同期した音声のプレイリストは音楽として再生されます。</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
+      <trans-unit id="8720927696338890544" datatype="html">
+        <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
+        <target state="translated">YouTube はこのプレイリストの <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> 本の動画のうち <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> 本しか返していないため、すべてが返されるまで同期では何も削除されません。</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube lists fewer videos than the playlist has</note>
       </trans-unit>
       <trans-unit id="8733352174985823720" datatype="html">
         <source>Nothing here</source>
@@ -1788,6 +1826,10 @@
       <trans-unit id="223627784289287792" datatype="html">
         <source>Value on this request</source>
         <target state="translated">このリクエストでの値</target>
+      </trans-unit>
+      <trans-unit id="2238515373329890151" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its videos show up in Downloads as they are queued.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> を同期しています。動画はキューに追加され次第「ダウンロード」に表示されます。</target>
       </trans-unit>
       <trans-unit id="2245440968346535434" datatype="html">
         <source>No user matches that search.</source>
@@ -2577,6 +2619,11 @@
         <source>Delete failed!</source>
         <target state="translated">削除に失敗しました!</target>
       </trans-unit>
+      <trans-unit id="7407397745964992678" datatype="html">
+        <source>A playlist in your library follows this one, checked daily: new videos are downloaded, and the ones it downloaded are deleted when they leave. A video made private or deleted keeps its file.</source>
+        <target state="translated">ライブラリのプレイリストがこのプレイリストに追従し、毎日確認されます。新しい動画はダウンロードされ、ダウンロードした動画は外れると削除されます。非公開になった動画や削除された動画のファイルは残ります。</target>
+        <note priority="1" from="description">What syncing a YouTube playlist does</note>
+      </trans-unit>
       <trans-unit id="7408932238599462499" datatype="html">
         <source>File type</source>
         <target state="translated">ファイルの種類</target>
@@ -3033,6 +3080,11 @@
         <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
         <target state="translated">失敗 <x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> 件</target>
         <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
+      </trans-unit>
+      <trans-unit id="8857237252651311817" datatype="html">
+        <source>A YouTube playlist. Download asks whether to sync its videos as audio or video.</source>
+        <target state="translated">YouTube のプレイリストです。ダウンロード時に、動画を音声と動画のどちらで同期するか確認します。</target>
+        <note priority="1" from="description">Note beside a YouTube playlist link in the URL box</note>
       </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
@@ -3546,6 +3598,10 @@
         <target state="translated">ファイルを参照</target>
         <note priority="1" from="description">Browse files button</note>
       </trans-unit>
+      <trans-unit id="2941153740296937139" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with the audio of its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">ライブラリのプレイリストをこの YouTube プレイリストと同期させ、その動画の音声を保存します。ダウンロードした動画は、プレイリストから外れると削除されます。</target>
+      </trans-unit>
       <trans-unit id="2943054976453033914" datatype="html">
         <source>Failed to delete orphan videos! Check logs for details.</source>
         <target state="translated">孤立した動画を削除できませんでした！詳しくはログを確認してください。</target>
@@ -3705,6 +3761,11 @@
         <source>Delete files older than</source>
         <target state="translated">次より古いファイルを削除</target>
         <note priority="1" from="description">Delete files older than</note>
+      </trans-unit>
+      <trans-unit id="7283595075591372334" datatype="html">
+        <source>YouTube listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">YouTube がプレイリストの一部しか返さなかったため、何も削除されませんでした。</target>
+        <note priority="1" from="description">Note on a YouTube playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="7284221456145715230" datatype="html">
         <source>Use Cookies</source>
@@ -3897,6 +3958,10 @@
         <source><x id="count" equiv-text="formatted"/> subscribers</source>
         <target state="translated">登録者 <x id="count" equiv-text="formatted"/> 人</target>
         <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
+      <trans-unit id="995840039427955108" datatype="html">
+        <source>1 video</source>
+        <target state="translated">1 本の動画</target>
       </trans-unit>
       <trans-unit id="7180231139026789468" datatype="html">
         <source>Language successfully changed! Reload to update the page.</source>
@@ -4140,6 +4205,10 @@
       <trans-unit id="616064537937996961" datatype="html">
         <source>Auto</source>
         <target state="translated">自動</target>
+      </trans-unit>
+      <trans-unit id="6165064572721473380" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/>? Its videos and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated"><x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/> の同期を停止しますか？動画とプレイリストはライブラリに残り、今後このプレイリストのためにダウンロードや削除が行われることはありません。</target>
       </trans-unit>
       <trans-unit id="6165219619684566053" datatype="html">
         <source>Shortest first</source>
@@ -5085,6 +5154,10 @@
         <source>Number of units</source>
         <target state="translated">単位数</target>
       </trans-unit>
+      <trans-unit id="7689496638914777817" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">ライブラリのプレイリストをこの YouTube プレイリストと同期させ、その動画を保存します。ダウンロードした動画は、プレイリストから外れると削除されます。</target>
+      </trans-unit>
       <trans-unit id="7182974689040833178" datatype="html">
         <source>Resume</source>
         <target state="translated">再開</target>
@@ -5259,6 +5332,11 @@
       <trans-unit id="8968205766757180745" datatype="html">
         <source>Downloading <x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> new</source>
         <target state="translated">新しい <x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> 件をダウンロード中</target>
+      </trans-unit>
+      <trans-unit id="8973057789857378628" datatype="html">
+        <source>YouTube playlist</source>
+        <target state="translated">YouTube のプレイリスト</target>
+        <note priority="1" from="description">Heading of the dialog for a YouTube playlist being downloaded, before it has been read</note>
       </trans-unit>
       <trans-unit id="898085267948192617" datatype="html">
         <source>Set Template</source>
@@ -5844,6 +5922,10 @@
         <target state="translated">さらに読み込む</target>
         <note priority="1" from="description">Load the next page of Discover results</note>
       </trans-unit>
+      <trans-unit id="3316158360492018109" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos</source>
+        <target state="translated"><x id="count" equiv-text="count"/> 本の動画</target>
+      </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
         <target state="translated">シミュレーションされた新しい引数</target>
@@ -6301,6 +6383,11 @@
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
         <target state="translated">新しいアップロードの確認を停止します。</target>
+      </trans-unit>
+      <trans-unit id="1551720685700828951" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> videos in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> private or deleted · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">ライブラリにある動画 <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/>/<x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> · 新規 <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> · 削除 <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> · 非公開または削除済み <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> · 失敗 <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/></target>
+        <note priority="1" from="description">Result of a YouTube playlist sync</note>
       </trans-unit>
       <trans-unit id="1559979066518163494" datatype="html">
         <source>How dates are written throughout the app. Your language&apos;s own format is used unless you pick one here.</source>

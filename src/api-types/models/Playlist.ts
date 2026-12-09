@@ -49,6 +49,10 @@ export type Playlist = {
      */
     source_spotify_uid?: string;
     /**
+     * For the playlist a synced YouTube playlist fills, the uid of the sync
+     */
+    source_youtube_uid?: string;
+    /**
      * Whether every file of the playlist is audio. Kept with the playlist and set whenever its
      * files change, or one of them is deleted. A playlist with no files is not.
      */

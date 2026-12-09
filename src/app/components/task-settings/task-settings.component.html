@@ -222,6 +222,16 @@
 
     <div class="settings-row">
       <span class="settings-row-text">
+        <span class="settings-row-title" id="task-exclude-youtube-music-title" i18n="Exclude YouTube Music playlists option">Exclude YouTube Music playlists</span>
+        <span class="settings-row-hint" i18n="Exclude YouTube Music playlists option hint">Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</span>
+      </span>
+      <mat-slide-toggle name="excludeYouTubeMusic" [ngModel]="options['exclude_youtube_music'] === true"
+        (ngModelChange)="setOption('exclude_youtube_music', $event)" [disabled]="saving"
+        aria-labelledby="task-exclude-youtube-music-title"></mat-slide-toggle>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-text">
         <span class="settings-row-title" id="task-delete-comments-title" i18n="Delete all comments option">Delete all comments</span>
         <span class="settings-row-hint" [class.hint-invalid]="options['delete_all']" i18n="Delete all comments option hint">Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</span>
       </span>
@@ -231,18 +241,22 @@
     </div>
   }
 
-  @if (hasSpotifyOptions) {
+  @if (hasSyncOptions) {
     <div class="settings-row">
       <span class="settings-row-text">
-        <span class="settings-row-title">{{spotifyTypeLabel}}</span>
-        <span class="settings-row-hint" i18n="Hint under what a synced Spotify playlist downloads">Switching downloads every track again as the other type. What it already downloaded stays in the library.</span>
+        <span class="settings-row-title">{{syncTypeLabel}}</span>
+        @if (isYouTubeSync) {
+          <span class="settings-row-hint" i18n="Hint under what a synced YouTube playlist downloads">Switching downloads every video again as the other type. What it already downloaded stays in the library.</span>
+        } @else {
+          <span class="settings-row-hint" i18n="Hint under what a synced Spotify playlist downloads">Switching downloads every track again as the other type. What it already downloaded stays in the library.</span>
+        }
       </span>
-      <app-picker [title]="spotifyTypeLabel" [label]="spotifyTypeLabel" [options]="spotifyTypeOptions" [value]="options['type'] ?? 'audio'"
+      <app-picker [title]="syncTypeLabel" [label]="syncTypeLabel" [options]="syncTypeOptions" [value]="options['type'] ?? 'audio'"
         [disabled]="saving" (valueChange)="setOption('type', $event)"></app-picker>
     </div>
   }
 
-  @if (!hasTranscriptionOptions && !hasCommentOptions && !hasSpotifyOptions) {
+  @if (!hasTranscriptionOptions && !hasCommentOptions && !hasSyncOptions) {
   <div class="settings-row">
     <span class="settings-row-text">
       <span class="settings-row-title" id="task-auto-confirm-title" i18n="Do not ask for confirmation">Act on findings on its own</span>

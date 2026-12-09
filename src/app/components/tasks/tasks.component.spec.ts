@@ -388,4 +388,31 @@ describe('TasksComponent', () => {
       expect(postsService.runTask).toHaveBeenCalledWith('spotify_playlist_1');
     });
   });
+
+  describe('a synced YouTube playlist', () => {
+    const youtube = task({
+      key: 'youtube_playlist_1', title: 'YouTube: Favorites', options: {type: 'video'},
+      youtube: {uid: '1', url: 'https://www.youtube.com/playlist?list=PLabc', name: 'Favorites', type: 'video' as any}
+    });
+
+    beforeEach(() => {
+      postsService.removeSpotifySync = vi.fn().mockName('removeSpotifySync').mockReturnValue(of({ success: true }));
+      postsService.removeYouTubeSync = vi.fn().mockName('removeYouTubeSync').mockReturnValue(of({ success: true }));
+    });
+
+    it('stops syncing through its own route, in videos', () => {
+      listReturns(youtube);
+      component.ngOnInit();
+      expect(component.isYouTubeSync(component.tasks[0])).toBe(true);
+      expect(component.isSpotify(component.tasks[0])).toBe(false);
+      expect(component.isSyncTask(component.tasks[0])).toBe(true);
+
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      component.stopSyncing(youtube);
+      expect(dialog.open.mock.calls.at(-1)[1].data.dialogText)
+        .toBe('Stop syncing Favorites? Its videos and its playlist stay in the library, and nothing more is downloaded or deleted for it.');
+      expect(postsService.removeYouTubeSync).toHaveBeenCalledWith('youtube_playlist_1');
+      expect(postsService.removeSpotifySync).not.toHaveBeenCalled();
+    });
+  });
 });

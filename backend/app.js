@@ -52,6 +52,7 @@ const local_ai = require('./local-ai');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
 const spotify_api = require('./spotify');
+const youtube_playlist_api = require('./youtube-playlist');
 const notifications_api = require('./notifications');
 const transcoding_api = require('./transcoding');
 const thumbnails_api = require('./thumbnails');
@@ -1567,9 +1568,9 @@ app.post('/api/downloadFiles', optionalJwt, requireAuthenticated, async function
     res.send({success: true, ...result});
 });
 
-// Spotify playlists
+// Synced playlists: Spotify's, and YouTube's
 
-function describeSpotifyPlaylist(playlist) {
+function describeSyncedPlaylist(playlist) {
     return {
         id: playlist.id,
         url: playlist.url,
@@ -1582,51 +1583,52 @@ function describeSpotifyPlaylist(playlist) {
     };
 }
 
-// Spotify's own failures are told to the user as they are. Anything else is a bug here.
-function sendSpotifyFailure(res, err) {
-    if (!(err instanceof spotify_api.SpotifyPlaylistError)) logger.error(`Reading a Spotify playlist failed: ${err && err.stack ? err.stack : err}`);
-    res.send({success: false, error: err instanceof spotify_api.SpotifyPlaylistError ? err.message : 'Could not read the playlist. The server log says why.'});
+// The source's own failures are told to the user as they are. Anything else is a bug here.
+function sendPlaylistReadFailure(res, sync_api, err) {
+    const expected = err instanceof sync_api.SOURCE.Error;
+    if (!expected) logger.error(`Reading a ${sync_api.SOURCE.label} playlist failed: ${err && err.stack ? err.stack : err}`);
+    res.send({success: false, error: expected ? err.message : 'Could not read the playlist. The server log says why.'});
 }
 
 /*************************************************
- * A Spotify playlist pasted where a link goes, read
- * for the dialog that asks whether to sync it as
- * audio or video, with this user's sync of it if
- * there is one.
+ * A playlist pasted where a link goes, read for
+ * the dialog that asks whether to sync it as audio
+ * or video, with this user's sync of it if there
+ * is one.
  ************************************************/
-app.post('/api/getSpotifyPlaylist', optionalJwt, requireAuthenticated, async function(req, res) {
-    const spotify_id = spotify_api.parsePlaylistId(req.body.url);
-    if (!spotify_id) {
-        res.status(400).send({success: false, error: 'That is not a Spotify playlist link.'});
+async function readPlaylistForSync(req, res, sync_api) {
+    const playlist_id = sync_api.parsePlaylistId(req.body.url);
+    if (!playlist_id) {
+        res.status(400).send({success: false, error: `That is not a ${sync_api.SOURCE.label} playlist link.`});
         return;
     }
     const user_uid = req.isAuthenticated() ? req.user.uid : null;
 
     let playlist;
     try {
-        playlist = await spotify_api.fetchPlaylist(spotify_id);
+        playlist = await sync_api.fetchPlaylist(playlist_id);
     } catch (err) {
-        sendSpotifyFailure(res, err);
+        sendPlaylistReadFailure(res, sync_api, err);
         return;
     }
-    const sync = await spotify_api.findSync(spotify_id, user_uid);
-    res.send({success: true, playlist: describeSpotifyPlaylist(playlist), sync: spotify_api.describeSync(sync)});
-});
+    const sync = await sync_api.findSync(playlist_id, user_uid);
+    res.send({success: true, playlist: describeSyncedPlaylist(playlist), sync: sync_api.describeSync(sync)});
+}
 
 /*************************************************
- * Syncs a Spotify playlist into the library, as
- * audio or video: makes its sync and the task that
- * runs it, or finds the ones it has, and runs it
- * now unless it is running already.
+ * Syncs a playlist into the library, as audio or
+ * video: makes its sync and the task that runs it,
+ * or finds the ones it has, and runs it now unless
+ * it is running already.
  ************************************************/
-app.post('/api/syncSpotifyPlaylist', optionalJwt, requireAuthenticated, async function(req, res) {
-    const spotify_id = spotify_api.parsePlaylistId(req.body.url);
-    if (!spotify_id) {
-        res.status(400).send({success: false, error: 'That is not a Spotify playlist link.'});
+async function syncPlaylist(req, res, sync_api) {
+    const playlist_id = sync_api.parsePlaylistId(req.body.url);
+    if (!playlist_id) {
+        res.status(400).send({success: false, error: `That is not a ${sync_api.SOURCE.label} playlist link.`});
         return;
     }
     const type = req.body.type;
-    if (!spotify_api.isValidType(type)) {
+    if (!sync_api.isValidType(type)) {
         res.status(400).send({success: false, error: 'The type has to be audio or video.'});
         return;
     }
@@ -1634,14 +1636,14 @@ app.post('/api/syncSpotifyPlaylist', optionalJwt, requireAuthenticated, async fu
 
     let playlist;
     try {
-        playlist = await spotify_api.fetchPlaylist(spotify_id);
+        playlist = await sync_api.fetchPlaylist(playlist_id);
     } catch (err) {
-        sendSpotifyFailure(res, err);
+        sendPlaylistReadFailure(res, sync_api, err);
         return;
     }
 
-    const {sync, created} = await spotify_api.createOrUpdateSync(playlist, type, user_uid);
-    const task_key = await tasks_api.ensureSpotifyTask(sync);
+    const {sync, created} = await sync_api.createOrUpdateSync(playlist, type, user_uid, req.body.url);
+    const task_key = await tasks_api.ensureSyncTask(sync_api, sync);
     const task = await db_api.getRecord('tasks', {key: task_key});
     const already_running = !!(task && (task.running || task.confirming));
     if (!already_running) {
@@ -1653,10 +1655,15 @@ app.post('/api/syncSpotifyPlaylist', optionalJwt, requireAuthenticated, async fu
         created: created,
         already_running: already_running,
         task_key: task_key,
-        playlist: describeSpotifyPlaylist(playlist),
-        sync: spotify_api.describeSync(sync)
+        playlist: describeSyncedPlaylist(playlist),
+        sync: sync_api.describeSync(sync)
     });
-});
+}
+
+app.post('/api/getSpotifyPlaylist', optionalJwt, requireAuthenticated, (req, res) => readPlaylistForSync(req, res, spotify_api));
+app.post('/api/syncSpotifyPlaylist', optionalJwt, requireAuthenticated, (req, res) => syncPlaylist(req, res, spotify_api));
+app.post('/api/getYouTubePlaylist', optionalJwt, requireAuthenticated, (req, res) => readPlaylistForSync(req, res, youtube_playlist_api));
+app.post('/api/syncYouTubePlaylist', optionalJwt, requireAuthenticated, (req, res) => syncPlaylist(req, res, youtube_playlist_api));
 
 app.post('/api/killAllDownloads', optionalJwt, requireAdmin, async function(req, res) {
     const result_obj = await youtubedl_api.killAllDownloads();
@@ -2558,9 +2565,9 @@ app.post('/api/getPlaylist', optionalJwt, requireAuthenticatedOrShared, resolveL
         // TODO: remove file from playlist if could not be found
     }
 
-    // Retrieve comments leaves out a synced Spotify playlist when told to, and the player then
-    // plays it as music if every file is audio.
-    const comments_excluded = !!(playlist && playlist.source_spotify_uid) && await comments_api.excludesSpotify();
+    // Retrieve comments leaves out a synced Spotify or YouTube Music playlist when told to, and
+    // the player then plays it as music if every file is audio.
+    const comments_excluded = await comments_api.excludesPlaylist(playlist);
 
     res.send({
         playlist: playlist,
@@ -3849,26 +3856,37 @@ function taskWithNextRun(task) {
 }
 
 /*************************************************
- * A synced Spotify playlist's task, with the sync
- * it runs: the playlist's link and name, what it
- * downloads, and whose library it fills.
+ * A synced playlist's task, with the sync it runs:
+ * the playlist's link and name, what it downloads,
+ * and whose library it fills. A Spotify sync is
+ * under spotify, a YouTube one under youtube.
  ************************************************/
-async function withSpotifyDetails(tasks) {
-    if (!tasks.some(task => task && spotify_api.syncUidFromTaskKey(task.key))) return tasks;
-    const syncs = new Map((await spotify_api.getSyncSummaries()).map(sync => [sync.uid, sync]));
+const SYNC_DETAILS = [{field: 'spotify', sync_api: spotify_api}, {field: 'youtube', sync_api: youtube_playlist_api}];
+
+async function withSyncDetails(tasks) {
+    const wanted = SYNC_DETAILS.filter(({sync_api}) => tasks.some(task => task && sync_api.syncUidFromTaskKey(task.key)));
+    if (wanted.length === 0) return tasks;
+    const syncs = new Map();
+    for (const {field, sync_api} of wanted) {
+        syncs.set(field, new Map((await sync_api.getSyncSummaries()).map(sync => [sync.uid, sync])));
+    }
     const user_names = new Map();
     if (config_api.getConfigItem('ytdl_multi_user_mode')) {
         for (const user of await db_api.getRecords('users')) user_names.set(user.uid, user.name);
     }
     return tasks.map(task => {
-        const sync = task ? syncs.get(spotify_api.syncUidFromTaskKey(task.key)) : null;
-        return sync ? {...task, spotify: spotify_api.describeSync(sync, user_names.get(sync.user_uid))} : task;
+        if (!task) return task;
+        for (const {field, sync_api} of wanted) {
+            const sync = syncs.get(field).get(sync_api.syncUidFromTaskKey(task.key));
+            if (sync) return {...task, [field]: sync_api.describeSync(sync, user_names.get(sync.user_uid))};
+        }
+        return task;
     });
 }
 
 app.post('/api/getTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const tasks = await db_api.getRecords('tasks');
-    res.send({tasks: await withSpotifyDetails(tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun))});
+    res.send({tasks: await withSyncDetails(tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun))});
 });
 
 app.post('/api/resetTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
@@ -3885,7 +3903,7 @@ app.post('/api/resetTasks', optionalJwt, requirePermission('tasks_manager'), asy
 app.post('/api/getTask', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const task_key = req.body.task_key;
     const task = await db_api.getRecord('tasks', {key: task_key});
-    const [task_with_details] = await withSpotifyDetails([taskWithNextRun(task) || null]);
+    const [task_with_details] = await withSyncDetails([taskWithNextRun(task) || null]);
     res.send({task: task_with_details});
 });
 
@@ -3959,8 +3977,8 @@ app.post('/api/updateTaskOptions', optionalJwt, requirePermission('tasks_manager
     const task_key = req.body.task_key;
     const new_options = req.body.new_options;
 
-    if (spotify_api.syncUidFromTaskKey(task_key)) {
-        res.send({success: await tasks_api.updateSpotifyTaskOptions(task_key, new_options)});
+    if (tasks_api.isSyncTask(task_key)) {
+        res.send({success: await tasks_api.updateSyncTaskOptions(task_key, new_options)});
         return;
     }
   
@@ -3969,10 +3987,16 @@ app.post('/api/updateTaskOptions', optionalJwt, requirePermission('tasks_manager
     res.send({success: success});
 });
 
-// Stops syncing a Spotify playlist. What it downloaded stays in the library.
+// Stops syncing a playlist. What it downloaded stays in the library.
 app.post('/api/removeSpotifySync', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
     const task_key = req.body.task_key;
-    const success = !!spotify_api.syncUidFromTaskKey(task_key) && await tasks_api.removeSpotifyTask(task_key);
+    const success = !!spotify_api.syncUidFromTaskKey(task_key) && await tasks_api.removeSyncTask(task_key);
+    res.send({success: success});
+});
+
+app.post('/api/removeYouTubeSync', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
+    const task_key = req.body.task_key;
+    const success = !!youtube_playlist_api.syncUidFromTaskKey(task_key) && await tasks_api.removeSyncTask(task_key);
     res.send({success: success});
 });
 

@@ -1,0 +1,78 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { Clipboard } from '@angular/cdk/clipboard';
+import { of } from 'rxjs';
+import { Task } from 'api-types';
+
+import { TasksComponent } from './tasks.component';
+import { PostsService } from 'app/posts.services';
+import { configureTestBed } from '../../../testing/test-bed';
+
+// The cards of synced playlists' tasks, as the page draws them.
+describe('TasksComponent cards of synced playlists', () => {
+  let fixture: ComponentFixture<TasksComponent>;
+
+  const task = (overrides: Partial<Task>): Task => ({
+    key: 'backup_local_db', title: 'Backup DB', last_ran: 0, last_confirmed: 0, running: false, confirming: false,
+    data: null, error: null, schedule: null, ...overrides
+  });
+  const result = {tracks: 40, listed: 42, total: 42, complete: true, added: 3, removed: 1, deleted: 1, kept: 0, waiting: 0,
+    not_found: 0, failed: 0};
+  const spotify = task({
+    key: 'spotify_playlist_1', title: 'Spotify: Mix', options: {type: 'audio'}, result,
+    spotify: {uid: '1', url: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M', name: 'Mix', type: 'audio' as any}
+  });
+  const youtube = task({
+    key: 'youtube_playlist_2', title: 'YouTube: Favorites', options: {type: 'video'}, result: {...result, unavailable: 2},
+    youtube: {uid: '2', url: 'https://www.youtube.com/playlist?list=PLabc', name: 'Favorites', type: 'video' as any}
+  });
+
+  function render(...tasks: Task[]) {
+    const postsService = {
+      initialized: true,
+      service_initialized: of(true),
+      config: { Advanced: { default_downloader: 'yt-dlp' } },
+      getTasks: vi.fn().mockReturnValue(of({ tasks }))
+    };
+    TestBed.resetTestingModule();
+    configureTestBed({
+      imports: [TasksComponent],
+      providers: [
+        { provide: PostsService, useValue: postsService },
+        { provide: MatDialog, useValue: { open: vi.fn() } },
+        { provide: Clipboard, useValue: { copy: vi.fn() } }
+      ]
+    }).compileComponents();
+    fixture = TestBed.createComponent(TasksComponent);
+    fixture.detectChanges();
+  }
+
+  const card = (title: string): HTMLElement => [...fixture.nativeElement.querySelectorAll('.task-card, article, li')]
+    .find((element: HTMLElement) => element.textContent.includes(title) && element.querySelector('.task-actions'));
+  const text = (element: HTMLElement) => element.textContent.replace(/\s+/g, ' ');
+  const link = (element: HTMLElement, label: string): HTMLAnchorElement => [...element.querySelectorAll('a')]
+    .find((anchor: HTMLAnchorElement) => anchor.textContent.includes(label));
+
+  afterEach(() => fixture?.destroy());
+
+  it('gives a YouTube playlist its result in videos, a link to YouTube, and Stop syncing', () => {
+    render(spotify, youtube);
+
+    const youtube_card = card('YouTube: Favorites');
+    expect(text(youtube_card)).toContain('40 of 42 videos in the library · 3 new · 1 removed · 2 private or deleted · 0 failed');
+    expect(text(youtube_card)).toContain('with its videos');
+    expect(link(youtube_card, 'Open on YouTube').getAttribute('href')).toBe('https://www.youtube.com/playlist?list=PLabc');
+    expect(link(youtube_card, 'Open in Spotify')).toBeUndefined();
+    expect(text(youtube_card)).toContain('Stop syncing');
+
+    const spotify_card = card('Spotify: Mix');
+    expect(text(spotify_card)).toContain('40 of 42 tracks in the library');
+    expect(link(spotify_card, 'Open in Spotify').getAttribute('href')).toBe('https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M');
+    expect(link(spotify_card, 'Open on YouTube')).toBeUndefined();
+  });
+
+  it('says when YouTube listed only part of the playlist', () => {
+    render({...youtube, result: {...youtube.result, complete: false}});
+    expect(text(card('YouTube: Favorites'))).toContain('YouTube listed only part of the playlist, so nothing was removed.');
+  });
+});

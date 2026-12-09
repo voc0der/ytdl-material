@@ -1,15 +1,15 @@
-// The playlist's cover takes the place of the icon a dialog is headed with.
-.spotify-cover {
+// The playlist's cover takes the place of the icon a dialog is headed with, cropped to its square.
+.playlist-cover {
   overflow: hidden;
 }
 
-.spotify-cover img {
+.playlist-cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.spotify-loading {
+.playlist-loading {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -24,11 +24,11 @@
   margin-bottom: 0;
 }
 
-.spotify-error {
+.playlist-error {
   color: var(--kit-danger);
 }
 
-.spotify-error:not(:first-child) {
+.playlist-error:not(:first-child) {
   margin-top: 12px;
 }
 

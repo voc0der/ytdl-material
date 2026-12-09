@@ -10,6 +10,7 @@
 - Subscribe to channels and playlists with a quality limit, date range, custom output, and optional automatic playlist.
 - Check subscriptions manually or on a schedule, and pause subscriptions without removing their files.
 - [Sync a public Spotify playlist](usage/downloads.md#sync-a-spotify-playlist) into a library playlist, as songs from YouTube Music or music videos from YouTube, kept in step every day.
+- [Sync a YouTube playlist](usage/downloads.md#sync-a-youtube-playlist) into a library playlist, as audio or video, kept in step every day; a video made private or deleted keeps its file.
 
 [Start downloading](usage/downloads.md) · [Set up subscriptions](usage/subscriptions.md)
 
