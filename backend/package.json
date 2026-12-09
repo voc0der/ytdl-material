@@ -57,7 +57,7 @@
     "unzipper": "^0.12.5",
     "uuid": "^14.0.2",
     "winston": "^3.19.0",
-    "xmlbuilder2": "^4.0.3"
+    "xmlbuilder2": "^5.0.0"
   },
   "devDependencies": {
     "c8": "^12.0.0",
