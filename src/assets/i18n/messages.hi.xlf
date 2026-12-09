@@ -441,6 +441,10 @@
         <target state="translated">चैनल</target>
         <note priority="1" from="description">Subscriptions channels title</note>
       </trans-unit>
+      <trans-unit id="8188408688602435544" datatype="html">
+        <source>Each video as it is</source>
+        <target state="translated">हर वीडियो जैसा है वैसा</target>
+      </trans-unit>
       <trans-unit id="8189972369495207275" datatype="html">
         <source>Multi-user mode</source>
         <target state="translated">मल्टी-यूज़र मोड</target>
@@ -514,6 +518,11 @@
         <target state="translated">पिछला रीफ़्रेश</target>
         <note priority="1" from="description">Subscription refresh status label while inactive</note>
       </trans-unit>
+      <trans-unit id="2807313133485602922" datatype="html">
+        <source>Download its videos as audio or video?</source>
+        <target state="translated">इसके वीडियो ऑडियो के रूप में डाउनलोड करें या वीडियो के रूप में?</target>
+        <note priority="1" from="description">Question asked before a YouTube playlist is synced</note>
+      </trans-unit>
       <trans-unit id="2807800733729323332" datatype="html">
         <source>Yes</source>
         <target state="translated">हाँ</target>
@@ -564,6 +573,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {इसकी 1 फ़ाइल भी हमेशा के लिए हट जाएगी।} other {इसकी <x id="INTERPOLATION"/> फ़ाइलें भी हमेशा के लिए हट जाएँगी।}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="4037176831884361643" datatype="html">
+        <source>Switching downloads every video again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">बदलने पर हर वीडियो दूसरे प्रकार में फिर से डाउनलोड होता है। जो पहले से डाउनलोड है, वह लाइब्रेरी में रहता है।</target>
+        <note priority="1" from="description">Hint under what a synced YouTube playlist downloads</note>
       </trans-unit>
       <trans-unit id="7701680489639094244" datatype="html">
         <source>Reading the playlist…</source>
@@ -994,6 +1008,11 @@
         <source>It stops checking for new uploads.</source>
         <target state="translated">यह नए अपलोड की जाँच बंद कर देता है।</target>
       </trans-unit>
+      <trans-unit id="1551720685700828951" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> videos in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> private or deleted · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">लाइब्रेरी में <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> में से <x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> वीडियो · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> नए · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> हटाए गए · <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> निजी या मिटाए गए · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> विफल</target>
+        <note priority="1" from="description">Result of a YouTube playlist sync</note>
+      </trans-unit>
       <trans-unit id="1559979066518163494" datatype="html">
         <source>How dates are written throughout the app. Your language&apos;s own format is used unless you pick one here.</source>
         <target state="translated">पूरे ऐप में तारीख़ें कैसे लिखी जाती हैं। जब तक आप यहाँ कोई न चुनें, आपकी भाषा का अपना प्रारूप उपयोग होता है।</target>
@@ -1268,6 +1287,11 @@
       <trans-unit id="3211508814722120515" datatype="html">
         <source>API key (optional)</source>
         <target state="translated">API कुंजी (वैकल्पिक)</target>
+      </trans-unit>
+      <trans-unit id="3216512515743926156" datatype="html">
+        <source>YouTube doesn&apos;t say how many videos this playlist has, so the sync deletes none.</source>
+        <target state="translated">YouTube यह नहीं बताता कि इस प्लेलिस्ट में कितने वीडियो हैं, इसलिए सिंक कोई भी नहीं मिटाता।</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube does not say how many videos the playlist has</note>
       </trans-unit>
       <trans-unit id="3218672403913933699" datatype="html">
         <source>The last refresh did not find any new videos to download.</source>
@@ -1666,6 +1690,10 @@
         <target state="translated">इस रूप में डाउनलोड करें</target>
         <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
       </trans-unit>
+      <trans-unit id="5309968328446241069" datatype="html">
+        <source>The audio of each video</source>
+        <target state="translated">हर वीडियो का ऑडियो</target>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">लॉग स्तर</target>
@@ -2047,6 +2075,11 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">अब तक <x id="discovered count" equiv-text="refresh_status.discovered_count"/> मिले</target>
+      </trans-unit>
+      <trans-unit id="8720927696338890544" datatype="html">
+        <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
+        <target state="translated">YouTube इस प्लेलिस्ट के <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> वीडियो में से <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> दिखाता है, इसलिए जब तक वह सभी नहीं दिखाता, सिंक कोई भी नहीं मिटाता।</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube lists fewer videos than the playlist has</note>
       </trans-unit>
       <trans-unit id="8733352174985823720" datatype="html">
         <source>Nothing here</source>
@@ -2484,6 +2517,10 @@
       <trans-unit id="223627784289287792" datatype="html">
         <source>Value on this request</source>
         <target state="translated">इस अनुरोध में मान</target>
+      </trans-unit>
+      <trans-unit id="2238515373329890151" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its videos show up in Downloads as they are queued.</source>
+        <target state="translated"><x id="playlist name" equiv-text="name"/> सिंक हो रही है। इसके वीडियो कतार में जुड़ते ही डाउनलोड में दिखेंगे।</target>
       </trans-unit>
       <trans-unit id="2245440968346535434" datatype="html">
         <source>No user matches that search.</source>
@@ -3852,6 +3889,11 @@
         <source>Delete failed!</source>
         <target state="translated">हटाना विफल!</target>
       </trans-unit>
+      <trans-unit id="7407397745964992678" datatype="html">
+        <source>A playlist in your library follows this one, checked daily: new videos are downloaded, and the ones it downloaded are deleted when they leave. A video made private or deleted keeps its file.</source>
+        <target state="translated">आपकी लाइब्रेरी की एक प्लेलिस्ट इसका अनुसरण करती है और रोज़ जाँची जाती है: नए वीडियो डाउनलोड होते हैं, और इसके डाउनलोड किए गए वीडियो प्लेलिस्ट से हटने पर मिटा दिए जाते हैं। जो वीडियो निजी कर दिया जाए या मिटा दिया जाए, उसकी फ़ाइल बनी रहती है।</target>
+        <note priority="1" from="description">What syncing a YouTube playlist does</note>
+      </trans-unit>
       <trans-unit id="7408932238599462499" datatype="html">
         <source>File type</source>
         <target state="translated">फ़ाइल का प्रकार</target>
@@ -4026,6 +4068,11 @@
       <trans-unit id="8968205766757180745" datatype="html">
         <source>Downloading <x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> new</source>
         <target state="translated"><x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> नए डाउनलोड हो रहे हैं</target>
+      </trans-unit>
+      <trans-unit id="8973057789857378628" datatype="html">
+        <source>YouTube playlist</source>
+        <target state="translated">YouTube प्लेलिस्ट</target>
+        <note priority="1" from="description">Heading of the dialog for a YouTube playlist being downloaded, before it has been read</note>
       </trans-unit>
       <trans-unit id="898085267948192617" datatype="html">
         <source>Set Template</source>
@@ -4246,6 +4293,10 @@
       <trans-unit id="7684110160180005997" datatype="html">
         <source>Number of units</source>
         <target state="translated">इकाइयों की संख्या</target>
+      </trans-unit>
+      <trans-unit id="7689496638914777817" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">लाइब्रेरी की एक प्लेलिस्ट को इस YouTube प्लेलिस्ट के साथ मेल में रखता है, इसके वीडियो के साथ। इसका डाउनलोड किया गया वीडियो प्लेलिस्ट से हटते ही मिटा दिया जाता है।</target>
       </trans-unit>
       <trans-unit id="2106110452479146311" datatype="html" xml:space="preserve">
         <source>Failed to run task!</source>
@@ -4649,6 +4700,11 @@
         <source><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> failed</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> विफल</target>
         <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
+      </trans-unit>
+      <trans-unit id="8857237252651311817" datatype="html">
+        <source>A YouTube playlist. Download asks whether to sync its videos as audio or video.</source>
+        <target state="translated">एक YouTube प्लेलिस्ट। डाउनलोड करने पर पूछा जाएगा कि इसके वीडियो ऑडियो के रूप में सिंक करें या वीडियो के रूप में।</target>
+        <note priority="1" from="description">Note beside a YouTube playlist link in the URL box</note>
       </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
@@ -5235,6 +5291,10 @@
         <target state="translated">फ़ाइलें ब्राउज़ करें</target>
         <note priority="1" from="description">Browse files button</note>
       </trans-unit>
+      <trans-unit id="2941153740296937139" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with the audio of its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">लाइब्रेरी की एक प्लेलिस्ट को इस YouTube प्लेलिस्ट के साथ मेल में रखता है, इसके वीडियो के ऑडियो के साथ। इसका डाउनलोड किया गया वीडियो प्लेलिस्ट से हटते ही मिटा दिया जाता है।</target>
+      </trans-unit>
       <trans-unit id="2943054976453033914" datatype="html">
         <source>Failed to delete orphan videos! Check logs for details.</source>
         <target state="translated">अनाथ वीडियो हटाए नहीं जा सके! विवरण के लिए लॉग देखें।</target>
@@ -5398,6 +5458,11 @@
         <source>Delete files older than</source>
         <target state="translated">इससे पुरानी फ़ाइलें हटाएँ</target>
         <note priority="1" from="description">Delete files older than</note>
+      </trans-unit>
+      <trans-unit id="7283595075591372334" datatype="html">
+        <source>YouTube listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">YouTube ने प्लेलिस्ट का केवल एक हिस्सा दिखाया, इसलिए कुछ भी हटाया नहीं गया।</target>
+        <note priority="1" from="description">Note on a YouTube playlist sync that read only part of the playlist</note>
       </trans-unit>
       <trans-unit id="7284221456145715230" datatype="html">
         <source>Use Cookies</source>
@@ -5590,6 +5655,10 @@
         <source><x id="count" equiv-text="formatted"/> subscribers</source>
         <target state="translated"><x id="count" equiv-text="formatted"/> सब्सक्राइबर</target>
         <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
+      </trans-unit>
+      <trans-unit id="995840039427955108" datatype="html">
+        <source>1 video</source>
+        <target state="translated">1 वीडियो</target>
       </trans-unit>
       <trans-unit id="6706542545697563579" datatype="html">
         <source>Optional. Pins the runtime yt-dlp uses to solve YouTube&apos;s JS challenge (--js-runtimes). Leave empty to auto-detect, which is recommended. Pinning a runtime that is not installed causes downloads to fail with HTTP 403.</source>
@@ -5788,6 +5857,10 @@
         <source>Load more</source>
         <target state="translated">और लोड करें</target>
         <note priority="1" from="description">Load the next page of Discover results</note>
+      </trans-unit>
+      <trans-unit id="3316158360492018109" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos</source>
+        <target state="translated"><x id="count" equiv-text="count"/> वीडियो</target>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -6074,6 +6147,10 @@
       <trans-unit id="616064537937996961" datatype="html">
         <source>Auto</source>
         <target state="translated">स्वतः</target>
+      </trans-unit>
+      <trans-unit id="6165064572721473380" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/>? Its videos and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated"><x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/> का सिंक बंद करें? इसके वीडियो और इसकी प्लेलिस्ट लाइब्रेरी में रहेंगे, और इसके लिए आगे कुछ भी डाउनलोड या मिटाया नहीं जाएगा।</target>
       </trans-unit>
       <trans-unit id="6165219619684566053" datatype="html">
         <source>Shortest first</source>

@@ -12,7 +12,8 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { formatRelativeTime } from 'app/utils/relative-time';
-import { TaskState, confirmLabel, hasPendingWork, isSpotifyTask, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
+import { TaskState, confirmLabel, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, taskDescription, taskIcon,
+  taskState } from './task-info';
 import { AppDatePipe } from 'app/pipes/app-date.pipe';
 
 // Tasks sit still most of the time; only a run is worth watching closely.
@@ -183,6 +184,14 @@ export class TasksComponent implements OnInit, OnDestroy {
     return isSpotifyTask(task);
   }
 
+  isYouTubeSync(task: Task): boolean {
+    return isYouTubeSyncTask(task);
+  }
+
+  isSyncTask(task: Task): boolean {
+    return isSyncTask(task);
+  }
+
   isRepeating(task: Task): boolean {
     return task?.schedule?.type === 'recurring';
   }
@@ -255,16 +264,20 @@ export class TasksComponent implements OnInit, OnDestroy {
     });
   }
 
-  // Stops syncing a Spotify playlist. What it downloaded, and the playlist it made, stay.
+  // Stops syncing a playlist. What it downloaded, and the playlist it made, stay.
   stopSyncing(task: Task): void {
+    const youtube = isYouTubeSyncTask(task);
     openConfirmDialog(this.dialog, {
       dialogTitle: $localize`Stop syncing`,
-      dialogText: $localize`Stop syncing ${task.spotify?.name ?? task.title}:playlist name:? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.`,
+      dialogText: youtube
+        ? $localize`Stop syncing ${task.youtube?.name ?? task.title}:playlist name:? Its videos and its playlist stay in the library, and nothing more is downloaded or deleted for it.`
+        : $localize`Stop syncing ${task.spotify?.name ?? task.title}:playlist name:? Its tracks and its playlist stay in the library, and nothing more is downloaded or deleted for it.`,
       submitText: $localize`Stop syncing`,
       warnSubmitColor: true
     }).afterClosed().subscribe(confirmed => {
       if (!confirmed) return;
-      this.postsService.removeSpotifySync(task.key).subscribe({
+      const request = youtube ? this.postsService.removeYouTubeSync(task.key) : this.postsService.removeSpotifySync(task.key);
+      request.subscribe({
         next: res => {
           if (this.open_settings_key === task.key) this.open_settings_key = null;
           this.refreshNow();

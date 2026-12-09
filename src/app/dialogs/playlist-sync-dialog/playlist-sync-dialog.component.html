@@ -1,0 +1,64 @@
+<header class="dialog-header">
+  <span class="dialog-symbol playlist-cover" aria-hidden="true">
+    @if (playlist?.cover_url) {
+      <img [src]="playlist.cover_url" alt="" referrerpolicy="no-referrer">
+    } @else {
+      <mat-icon>{{isYouTube ? 'playlist_play' : 'queue_music'}}</mat-icon>
+    }
+  </span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title class="dialog-title kit-one-line">{{playlist?.name || headingText}}</h2>
+    @if (playlist) {
+      <p class="dialog-subtitle kit-one-line">{{trackCountText}}</p>
+    }
+  </div>
+</header>
+
+<mat-dialog-content class="dialog-content">
+  @if (loading) {
+    <div class="playlist-loading" aria-busy="true">
+      <mat-spinner [diameter]="24"></mat-spinner>
+      <span i18n="Shown while a pasted Spotify playlist is read">Reading the playlist…</span>
+    </div>
+  } @else if (playlist) {
+    @if (isYouTube) {
+      <p class="dialog-text" i18n="Question asked before a YouTube playlist is synced">Download its videos as audio or video?</p>
+      <p class="dialog-hint playlist-explainer" i18n="What syncing a YouTube playlist does">A playlist in your library follows this one, checked daily: new videos are downloaded, and the ones it downloaded are deleted when they leave. A video made private or deleted keeps its file.</p>
+    } @else {
+      <p class="dialog-text" i18n="Question asked before a pasted Spotify playlist is synced">Download its tracks as audio or video?</p>
+      <p class="dialog-hint playlist-explainer" i18n="What syncing a Spotify playlist does">Audio comes from YouTube Music, video from YouTube. A playlist in your library follows this one, checked daily: new tracks are downloaded, and the ones it downloaded are deleted when they leave.</p>
+    }
+    @if (sync) {
+      <p class="dialog-hint playlist-synced" i18n="Note in the Spotify playlist dialog when the playlist is synced already">You sync this playlist already. Syncing it again checks it for changes now.</p>
+    }
+    @if (!playlist.complete) {
+      @if (!isYouTube) {
+        <p class="dialog-hint playlist-partial" i18n="Note in the Spotify playlist dialog when Spotify lists only part of a playlist">Spotify shares only the first {{playlist.track_count}} tracks of this playlist, so only those are synced, and none are deleted.</p>
+      } @else if (playlist.total === null || playlist.total === undefined) {
+        <p class="dialog-hint playlist-partial" i18n="Note in the YouTube playlist dialog when YouTube does not say how many videos the playlist has">YouTube doesn't say how many videos this playlist has, so the sync deletes none.</p>
+      } @else {
+        <p class="dialog-hint playlist-partial" i18n="Note in the YouTube playlist dialog when YouTube lists fewer videos than the playlist has">YouTube lists {{playlist.track_count}} of the {{playlist.total}} videos in this playlist, so the sync deletes none until it lists them all.</p>
+      }
+    }
+  }
+  @if (error) {
+    <p class="dialog-text playlist-error" role="alert">{{error}}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions">
+  @if (syncing) {
+    <mat-spinner class="dialog-actions-spinner" [diameter]="20"></mat-spinner>
+  }
+  <button type="button" class="kit-chip dialog-actions-end" mat-dialog-close>{{cancelText}}</button>
+  @if (playlist) {
+    <button type="button" class="kit-chip playlist-video" [class.kit-primary]="suggestedType === FileType.VIDEO" [disabled]="!!syncing"
+      (click)="syncAs(FileType.VIDEO)">
+      <mat-icon>movie</mat-icon><span>{{videoText}}</span>
+    </button>
+    <button type="button" class="kit-chip playlist-audio" [class.kit-primary]="suggestedType === FileType.AUDIO" [disabled]="!!syncing"
+      (click)="syncAs(FileType.AUDIO)">
+      <mat-icon>music_note</mat-icon><span>{{audioText}}</span>
+    </button>
+  }
+</mat-dialog-actions>

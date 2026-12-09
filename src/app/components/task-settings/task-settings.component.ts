@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, Out
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { Schedule, Task, TaskKey, TaskType } from 'api-types';
-import { isSpotifyTask } from 'app/components/tasks/task-info';
+import { isSpotifyTask, isSyncTask, isYouTubeSyncTask } from 'app/components/tasks/task-info';
 import { PostsService } from 'app/posts.services';
 import { PickerComponent, type PickerOption } from 'app/components/picker/picker.component';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -74,6 +74,12 @@ const SPOTIFY_TYPE_OPTIONS: PickerOption<string>[] = [
   {value: 'video', label: $localize`Video`, detail: $localize`Music videos from YouTube`}
 ];
 
+// What a synced YouTube playlist downloads its videos as.
+const YOUTUBE_TYPE_OPTIONS: PickerOption<string>[] = [
+  {value: 'audio', label: $localize`Audio`, detail: $localize`The audio of each video`},
+  {value: 'video', label: $localize`Video`, detail: $localize`Each video as it is`}
+];
+
 @Component({
   selector: 'app-task-settings',
   templateUrl: './task-settings.component.html',
@@ -96,8 +102,7 @@ export class TaskSettingsComponent implements OnChanges {
   readonly visualCuesLabel = $localize`Visual cues`;
   readonly speechOptions = SPEECH_OPTIONS;
   readonly visualCueOptions = VISUAL_CUE_OPTIONS;
-  readonly spotifyTypeOptions = SPOTIFY_TYPE_OPTIONS;
-  readonly spotifyTypeLabel = $localize`:Setting of what a synced Spotify playlist downloads:Download as`;
+  readonly syncTypeLabel = $localize`:Setting of what a synced Spotify playlist downloads:Download as`;
 
   repeat: RepeatChoice = 'off';
   days_of_week: number[] = [];
@@ -190,8 +195,17 @@ export class TaskSettingsComponent implements OnChanges {
     return this.task?.key === TaskType.CODEC_DISCOVERY;
   }
 
-  get hasSpotifyOptions(): boolean {
-    return isSpotifyTask(this.task);
+  // A synced playlist's only option: whether it downloads audio or video.
+  get hasSyncOptions(): boolean {
+    return isSyncTask(this.task);
+  }
+
+  get isYouTubeSync(): boolean {
+    return isYouTubeSyncTask(this.task);
+  }
+
+  get syncTypeOptions(): PickerOption<string>[] {
+    return isSpotifyTask(this.task) ? SPOTIFY_TYPE_OPTIONS : YOUTUBE_TYPE_OPTIONS;
   }
 
   get hasDuplicateOptions(): boolean {

@@ -22,6 +22,7 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 | Retrieve comments | Saves the top comments of library video and audio beside each file. Visible when comments are enabled; see [retrieve comments](#retrieve-comments) |
 | Fix audio sync after SponsorBlock cuts | Puts the audio back in sync in videos where it runs late after a SponsorBlock cut, without re-encoding. New downloads are fixed as they finish; this fixes older ones. Only MP4, M4V, MOV and WebM files are rewritten |
 | Spotify: *playlist name* | One for each [synced Spotify playlist](downloads.md#sync-a-spotify-playlist): downloads the tracks that joined it and deletes what it downloaded for tracks that left. See [Spotify playlists](#spotify-playlists) |
+| YouTube: *playlist name* | One for each [synced YouTube playlist](downloads.md#sync-a-youtube-playlist): downloads the videos that joined it and deletes what it downloaded for videos that left. See [YouTube playlists](#youtube-playlists) |
 
 ## Run and review
 
@@ -44,6 +45,14 @@ Pasting a Spotify playlist on **Home** and choosing audio or video adds a task f
 After a run the card counts the tracks Spotify listed that are in the library, and those that were new, removed, not found on YouTube or failed to download. A track not found or failed is tried again on the next run. When Spotify listed only part of the playlist, the card says that nothing was removed.
 
 Its only option, **Download as**, switches the sync between audio and video. **Stop syncing** removes the sync and its task; the tracks and the library playlist stay as they are.
+
+## YouTube playlists
+
+Downloading a YouTube playlist on **Home** and choosing audio or video adds a task for it, titled **YouTube:** and the playlist's name, with the playlist's link under **Open on YouTube**. Its schedule is a Spotify playlist's: daily at 03:00 in server time plus a few minutes, a different minute for each playlist. Change or turn off the schedule as for any task. **Reset tasks** puts the task back with that schedule; it does not stop the sync.
+
+After a run the card counts the videos YouTube listed that are in the library, and those that were new, removed, private or deleted with no file in the library, or failed to download. A failed video is tried again on the next run. When YouTube listed only part of the playlist, the card says that nothing was removed.
+
+Its only option, **Download as**, switches the sync between audio and video. **Stop syncing** removes the sync and its task; the videos and the library playlist stay as they are.
 
 ## Codec discovery
 

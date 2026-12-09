@@ -43,7 +43,7 @@
     <!-- What to download settles once there is a link to look at, so its choices wait for one.
          A pasted list has none beyond Only Audio: it downloads at the defaults. -->
     <div class="kit-rail download-options">
-      @if (url && allowQualitySelect && !listMode && !isSpotifyPlaylistInInput()) {
+      @if (url && allowQualitySelect && !listMode && !isSyncedPlaylistInInput()) {
         <app-picker [title]="qualityLabel" [label]="qualityLabel" [options]="qualityPickerOptions" [value]="selectedQuality"
           (valueChange)="selectedQuality = $event; argsChanged()" [loading]="formatsLoading"></app-picker>
         @if (canSelectAudioLanguage()) {
@@ -55,9 +55,11 @@
             (valueChange)="onSelectedSubtitleLanguageChanged($any($event))"></app-picker>
         }
       }
-      <!-- A Spotify playlist is synced rather than downloaded, and Download asks how. -->
+      <!-- A Spotify or YouTube playlist is synced rather than downloaded, and Download asks how. -->
       @if (isSpotifyPlaylistInInput()) {
         <span class="list-note" i18n="Note beside a Spotify playlist link in the URL box">A Spotify playlist. Download asks whether to sync its tracks as audio or video.</span>
+      } @else if (isYouTubePlaylistInInput()) {
+        <span class="list-note" i18n="Note beside a YouTube playlist link in the URL box">A YouTube playlist. Download asks whether to sync its videos as audio or video.</span>
       } @else {
         <button type="button" class="kit-chip" [attr.aria-pressed]="audioOnly" (click)="toggleAudioOnlyFromMenu()" [disabled]="downloadingfile || (autoplay && !!current_download)">
           @if (audioOnly) {
@@ -68,7 +70,7 @@
       }
       @if (listMode) {
         <span class="list-note" i18n="Note beside the options of a pasted list of links">Every link downloads at the default settings. Duplicates are skipped.</span>
-      } @else if (!isSpotifyPlaylistInInput() && (canStream() || !forceAutoplay || allowAdvancedDownload || hasAdditionalDownloadMenuActions())) {
+      } @else if (!isSyncedPlaylistInInput() && (canStream() || !forceAutoplay || allowAdvancedDownload || hasAdditionalDownloadMenuActions())) {
         <button type="button" class="kit-chip download-more" [matMenuTriggerFor]="downloadMenu" [attr.aria-label]="moreDownloadOptionsLabel">
           <mat-icon>more_horiz</mat-icon>
         </button>
@@ -130,7 +132,7 @@
   }
 </div>
 }
-@if (!postsService.isShadowReadOnly && inputMode === 'url' && isAdvancedModeActive() && !listMode && !isSpotifyPlaylistInInput()) {
+@if (!postsService.isShadowReadOnly && inputMode === 'url' && isAdvancedModeActive() && !listMode && !isSyncedPlaylistInInput()) {
   <div class="download-box">
     <form>
       <mat-card class="advanced-panel">

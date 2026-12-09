@@ -231,18 +231,22 @@
     </div>
   }
 
-  @if (hasSpotifyOptions) {
+  @if (hasSyncOptions) {
     <div class="settings-row">
       <span class="settings-row-text">
-        <span class="settings-row-title">{{spotifyTypeLabel}}</span>
-        <span class="settings-row-hint" i18n="Hint under what a synced Spotify playlist downloads">Switching downloads every track again as the other type. What it already downloaded stays in the library.</span>
+        <span class="settings-row-title">{{syncTypeLabel}}</span>
+        @if (isYouTubeSync) {
+          <span class="settings-row-hint" i18n="Hint under what a synced YouTube playlist downloads">Switching downloads every video again as the other type. What it already downloaded stays in the library.</span>
+        } @else {
+          <span class="settings-row-hint" i18n="Hint under what a synced Spotify playlist downloads">Switching downloads every track again as the other type. What it already downloaded stays in the library.</span>
+        }
       </span>
-      <app-picker [title]="spotifyTypeLabel" [label]="spotifyTypeLabel" [options]="spotifyTypeOptions" [value]="options['type'] ?? 'audio'"
+      <app-picker [title]="syncTypeLabel" [label]="syncTypeLabel" [options]="syncTypeOptions" [value]="options['type'] ?? 'audio'"
         [disabled]="saving" (valueChange)="setOption('type', $event)"></app-picker>
     </div>
   }
 
-  @if (!hasTranscriptionOptions && !hasCommentOptions && !hasSpotifyOptions) {
+  @if (!hasTranscriptionOptions && !hasCommentOptions && !hasSyncOptions) {
   <div class="settings-row">
     <span class="settings-row-text">
       <span class="settings-row-title" id="task-auto-confirm-title" i18n="Do not ask for confirmation">Act on findings on its own</span>

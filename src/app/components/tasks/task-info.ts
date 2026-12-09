@@ -1,6 +1,7 @@
-import { Task, TaskKey, TaskType } from 'api-types';
+import { SpotifySync, Task, TaskKey, TaskType, YouTubeSync } from 'api-types';
 
 const SPOTIFY_TASK_PREFIX = 'spotify_playlist_';
+const YOUTUBE_TASK_PREFIX = 'youtube_playlist_';
 
 /** A synced Spotify playlist's task, one of which there is for each playlist synced. */
 export function isSpotifyTask(task: Task | null | undefined): boolean {
@@ -9,6 +10,25 @@ export function isSpotifyTask(task: Task | null | undefined): boolean {
 
 export function isSpotifyTaskKey(key: TaskKey | null | undefined): boolean {
   return typeof key === 'string' && key.startsWith(SPOTIFY_TASK_PREFIX);
+}
+
+/** A synced YouTube playlist's task, one for each playlist synced. */
+export function isYouTubeSyncTask(task: Task | null | undefined): boolean {
+  return isYouTubeSyncTaskKey(task?.key);
+}
+
+export function isYouTubeSyncTaskKey(key: TaskKey | null | undefined): boolean {
+  return typeof key === 'string' && key.startsWith(YOUTUBE_TASK_PREFIX);
+}
+
+/** The task of a synced playlist, Spotify's or YouTube's. */
+export function isSyncTask(task: Task | null | undefined): boolean {
+  return isSpotifyTask(task) || isYouTubeSyncTask(task);
+}
+
+/** The sync a synced playlist's task runs, as the server describes it with the task. */
+export function syncOf(task: Task | null | undefined): SpotifySync | YouTubeSync | null {
+  return task?.spotify ?? task?.youtube ?? null;
 }
 
 /**
@@ -56,20 +76,32 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
 
 export function taskIcon(task: Task): string {
   if (isSpotifyTask(task)) return 'queue_music';
+  if (isYouTubeSyncTask(task)) return 'playlist_play';
   return TASK_ICONS[task?.key as TaskType] ?? 'settings_suggest';
 }
 
 export function taskDescription(task: Task): string {
   if (isSpotifyTask(task)) return spotifyTaskDescription(task);
+  if (isYouTubeSyncTask(task)) return youtubeSyncTaskDescription(task);
   return TASK_DESCRIPTIONS[task?.key as TaskType] ?? '';
+}
+
+function withUserName(description: string, user_name: string | null | undefined): string {
+  return user_name ? `${description} ${$localize`For ${user_name}:user name:.`}` : description;
 }
 
 function spotifyTaskDescription(task: Task): string {
   const description = (task.spotify?.type ?? task.options?.['type']) === 'video'
     ? $localize`Keeps a library playlist in step with this Spotify playlist, with music videos from YouTube. A track it downloaded is deleted when it leaves the playlist.`
     : $localize`Keeps a library playlist in step with this Spotify playlist, with songs from YouTube Music. A track it downloaded is deleted when it leaves the playlist.`;
-  const user_name = task.spotify?.user_name;
-  return user_name ? `${description} ${$localize`For ${user_name}:user name:.`}` : description;
+  return withUserName(description, task.spotify?.user_name);
+}
+
+function youtubeSyncTaskDescription(task: Task): string {
+  const description = (task.youtube?.type ?? task.options?.['type']) === 'video'
+    ? $localize`Keeps a library playlist in step with this YouTube playlist, with its videos. A video it downloaded is deleted when it leaves the playlist.`
+    : $localize`Keeps a library playlist in step with this YouTube playlist, with the audio of its videos. A video it downloaded is deleted when it leaves the playlist.`;
+  return withUserName(description, task.youtube?.user_name);
 }
 
 export type TaskState = 'running' | 'failed' | 'pending' | 'scheduled' | 'idle';

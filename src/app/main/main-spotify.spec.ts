@@ -1,7 +1,7 @@
 import { of, Subject } from 'rxjs';
 import { FileType } from 'api-types';
 import { MainComponent } from './main.component';
-import { SpotifySyncDialogComponent } from 'app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component';
+import { PlaylistSyncDialogComponent } from 'app/dialogs/playlist-sync-dialog/playlist-sync-dialog.component';
 
 // A Spotify playlist pasted where a link goes: yt-dlp cannot download one, so it is synced,
 // and Download asks first whether as audio or video.
@@ -42,8 +42,8 @@ describe('Home page with a Spotify playlist', () => {
 
     expect(posts.downloadFile).not.toHaveBeenCalled();
     expect(dialog.open).toHaveBeenCalledTimes(1);
-    expect(dialog.open.mock.calls[0][0]).toBe(SpotifySyncDialogComponent);
-    expect(dialog.open.mock.calls[0][1].data).toEqual({url: URL, preferredType: FileType.AUDIO});
+    expect(dialog.open.mock.calls[0][0]).toBe(PlaylistSyncDialogComponent);
+    expect(dialog.open.mock.calls[0][1].data).toEqual({source: 'spotify', url: URL, preferredType: FileType.AUDIO});
   });
 
   it('says the sync has started and clears the box', () => {

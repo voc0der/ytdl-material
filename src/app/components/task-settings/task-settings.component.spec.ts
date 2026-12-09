@@ -484,4 +484,18 @@ describe('TaskSettingsComponent', () => {
     component.save();
     expect(postsService.updateTaskOptions).toHaveBeenCalledWith('spotify_playlist_1', {type: 'video'});
   });
+
+  it('offers a synced YouTube playlist its type, in videos, and nothing to confirm', () => {
+    openOn(task({key: 'youtube_playlist_1', title: 'YouTube: Favorites', options: {type: 'video'}}));
+    const text = fixture.nativeElement.textContent;
+    expect(text).toContain('Download as');
+    expect(text).toContain('Switching downloads every video again as the other type.');
+    expect(text).not.toContain('every track');
+    expect(component.syncTypeOptions.map(option => option.detail)).toEqual(['The audio of each video', 'Each video as it is']);
+    expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();
+
+    component.setOption('type', 'audio');
+    component.save();
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith('youtube_playlist_1', {type: 'audio'});
+  });
 });

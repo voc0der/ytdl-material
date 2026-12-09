@@ -2,6 +2,11 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="en-US" target-language="sv" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="2807313133485602922" datatype="html">
+        <source>Download its videos as audio or video?</source>
+        <target state="translated">Ladda ned videorna som ljud eller video?</target>
+        <note priority="1" from="description">Question asked before a YouTube playlist is synced</note>
+      </trans-unit>
       <trans-unit id="2807800733729323332" datatype="html">
         <source>Yes</source>
         <target state="translated">Ja</target>
@@ -141,6 +146,10 @@
         <target state="translated">Bläddra bland filer</target>
         <note priority="1" from="description">Browse files button</note>
       </trans-unit>
+      <trans-unit id="2941153740296937139" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with the audio of its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">Håller en spellista i biblioteket i takt med den här YouTube-spellistan, med ljudet från dess videor. En nedladdad video raderas när den lämnar spellistan.</target>
+      </trans-unit>
       <trans-unit id="2943054976453033914" datatype="html">
         <source>Failed to delete orphan videos! Check logs for details.</source>
         <target state="translated">Det gick inte att ta bort föräldralösa videor! Se loggarna för detaljer.</target>
@@ -226,6 +235,11 @@
         <source>{VAR_PLURAL, plural, =1 {Its 1 file is deleted too, for good.} other {Its <x id="INTERPOLATION"/> files are deleted too, for good.}}</source>
         <target state="translated">{VAR_PLURAL, plural, =1 {Dess fil tas också bort, för gott.} other {Dess <x id="INTERPOLATION"/> filer tas också bort, för gott.}}</target>
         <note priority="1" from="description">Delete playlist and files hint</note>
+      </trans-unit>
+      <trans-unit id="4037176831884361643" datatype="html">
+        <source>Switching downloads every video again as the other type. What it already downloaded stays in the library.</source>
+        <target state="translated">Vid byte laddas varje video ned igen som den andra typen. Det som redan har laddats ned blir kvar i biblioteket.</target>
+        <note priority="1" from="description">Hint under what a synced YouTube playlist downloads</note>
       </trans-unit>
       <trans-unit id="7701680489639094244" datatype="html">
         <source>Reading the playlist…</source>
@@ -433,6 +447,11 @@
         <source>Generates NFO files with every download, primarily used by Kodi.</source>
         <target state="translated">Skapar NFO-filer vid varje nedladdning, främst för Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
+      </trans-unit>
+      <trans-unit id="8720927696338890544" datatype="html">
+        <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
+        <target state="translated">YouTube listar <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> av de <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videorna i den här spellistan, så synkroniseringen raderar inga förrän den listar alla.</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube lists fewer videos than the playlist has</note>
       </trans-unit>
       <trans-unit id="8733352174985823720" datatype="html">
         <source>Nothing here</source>
@@ -1182,6 +1201,10 @@
         <target state="translated"><x id="count" equiv-text="formatted"/> prenumeranter</target>
         <note priority="1" from="description">Subscriber count of a channel found by Discover</note>
       </trans-unit>
+      <trans-unit id="995840039427955108" datatype="html">
+        <source>1 video</source>
+        <target state="translated">1 video</target>
+      </trans-unit>
       <trans-unit id="553126943997197705" datatype="html">
         <source>Users base path</source>
         <target state="translated">Bassökväg för användare</target>
@@ -1930,6 +1953,11 @@
         <target state="translated">Ta bort filer äldre än</target>
         <note priority="1" from="description">Delete files older than</note>
       </trans-unit>
+      <trans-unit id="7283595075591372334" datatype="html">
+        <source>YouTube listed only part of the playlist, so nothing was removed.</source>
+        <target state="translated">YouTube listade bara en del av spellistan, så inget togs bort.</target>
+        <note priority="1" from="description">Note on a YouTube playlist sync that read only part of the playlist</note>
+      </trans-unit>
       <trans-unit id="7284221456145715230" datatype="html">
         <source>Use Cookies</source>
         <target state="translated">Använd cookies</target>
@@ -2202,6 +2230,11 @@
         <source>API key (optional)</source>
         <target state="translated">API-nyckel (valfri)</target>
       </trans-unit>
+      <trans-unit id="3216512515743926156" datatype="html">
+        <source>YouTube doesn&apos;t say how many videos this playlist has, so the sync deletes none.</source>
+        <target state="translated">YouTube anger inte hur många videor den här spellistan har, så synkroniseringen raderar inga.</target>
+        <note priority="1" from="description">Note in the YouTube playlist dialog when YouTube does not say how many videos the playlist has</note>
+      </trans-unit>
       <trans-unit id="3218672403913933699" datatype="html">
         <source>The last refresh did not find any new videos to download.</source>
         <target state="translated">Den senaste uppdateringen hittade inga nya videor att ladda ned.</target>
@@ -2319,6 +2352,10 @@
         <source>Load more</source>
         <target state="translated">Läs in fler</target>
         <note priority="1" from="description">Load the next page of Discover results</note>
+      </trans-unit>
+      <trans-unit id="3316158360492018109" datatype="html">
+        <source><x id="count" equiv-text="count"/> videos</source>
+        <target state="translated"><x id="count" equiv-text="count"/> videor</target>
       </trans-unit>
       <trans-unit id="3319938540903314395" datatype="html">
         <source>Simulated new args</source>
@@ -3961,6 +3998,11 @@
         <source>It stops checking for new uploads.</source>
         <target state="translated">Den slutar söka efter nya uppladdningar.</target>
       </trans-unit>
+      <trans-unit id="1551720685700828951" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> of <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> videos in the library · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> new · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> removed · <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> private or deleted · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.tracks}}"/> av <x id="INTERPOLATION_1" equiv-text="{{task.result.listed}}"/> videor i biblioteket · <x id="INTERPOLATION_2" equiv-text="{{task.result.added}}"/> nya · <x id="INTERPOLATION_3" equiv-text="{{task.result.removed}}"/> borttagna · <x id="INTERPOLATION_4" equiv-text="{{task.result.unavailable ?? 0}}"/> privata eller raderade · <x id="INTERPOLATION_5" equiv-text="{{task.result.failed}}"/> misslyckades</target>
+        <note priority="1" from="description">Result of a YouTube playlist sync</note>
+      </trans-unit>
       <trans-unit id="1559979066518163494" datatype="html">
         <source>How dates are written throughout the app. Your language&apos;s own format is used unless you pick one here.</source>
         <target state="translated">Hur datum skrivs i hela appen. Ditt språks eget format används om du inte väljer ett här.</target>
@@ -4376,6 +4418,10 @@
         <target state="translated">Kanaler</target>
         <note priority="1" from="description">Subscriptions channels title</note>
       </trans-unit>
+      <trans-unit id="8188408688602435544" datatype="html">
+        <source>Each video as it is</source>
+        <target state="translated">Varje video som den är</target>
+      </trans-unit>
       <trans-unit id="8189972369495207275" datatype="html">
         <source>Multi-user mode</source>
         <target state="translated">Fleranvändarläge</target>
@@ -4508,6 +4554,11 @@
       <trans-unit id="7405156667148936748" datatype="html">
         <source>Delete failed!</source>
         <target state="translated">Radering misslyckad!</target>
+      </trans-unit>
+      <trans-unit id="7407397745964992678" datatype="html">
+        <source>A playlist in your library follows this one, checked daily: new videos are downloaded, and the ones it downloaded are deleted when they leave. A video made private or deleted keeps its file.</source>
+        <target state="translated">En spellista i ditt bibliotek följer den här och kontrolleras dagligen: nya videor laddas ned, och nedladdade videor raderas när de lämnar den. En video som görs privat eller raderas behåller sin fil.</target>
+        <note priority="1" from="description">What syncing a YouTube playlist does</note>
       </trans-unit>
       <trans-unit id="7408932238599462499" datatype="html">
         <source>File type</source>
@@ -4717,6 +4768,10 @@
         <source>Number of units</source>
         <target state="translated">Antal enheter</target>
       </trans-unit>
+      <trans-unit id="7689496638914777817" datatype="html">
+        <source>Keeps a library playlist in step with this YouTube playlist, with its videos. A video it downloaded is deleted when it leaves the playlist.</source>
+        <target state="translated">Håller en spellista i biblioteket i takt med den här YouTube-spellistan, med dess videor. En nedladdad video raderas när den lämnar spellistan.</target>
+      </trans-unit>
       <trans-unit id="8905257918184511652" datatype="html">
         <source>Failed to remove oldest duplicates.</source>
         <target state="translated">Det gick inte att ta bort de äldsta dubbletterna.</target>
@@ -4803,6 +4858,11 @@
       <trans-unit id="8968205766757180745" datatype="html">
         <source>Downloading <x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> new</source>
         <target state="translated">Laddar ned <x id="download count" equiv-text="sub.refresh_status?.pending_download_count ?? 0"/> nya</target>
+      </trans-unit>
+      <trans-unit id="8973057789857378628" datatype="html">
+        <source>YouTube playlist</source>
+        <target state="translated">YouTube-spellista</target>
+        <note priority="1" from="description">Heading of the dialog for a YouTube playlist being downloaded, before it has been read</note>
       </trans-unit>
       <trans-unit id="898085267948192617" datatype="html">
         <source>Set Template</source>
@@ -5172,6 +5232,10 @@
         <target state="translated">Ladda ned som</target>
         <note priority="1" from="description">Setting of what a synced Spotify playlist downloads</note>
       </trans-unit>
+      <trans-unit id="5309968328446241069" datatype="html">
+        <source>The audio of each video</source>
+        <target state="translated">Ljudet från varje video</target>
+      </trans-unit>
       <trans-unit id="5311176376484381099" datatype="html">
         <source>Log level</source>
         <target state="translated">Loggnivå</target>
@@ -5442,6 +5506,10 @@
       <trans-unit id="616064537937996961" datatype="html">
         <source>Auto</source>
         <target state="translated">Auto</target>
+      </trans-unit>
+      <trans-unit id="6165064572721473380" datatype="html">
+        <source>Stop syncing <x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/>? Its videos and its playlist stay in the library, and nothing more is downloaded or deleted for it.</source>
+        <target state="translated">Sluta synkronisera <x id="playlist name" equiv-text="task.youtube?.name ?? task.title"/>? Videorna och spellistan blir kvar i biblioteket, och inget mer laddas ned eller raderas för den.</target>
       </trans-unit>
       <trans-unit id="6165219619684566053" datatype="html">
         <source>Shortest first</source>
@@ -6145,6 +6213,11 @@
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{failed_downloads.length}}"/> misslyckade</target>
         <note priority="1" from="description">Downloads menu summary: how many downloads failed</note>
       </trans-unit>
+      <trans-unit id="8857237252651311817" datatype="html">
+        <source>A YouTube playlist. Download asks whether to sync its videos as audio or video.</source>
+        <target state="translated">En YouTube-spellista. Nedladdning frågar om videorna ska synkroniseras som ljud eller video.</target>
+        <note priority="1" from="description">Note beside a YouTube playlist link in the URL box</note>
+      </trans-unit>
       <trans-unit id="8857281659097048666" datatype="html">
         <source>Remove 1 duplicate</source>
         <target state="translated">Ta bort 1 dubblett</target>
@@ -6178,6 +6251,10 @@
       <trans-unit id="223627784289287792" datatype="html">
         <source>Value on this request</source>
         <target state="translated">Värde i den här begäran</target>
+      </trans-unit>
+      <trans-unit id="2238515373329890151" datatype="html">
+        <source>Syncing <x id="playlist name" equiv-text="name"/>. Its videos show up in Downloads as they are queued.</source>
+        <target state="translated">Synkroniserar <x id="playlist name" equiv-text="name"/>. Videorna visas under Nedladdningar efter hand som de läggs i kö.</target>
       </trans-unit>
       <trans-unit id="2245440968346535434" datatype="html">
         <source>No user matches that search.</source>

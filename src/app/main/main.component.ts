@@ -28,8 +28,9 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MediaLibraryComponent as MediaLibraryComponent_1 } from '../components/media-library/media-library.component';
 import { PickerComponent, type PickerOption } from '../components/picker/picker.component';
 import { openStreamPlayer } from 'app/dialogs/stream-player-dialog/stream-player-dialog.component';
-import { openSpotifySyncDialog } from 'app/dialogs/spotify-sync-dialog/spotify-sync-dialog.component';
+import { PlaylistSyncSource, openPlaylistSyncDialog } from 'app/dialogs/playlist-sync-dialog/playlist-sync-dialog.component';
 import { isSpotifyPlaylistLink } from 'app/utils/spotify-link';
+import { isSyncableYouTubePlaylist } from 'app/utils/youtube-playlist-link';
 
 // Links per request, which keeps each well inside the server's request body limit.
 const LIST_REQUEST_SIZE = 250;
@@ -553,10 +554,16 @@ export class MainComponent implements OnInit {
     return this.getYouTubeChannelSearchPlaylistRequest(this.url || '') !== null;
   }
 
+  // A video's link that names a playlist too. The playlist is synced, unless it is a Mix, which
+  // changes each time it is opened and is downloaded once instead.
   downloadPlaylistClicked(): void {
     const playlist_url = this.getPlaylistDownloadUrl(this.url || '');
     if (!playlist_url) {
       this.downloadClicked();
+      return;
+    }
+    if (isSyncableYouTubePlaylist(playlist_url)) {
+      this.syncPlaylist('youtube', playlist_url, this.url.trim());
       return;
     }
     this.downloadClicked(false, playlist_url, false);
@@ -579,7 +586,11 @@ export class MainComponent implements OnInit {
       return;
     }
     if (urlOverride === null && this.isSpotifyPlaylistInInput()) {
-      this.syncSpotifyPlaylist(this.url.trim());
+      this.syncPlaylist('spotify', this.url.trim());
+      return;
+    }
+    if (urlOverride === null && this.isYouTubePlaylistInInput()) {
+      this.syncPlaylist('youtube', this.url.trim());
       return;
     }
     // More than one link is a list, so this is one link.
@@ -685,15 +696,38 @@ export class MainComponent implements OnInit {
     return this.inputMode === 'url' && !this.listMode && isSpotifyPlaylistLink(this.url || '');
   }
 
-  private syncSpotifyPlaylist(url: string): void {
-    openSpotifySyncDialog(this.dialog, {url, preferredType: this.audioOnly ? FileType.AUDIO : FileType.VIDEO})
+  /**
+   * A link to a YouTube playlist itself, rather than to a video in one. It is synced like a
+   * Spotify playlist, its videos downloaded as they are: Download asks first whether they come as
+   * audio or video. A Mix changes each time it is opened, so it is downloaded once as before.
+   */
+  isYouTubePlaylistInInput(): boolean {
+    if (this.inputMode !== 'url' || this.listMode) return false;
+    const url = (this.url || '').trim();
+    return this.isYouTubePlaylistUrl(url) && isSyncableYouTubePlaylist(url);
+  }
+
+  // Either kind of playlist that Download syncs, which has no formats or download options.
+  isSyncedPlaylistInInput(): boolean {
+    return this.isSpotifyPlaylistInInput() || this.isYouTubePlaylistInInput();
+  }
+
+  // typed_url is what was in the box, cleared once the sync has started.
+  private syncPlaylist(source: PlaylistSyncSource, url: string, typed_url = url): void {
+    openPlaylistSyncDialog(this.dialog, {source, url, preferredType: this.audioOnly ? FileType.AUDIO : FileType.VIDEO})
       .afterClosed().subscribe(res => {
         if (!res?.success) return;
         const name = res.playlist?.name || res.sync?.name || '';
-        this.postsService.openSnackBar(res.already_running
-          ? $localize`${name}:playlist name: is syncing already.`
-          : $localize`Syncing ${name}:playlist name:. Its tracks show up in Downloads as they are found.`);
-        if (this.url.trim() === url) this.url = '';
+        let message: string;
+        if (res.already_running) {
+          message = $localize`${name}:playlist name: is syncing already.`;
+        } else if (source === 'youtube') {
+          message = $localize`Syncing ${name}:playlist name:. Its videos show up in Downloads as they are queued.`;
+        } else {
+          message = $localize`Syncing ${name}:playlist name:. Its tracks show up in Downloads as they are found.`;
+        }
+        this.postsService.openSnackBar(message);
+        if (this.url.trim() === typed_url) this.url = '';
       });
   }
 

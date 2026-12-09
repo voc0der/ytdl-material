@@ -1,6 +1,7 @@
 import { Task, TaskType } from 'api-types';
 
-import { confirmLabel, hasPendingWork, isSpotifyTask, pendingCount, taskDescription, taskIcon, taskState } from './task-info';
+import { confirmLabel, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, syncOf, taskDescription, taskIcon,
+  taskState } from './task-info';
 
 describe('task info', () => {
   const task = (overrides: Partial<Task> = {}): Task => ({
@@ -81,5 +82,24 @@ describe('task info', () => {
     expect(taskDescription(spotify('audio'))).toContain('songs from YouTube Music');
     expect(taskDescription(spotify('video'))).toContain('music videos from YouTube');
     expect(taskDescription(spotify('audio', 'alice'))).toMatch(/For alice\.$/);
+  });
+
+  it('describes a synced YouTube playlist by what it downloads, and for whom', () => {
+    const youtube = (type: 'audio' | 'video', user_name: string = null) => task({
+      key: 'youtube_playlist_1', title: 'YouTube: Favorites', options: {type},
+      youtube: {uid: '1', url: 'https://www.youtube.com/playlist?list=PLabc', name: 'Favorites', type: type as any, user_name}
+    });
+
+    expect(isYouTubeSyncTask(youtube('audio'))).toBe(true);
+    expect(isSpotifyTask(youtube('audio'))).toBe(false);
+    expect(isSyncTask(youtube('audio'))).toBe(true);
+    expect(isSyncTask(task())).toBe(false);
+    expect(syncOf(youtube('video')).name).toBe('Favorites');
+    expect(syncOf(task())).toBeNull();
+    expect(taskIcon(youtube('audio'))).toBe('playlist_play');
+    expect(taskDescription(youtube('audio'))).toContain('with the audio of its videos');
+    expect(taskDescription(youtube('video'))).toContain('with its videos.');
+    expect(taskDescription(youtube('video'))).not.toContain('YouTube Music');
+    expect(taskDescription(youtube('audio', 'alice'))).toMatch(/For alice\.$/);
   });
 });

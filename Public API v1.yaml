@@ -159,6 +159,65 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getYouTubePlaylist:
+    post:
+      tags:
+        - youtube
+      summary: Read a YouTube playlist
+      description: |-
+        Reads a YouTube playlist with yt-dlp, as the app does when one is downloaded from the home page, with the sync the caller already has of it.
+
+
+        complete is false when YouTube listed fewer videos than the playlist says it has. A Mix cannot be read: it is different each time it is opened.
+      operationId: post-get-youtube-playlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/YouTubePlaylistRequest'
+      responses:
+        '200':
+          description: OK. When the playlist could not be read, success is false and error says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetYouTubePlaylistResponse'
+        '400':
+          description: The link has no YouTube playlist in it.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/syncYouTubePlaylist:
+    post:
+      tags:
+        - youtube
+      summary: Sync a YouTube playlist
+      description: |-
+        Keeps a library playlist in step with a YouTube playlist, each video downloaded as audio or as video.
+
+
+        Makes the sync and its task, which runs daily, or finds the ones the caller has and switches them to the type given. Runs the task now unless it is running already. Each run deletes what the sync downloaded for videos that left the playlist, but only when YouTube listed the whole playlist. A video made private or deleted is still listed, and keeps its file.
+
+
+        /api/downloadFile still downloads a playlist once, without a sync.
+      operationId: post-sync-youtube-playlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncYouTubePlaylistRequest'
+      responses:
+        '200':
+          description: OK. When the playlist could not be read, success is false and error says why.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncYouTubePlaylistResponse'
+        '400':
+          description: The link has no YouTube playlist in it, or the type is neither audio nor video.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/generateArgs:
     post:
       tags:
@@ -2356,6 +2415,28 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/GetTaskRequest'
+  /api/removeYouTubeSync:
+    post:
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+      tags:
+        - tasks
+      summary: Stop syncing a YouTube playlist
+      description: Removes a synced YouTube playlist's sync and task. Its videos and its library playlist stay in the library.
+      operationId: post-api-remove-youtube-sync
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessObject'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetTaskRequest'
   /api/getDBBackups:
     post:
       security:
@@ -3119,6 +3200,116 @@ components:
               $ref: '#/components/schemas/SpotifyPlaylist'
             sync:
               $ref: '#/components/schemas/SpotifySync'
+    YouTubePlaylistRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: A YouTube or YouTube Music link with the playlist in its list parameter.
+    SyncYouTubePlaylistRequest:
+      type: object
+      required:
+        - url
+        - type
+      properties:
+        url:
+          type: string
+          description: A YouTube or YouTube Music link with the playlist in its list parameter.
+        type:
+          $ref: '#/components/schemas/FileType'
+    YouTubePlaylist:
+      type: object
+      required:
+        - id
+        - url
+        - name
+        - track_count
+        - complete
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        name:
+          type: string
+        owner:
+          description: The channel that made the playlist.
+          type: string
+          nullable: true
+        cover_url:
+          type: string
+          nullable: true
+        track_count:
+          description: Videos YouTube listed, those made private or deleted included.
+          type: integer
+        total:
+          description: Videos the playlist has, as YouTube says, or null when it does not say.
+          type: integer
+          nullable: true
+        complete:
+          description: Whether YouTube listed as many videos as the playlist has.
+          type: boolean
+    YouTubeSync:
+      type: object
+      required:
+        - uid
+        - url
+        - name
+        - type
+      properties:
+        uid:
+          type: string
+        url:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/FileType'
+        cover_url:
+          type: string
+          nullable: true
+        playlist_id:
+          description: The library playlist it fills, once it has a video.
+          type: string
+          nullable: true
+        user_uid:
+          type: string
+          nullable: true
+        user_name:
+          description: Whose library it fills, in multi-user mode.
+          type: string
+          nullable: true
+    GetYouTubePlaylistResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessObject'
+        - type: object
+          properties:
+            playlist:
+              $ref: '#/components/schemas/YouTubePlaylist'
+            sync:
+              description: The caller's sync of this playlist, or null.
+              allOf:
+                - $ref: '#/components/schemas/YouTubeSync'
+              nullable: true
+    SyncYouTubePlaylistResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessObject'
+        - type: object
+          properties:
+            created:
+              description: False when the caller was already syncing this playlist.
+              type: boolean
+            already_running:
+              description: True when it was running already, so no new run started.
+              type: boolean
+            task_key:
+              $ref: '#/components/schemas/TaskKey'
+            playlist:
+              $ref: '#/components/schemas/YouTubePlaylist'
+            sync:
+              $ref: '#/components/schemas/YouTubeSync'
     BulkDownloadResponse:
       allOf:
         - $ref: '#/components/schemas/SuccessObject'
@@ -4699,6 +4890,9 @@ components:
         source_spotify_uid:
           type: string
           description: For the playlist a synced Spotify playlist fills, the uid of the sync
+        source_youtube_uid:
+          type: string
+          description: For the playlist a synced YouTube playlist fills, the uid of the sync
         audio_only:
           type: boolean
           description: >-
@@ -4800,7 +4994,7 @@ components:
         schedule:
           $ref: '#/components/schemas/Schedule'
         result:
-          description: Counts from the last Auto-transcribe, Retrieve comments or Spotify playlist run.
+          description: Counts from the last Auto-transcribe, Retrieve comments, Spotify playlist or YouTube playlist run.
           type: object
           properties:
             transcribed:
@@ -4818,17 +5012,17 @@ components:
             deleted:
               type: integer
             tracks:
-              description: Tracks Spotify listed that have a file in the library.
+              description: Tracks or videos the playlist listed that have a file in the library.
               type: integer
             listed:
-              description: Tracks Spotify listed.
+              description: Tracks or videos the playlist listed.
               type: integer
             total:
-              description: Tracks the playlist has, as its page says, or null when it does not say.
+              description: Tracks or videos the playlist has, as Spotify or YouTube says, or null when it does not say.
               type: integer
               nullable: true
             complete:
-              description: Whether Spotify listed the whole playlist. A partial list removes nothing.
+              description: Whether the whole playlist was listed. A partial list removes nothing.
               type: boolean
             added:
               type: integer
@@ -4842,19 +5036,26 @@ components:
               type: integer
             not_found:
               type: integer
+            unavailable:
+              description: Videos of a YouTube playlist that are private or deleted, with no file in the library.
+              type: integer
         spotify:
           $ref: '#/components/schemas/SpotifySync'
+        youtube:
+          $ref: '#/components/schemas/YouTubeSync'
         next_invocation:
           description: When the schedule next fires, in milliseconds since the epoch. Only set while the task is scheduled.
           type: number
         options:
           type: object
     TaskKey:
-      description: A task's key. A synced Spotify playlist's task is spotify_playlist_ followed by the uid of its sync.
+      description: A task's key. A synced playlist's task is spotify_playlist_ or youtube_playlist_ followed by the uid of its sync.
       anyOf:
         - $ref: '#/components/schemas/TaskType'
         - type: string
           pattern: '^spotify_playlist_.+$'
+        - type: string
+          pattern: '^youtube_playlist_.+$'
     TaskType:
       type: string
       enum:

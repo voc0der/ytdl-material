@@ -2982,26 +2982,42 @@ const VIDEO_SEARCH_RESULT_COUNT = 5;
  * page's URL with max_items to cap it. Null when
  * the search failed, which the log says why.
  ************************************************/
-exports.searchEntries = async (search_target, max_items = null) => {
+/*************************************************
+ * yt-dlp's flat listing of a playlist or a search:
+ * the playlist's own fields and its entries, read
+ * without looking into each video. Returns
+ * {playlist} or, when yt-dlp gave nothing usable,
+ * {error} with what it said.
+ ************************************************/
+async function readFlatListing(target, max_items = null) {
     const downloader_fork = 'yt-dlp';
-    let search_args = ['--flat-playlist', '--dump-single-json'];
-    if (max_items) search_args.push('--playlist-items', `1:${max_items}`);
+    let args = ['--flat-playlist', '--dump-single-json'];
+    if (max_items) args.push('--playlist-items', `1:${max_items}`);
     if (await fs.pathExists(path.join(__dirname, 'appdata', 'cookies.txt'))) {
-        search_args.push('--cookies', path.join('appdata', 'cookies.txt'));
+        args.push('--cookies', path.join('appdata', 'cookies.txt'));
     }
-    search_args = appendYtDlpImpersonationArgs(search_args, downloader_fork);
+    args = appendYtDlpImpersonationArgs(args, downloader_fork);
 
-    // The query rides in the URL slot, which runYoutubeDL places after '--'.
-    const run_result = await youtubedl_api.runYoutubeDL(search_target, search_args, null, downloader_fork);
-    if (!run_result || !run_result.callback) return null;
+    // The target rides in the URL slot, which runYoutubeDL places after '--'.
+    const run_result = await youtubedl_api.runYoutubeDL(target, args, null, downloader_fork);
+    if (!run_result || !run_result.callback) return {error: `${downloader_fork} could not be started.`};
     const {parsed_output, err} = await run_result.callback;
-    const search_root = Array.isArray(parsed_output) ? parsed_output.find(item => item && Array.isArray(item['entries'])) : null;
-    if (!search_root) {
-        logger.error(`Search failed: ${describeInfoLookupError(err, downloader_fork)}`);
+    const root = Array.isArray(parsed_output) ? parsed_output.find(item => item && Array.isArray(item['entries'])) : null;
+    if (!root) return {error: describeInfoLookupError(err, downloader_fork)};
+    return {playlist: root};
+}
+
+exports.searchEntries = async (search_target, max_items = null) => {
+    const {playlist, error} = await readFlatListing(search_target, max_items);
+    if (!playlist) {
+        logger.error(`Search failed: ${error}`);
         return null;
     }
-    return search_root['entries'].filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']));
+    return playlist['entries'].filter(entry => entry && entry['id'] && (entry['url'] || entry['webpage_url']));
 }
+
+// A whole playlist, every entry as yt-dlp lists it. Unavailable videos are listed too.
+exports.readFlatPlaylist = async (url) => await readFlatListing(url);
 
 exports.searchVideos = async (query) => {
     const entries = await exports.searchEntries(`ytsearch${VIDEO_SEARCH_RESULT_COUNT}:${query}`);

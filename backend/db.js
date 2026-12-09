@@ -240,6 +240,24 @@ const tables = {
             { keys: { user_uid: 1, spotify_id: 1 } }
         ]
     },
+    /*************************************************
+     * YouTube playlists kept in step with a library
+     * playlist, as Spotify's are: one record per
+     * playlist and user, holding each video and the
+     * file downloaded for it, with a task of its own.
+     ************************************************/
+    youtube_playlists: {
+        name: 'youtube_playlists',
+        primary_key: 'uid',
+        field_types: {
+            uid: 'text',
+            youtube_id: 'text',
+            user_uid: 'text'
+        },
+        indexes: [
+            { keys: { user_uid: 1, youtube_id: 1 } }
+        ]
+    },
     test: {
         name: 'test',
         field_types: {

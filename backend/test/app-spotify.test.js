@@ -52,7 +52,7 @@ describe('Spotify playlist routes', function() {
             },
             './tasks': {
                 setupTasks: async () => {},
-                ensureSpotifyTask: async (sync) => `spotify_playlist_${sync.uid}`,
+                ensureSyncTask: async (sync_api, sync) => `spotify_playlist_${sync.uid}`,
                 executeRun: async (task_key) => { runs.push(task_key); },
                 getTaskDefinition: () => ({runInBackground: true})
             },

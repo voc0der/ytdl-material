@@ -190,7 +190,7 @@ describe('Spotify playlists', function() {
 
         async function makeSync(type = 'audio') {
             const {sync} = await spotify_api.createOrUpdateSync(scanOf([]), type, null);
-            await tasks_api.ensureSpotifyTask(sync);
+            await tasks_api.ensureSyncTask(spotify_api, sync);
             return sync;
         }
 
@@ -198,7 +198,7 @@ describe('Spotify playlists', function() {
             roots = useTemporaryMediaRoots({ytdl_multi_user_mode: false, ytdl_use_youtubedl_archive: false});
             await db_api.removeAllRecords('spotify_playlists');
             for (const task of await db_api.getRecords('tasks')) {
-                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSpotifyTask(task.key);
+                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSyncTask(task.key);
             }
             searches = [];
             queued = [];
@@ -244,7 +244,7 @@ describe('Spotify playlists', function() {
             downloader_api.createDownload = originals.createDownload;
             spotify_api.download_poll_interval_ms = originals.poll;
             for (const task of await db_api.getRecords('tasks')) {
-                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSpotifyTask(task.key);
+                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSyncTask(task.key);
             }
             await db_api.removeAllRecords('spotify_playlists');
             roots.restore();
@@ -275,6 +275,8 @@ describe('Spotify playlists', function() {
                 tracks: 3, waiting: 0, not_found: 0, failed: 0});
             const task = await db_api.getRecord('tasks', {key: spotify_api.taskKeyFor(sync.uid)});
             assert.deepStrictEqual(task.result, result);
+            // Renamed on Spotify, the task is renamed with it.
+            assert.strictEqual(task.title, 'Spotify: Road trip');
         });
 
         it('looks for a video on YouTube for a video sync', async function() {
@@ -531,7 +533,7 @@ describe('Spotify playlists', function() {
             const sync = await makeSync();
             scan = scanOf([track(1), track(2)]);
             downloader_api.searchEntries = async (target) => {
-                await tasks_api.removeSpotifyTask(spotify_api.taskKeyFor(sync.uid));
+                await tasks_api.removeSyncTask(spotify_api.taskKeyFor(sync.uid));
                 return [{id: videoIdFor(target)}];
             };
             await spotify_api.runSync(sync.uid);
@@ -561,7 +563,7 @@ describe('Spotify playlists', function() {
 
         afterEach(async function() {
             for (const task of await db_api.getRecords('tasks')) {
-                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSpotifyTask(task.key);
+                if (spotify_api.syncUidFromTaskKey(task.key)) await tasks_api.removeSyncTask(task.key);
             }
             await db_api.removeAllRecords('spotify_playlists');
             roots.restore();
@@ -571,7 +573,7 @@ describe('Spotify playlists', function() {
             const playlist = scanOf([], {name: 'Mix'});
             const {sync, created} = await spotify_api.createOrUpdateSync(playlist, 'audio', null);
             assert.strictEqual(created, true);
-            const task_key = await tasks_api.ensureSpotifyTask(sync);
+            const task_key = await tasks_api.ensureSyncTask(spotify_api, sync);
             assert.strictEqual(task_key, `spotify_playlist_${sync.uid}`);
 
             const task = await db_api.getRecord('tasks', {key: task_key});
@@ -586,7 +588,7 @@ describe('Spotify playlists', function() {
             assert.strictEqual(again.created, false);
             assert.strictEqual(again.sync.uid, sync.uid);
             assert.strictEqual(again.sync.type, 'video');
-            await tasks_api.ensureSpotifyTask(again.sync);
+            await tasks_api.ensureSyncTask(spotify_api, again.sync);
             const updated = await db_api.getRecord('tasks', {key: task_key});
             assert.strictEqual(updated.title, 'Spotify: Renamed');
             assert.deepStrictEqual(updated.options, {type: 'video'});
@@ -605,7 +607,7 @@ describe('Spotify playlists', function() {
 
         it('comes back after Reset tasks, and goes when its sync does', async function() {
             const {sync} = await spotify_api.createOrUpdateSync(scanOf([]), 'audio', null);
-            const task_key = await tasks_api.ensureSpotifyTask(sync);
+            const task_key = await tasks_api.ensureSyncTask(spotify_api, sync);
             await tasks_api.updateTaskSchedule(task_key, null);
 
             await db_api.removeAllRecords('tasks');
@@ -622,23 +624,23 @@ describe('Spotify playlists', function() {
 
         it('takes only a type as its options, and keeps it on the sync', async function() {
             const {sync} = await spotify_api.createOrUpdateSync(scanOf([]), 'audio', null);
-            const task_key = await tasks_api.ensureSpotifyTask(sync);
+            const task_key = await tasks_api.ensureSyncTask(spotify_api, sync);
 
-            assert.strictEqual(await tasks_api.updateSpotifyTaskOptions(task_key, {type: 'karaoke'}), false);
-            assert.strictEqual(await tasks_api.updateSpotifyTaskOptions(task_key, {type: 'video', auto_confirm: true}), true);
+            assert.strictEqual(await tasks_api.updateSyncTaskOptions(task_key, {type: 'karaoke'}), false);
+            assert.strictEqual(await tasks_api.updateSyncTaskOptions(task_key, {type: 'video', auto_confirm: true}), true);
             assert.strictEqual((await db_api.getRecord('spotify_playlists', {uid: sync.uid})).type, 'video');
             assert.deepStrictEqual((await db_api.getRecord('tasks', {key: task_key})).options, {type: 'video'});
-            assert.strictEqual(await tasks_api.updateSpotifyTaskOptions('spotify_playlist_missing', {type: 'video'}), false);
+            assert.strictEqual(await tasks_api.updateSyncTaskOptions('spotify_playlist_missing', {type: 'video'}), false);
         });
 
         it('stops syncing, leaving the playlist it made as an ordinary one', async function() {
             const {sync} = await spotify_api.createOrUpdateSync(scanOf([]), 'audio', null);
-            const task_key = await tasks_api.ensureSpotifyTask(sync);
+            const task_key = await tasks_api.ensureSyncTask(spotify_api, sync);
             const playlist = {id: uuid(), name: 'Mix', uids: [], source_spotify_uid: sync.uid};
             await db_api.insertRecordIntoTable('playlists', playlist);
             await db_api.updateRecord('spotify_playlists', {uid: sync.uid}, {playlist_id: playlist.id});
 
-            assert.strictEqual(await tasks_api.removeSpotifyTask(task_key), true);
+            assert.strictEqual(await tasks_api.removeSyncTask(task_key), true);
             assert.strictEqual(await db_api.getRecord('spotify_playlists', {uid: sync.uid}) ?? null, null);
             assert.strictEqual(await db_api.getRecord('tasks', {key: task_key}) ?? null, null);
             assert.strictEqual(tasks_api.getNextRun(task_key), null);
@@ -650,7 +652,7 @@ describe('Spotify playlists', function() {
 
         it('runs as a task, which records what went wrong', async function() {
             const {sync} = await spotify_api.createOrUpdateSync(scanOf([]), 'audio', null);
-            const task_key = await tasks_api.ensureSpotifyTask(sync);
+            const task_key = await tasks_api.ensureSyncTask(spotify_api, sync);
             const original = spotify_api.runSync;
             spotify_api.runSync = async (sync_uid) => {
                 assert.strictEqual(sync_uid, sync.uid);
