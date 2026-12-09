@@ -76,7 +76,10 @@ A [subscription](subscriptions.md) to a playlist is the other way to follow one:
 
 Pasting a playlist you sync already starts a run straight away, and choosing the other type switches the sync to it, as **Download as** in the task's options does. Switching downloads every video again as the new type; files already downloaded stay in the library. **Stop syncing** on the task ends the sync and keeps its videos and playlist.
 
+A sync is of a YouTube Music playlist when its link was to `music.youtube.com`, or when the playlist is one only YouTube Music makes, an album or one of its own playlists, whose `list=` starts with `OLAK5uy_` or `RDCLAK`. Pasting the playlist again decides that afresh from the new link. With **Exclude YouTube Music playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), comments are not retrieved for a YouTube Music sync's videos, and a sync of audio [plays as music](player.md#music-playlists). Other synced YouTube playlists keep their comments.
+
 In multi-user mode each account syncs into its own library, and anyone who may download may sync. API clients read a playlist with `POST /api/getYouTubePlaylist`, start a sync with `POST /api/syncYouTubePlaylist` and an `audio` or `video` type, and stop one with `POST /api/removeYouTubeSync`. `POST /api/downloadFile` still downloads a playlist once, without a sync.
+
 ## Follow progress
 
 While anything downloads, a ring in the toolbar fills with how far your downloads have got together, with the percentage in the middle. It is the average of every download under way, so 50% and 60% show as 55%, and a small count beside the ring says how many there are. A download still getting its info counts as 0%, and the ring spins until one of them has a percentage. Nothing opens by itself: select the ring to see each download's progress, pause or cancel it, or open the **Downloads** page.

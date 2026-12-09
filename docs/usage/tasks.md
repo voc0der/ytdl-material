@@ -134,6 +134,7 @@ Available once **Enable comments** is on under **Settings → Extra → Interfac
 - **Max comments per video**, 100 by default, from 1 to 10,000: replies count toward it, with at most 10 kept under each comment.
 - **Include threads**, on by default: saves replies along with the comments.
 - **Exclude Spotify playlists**, off by default: leaves out the tracks of [synced Spotify playlists](downloads.md#sync-a-spotify-playlist), both in the task's runs, where they count as skipped, and for new downloads. The player's **Get comments** button still works on them. With it on, a synced playlist whose files are all audio [plays as music](player.md#music-playlists).
+- **Exclude YouTube Music playlists**, off by default: the same for the videos of [synced YouTube Music playlists](downloads.md#sync-a-youtube-playlist), those synced from a `music.youtube.com` link and YouTube Music's own playlists and albums. Other synced YouTube playlists keep their comments.
 - **Delete all comments**, off by default: the next run deletes every saved comment, for every user, and retrieves nothing. **Run now** asks first. The option switches itself off as the run starts, so a schedule does not delete again.
 
 The same limit and thread options apply to comments retrieved for new downloads and with the player's **Get comments** button.

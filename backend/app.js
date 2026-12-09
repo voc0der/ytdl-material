@@ -1642,7 +1642,7 @@ async function syncPlaylist(req, res, sync_api) {
         return;
     }
 
-    const {sync, created} = await sync_api.createOrUpdateSync(playlist, type, user_uid);
+    const {sync, created} = await sync_api.createOrUpdateSync(playlist, type, user_uid, req.body.url);
     const task_key = await tasks_api.ensureSyncTask(sync_api, sync);
     const task = await db_api.getRecord('tasks', {key: task_key});
     const already_running = !!(task && (task.running || task.confirming));
@@ -2565,9 +2565,9 @@ app.post('/api/getPlaylist', optionalJwt, requireAuthenticatedOrShared, resolveL
         // TODO: remove file from playlist if could not be found
     }
 
-    // Retrieve comments leaves out a synced Spotify playlist when told to, and the player then
-    // plays it as music if every file is audio.
-    const comments_excluded = !!(playlist && playlist.source_spotify_uid) && await comments_api.excludesSpotify();
+    // Retrieve comments leaves out a synced Spotify or YouTube Music playlist when told to, and
+    // the player then plays it as music if every file is audio.
+    const comments_excluded = await comments_api.excludesPlaylist(playlist);
 
     res.send({
         playlist: playlist,

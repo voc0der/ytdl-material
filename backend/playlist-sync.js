@@ -46,6 +46,9 @@ const utils = require('./utils');
  *                      undefined when the search failed
  *   downloadOptions(sync, track)  added to the
  *                      download's options
+ *   syncFields(playlist, link)  optional: fields
+ *                      kept on the sync, from the link
+ *                      it was last synced from
  *   displayTitle(track)
  *   pollInterval()     ms between looks at the queue
  ************************************************/
@@ -137,12 +140,14 @@ exports.findSync = async (source, playlist_id, user_uid = null) => {
  * finds the sync it has, switched to the type just
  * asked for. Two requests at once make one sync.
  ************************************************/
-exports.createOrUpdateSync = async (source, playlist, type, user_uid = null) => {
+exports.createOrUpdateSync = async (source, playlist, type, user_uid = null, link = null) => {
     if (!exports.isValidType(type)) throw new source.Error('A sync downloads audio or video.');
+    // What a source keeps of the link the playlist was synced from.
+    const fields = source.syncFields ? source.syncFields(playlist, link) : {};
     return await creation_mutexes.get(source.key).runExclusive(async () => {
         const existing = await exports.findSync(source, playlist.id, user_uid);
         if (existing) {
-            const update = {name: playlist.name, cover_url: playlist.cover_url || existing.cover_url || null, type};
+            const update = {name: playlist.name, cover_url: playlist.cover_url || existing.cover_url || null, type, ...fields};
             await db_api.updateRecord(source.table, {uid: existing.uid}, update);
             return {sync: {...existing, ...update}, created: false};
         }
@@ -158,7 +163,8 @@ exports.createOrUpdateSync = async (source, playlist, type, user_uid = null) => 
             playlist_id: null,
             tracks: [],
             last_scan: null,
-            created: Date.now()
+            created: Date.now(),
+            ...fields
         };
         await db_api.insertRecordIntoTable(source.table, sync);
         return {sync, created: true};

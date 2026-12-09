@@ -2,6 +2,11 @@
 <xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
   <file source-language="en-US" target-language="zh-Hans" datatype="plaintext" original="ng2.template">
     <body>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">在此处和新的下载中跳过通过 YouTube Music 链接同步的 YouTube 播放列表的视频。已同步的音频播放列表将以音乐方式播放。</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">YouTube 只列出了此播放列表 <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> 个视频中的 <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> 个，因此在全部列出之前，同步不会删除任何视频。</target>
@@ -3690,6 +3695,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">成功创建播放列表！</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">排除 YouTube Music 播放列表</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>

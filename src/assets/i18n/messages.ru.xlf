@@ -354,6 +354,11 @@
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">Найдено пока: <x id="discovered count" equiv-text="refresh_status.discovered_count"/></target>
       </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Пропускает видео плейлистов YouTube, синхронизированных по ссылке YouTube Music, здесь и при новых загрузках. Синхронизированный плейлист с аудио тогда воспроизводится как музыка.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">YouTube показывает <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> из <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> видео этого плейлиста, поэтому синхронизация ничего не удаляет, пока он не покажет все.</target>
@@ -2303,6 +2308,11 @@
       <trans-unit id="39921032161993566" datatype="html" xml:space="preserve">
         <source>Successfully created playlist!</source>
         <target state="translated">Плейлист успешно создан!</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Исключить плейлисты YouTube Music</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>

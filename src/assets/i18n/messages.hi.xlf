@@ -276,6 +276,11 @@
         <source>Successfully created playlist!</source>
         <target state="translated">प्लेलिस्ट सफलतापूर्वक बनाई गई!</target>
       </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">YouTube Music प्लेलिस्ट छोड़ें</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
+      </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
         <target state="translated">मूल पेज</target>
@@ -2075,6 +2080,11 @@
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated">अब तक <x id="discovered count" equiv-text="refresh_status.discovered_count"/> मिले</target>
+      </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">YouTube Music लिंक से सिंक की गई YouTube प्लेलिस्ट के वीडियो छोड़ देता है, यहाँ भी और नए डाउनलोड के लिए भी। ऑडियो की सिंक की गई प्लेलिस्ट तब संगीत की तरह चलती है।</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
       </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>

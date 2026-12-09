@@ -388,6 +388,11 @@
         <target state="translated">Il database attuale viene sostituito da quello che scegli.</target>
         <note priority="1" from="description">Restore DB dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Lascia fuori i video delle playlist di YouTube sincronizzate da un link di YouTube Music, qui e per i nuovi download. Una playlist sincronizzata di audio viene poi riprodotta come musica.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">YouTube elenca <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> dei <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> video di questa playlist, quindi la sincronizzazione non ne elimina nessuno finché non li elenca tutti.</target>
@@ -3777,6 +3782,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">Playlist creata con successo!</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Escludi le playlist di YouTube Music</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>

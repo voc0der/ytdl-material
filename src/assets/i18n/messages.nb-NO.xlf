@@ -1365,6 +1365,11 @@
         <target state="translated">Den nåværende databasen erstattes av den du velger.</target>
         <note priority="1" from="description">Restore DB dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Utelater videoene fra YouTube-spillelister som er synkronisert fra en YouTube Music-lenke, her og for nye nedlastinger. En synkronisert spilleliste med lyd spilles da av som musikk.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">YouTube viser <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> av de <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videoene i denne spillelisten, så synkroniseringen sletter ingen før den viser alle.</target>
@@ -2676,6 +2681,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="new">Spilleliste opprettet.</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Utelat YouTube Music-spillelister</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>

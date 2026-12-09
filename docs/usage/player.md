@@ -57,7 +57,7 @@ How many comments to keep, and whether to include replies, come from the [Retrie
 
 ## Music playlists
 
-With **Exclude Spotify playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), a [synced Spotify playlist](downloads.md#sync-a-spotify-playlist) whose files are all audio opens as music rather than under a video player:
+With **Exclude Spotify playlists** on in the [Retrieve comments task](tasks.md#retrieve-comments), a [synced Spotify playlist](downloads.md#sync-a-spotify-playlist) whose files are all audio opens as music rather than under a video player, and so does a [synced YouTube Music playlist](downloads.md#sync-a-youtube-playlist) with **Exclude YouTube Music playlists** on:
 
 - The tracks are in the middle of the page, under the playlist's art, name, track count and length, with its download, share and details buttons beside a play button. Select a track to play it, or the one playing to pause it.
 - A bar along the bottom of the screen shows what plays, with previous, play and next, a seek bar, Loop and the volume. The page scrolls under it. On a phone it keeps the track and its buttons, and the seek bar runs along its top edge.

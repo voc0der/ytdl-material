@@ -71,6 +71,20 @@ describe('TaskSettingsComponent', () => {
     expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.RETRIEVE_COMMENTS, {...options, exclude_spotify: true});
   });
 
+  it('leaves YouTube Music playlists in until told to leave them out, apart from Spotify playlists', () => {
+    const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: false, exclude_spotify: true};
+    openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector('button[role="switch"][name="excludeYouTubeMusic"]');
+    expect(fixture.nativeElement.querySelector('#task-exclude-youtube-music-title').textContent).toBe('Exclude YouTube Music playlists');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+    toggle.click();
+    fixture.detectChanges();
+    saveButton().click();
+
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.RETRIEVE_COMMENTS, {...options, exclude_youtube_music: true});
+  });
+
   it('does not save Delete all comments back on after a run switched it off', () => {
     const options = {update_existing: false, max_comments: 100, include_threads: true, delete_all: true};
     openOn(task({key: TaskType.RETRIEVE_COMMENTS, options}));

@@ -268,7 +268,8 @@ describe('Comments', function() {
             assert.strictEqual(tasks_api.TASKS.retrieve_comments.title, 'Retrieve comments');
             assert.strictEqual(tasks_api.TASKS.retrieve_comments.runInBackground, true);
             assert.deepStrictEqual(comments_api.DEFAULT_OPTIONS,
-                {update_existing: false, max_comments: 100, include_threads: true, delete_all: false, exclude_spotify: false});
+                {update_existing: false, max_comments: 100, include_threads: true, delete_all: false, exclude_spotify: false,
+                    exclude_youtube_music: false});
         });
 
         it('leaves out the tracks of synced Spotify playlists only when told to', async function() {
@@ -277,14 +278,14 @@ describe('Comments', function() {
             await db_api.insertRecordIntoTable('spotify_playlists', {uid: 'sync-1', tracks: [{id: 't1', file_uid: song.uid}, {id: 't2', status: 'not_found'}]});
             try {
                 await setOptions({exclude_spotify: true});
-                assert.strictEqual(await comments_api.excludesSpotify(), true);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p1', source_spotify_uid: 'sync-1'}), true);
                 const left_out = await comments_api.run();
                 assert.deepStrictEqual(calls.map(call => call.url), [clip.url]);
                 assert.deepStrictEqual([left_out.retrieved, left_out.skipped], [1, 1]);
                 assert(!await fs.pathExists(sidecar(song)));
 
                 await setOptions();
-                assert.strictEqual(await comments_api.excludesSpotify(), false);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p1', source_spotify_uid: 'sync-1'}), false);
                 calls = [];
                 const included = await comments_api.run();
                 assert.deepStrictEqual(calls.map(call => call.url), [song.url]);
@@ -294,11 +295,55 @@ describe('Comments', function() {
             }
         });
 
-        it('says Spotify playlists are left out even with a limit the task would refuse', async function() {
-            await setOptions({exclude_spotify: true, max_comments: 0});
-            assert.strictEqual(await comments_api.excludesSpotify(), true);
-            await db_api.removeAllRecords('tasks', {key: 'retrieve_comments'});
-            assert.strictEqual(await comments_api.excludesSpotify(), false);
+        it('leaves out the videos of synced YouTube Music playlists only when told to, and of no other YouTube playlist', async function() {
+            const song = await addFile('song');
+            const lecture = await addFile('lecture');
+            const clip = await addFile('clip');
+            await db_api.insertRecordIntoTable('youtube_playlists', {uid: 'yt-music', youtube_music: true, tracks: [{id: 'song', file_uid: song.uid}]});
+            await db_api.insertRecordIntoTable('youtube_playlists', {uid: 'yt-plain', youtube_music: false, tracks: [{id: 'lecture', file_uid: lecture.uid}]});
+            const music_playlist = {id: 'p1', source_youtube_uid: 'yt-music'};
+            const plain_playlist = {id: 'p2', source_youtube_uid: 'yt-plain'};
+            try {
+                // The other option leaves out only its own playlists.
+                await setOptions({exclude_spotify: true});
+                assert.strictEqual(await comments_api.excludesPlaylist(music_playlist), false);
+                await comments_api.run();
+                assert.deepStrictEqual(calls.map(call => call.url).sort(), [clip.url, lecture.url, song.url]);
+
+                for (const file of [song, lecture, clip]) await fs.remove(sidecar(file));
+                calls = [];
+                await setOptions({exclude_youtube_music: true});
+                assert.strictEqual(await comments_api.excludesPlaylist(music_playlist), true);
+                assert.strictEqual(await comments_api.excludesPlaylist(plain_playlist), false);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p3', source_spotify_uid: 'sync-1'}), false);
+                const left_out = await comments_api.run();
+                assert.deepStrictEqual(calls.map(call => call.url).sort(), [clip.url, lecture.url]);
+                assert.deepStrictEqual([left_out.retrieved, left_out.skipped], [2, 1]);
+                assert(!await fs.pathExists(sidecar(song)));
+
+                // A sync that is gone leaves nothing out.
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-music'});
+                assert.strictEqual(await comments_api.excludesPlaylist(music_playlist), false);
+            } finally {
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-music'});
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-plain'});
+            }
+        });
+
+        it('says which playlists are left out even with a limit the task would refuse', async function() {
+            await db_api.insertRecordIntoTable('youtube_playlists', {uid: 'yt-music', youtube_music: true, tracks: []});
+            try {
+                await setOptions({exclude_spotify: true, exclude_youtube_music: true, max_comments: 0});
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p1', source_spotify_uid: 'sync-1'}), true);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p2', source_youtube_uid: 'yt-music'}), true);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p3'}), false);
+                assert.strictEqual(await comments_api.excludesPlaylist(null), false);
+                await db_api.removeAllRecords('tasks', {key: 'retrieve_comments'});
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p1', source_spotify_uid: 'sync-1'}), false);
+                assert.strictEqual(await comments_api.excludesPlaylist({id: 'p2', source_youtube_uid: 'yt-music'}), false);
+            } finally {
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-music'});
+            }
         });
 
         it('retrieves for files without comments and skips the rest', async function() {
@@ -405,14 +450,19 @@ describe('Comments', function() {
             assert(!comments_api.isRetrieving(second.uid));
         });
 
-        it('is asked for by the download that registers a file, saying whether a Spotify playlist made it', async function() {
+        it('is asked for by the download that registers a file, saying which synced playlist made it', async function() {
             const queue_for_download = comments_api.queueForDownload;
             const queued = [];
             comments_api.queueForDownload = (file, extra) => queued.push({file, extra});
             // The real launcher, which hands a download to the handler given here.
             youtubedl_api.runYoutubeDL = original_run;
             try {
-                for (const [name, extra_options] of [['new', {}], ['track', {spotifySyncUid: 'sync-1'}]]) {
+                const downloads = [
+                    ['new', {}],
+                    ['track', {spotifySyncUid: 'sync-1', playlistSync: {source: 'spotify', sync_uid: 'sync-1', track_id: 't1'}}],
+                    ['video', {playlistSync: {source: 'youtube', sync_uid: 'yt-1', track_id: 'video'}}]
+                ];
+                for (const [name, extra_options] of downloads) {
                     const file_path = path.join(media.video, `${name}.mp4`);
                     const info = {id: name, title: name, extractor: 'youtube', webpage_url: `https://www.youtube.com/watch?v=${name}`,
                         duration: 1, _filename: file_path};
@@ -429,12 +479,13 @@ describe('Comments', function() {
                 }
 
                 assert.deepStrictEqual(queued.map(({file, extra}) => [file.url, extra]), [
-                    ['https://www.youtube.com/watch?v=new', {spotify: false}],
-                    ['https://www.youtube.com/watch?v=track', {spotify: true}]
+                    ['https://www.youtube.com/watch?v=new', {spotify: false, youtube_sync_uid: null}],
+                    ['https://www.youtube.com/watch?v=track', {spotify: true, youtube_sync_uid: null}],
+                    ['https://www.youtube.com/watch?v=video', {spotify: false, youtube_sync_uid: 'yt-1'}]
                 ]);
             } finally {
                 comments_api.queueForDownload = queue_for_download;
-                for (const name of ['new', 'track']) await db_api.removeAllRecords('download_queue', {uid: `comment-download-${name}`});
+                for (const name of ['new', 'track', 'video']) await db_api.removeAllRecords('download_queue', {uid: `comment-download-${name}`});
             }
         });
 
@@ -452,6 +503,28 @@ describe('Comments', function() {
             await setOptions();
             await comments_api.queueForDownload(song, {spotify: true});
             assert.deepStrictEqual(calls.map(call => call.url), [clip.url, song.url]);
+        });
+
+        it('drops a video from a YouTube Music playlist when its turn comes, if they are left out', async function() {
+            const song = await addFile('song');
+            const lecture = await addFile('lecture');
+            await db_api.insertRecordIntoTable('youtube_playlists', {uid: 'yt-music', youtube_music: true, tracks: []});
+            await db_api.insertRecordIntoTable('youtube_playlists', {uid: 'yt-plain', youtube_music: false, tracks: []});
+            try {
+                await setOptions({exclude_youtube_music: true});
+                comments_api.queueForDownload(song, {youtube_sync_uid: 'yt-music'});
+                await comments_api.queueForDownload(lecture, {youtube_sync_uid: 'yt-plain'});
+                assert.deepStrictEqual(calls.map(call => call.url), [lecture.url]);
+                assert.strictEqual(comments_api.getStatus(song.uid, 1), null);
+
+                // Leaving out Spotify playlists does not leave out this one.
+                await setOptions({exclude_spotify: true});
+                await comments_api.queueForDownload(song, {youtube_sync_uid: 'yt-music'});
+                assert.deepStrictEqual(calls.map(call => call.url), [lecture.url, song.url]);
+            } finally {
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-music'});
+                await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-plain'});
+            }
         });
 
         it('lets the player jump the queue', async function() {

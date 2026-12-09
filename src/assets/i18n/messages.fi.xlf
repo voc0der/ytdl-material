@@ -2387,6 +2387,11 @@
         <source>Successfully created playlist!</source>
         <target state="translated">Soittolista luotu!</target>
       </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Jätä YouTube Music -soittolistat pois</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
+      </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
         <target state="translated">Alkuperäinen sivu</target>
@@ -5990,6 +5995,11 @@
         <source>Your current database is replaced by the one you pick.</source>
         <target state="translated">Nykyinen tietokantasi korvataan valitsemallasi.</target>
         <note priority="1" from="description">Restore DB dialog subtitle</note>
+      </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Jättää pois YouTube Music -linkistä synkronoitujen YouTube-soittolistojen videot, täällä ja uusissa latauksissa. Synkronoitu äänisoittolista toistetaan silloin musiikkina.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
       </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>

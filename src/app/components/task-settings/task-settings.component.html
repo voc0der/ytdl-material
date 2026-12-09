@@ -222,6 +222,16 @@
 
     <div class="settings-row">
       <span class="settings-row-text">
+        <span class="settings-row-title" id="task-exclude-youtube-music-title" i18n="Exclude YouTube Music playlists option">Exclude YouTube Music playlists</span>
+        <span class="settings-row-hint" i18n="Exclude YouTube Music playlists option hint">Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</span>
+      </span>
+      <mat-slide-toggle name="excludeYouTubeMusic" [ngModel]="options['exclude_youtube_music'] === true"
+        (ngModelChange)="setOption('exclude_youtube_music', $event)" [disabled]="saving"
+        aria-labelledby="task-exclude-youtube-music-title"></mat-slide-toggle>
+    </div>
+
+    <div class="settings-row">
+      <span class="settings-row-text">
         <span class="settings-row-title" id="task-delete-comments-title" i18n="Delete all comments option">Delete all comments</span>
         <span class="settings-row-hint" [class.hint-invalid]="options['delete_all']" i18n="Delete all comments option hint">Warning: the next run deletes every saved comment and retrieves nothing. This then switches itself off.</span>
       </span>

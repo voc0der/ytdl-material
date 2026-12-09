@@ -13,9 +13,10 @@ export type GetPlaylistResponse = {
      */
     file_objs?: Array<DatabaseFile>;
     /**
-     * Whether Retrieve comments leaves this playlist out: it is a synced Spotify playlist, and
-     * the task's Exclude Spotify playlists option is on. The player then plays it as music when
-     * every file is audio.
+     * Whether Retrieve comments leaves this playlist out: it is a synced Spotify playlist with
+     * the task's Exclude Spotify playlists option on, or a synced YouTube Music playlist with its
+     * Exclude YouTube Music playlists option on. The player then plays it as music when every
+     * file is audio.
      */
     comments_excluded?: boolean;
 };

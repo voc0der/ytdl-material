@@ -3141,6 +3141,11 @@
         <source>Successfully created playlist!</source>
         <target state="translated">Playlist vytvořen!</target>
       </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Vynechat playlisty z YouTube Music</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
+      </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
         <target state="translated">Původní stránka</target>
@@ -5990,6 +5995,11 @@
         <source>Your current database is replaced by the one you pick.</source>
         <target state="translated">Vaše současná databáze bude nahrazena tou, kterou vyberete.</target>
         <note priority="1" from="description">Restore DB dialog subtitle</note>
+      </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Vynechá videa playlistů z YouTube synchronizovaných z odkazu na YouTube Music, zde i u nových stažení. Synchronizovaný playlist se zvukem se pak přehrává jako hudba.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
       </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>

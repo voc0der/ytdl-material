@@ -47,8 +47,8 @@ describe('YouTube playlist routes', function() {
                     assert.strictEqual(playlist_id, PLAYLIST_ID);
                     return existing_sync && existing_sync.user_uid === user_uid ? existing_sync : null;
                 },
-                createOrUpdateSync: async (read_playlist, type, user_uid) => {
-                    saved.push({read_playlist, type, user_uid});
+                createOrUpdateSync: async (read_playlist, type, user_uid, link) => {
+                    saved.push({read_playlist, type, user_uid, link});
                     const sync = {uid: 'sync-1', url: read_playlist.url, name: read_playlist.name, type, user_uid};
                     return {sync, created: !existing_sync};
                 }
@@ -132,7 +132,9 @@ describe('YouTube playlist routes', function() {
         assert.strictEqual(res.body.task_key, 'youtube_playlist_sync-1');
         assert.strictEqual(res.body.playlist.track_count, 3);
         assert.strictEqual(res.body.sync.type, 'video');
-        assert.deepStrictEqual(saved.map(entry => [entry.read_playlist.id, entry.type, entry.user_uid]), [[PLAYLIST_ID, 'video', 'alice']]);
+        // The link goes with it, which tells a YouTube Music playlist.
+        assert.deepStrictEqual(saved.map(entry => [entry.read_playlist.id, entry.type, entry.user_uid, entry.link]),
+            [[PLAYLIST_ID, 'video', 'alice', PLAYLIST_URL]]);
         assert.deepStrictEqual(ensured, ['youtube']);
         assert.deepStrictEqual(runs, ['youtube_playlist_sync-1']);
     });

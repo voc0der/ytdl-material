@@ -2507,7 +2507,9 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
             // Queued, not awaited: a slow hook does not hold up the download.
             hooks_api.queueDownloadFinishedHooks(file_obj, download);
             // Queued as well, and does nothing unless comments are retrieved for new downloads.
-            comments_api.queueForDownload(file_obj, {spotify: !!options.spotifySyncUid});
+            const sync = options.playlistSync;
+            comments_api.queueForDownload(file_obj, {spotify: !!options.spotifySyncUid,
+                youtube_sync_uid: sync && sync.source === 'youtube' ? sync.sync_uid : null});
 
             file_objs.push(file_obj);
         }

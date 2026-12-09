@@ -58,6 +58,24 @@ describe('YouTube playlists', function() {
             assert.strictEqual(youtube_playlist_api.isMix('RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJFs'), false);
             assert.strictEqual(youtube_playlist_api.isMix(PLAYLIST_ID), false);
         });
+
+        it('tells a YouTube Music playlist by its link, or by an id only YouTube Music makes', function() {
+            const curated = 'RDCLAK5uy_lxFy22_u1ew69yeuNCkIy3CbtOdelW6U4';
+            const album = 'OLAK5uy_kbWm0PGOR6gaVQ5ALW1MCxhCBNZ2GDOXQ';
+            for (const [link, id, music] of [
+                [`https://music.youtube.com/playlist?list=${PLAYLIST_ID}`, PLAYLIST_ID, true],
+                [`MUSIC.youtube.com/watch?v=fOT0BUpITw8&list=${PLAYLIST_ID}`, PLAYLIST_ID, true],
+                [`https://www.youtube.com/playlist?list=${curated}`, curated, true],
+                [`https://www.youtube.com/playlist?list=${album}`, album, true],
+                [null, album, true],
+                [`https://www.youtube.com/playlist?list=${PLAYLIST_ID}`, PLAYLIST_ID, false],
+                [`https://youtu.be/fOT0BUpITw8?list=${PLAYLIST_ID}`, PLAYLIST_ID, false],
+                [`https://music.youtube.com.example.org/playlist?list=${PLAYLIST_ID}`, PLAYLIST_ID, false],
+                [null, PLAYLIST_ID, false]
+            ]) {
+                assert.strictEqual(youtube_playlist_api.isYouTubeMusic(link, id), music, String(link));
+            }
+        });
     });
 
     describe('Reading a playlist', function() {
@@ -432,6 +450,30 @@ describe('YouTube playlists', function() {
             await db_api.removeRecord('youtube_playlists', {uid: other.uid});
             await tasks_api.setupTasks();
             assert.strictEqual(await db_api.getRecord('tasks', {key: youtube_playlist_api.taskKeyFor(other.uid)}) ?? null, null);
+        });
+
+        it('keeps whether it is a YouTube Music playlist, from the link it was last synced from', async function() {
+            const music_link = `https://music.youtube.com/playlist?list=${PLAYLIST_ID}`;
+            const youtube_link = `https://www.youtube.com/playlist?list=${PLAYLIST_ID}`;
+            const {sync, created} = await youtube_playlist_api.createOrUpdateSync(scanOf([]), 'audio', null, music_link);
+            assert.strictEqual(created, true);
+            assert.strictEqual(sync.youtube_music, true);
+            assert.strictEqual((await getSync(sync.uid)).youtube_music, true);
+            // The playlist is still read, and opened, on YouTube.
+            assert.strictEqual(sync.url, youtube_link);
+
+            const again = await youtube_playlist_api.createOrUpdateSync(scanOf([]), 'audio', null, youtube_link);
+            assert.strictEqual(again.created, false);
+            assert.strictEqual(again.sync.uid, sync.uid);
+            assert.strictEqual((await getSync(sync.uid)).youtube_music, false);
+
+            await youtube_playlist_api.createOrUpdateSync(scanOf([]), 'audio', null, music_link);
+            assert.strictEqual((await getSync(sync.uid)).youtube_music, true);
+
+            // A Spotify sync keeps nothing of its link.
+            const spotify_playlist = {id: '37i9dQZF1DXcBWIGoYBM5M', name: 'Hits', cover_url: null, tracks: []};
+            const spotify_sync = (await spotify_api.createOrUpdateSync(spotify_playlist, 'audio', null)).sync;
+            assert.strictEqual('youtube_music' in spotify_sync, false);
         });
     });
 });

@@ -452,6 +452,13 @@
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
         <note priority="1" from="description">Open the page a stream comes from, short</note>
@@ -3325,6 +3332,13 @@
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">

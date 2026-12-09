@@ -4909,6 +4909,11 @@
         <target state="translated">లూప్</target>
         <note priority="1" from="description">Loop menu item</note>
       </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">YouTube Music లింక్ నుండి సమకాలీకరించిన YouTube ప్లేలిస్ట్‌ల వీడియోలను ఇక్కడ మరియు కొత్త డౌన్‌లోడ్‌లలో మినహాయిస్తుంది. సమకాలీకరించిన ఆడియో ప్లేలిస్ట్ అప్పుడు సంగీతంలా ప్లే అవుతుంది.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">ఈ ప్లేలిస్ట్‌లోని <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> వీడియోలలో <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> మాత్రమే YouTube చూపిస్తుంది, కాబట్టి అన్నింటినీ చూపించే వరకు సమకాలీకరణ దేనినీ తొలగించదు.</target>
@@ -6434,6 +6439,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">ప్లేలిస్ట్ విజయవంతంగా సృష్టించబడింది!</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">YouTube Music ప్లేలిస్ట్‌లను మినహాయించు</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>

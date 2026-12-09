@@ -26,6 +26,8 @@ const PLAYLIST_ID_PATTERN = /^[A-Za-z0-9_-]{2,64}$/;
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'];
 const UNAVAILABLE_TITLE_PATTERN = /^\[(Private|Deleted|Unavailable) video\]$/;
+// Playlists only YouTube Music makes: its curated ones, and an album's.
+const YOUTUBE_MUSIC_ID_PREFIXES = ['RDCLAK', 'OLAK5uy_'];
 
 // Swapped out by the tests, which have no time to wait.
 exports.download_poll_interval_ms = 3000;
@@ -48,7 +50,7 @@ exports.isMix = (playlist_id) => typeof playlist_id === 'string' && playlist_id.
  * the playlist or a video in it. Null for any
  * other link.
  ************************************************/
-exports.parsePlaylistId = (input) => {
+function parseYouTubeLink(input) {
     if (typeof input !== 'string') return null;
     const value = input.trim();
     let url;
@@ -58,9 +60,26 @@ exports.parsePlaylistId = (input) => {
         return null;
     }
     if (!['http:', 'https:'].includes(url.protocol)) return null;
-    if (!YOUTUBE_HOSTS.includes(url.hostname.toLowerCase())) return null;
-    const id = url.searchParams.get('list');
+    return YOUTUBE_HOSTS.includes(url.hostname.toLowerCase()) ? url : null;
+}
+
+exports.parsePlaylistId = (input) => {
+    const url = parseYouTubeLink(input);
+    const id = url ? url.searchParams.get('list') : null;
     return id && PLAYLIST_ID_PATTERN.test(id) ? id : null;
+}
+
+/*************************************************
+ * Whether a playlist synced from this link is a
+ * YouTube Music one: the link is to
+ * music.youtube.com, or the playlist is one only
+ * YouTube Music makes, wherever the link is to.
+ * Retrieve comments can leave these out.
+ ************************************************/
+exports.isYouTubeMusic = (link, playlist_id) => {
+    if (typeof playlist_id === 'string' && YOUTUBE_MUSIC_ID_PREFIXES.some(prefix => playlist_id.startsWith(prefix))) return true;
+    const url = parseYouTubeLink(link);
+    return !!url && url.hostname.toLowerCase() === 'music.youtube.com';
 }
 
 // The id is checked against PLAYLIST_ID_PATTERN before it gets here; it is encoded all the same.
@@ -174,6 +193,8 @@ const SOURCE = playlist_sync.registerSource({
     playlistUrl: (playlist_id) => exports.playlistUrl(playlist_id),
     fetchPlaylist: (playlist_id) => exports.fetchPlaylist(playlist_id),
     findSource,
+    // The link it was last synced from decides, so syncing it again from another link can change it.
+    syncFields: (playlist, link) => ({youtube_music: exports.isYouTubeMusic(link, playlist.id)}),
     // A video is downloaded as YouTube has it, with yt-dlp's own metadata.
     downloadOptions: () => ({}),
     displayTitle: (track) => track.title,
@@ -188,7 +209,7 @@ exports.getSync = (sync_uid) => playlist_sync.getSync(SOURCE, sync_uid);
 exports.getSyncs = () => playlist_sync.getSyncs(SOURCE);
 exports.getSyncSummaries = () => playlist_sync.getSyncSummaries(SOURCE);
 exports.findSync = (playlist_id, user_uid = null) => playlist_sync.findSync(SOURCE, playlist_id, user_uid);
-exports.createOrUpdateSync = (playlist, type, user_uid = null) => playlist_sync.createOrUpdateSync(SOURCE, playlist, type, user_uid);
+exports.createOrUpdateSync = (playlist, type, user_uid = null, link = null) => playlist_sync.createOrUpdateSync(SOURCE, playlist, type, user_uid, link);
 exports.setType = (sync_uid, type) => playlist_sync.setType(SOURCE, sync_uid, type);
 exports.removeSync = (sync_uid) => playlist_sync.removeSync(SOURCE, sync_uid);
 exports.describeSync = playlist_sync.describeSync;

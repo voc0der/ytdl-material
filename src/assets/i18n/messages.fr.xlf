@@ -329,6 +329,11 @@
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
         <target state="translated"><x id="discovered count" equiv-text="refresh_status.discovered_count"/> trouvés jusqu’ici</target>
       </trans-unit>
+      <trans-unit id="8713307203244974740" datatype="html">
+        <source>Leaves out the videos of YouTube playlists synced from a YouTube Music link, here and for new downloads. A synced playlist of audio then plays as music.</source>
+        <target state="translated">Laisse de côté les vidéos des playlists YouTube synchronisées depuis un lien YouTube Music, ici et pour les nouveaux téléchargements. Une playlist synchronisée en audio se lit alors comme de la musique.</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option hint</note>
+      </trans-unit>
       <trans-unit id="8720927696338890544" datatype="html">
         <source>YouTube lists <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> of the <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> videos in this playlist, so the sync deletes none until it lists them all.</source>
         <target state="translated">YouTube liste <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> des <x id="INTERPOLATION_1" equiv-text="{{playlist.total}}"/> vidéos de cette playlist ; la synchronisation n’en supprime donc aucune tant qu’il ne les liste pas toutes.</target>
@@ -924,6 +929,11 @@
       <trans-unit id="39921032161993566" datatype="html">
         <source>Successfully created playlist!</source>
         <target state="translated">Liste de lecture créée avec succès !</target>
+      </trans-unit>
+      <trans-unit id="3993862192480271752" datatype="html">
+        <source>Exclude YouTube Music playlists</source>
+        <target state="translated">Exclure les playlists YouTube Music</target>
+        <note priority="1" from="description">Exclude YouTube Music playlists option</note>
       </trans-unit>
       <trans-unit id="3998446025785239285" datatype="html">
         <source>Original page</source>
