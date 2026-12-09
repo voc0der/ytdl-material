@@ -2278,6 +2278,84 @@ describe('Downloader', function() {
         }
     });
 
+    describe('A chunk of a batch started again after it failed', function() {
+        const created = {downloads: [], playlists: [], files: []};
+
+        async function addFiles(count) {
+            const uids = [];
+            for (let i = 0; i < count; i++) {
+                const uid = uuid();
+                uids.push(uid);
+                created.files.push(uid);
+                await db_api.insertRecordIntoTable('files', {uid, id: `retried-chunk-${uid}`, title: `Retried Chunk File ${uid.slice(0, 4)}`,
+                    isAudio: false, duration: 60, url: `https://example.com/${uid}`, path: `/tmp/retried-chunk-${uid}.mp4`, registered: Date.now()});
+            }
+            return uids;
+        }
+
+        async function chunk(batch_id, index, finished_with = null) {
+            const download = await downloader_api.createDownload('https://example.com/playlist?list=retry', 'video', {
+                ui_uid: uuid(), playlistExclusive: true, playlistBatchId: batch_id, playlistChunkRange: `${index * 2 - 1}-${index * 2}`,
+                playlistChunkIndex: index, playlistChunkCount: 3, playlistChunkTitle: 'Retried batch'
+            });
+            created.downloads.push(download.uid);
+            const update = finished_with
+                ? {finished: true, finished_step: true, running: false, step_index: 3, file_uids: finished_with}
+                : {finished: true, finished_step: true, running: false, error: 'HTTP Error 403: Forbidden'};
+            await db_api.updateRecord('download_queue', {uid: download.uid}, update);
+            return download;
+        }
+
+        // As Restart does: the failed chunk's record goes, and a new download with its options takes its place.
+        async function restart(failed, batch_id, index, finished_with) {
+            await db_api.removeRecord('download_queue', {uid: failed.uid});
+            return await chunk(batch_id, index, finished_with);
+        }
+
+        afterEach(async function() {
+            for (const uid of created.downloads.splice(0)) await db_api.removeRecord('download_queue', {uid});
+            for (const id of created.playlists.splice(0)) await db_api.removeRecord('playlists', {id});
+            for (const uid of created.files.splice(0)) await db_api.removeRecord('files', {uid});
+        });
+
+        it('joins the batch playlist where its chunk belongs', async function() {
+            const batch_id = `playlist-batch-retry-${uuid()}`;
+            const [a, b, c, d, e, f] = await addFiles(6);
+            await chunk(batch_id, 1, [a, b]);
+            const failed = await chunk(batch_id, 2);
+            const last = await chunk(batch_id, 3, [e, f]);
+
+            const playlist = await downloader_api.finalizePlaylistBatchContainer(last.uid);
+            created.playlists.push(playlist.id);
+            assert.deepStrictEqual(playlist.uids, [a, b, e, f]);
+
+            const retried = await restart(failed, batch_id, 2, [c, d]);
+            const after = await downloader_api.finalizePlaylistBatchContainer(retried.uid);
+
+            assert.strictEqual(after.id, playlist.id);
+            assert.deepStrictEqual((await db_api.getRecord('playlists', {id: playlist.id})).uids, [a, b, c, d, e, f]);
+            assert.strictEqual((await db_api.getRecord('download_queue', {uid: retried.uid})).container.id, playlist.id);
+            assert.strictEqual((await db_api.getRecords('playlists', {name: 'Retried batch'})).length, 1);
+        });
+
+        it('goes at the end of a playlist reordered by hand, and leaves out nothing taken out on purpose', async function() {
+            const batch_id = `playlist-batch-retry-${uuid()}`;
+            const [a, b, c, d, e, f] = await addFiles(6);
+            await chunk(batch_id, 1, [a, b]);
+            const failed = await chunk(batch_id, 2);
+            const last = await chunk(batch_id, 3, [e, f]);
+            const playlist = await downloader_api.finalizePlaylistBatchContainer(last.uid);
+            created.playlists.push(playlist.id);
+
+            // Reordered, and b taken out.
+            await db_api.updateRecord('playlists', {id: playlist.id}, {uids: [f, e, a]});
+            const retried = await restart(failed, batch_id, 2, [c, d]);
+            await downloader_api.finalizePlaylistBatchContainer(retried.uid);
+
+            assert.deepStrictEqual((await db_api.getRecord('playlists', {id: playlist.id})).uids, [f, e, a, c, d]);
+        });
+    });
+
     it('Concurrent batch finalization only creates one merged playlist container', async function() {
         const batch_id = `playlist-batch-concurrent-merge-${uuid()}`;
         const playlist_name = `Concurrent Batch Merge ${uuid().slice(0, 8)}`;

@@ -1243,7 +1243,7 @@ async function finalizePlaylistBatchContainer(download_uid = null) {
     if (finalized_batch_download) {
         const existing_playlist = await db_api.getRecord('playlists', {id: finalized_batch_download.playlist_batch_container_id});
         if (existing_playlist) {
-            final_container = existing_playlist;
+            final_container = await addRetriedChunkToPlaylist(existing_playlist, completed_download, successful_batch_downloads);
         }
     }
 
@@ -1309,6 +1309,42 @@ async function finalizePlaylistBatchContainer(download_uid = null) {
     });
 }
 exports.finalizePlaylistBatchContainer = finalizePlaylistBatchContainer;
+
+/*************************************************
+ * A chunk of a batch that failed and was started
+ * again, with Restart or Retry failed, finishes
+ * after the batch's playlist was made without it.
+ * Its files join that playlist, where its chunk
+ * belongs, unless the playlist was reordered by
+ * hand since: then they go at the end. Only this
+ * chunk's files are added, so one taken out of the
+ * playlist on purpose stays out.
+ ************************************************/
+async function addRetriedChunkToPlaylist(playlist, completed_download, successful_batch_downloads) {
+    const existing_uids = Array.isArray(playlist.uids) ? playlist.uids : [];
+    const chunk_uids = Array.isArray(completed_download.file_uids) ? completed_download.file_uids.filter(Boolean) : [];
+    const added = chunk_uids.filter(uid => !existing_uids.includes(uid));
+    if (added.length === 0) return playlist;
+
+    const merged_uids = [];
+    for (const download of successful_batch_downloads) {
+        for (const uid of download.file_uids) {
+            if (uid && !merged_uids.includes(uid)) merged_uids.push(uid);
+        }
+    }
+    const kept_order = existing_uids.map(uid => merged_uids.indexOf(uid));
+    const in_batch_order = kept_order.every((index, i) => index !== -1 && (i === 0 || index > kept_order[i - 1]));
+    const uids = in_batch_order
+        ? merged_uids.filter(uid => existing_uids.includes(uid) || added.includes(uid))
+        : [...existing_uids, ...added];
+
+    const updated = await files_api.updatePlaylist({...playlist, uids}, completed_download.user_uid);
+    if (!updated) {
+        logger.warn(`Could not add the files of a playlist chunk started again to playlist '${playlist.name}'.`);
+        return playlist;
+    }
+    return await db_api.getRecord('playlists', {id: playlist.id}) || playlist;
+}
 
 async function getPlaylistChunkingMetadata(url, options = {}) {
     const downloader_fork = getPreferredDownloaderFork(options);

@@ -85,7 +85,7 @@ Once everything has finished, the ring turns into a green check for a moment and
 
 The **Downloads** page shows queued, running, completed, and failed work. Inspect a failed download's error before retrying it. Cancellation stops the associated downloader processes; removing an entry from history is separate from managing the saved media in your library.
 
-Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection.
+Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection. When the batches have finished, their files make one library playlist. A batch that failed and is started again with **Restart** or **Retry failed** adds its files to that playlist, in their place, when it finishes; if the playlist has been reordered since, they go at the end.
 
 ## Control load
 
