@@ -1586,6 +1586,71 @@ describe('MainComponent', () => {
       expect(posts.downloadFile.mock.calls.slice(1).map(call => call.at(-1))).toEqual([false, false]);
     });
 
+    describe('the link the address gave', () => {
+      const addressedComponent = (params: Record<string, string>, router: any) => {
+        const route = { snapshot: { queryParamMap: { get: (key: string) => params[key] ?? null } } };
+        const services = component as any;
+        return { route, addressed: new MainComponent(posts, services.youtubeSearch, services.snackBar, router,
+          services.dialog, services.platform, route as any) };
+      };
+
+      it('comes out of the address once it is sent, leaving the rest of it and the history alone', async () => {
+        const order: string[] = [];
+        posts.downloadFile = vi.fn(() => { order.push('download'); return of({ download: { uid: 'download-1' } }); });
+        const router = { url: '/?url=x', navigate: vi.fn(() => { order.push('address'); }) };
+        const { route, addressed } = addressedComponent({ url: 'https://example.com/clip', audioOnly: 'true' }, router);
+
+        addressed.ngOnInit();
+        await vi.waitFor(() => expect(router.navigate).toHaveBeenCalled());
+        addressed.ngOnDestroy();
+
+        expect(order).toEqual(['download', 'address']);
+        expect(router.navigate).toHaveBeenCalledExactlyOnceWith([], {
+          relativeTo: route, queryParams: { url: null, audioOnly: null }, queryParamsHandling: 'merge', replaceUrl: true
+        });
+        expect(addressed.audioOnly).toBe(true);
+      });
+
+      it('is sent once, however often the config loads again', async () => {
+        posts.downloadFile = vi.fn(() => of({ download: { uid: 'download-1' } }));
+        const router = { url: '/?url=x', navigate: vi.fn() };
+        const { addressed } = addressedComponent({ url: 'https://example.com/clip' }, router);
+
+        addressed.ngOnInit();
+        await vi.waitFor(() => expect(router.navigate).toHaveBeenCalled());
+        await addressed.configLoad();
+        addressed.ngOnDestroy();
+
+        expect(posts.downloadFile).toHaveBeenCalledTimes(1);
+        expect(router.navigate).toHaveBeenCalledTimes(1);
+      });
+
+      it('comes out of the address unsent where the session cannot download', async () => {
+        posts.downloadFile = vi.fn(() => of({ download: { uid: 'never' } }));
+        Object.defineProperty(posts, 'isShadowReadOnly', { value: true, configurable: true });
+        const router = { url: '/?url=x', navigate: vi.fn() };
+        const { addressed } = addressedComponent({ url: 'https://example.com/clip' }, router);
+
+        addressed.ngOnInit();
+        await vi.waitFor(() => expect(router.navigate).toHaveBeenCalled());
+        addressed.ngOnDestroy();
+
+        expect(posts.downloadFile).not.toHaveBeenCalled();
+        expect(addressed.url).toBe('https://example.com/clip');
+      });
+
+      it('leaves an address without one as it is', async () => {
+        const router = { url: '/', navigate: vi.fn() };
+        const { addressed } = addressedComponent({}, router);
+
+        addressed.ngOnInit();
+        await addressed.configLoad();
+        addressed.ngOnDestroy();
+
+        expect(router.navigate).not.toHaveBeenCalled();
+      });
+    });
+
     it('flags an address it cannot download without asking the server', () => {
       posts.downloadFile = vi.fn(() => of({ download: { uid: 'never' } }));
       component.url = 'not an address';

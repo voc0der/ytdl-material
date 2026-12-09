@@ -259,11 +259,24 @@ export class MainComponent implements OnInit {
 
   async configLoad(): Promise<void> {
     await this.loadConfig();
-    if (this.autoStartDownload && !this.postsService.isShadowReadOnly) {
-      // A link from the browser extension or the bookmarklet, which a reloaded or reopened tab
-      // sends again: a video the library already has is not downloaded a second time.
+    if (!this.autoStartDownload) return;
+    this.autoStartDownload = false;
+    if (!this.postsService.isShadowReadOnly) {
+      // A link from the browser extension or the bookmarklet, which can send the same link
+      // twice: a video the library already has is not downloaded a second time.
       this.downloadClicked(false, null, true, false, true);
     }
+    this.clearAddressedLink();
+  }
+
+  /**
+   * Takes the extension's or bookmarklet's link out of the address once it is in the box. Left
+   * there, every way back to Home (the player's back button, the browser's, a reload) would land
+   * on it and send it again. Any other part of the address stays, and nothing is added to history.
+   */
+  private clearAddressedLink(): void {
+    this.router.navigate([], {relativeTo: this.route, queryParams: {url: null, audioOnly: null},
+      queryParamsHandling: 'merge', replaceUrl: true});
   }
 
   async loadConfig(): Promise<boolean> {

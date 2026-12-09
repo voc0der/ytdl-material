@@ -2,7 +2,9 @@
 
 The extension passes the current tab's URL to your ytdl-material frontend and can select audio-only downloading. It uses your browser's existing app session rather than a shared server API key.
 
-A video your library already has, matched the way the Duplicates page matches it, is not downloaded again from the extension or the bookmarklet, whether or not **Warn on duplicate** is on: the app says it was skipped and offers to keep another copy or overwrite it. This includes a reloaded or reopened tab, which sends its link again. The same video as audio and as video are separate files.
+A video your library already has, matched the way the Duplicates page matches it, is not downloaded again from the extension or the bookmarklet, whether or not **Warn on duplicate** is on: the app says it was skipped and offers to keep another copy or overwrite it. The same video as audio and as video are separate files.
+
+Once the app has the link, it takes `url` and `audioOnly` out of the address, so coming back to **Home** (the player's back arrow, the browser's **Back**, a reload) doesn't send the link again, and **Only Audio** goes back to your own setting.
 
 On a YouTube playlist's page, the app asks whether to [sync the playlist](../usage/downloads.md#sync-a-youtube-playlist) as audio or video, as it does when the playlist is downloaded from **Home**.
 
