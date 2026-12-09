@@ -1150,6 +1150,23 @@ async function finalizeDuplicateOnlyDownload(download_uid, download, playlist_it
         duplicate_skip_count: ordered_file_uids.length
     });
     await finalizePlaylistBatchContainer(download_uid);
+    notifyPlaylistSync(download_uid, options);
+}
+
+/*************************************************
+ * A download a synced playlist queued tells the
+ * sync when it has finished, however it was
+ * started: by the sync's run, or by Restart or
+ * Retry failed after it failed, which queue a new
+ * download with the same options. Queued, not
+ * awaited, as the download's hooks are.
+ ************************************************/
+function notifyPlaylistSync(download_uid, options) {
+    if (!options || !options.playlistSync) return;
+    // Required here rather than at the top: playlist-sync.js requires this module.
+    require('./playlist-sync').downloadFinished(download_uid).catch(err => {
+        logger.error(`Could not give finished download ${download_uid} to its synced playlist: ${err && err.stack ? err.stack : err}`);
+    });
 }
 
 function sortBatchDownloadsForMerge(download1, download2) {
@@ -2481,6 +2498,7 @@ exports.downloadQueuedFile = async(download_uid, customDownloadHandler = null) =
         const playlist_item_progress = finalizePlaylistItemProgress(latest_download ? latest_download['playlist_item_progress'] : null, parsed_output);
         await db_api.updateRecord('download_queue', {uid: download_uid}, {finished_step: true, finished: true, running: false, step_index: 3, percent_complete: 100, playlist_item_progress: playlist_item_progress, file_uids: file_uids, container: container});
         await finalizePlaylistBatchContainer(download_uid);
+        notifyPlaylistSync(download_uid, options);
         return file_uids;
     }
 }

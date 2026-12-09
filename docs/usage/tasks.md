@@ -42,7 +42,7 @@ A task that is already running or waiting for confirmation is skipped at its nex
 
 Pasting a Spotify playlist on **Home** and choosing audio or video adds a task for it, titled **Spotify:** and the playlist's name, with the playlist's link under **Open in Spotify**. It is scheduled daily at 03:00 in server time plus a few minutes, a different minute for each playlist so they do not all search YouTube at once. Change or turn off the schedule as for any task. **Reset tasks** puts the task back with that schedule; it does not stop the sync.
 
-After a run the card counts the tracks Spotify listed that are in the library, and those that were new, removed, not found on YouTube or failed to download. A track not found or failed is tried again on the next run. When Spotify listed only part of the playlist, the card says that nothing was removed.
+After a run the card counts the tracks Spotify listed that are in the library, and those that were new, removed, not found on YouTube or failed to download. A track not found or failed is tried again on the next run. A failed download started again with **Restart** or **Retry failed** on the Downloads page joins the playlist as soon as it finishes. When Spotify listed only part of the playlist, the card says that nothing was removed.
 
 Its only option, **Download as**, switches the sync between audio and video. **Stop syncing** removes the sync and its task; the tracks and the library playlist stay as they are.
 
@@ -50,7 +50,7 @@ Its only option, **Download as**, switches the sync between audio and video. **S
 
 Downloading a YouTube playlist on **Home** and choosing audio or video adds a task for it, titled **YouTube:** and the playlist's name, with the playlist's link under **Open on YouTube**. Its schedule is a Spotify playlist's: daily at 03:00 in server time plus a few minutes, a different minute for each playlist. Change or turn off the schedule as for any task. **Reset tasks** puts the task back with that schedule; it does not stop the sync.
 
-After a run the card counts the videos YouTube listed that are in the library, and those that were new, removed, private or deleted with no file in the library, or failed to download. A failed video is tried again on the next run. When YouTube listed only part of the playlist, the card says that nothing was removed.
+After a run the card counts the videos YouTube listed that are in the library, and those that were new, removed, private or deleted with no file in the library, or failed to download. A failed video is tried again on the next run, or at once with **Restart** or **Retry failed** on the Downloads page; it joins the playlist as soon as it finishes. When YouTube listed only part of the playlist, the card says that nothing was removed.
 
 Its only option, **Download as**, switches the sync between audio and video. **Stop syncing** removes the sync and its task; the videos and the library playlist stay as they are.
 

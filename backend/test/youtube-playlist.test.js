@@ -3,6 +3,7 @@ const { assert, fs, path, uuid, db_api, downloader_api, useTemporaryMediaRoots }
 const youtube_playlist_api = require('../youtube-playlist');
 const spotify_api = require('../spotify');
 const tasks_api = require('../tasks');
+const playlist_sync = require('../playlist-sync');
 
 const PLAYLIST_ID = 'PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI';
 
@@ -234,7 +235,7 @@ describe('YouTube playlists', function() {
             assert.deepStrictEqual(queued.map(item => [item.url, item.type, item.title]), [1, 2, 3].map(n =>
                 [`https://www.youtube.com/watch?v=${videoId(n)}`, 'video', `Video ${n}`]));
             // No Spotify tags or marks: yt-dlp's own metadata, and comments as for any download.
-            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true});
+            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true, playlistSync: {source: 'youtube', sync_uid: sync.uid, track_id: videoId(1)}});
 
             const stored = await getSync(sync.uid);
             assert.strictEqual(stored.name, 'Road trip');
@@ -338,6 +339,62 @@ describe('YouTube playlists', function() {
             const task = await db_api.getRecord('tasks', {key: youtube_playlist_api.taskKeyFor(sync.uid)});
             assert.match(task.error, /This playlist is private/);
             assert.deepStrictEqual(queued, []);
+        });
+
+        it('takes a download started again into the run still waiting, and saves it with the rest', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1), video(2)]);
+            const url_1 = youtube_playlist_api.watchUrlFor(videoId(1));
+            const url_2 = youtube_playlist_api.watchUrlFor(videoId(2));
+            download_state[url_1] = {error: 'HTTP Error 403: Forbidden'};
+            // Video 2 is still downloading, so the run waits.
+            download_state[url_2] = {finished: false, finished_step: false, running: true};
+
+            const running = youtube_playlist_api.runSync(sync.uid);
+            while (queued.length < 2) await new Promise(resolve => setTimeout(resolve, 10));
+            await new Promise(resolve => setTimeout(resolve, 60));
+
+            // Video 1 is restarted and gets through while the run waits for video 2.
+            download_state = {};
+            const failed = queued.find(item => item.url === url_1);
+            const restarted = await downloader_api.createDownload(url_1, 'video', failed.options, null, null, null, null, false, failed.title);
+            queued.pop();
+            assert.strictEqual(await playlist_sync.downloadFinished(restarted.uid), true);
+            const waited = {uid: (await getSync(sync.uid)).tracks[1].download_uid};
+            const file_2 = (await downloader_api.createDownload(url_2, 'video', {}, null, null, null, null, false, 'Video 2')).file_uids[0];
+            await db_api.updateRecord('download_queue', {uid: waited.uid}, {finished: true, running: false, file_uids: [file_2]});
+
+            const result = await running;
+            assert.strictEqual(result.tracks, 2);
+            assert.strictEqual(result.failed, 0);
+            const stored = await getSync(sync.uid);
+            assert.deepStrictEqual(stored.tracks.map(item => [item.status, item.file_uid]), [['done', restarted.file_uids[0]], ['done', file_2]]);
+            assert.deepStrictEqual((await db_api.getRecord('playlists', {id: stored.playlist_id})).uids, [restarted.file_uids[0], file_2]);
+        });
+
+        it('leaves a download started again of the other type alone, once the sync has switched', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1)]);
+            download_state[youtube_playlist_api.watchUrlFor(videoId(1))] = {error: 'HTTP Error 403: Forbidden'};
+            await youtube_playlist_api.runSync(sync.uid);
+            const failed = queued[0];
+
+            await youtube_playlist_api.setType(sync.uid, 'audio');
+            download_state = {};
+            const restarted = await downloader_api.createDownload(failed.url, 'video', failed.options, null, null, null, null, false, failed.title);
+            assert.strictEqual(await playlist_sync.downloadFinished(restarted.uid), false);
+            assert.strictEqual((await getSync(sync.uid)).tracks[0].file_uid, undefined);
+        });
+
+        it('keeps the sync and track a download names when Restart queues it again', async function() {
+            const options = {skipDuplicates: true, playlistSync: {source: 'youtube', sync_uid: 'sync-1', track_id: videoId(1)}};
+            const failed = {uid: uuid(), url: youtube_playlist_api.watchUrlFor(videoId(1)), type: 'video', options, user_uid: null,
+                title: 'Video 1', finished: true, error: 'HTTP Error 403: Forbidden', timestamp_start: Date.now()};
+            await db_api.insertRecordIntoTable('download_queue', failed);
+
+            await downloader_api.restartDownload(failed.uid);
+
+            assert.deepStrictEqual(queued.map(item => [item.url, item.type, item.options]), [[failed.url, 'video', options]]);
         });
 
         it('gets a task of its own, which survives Reset tasks and takes only a type', async function() {

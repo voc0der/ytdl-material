@@ -62,6 +62,23 @@ const MAX_DOWNLOAD_WAIT_MS = 12 * 60 * 60 * 1000;
 const sources = new Map();
 const creation_mutexes = new Map();
 
+// Each sync's lock: held while a finished download is written into the sync, and while a run
+// reads the sync to start or writes its last state, so that neither undoes the other.
+const sync_locks = new Map();
+// The runs under way, by sync. While a run has a sync's tracks in hand, a download that
+// finishes is written into them, for the run to save.
+const active_runs = new Map();
+
+function runKey(source, sync_uid) {
+    return `${source.key}:${sync_uid}`;
+}
+
+function syncLock(source, sync_uid) {
+    const key = runKey(source, sync_uid);
+    if (!sync_locks.has(key)) sync_locks.set(key, new Mutex());
+    return sync_locks.get(key);
+}
+
 exports.registerSource = (source) => {
     sources.set(source.key, source);
     creation_mutexes.set(source.key, new Mutex());
@@ -327,6 +344,69 @@ async function dropUnusableFiles(tracks, type, user_uid) {
     }
 }
 
+/*************************************************
+ * Gives a finished download's file to the track it
+ * was queued for, and to any other track found as
+ * the same video, unless it has a file already.
+ * Not when the sync has switched to the other type
+ * since. Returns whether any track took it.
+ ************************************************/
+function takeDownload(tracks, download, mark, type) {
+    if (download.type !== type) return false;
+    let taken = false;
+    for (const track of tracks) {
+        const wanted = track.id === mark.track_id || (!!track.source_url && track.source_url === download.url);
+        if (!wanted || track.file_uid) continue;
+        applyDownloadOutcome(track, download);
+        taken = true;
+    }
+    return taken;
+}
+
+/*************************************************
+ * A download a sync queued has finished. The run
+ * that queued it reads it as well, but a download
+ * that failed and was started again, with Restart
+ * or Retry failed, is a new download the run knows
+ * nothing of, and it can finish long after the run
+ * ended. Its options name the sync and the track it
+ * was queued for, so the track gets its file, and
+ * the library playlist has it, as soon as it is
+ * there. The downloader calls this for every
+ * download that names a sync.
+ ************************************************/
+exports.downloadFinished = async (download_uid) => {
+    const download = await db_api.getRecord('download_queue', {uid: download_uid});
+    const mark = download && download.options ? download.options.playlistSync : null;
+    const source = mark && typeof mark.sync_uid === 'string' ? sources.get(mark.source) : null;
+    if (!source || !download.finished || download.error) return false;
+    if (!Array.isArray(download.file_uids) || !download.file_uids[0]) return false;
+
+    return await syncLock(source, mark.sync_uid).runExclusive(async () => {
+        const run = active_runs.get(runKey(source, mark.sync_uid));
+        if (run) {
+            // The run is reading the playlist and has no tracks yet. It takes this once it does.
+            if (!run.tracks) {
+                run.pending.push(download_uid);
+                return true;
+            }
+            const taken = takeDownload(run.tracks, download, mark, run.type);
+            if (taken) run.dirty = true;
+            return taken;
+        }
+
+        const sync = await exports.getSync(source, mark.sync_uid);
+        if (!sync || !Array.isArray(sync.tracks)) return false;
+        const type = exports.isValidType(sync.type) ? sync.type : 'audio';
+        if (!takeDownload(sync.tracks, download, mark, type)) return false;
+        await db_api.updateRecord(source.table, {uid: sync.uid}, {tracks: sync.tracks});
+        const playlist_id = await updateLibraryPlaylist(source, sync, sync.tracks, false);
+        if (playlist_id !== sync.playlist_id) await db_api.updateRecord(source.table, {uid: sync.uid}, {playlist_id});
+        logger.verbose(`${source.label} sync '${sync.name}': a download started again finished, and its file joined the playlist.`);
+        return true;
+    });
+}
+
 async function stillSynced(source, sync_uid) {
     return !!(await exports.getSync(source, sync_uid));
 }
@@ -382,13 +462,34 @@ function mergeScan(known_tracks, scan_tracks) {
  *    library playlist as they finish.
  ************************************************/
 exports.runSync = async (source, sync_uid) => {
-    const sync = await exports.getSync(source, sync_uid);
+    const key = runKey(source, sync_uid);
+    // Read and marked as running at once, so a download finishing meanwhile is either in what
+    // is read or waits for the run to take it.
+    const sync = await syncLock(source, sync_uid).runExclusive(async () => {
+        const found = await exports.getSync(source, sync_uid);
+        if (found) active_runs.set(key, {tracks: null, type: null, dirty: false, pending: []});
+        return found;
+    });
     if (!sync) throw new Error(`This ${source.label} playlist is no longer synced.`);
+    const run = active_runs.get(key);
+    try {
+        return await runSyncSteps(source, sync_uid, sync, run);
+    } finally {
+        if (active_runs.get(key) === run) active_runs.delete(key);
+        // Downloads that finished while the playlist was being read, in a run that then failed.
+        if (!run.tracks) {
+            for (const download_uid of run.pending) await exports.downloadFinished(download_uid);
+        }
+    }
+}
+
+async function runSyncSteps(source, sync_uid, sync, run) {
     const user_uid = sync.user_uid || null;
     if (config_api.getConfigItem('ytdl_multi_user_mode') && user_uid && !(await db_api.getRecord('users', {uid: user_uid}))) {
         throw new Error('The account this playlist was synced for no longer exists.');
     }
     const type = exports.isValidType(sync.type) ? sync.type : 'audio';
+    run.type = type;
     const task_key = exports.taskKeyFor(source, sync_uid);
     await db_api.updateRecord('tasks', {key: task_key}, {result: null});
 
@@ -411,6 +512,12 @@ exports.runSync = async (source, sync_uid) => {
     } else {
         result.kept = unlisted.length;
         tracks = [...listed, ...unlisted.map(track => ({...track, listed: false}))];
+    }
+    // From here on, a download finishing is written into these tracks.
+    run.tracks = tracks;
+    for (const download_uid of run.pending.splice(0)) {
+        const download = await db_api.getRecord('download_queue', {uid: download_uid});
+        if (download) takeDownload(tracks, download, download.options.playlistSync, type);
     }
 
     const save = async (extra = {}) => {
@@ -466,8 +573,10 @@ exports.runSync = async (source, sync_uid) => {
             continue;
         }
 
+        // playlistSync names the sync and the track, so the file finds its way here even when the
+        // download fails and is started again later.
         const download = await downloader_api.createDownload(source_url, type,
-            {skipDuplicates: true, ...source.downloadOptions(sync, track)},
+            {skipDuplicates: true, ...source.downloadOptions(sync, track), playlistSync: {source: source.key, sync_uid: sync.uid, track_id: track.id}},
             user_uid, null, null, null, false, source.displayTitle(track));
         if (!download) {
             Object.assign(track, {status: 'failed', error: 'The download could not be queued.'});
@@ -483,7 +592,8 @@ exports.runSync = async (source, sync_uid) => {
     while (Date.now() - started_waiting < MAX_DOWNLOAD_WAIT_MS) {
         if (!(await stillSynced(source, sync_uid))) return result;
         const {changed, downloads} = await collectDownloadOutcomes(tracks);
-        if (changed) {
+        if (changed || run.dirty) {
+            run.dirty = false;
             await save();
             await refreshPlaylist();
         }
@@ -494,10 +604,15 @@ exports.runSync = async (source, sync_uid) => {
         await utils.wait(source.pollInterval());
     }
     if (!(await stillSynced(source, sync_uid))) return result;
-    // A file can have gone meanwhile; its track is counted as having none, and gets one next time.
-    await dropUnusableFiles(tracks, type, user_uid);
-    await save({last_synced: Date.now()});
-    await refreshPlaylist();
+    // The last state, written with the run marked as over, so a download finishing meanwhile is
+    // either in it or written after it.
+    await syncLock(source, sync_uid).runExclusive(async () => {
+        // A file can have gone meanwhile; its track is counted as having none, and gets one next time.
+        await dropUnusableFiles(tracks, type, user_uid);
+        await save({last_synced: Date.now()});
+        await refreshPlaylist();
+        active_runs.delete(runKey(source, sync_uid));
+    });
 
     result.added = listed.filter(track => track.file_uid && !had_file.has(track.id)).length;
     result.tracks = listed.filter(track => track.file_uid).length;

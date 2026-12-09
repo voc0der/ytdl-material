@@ -3,6 +3,7 @@ const { assert, fs, path, uuid, db_api, downloader_api, useTemporaryMediaRoots }
 
 const spotify_api = require('../spotify');
 const tasks_api = require('../tasks');
+const playlist_sync = require('../playlist-sync');
 
 const PLAYLIST_ID = '37i9dQZF1DXcBWIGoYBM5M';
 
@@ -228,7 +229,7 @@ describe('Spotify playlists', function() {
                 const file = existing || await addFile(title, type, url);
                 library_by_source.set(key, file);
                 const download = {
-                    uid: uuid(), url, type, user_uid, title, finished: true, finished_step: true, running: false, paused: false,
+                    uid: uuid(), url, type, user_uid, title, options, finished: true, finished_step: true, running: false, paused: false,
                     error: null, file_uids: [file.uid], duplicate_skip_only: !!existing, timestamp_start: Date.now(),
                     ...(download_state[url] || {})
                 };
@@ -260,7 +261,8 @@ describe('Spotify playlists', function() {
                 `https://music.youtube.com/search?q=Artist%20${n}%20Song%20${n}#songs`));
             assert.deepStrictEqual(queued.map(item => [item.url, item.type, item.title]), [1, 2, 3].map(n => [
                 `https://music.youtube.com/watch?v=${videoIdFor(searches[n - 1].target)}`, 'audio', `Artist ${n} - Song ${n}`]));
-            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true, spotifySyncUid: sync.uid, trackMetadata: {title: 'Song 1', artist: 'Artist 1'}});
+            assert.deepStrictEqual(queued[0].options, {skipDuplicates: true, spotifySyncUid: sync.uid, trackMetadata: {title: 'Song 1', artist: 'Artist 1'},
+                playlistSync: {source: 'spotify', sync_uid: sync.uid, track_id: trackId(1)}});
 
             const stored = await getSync(sync.uid);
             assert.strictEqual(stored.name, 'Road trip');
@@ -440,6 +442,37 @@ describe('Spotify playlists', function() {
             // The failed download keeps the link it was found at; only the other is looked for.
             assert.strictEqual(searches.length, 1);
             assert.strictEqual(retried.tracks, 2);
+        });
+
+        it('takes a failed track\'s download into the playlist once Restart gets it through, after the run has ended', async function() {
+            const sync = await makeSync();
+            scan = scanOf([track(1), track(2), track(3)]);
+            const failing_url = `https://music.youtube.com/watch?v=${videoIdFor('https://music.youtube.com/search?q=Artist%202%20Song%202#songs')}`;
+            download_state[failing_url] = {error: 'HTTP Error 403: Forbidden'};
+
+            await spotify_api.runSync(sync.uid);
+            const before = await getSync(sync.uid);
+            assert.deepStrictEqual(before.tracks.map(item => item.status), ['done', 'failed', 'done']);
+            const failed_download = queued.find(item => item.url === failing_url);
+
+            // Restart queues a new download with the failed one's options, which name the sync and the track.
+            // The failed download made no file, so this one is downloaded, not found in the library.
+            download_state = {};
+            library_by_source.delete(`audio ${failing_url}`);
+            const restarted = await downloader_api.createDownload(failed_download.url, failed_download.type, failed_download.options,
+                null, null, null, null, false, failed_download.title);
+            assert.strictEqual(await playlist_sync.downloadFinished(restarted.uid), true);
+
+            const after = await getSync(sync.uid);
+            assert.deepStrictEqual(after.tracks.map(item => item.status), ['done', 'done', 'done']);
+            assert.strictEqual(after.tracks[1].file_uid, restarted.file_uids[0]);
+            // Downloaded for the sync, so it goes when the track leaves.
+            assert.strictEqual(after.tracks[1].downloaded, true);
+            const playlist = await db_api.getRecord('playlists', {id: after.playlist_id});
+            assert.deepStrictEqual(playlist.uids, after.tracks.map(item => item.file_uid));
+
+            // Told again, it changes nothing.
+            assert.strictEqual(await playlist_sync.downloadFinished(restarted.uid), false);
         });
 
         it('stops searching once YouTube search keeps failing, and says so', async function() {
