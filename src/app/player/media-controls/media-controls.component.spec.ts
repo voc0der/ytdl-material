@@ -307,8 +307,10 @@ describe('MediaControlsComponent', () => {
       const segment = host().querySelector<HTMLElement>('.segment');
       vi.spyOn(segment, 'getBoundingClientRect').mockReturnValue({left: 0, right: 200, width: 200} as DOMRect);
       const scrubber = host().querySelector<HTMLElement>('.scrubber');
-      scrubber.dispatchEvent(new PointerEvent('pointerdown', {button: 0, clientX: 50, bubbles: true}));
-      scrubber.dispatchEvent(new PointerEvent('pointerup', {button: 0, clientX: 150, bubbles: true}));
+      // The press captures its pointer, and jsdom lets only its mouse (pointerId 1) be captured.
+      const mouse = {pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true};
+      scrubber.dispatchEvent(new PointerEvent('pointerdown', {...mouse, clientX: 50}));
+      scrubber.dispatchEvent(new PointerEvent('pointerup', {...mouse, clientX: 150}));
       expect(media.currentTime).toBe(45);
       expect(component.scrubbing).toBe(false);
     });
