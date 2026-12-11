@@ -1,6 +1,6 @@
 <span class="text" [ngStyle]="{'-webkit-line-clamp': !see_more_active ? line_limit : null}" [innerHTML]="text | linkify"></span>
 <span>
-  <a [routerLink]="[]" (click)="toggleSeeMore()">
+  <button type="button" class="see-more-toggle" [attr.aria-expanded]="see_more_active" (click)="toggleSeeMore()">
     @if (!see_more_active) {
       <ng-container i18n="See more">
             See more.
@@ -11,5 +11,5 @@
             See less.
         </ng-container>
     }
-  </a>
+  </button>
 </span>

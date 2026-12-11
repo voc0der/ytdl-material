@@ -5,3 +5,18 @@
     -webkit-box-orient: vertical;
     word-wrap: break-word;
  }
+
+// A button, so toggling the description cannot navigate, styled as the link it replaced.
+.see-more-toggle {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--bs-link-color);
+    cursor: pointer;
+}
+
+.see-more-toggle:hover {
+    color: var(--bs-link-hover-color);
+    text-decoration: underline;
+}

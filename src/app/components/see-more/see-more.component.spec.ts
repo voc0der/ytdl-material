@@ -30,6 +30,36 @@ describe('SeeMoreComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  // The toggle was a router link to [], which on a player page (/?v=...) pointed at / and
+  // took the viewer back to the library instead of expanding the description.
+  it('expands and collapses the description in place instead of following a link', () => {
+    component.line_limit = 4;
+    const description = render('A long description');
+    const toggle: HTMLButtonElement = fixture.nativeElement.querySelector('.see-more-toggle');
+
+    expect(toggle.tagName).toBe('BUTTON');
+    expect(toggle.type).toBe('button');
+    expect(toggle.closest('a')).toBeNull();
+    expect(toggle.textContent.trim()).toBe('See more.');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(description.style.getPropertyValue('-webkit-line-clamp')).toBe('4');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(component.see_more_active).toBe(true);
+    expect(toggle.textContent.trim()).toBe('See less.');
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(description.style.getPropertyValue('-webkit-line-clamp')).toBe('');
+
+    toggle.click();
+    fixture.detectChanges();
+
+    expect(toggle.textContent.trim()).toBe('See more.');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(description.style.getPropertyValue('-webkit-line-clamp')).toBe('4');
+  });
+
   // Descriptions come from wherever a file was downloaded from, so anyone can write one.
   it('shows markup in a description as text instead of running it', () => {
     const description = render('Great clip <img src=x onerror=alert(1)> <script>alert(2)</script>');
