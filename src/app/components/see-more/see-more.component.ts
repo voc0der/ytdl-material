@@ -1,6 +1,5 @@
 import { Component, Input, OnInit, Pipe, PipeTransform, ChangeDetectionStrategy } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { RouterLink } from '@angular/router';
 
 const HTML_ESCAPES: Record<string, string> = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;'};
 
@@ -47,7 +46,7 @@ export class LinkifyPipe implements PipeTransform {
     providers: [LinkifyPipe],
     styleUrls: ['./see-more.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgStyle, RouterLink, LinkifyPipe]
+    imports: [NgStyle, LinkifyPipe]
 })
 export class SeeMoreComponent implements OnInit {
 
