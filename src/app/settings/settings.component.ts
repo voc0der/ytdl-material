@@ -26,6 +26,7 @@ import { ModifyUsersComponent } from '../components/modify-users/modify-users.co
 import { LogsViewerComponent } from '../components/logs-viewer/logs-viewer.component';
 import { AdminAPIKeyComponent } from './admin-api-key.component';
 import { KeyValuePipe } from '@angular/common';
+import { configuredLibraryPageSize, LIBRARY_PAGE_SIZES, type LibraryPageSize } from '../utils/ux-defaults';
 
 type CookiesTestResponse = {
   success: boolean;
@@ -139,6 +140,10 @@ export class SettingsComponent implements OnInit {
     { value: 'yyyy-mm-dd', label: '2026-09-20' }
   ];
 
+  readonly libraryPageSizeOptions: PickerOption<LibraryPageSize>[] = LIBRARY_PAGE_SIZES.map(page_size => ({
+    value: page_size, label: page_size === 'auto' ? $localize`Auto` : `${page_size}`
+  }));
+
   readonly remoteDbTypeOptions: PickerOption[] = [
     { value: '', label: $localize`Automatic` },
     { value: 'postgres', label: 'PostgreSQL' },
@@ -194,6 +199,7 @@ export class SettingsComponent implements OnInit {
   readonly transcodingLabel = $localize`Hardware acceleration`;
   readonly preferredCodecLabel = $localize`Preferred codec`;
   readonly dateFormatLabel = $localize`Date format`;
+  readonly libraryPageSizeLabel = $localize`Library page size`;
   readonly remoteDbTypeLabel = $localize`Remote database`;
   readonly dbMigrateLabel = $localize`Migration`;
   readonly downloaderLabel = $localize`Downloader`;
@@ -212,6 +218,11 @@ export class SettingsComponent implements OnInit {
   readonly mongoLabel = $localize`MongoDB Connection String`;
   readonly redisLabel = $localize`Redis Connection String`;
   readonly cookiesTestUrlLabel = $localize`Test URL`;
+
+  // An environment variable saves the size as text, which the picker would match to nothing.
+  get libraryPageSize(): LibraryPageSize {
+    return configuredLibraryPageSize(this.new_config);
+  }
 
   get settingsAreTheSame(): boolean {
     this._settingsSame = this.settingsSame()

@@ -950,11 +950,6 @@
         <target state="translated">కుకీలను పరీక్షించు</target>
         <note priority="1" from="description">Cookies test section title</note>
       </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">మెనూ నుండి లైట్, డార్క్ మధ్య మారడానికి ఎవరికైనా వీలు కల్పిస్తుంది.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
-      </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
         <target state="translated">డౌన్‌లోడ్‌లు క్యూలో చేరాయి</target>
@@ -1923,6 +1918,11 @@
         <source>Downloader</source>
         <target state="translated">డౌన్‌లోడర్</target>
         <note priority="1" from="description">Settings downloader section</note>
+      </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">మెనూ నుండి లైట్, డార్క్ మధ్య మారడానికి ఎవరికైనా వీలు కల్పిస్తుంది. ఆఫ్‌లో ఉంటే అందరికీ పైన ఉన్న థీమ్ కనిపిస్తుంది.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
@@ -3232,6 +3232,11 @@
         <target state="translated">వర్గం ద్వారా వెతుకు</target>
         <note priority="1" from="description">Search args by category button</note>
       </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">స్వయంగా సెట్ చేయని ప్రతి ఒక్కరికీ ప్లేయర్ ఆటో థియేటర్ మోడ్‌ను ఆన్ చేస్తుంది.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">ఛానెల్ తాజాగా ఉంది</target>
@@ -4019,6 +4024,11 @@
         <source>No subscription</source>
         <target state="translated">సబ్‌స్క్రిప్షన్ లేదు</target>
       </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">లైబ్రరీ పేజీ పరిమాణం</target>
+        <note priority="1" from="description">Default library page size setting</note>
+      </trans-unit>
       <trans-unit id="1604823060459595401" datatype="html">
         <source>Uploads</source>
         <target state="translated">అప్‌లోడ్‌లు</target>
@@ -4725,6 +4735,11 @@
         <source>Auto-generated</source>
         <target state="translated">ఆటోమేటిక్‌గా రూపొందించినవి</target>
         <note priority="1" from="description">Auto-generated label</note>
+      </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">స్వయంగా పరిమాణాన్ని ఎంచుకోని ప్రతి ఒక్కరికీ ఒక్కో లైబ్రరీ పేజీకి అంశాలు.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
       </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>

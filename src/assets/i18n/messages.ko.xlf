@@ -1037,6 +1037,11 @@
         <target state="translated">자동 생성</target>
         <note priority="1" from="description">Auto-generated label</note>
       </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">직접 크기를 고르지 않은 사람의 라이브러리 페이지당 항목 수입니다.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
+      </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
         <target state="translated">연결</target>
@@ -1422,11 +1427,6 @@
         <source>Test cookies</source>
         <target state="translated">쿠키 테스트</target>
         <note priority="1" from="description">Cookies test section title</note>
-      </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">누구나 메뉴에서 밝은 테마와 어두운 테마를 바꿀 수 있게 합니다.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
@@ -3626,6 +3626,11 @@
         <target state="translated">다운로더</target>
         <note priority="1" from="description">Settings downloader section</note>
       </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">누구나 메뉴에서 밝은 테마와 어두운 테마를 바꿀 수 있게 합니다. 끄면 모두에게 위의 테마가 보입니다.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
+      </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
         <target state="translated">채널 새로고침</target>
@@ -5077,6 +5082,11 @@
         <source>No subscription</source>
         <target state="translated">구독 없음</target>
       </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">라이브러리 페이지 크기</target>
+        <note priority="1" from="description">Default library page size setting</note>
+      </trans-unit>
       <trans-unit id="1604823060459595401" datatype="html">
         <source>Uploads</source>
         <target state="translated">업로드</target>
@@ -6435,6 +6445,11 @@
         <source>Search by category</source>
         <target state="translated">카테고리로 검색</target>
         <note priority="1" from="description">Search args by category button</note>
+      </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">직접 설정하지 않은 사람에게는 플레이어의 자동 극장 모드를 켠 상태로 시작합니다.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>

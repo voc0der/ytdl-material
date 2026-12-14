@@ -152,6 +152,7 @@ import { isoLangs } from './dialogs/user-profile-dialog/locales_list';
 import { Title } from '@angular/platform-browser';
 import { MatDrawerMode } from '@angular/material/sidenav';
 import { environment } from '../environments/environment';
+import { configuredAutoTheater } from './utils/ux-defaults';
 
 export interface DuplicateSummaryResponse {
     has_duplicates: boolean;
@@ -254,7 +255,8 @@ export class PostsService {
     card_size = 'medium';
     sidepanel_mode: MatDrawerMode = 'over';
     // Whether the player goes into theater mode by itself once the mouse is left alone. Kept in
-    // this browser, like the player's other modes.
+    // this browser, like the player's other modes. Until the switch is used here, it follows
+    // the server's default once the config has loaded.
     auto_theater = new BehaviorSubject<boolean>(localStorage.getItem(AUTO_THEATER_STORAGE_KEY) === 'true');
 
     // auth
@@ -342,6 +344,7 @@ export class PostsService {
                 this.transcodingStatus = !this.debugMode ? (res['transcoding_status'] || null) : null;
                 this.serverRuntime = !this.debugMode ? (res['server_runtime'] || null) : null;
                 this.config = this.extractConfigRoot(result);
+                this.applyDefaultAutoTheater();
                 this.setPageTitle();
                 if (this.config['Advanced']['multi_user_mode']) {
                     const storedToken = this.getStoredJwtToken();
@@ -431,6 +434,14 @@ export class PostsService {
         this.auto_theater.next(enabled);
     }
 
+    // A browser that has never used the switch follows the server's default, including a
+    // default changed later.
+    private applyDefaultAutoTheater(): void {
+        if (localStorage.getItem(AUTO_THEATER_STORAGE_KEY) !== null) return;
+        const enabled = configuredAutoTheater(this.config);
+        if (this.auto_theater.value !== enabled) this.auto_theater.next(enabled);
+    }
+
     getSubscriptionByID(sub_id: string): Subscription {
         for (let i = 0; i < this.subscriptions.length; i++) {
             if (this.subscriptions[i]['id'] === sub_id) {
@@ -448,6 +459,7 @@ export class PostsService {
                 this.transcodingStatus = !this.debugMode ? (res['transcoding_status'] || null) : null;
                 this.serverRuntime = !this.debugMode ? (res['server_runtime'] || null) : null;
                 this.config = this.extractConfigRoot(result);
+                this.applyDefaultAutoTheater();
                 this.setPageTitle();
                 this.config_reloaded.next(true);
             }

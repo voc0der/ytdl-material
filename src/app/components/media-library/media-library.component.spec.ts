@@ -1569,6 +1569,51 @@ describe('MediaLibraryComponent', () => {
       expect(component.descendingMode).toBe(false);
     });
 
+    it('uses the server\'s page size until one is picked here, including one given as text', () => {
+      postsServiceStub.config.Themes = { default_library_page_size: '25' };
+      recreate();
+
+      expect(component.pageSize).toBe(25);
+      expect(component.autoPaginationEnabled).toBe(false);
+      expect(localStorage.getItem(component.pageSizeStorageKey)).toBeNull();
+
+      postsServiceStub.config.Themes = { default_library_page_size: 'auto' };
+      recreate();
+
+      expect(component.autoPaginationEnabled).toBe(true);
+    });
+
+    it('keeps the page size picked here over the server\'s', () => {
+      postsServiceStub.config.Themes = { default_library_page_size: 'auto' };
+      localStorage.setItem(component.pageSizeStorageKey, '5');
+      recreate();
+
+      expect(component.autoPaginationEnabled).toBe(false);
+      expect(component.pageSize).toBe(5);
+    });
+
+    it('stays on ten a page when the server\'s page size is not one it offers', () => {
+      postsServiceStub.config.Themes = { default_library_page_size: '7' };
+      recreate();
+
+      expect(component.pageSize).toBe(10);
+      expect(component.autoPaginationEnabled).toBe(false);
+    });
+
+    // The cached file manager flag puts the library on the home page before the config loads.
+    it('takes the server\'s page size when the config arrives after it was built', () => {
+      const config = postsServiceStub.config;
+      postsServiceStub.config = null;
+      recreate();
+      expect(component.pageSize).toBe(10);
+
+      postsServiceStub.config = { ...config, Themes: { default_library_page_size: 100 } };
+      fixture.detectChanges();
+
+      expect(component.pageSize).toBe(100);
+      expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 100], null, 'both', false, null, false, [], null);
+    });
+
     it('starts unfiltered when the stored filters cannot be read', () => {
       localStorage.setItem('file_filter', '{not json');
       recreate();

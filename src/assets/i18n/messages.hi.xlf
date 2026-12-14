@@ -509,6 +509,11 @@
         <target state="translated">श्रेणी से खोजें</target>
         <note priority="1" from="description">Search args by category button</note>
       </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">जिन्होंने इसे खुद सेट नहीं किया है, उनके लिए प्लेयर का स्वचालित थिएटर मोड चालू करता है।</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">चैनल अद्यतित है</target>
@@ -1026,6 +1031,11 @@
       <trans-unit id="1577061880500104207" datatype="html">
         <source>No subscription</source>
         <target state="translated">कोई सदस्यता नहीं</target>
+      </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">लाइब्रेरी पेज आकार</target>
+        <note priority="1" from="description">Default library page size setting</note>
       </trans-unit>
       <trans-unit id="9011677420322442903" datatype="html">
         <source>File size</source>
@@ -1770,6 +1780,11 @@
         <target state="translated">डाउनलोडर</target>
         <note priority="1" from="description">Settings downloader section</note>
       </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">किसी को भी मेनू से हल्की और गहरी थीम बदलने देता है। बंद होने पर सभी को ऊपर वाली थीम दिखती है।</target>
+        <note priority="1" from="description">Allow theme change hint</note>
+      </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
         <target state="translated">चैनल रीफ़्रेश</target>
@@ -2040,6 +2055,11 @@
         <source>Auto-generated</source>
         <target state="translated">अपने आप बने</target>
         <note priority="1" from="description">Auto-generated label</note>
+      </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">जिन्होंने खुद आकार नहीं चुना है, उनके लिए लाइब्रेरी के प्रति पेज आइटम।</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
       </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
@@ -3848,11 +3868,6 @@
         <source>Test cookies</source>
         <target state="translated">कुकी परखें</target>
         <note priority="1" from="description">Cookies test section title</note>
-      </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">किसी को भी मेनू से हल्की और गहरी थीम बदलने देता है।</target>
-        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>

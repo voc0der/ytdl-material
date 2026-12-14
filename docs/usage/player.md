@@ -21,6 +21,8 @@ Public share links and temporary API playback links retain their existing access
 - **Right-click menu:** right-click the video for **Loop** and **Copy video URL**, plain or at the current time. On the timeline, the time is the one under the pointer, or the current time on the playhead. A second right-click opens the browser's own menu.
 - **Share a part:** right-click the timeline ahead of the playhead and the menu also offers the part from the current time to the time under the pointer, such as **Copy video URL at 13:35–14:55**. It copies the part it shows, even once the video has played past it. The link plays that part and stops, or plays it again with **Loop** on. Press play at its end, or seek out of it, to watch the rest.
 
+**Auto theater**, in the **⋮** menu on a computer, puts a playing video into theater mode by itself once the mouse has been left alone for a few seconds; moving the mouse turns theater mode off again. Your browser remembers the switch. Until you use it, it follows the default an administrator set under **Settings > Main > Appearance**.
+
 Autoplay preference is remembered in your browser. The separate **Force autoplay** setting applies to the Home download flow's autoplay choice. Browsers may still require a user gesture before playing with sound.
 
 ## Cast to a TV

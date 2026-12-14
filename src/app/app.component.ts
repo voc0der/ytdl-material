@@ -151,7 +151,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     const storedTheme = this.getStoredTheme();
     if (storedTheme) {
-      this.setTheme(storedTheme);
+      this.applyTheme(storedTheme);
     }
     
     this.postsService.open_create_default_admin_dialog.subscribe(open => {
@@ -209,13 +209,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       && this.postsService.hasPermission('filemanager');
     this.refreshDuplicateSummary();
 
-    // sets theme to config default if it doesn't exist
+    // This browser's own pick wins while the menu offers one. Turning the switch off shows
+    // everyone the server's theme, and keeps what they picked for when it comes back.
     const storedTheme = this.getStoredTheme();
-    if (!storedTheme) {
-      this.setTheme(themingExists ? this.defaultTheme : 'default');
-    } else {
-      this.setTheme(storedTheme);
-    }
+    this.applyTheme(this.allowThemeChange && storedTheme ? storedTheme : this.defaultTheme);
 
     // Logging in reloads the config, so these are fetched then if there is nobody to ask for yet.
     if (this.postsService.hasSession()) {
@@ -258,20 +255,27 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  // A theme picked in this browser, which it keeps over the server's default.
   setTheme(theme) {
+    if (this.applyTheme(theme)) {
+      this.setStoredTheme(theme);
+    }
+  }
+
+  // Shows a theme without keeping it as this browser's pick. The server's default is only ever
+  // shown this way, so a browser that never picked follows the default when it changes.
+  applyTheme(theme): boolean {
     if (!this.isKnownTheme(theme)) {
       console.error('Invalid theme: ' + theme);
-      return;
+      return false;
     }
 
-    // Only a theme that exists can have put its class on the page, so only one can be taken off.
-    const old_theme = this.getStoredTheme();
-    this.setStoredTheme(theme);
     this.elementRef.nativeElement.ownerDocument.body.style.backgroundColor = this.THEMES_CONFIG[theme]['background_color'];
 
     this.postsService.setTheme(theme);
 
-    this.onSetTheme(this.THEMES_CONFIG[theme]['css_label'], old_theme ? this.THEMES_CONFIG[old_theme]['css_label'] : null);
+    this.onSetTheme(this.THEMES_CONFIG[theme]['css_label'], this.componentCssClass || null);
+    return true;
   }
 
   onSetTheme(theme, old_theme) {
