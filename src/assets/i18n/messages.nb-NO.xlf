@@ -1002,6 +1002,11 @@
         <target state="translated">Søk etter kategori</target>
         <note priority="1" from="description">Search args by category button</note>
       </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">Slår på avspillerens automatiske kinomodus for alle som ikke har stilt den inn selv.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">Kanalen er oppdatert</target>
@@ -2843,11 +2848,6 @@
         <target state="translated">Test informasjonskapsler</target>
         <note priority="1" from="description">Cookies test section title</note>
       </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">Lar alle bytte mellom lyst og mørkt fra menyen.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
-      </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
         <target state="translated">Nedlastingene ble lagt i kø</target>
@@ -3816,6 +3816,11 @@
         <source>Downloader</source>
         <target state="translated">Nedlaster</target>
         <note priority="1" from="description">Settings downloader section</note>
+      </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">Lar alle bytte mellom lyst og mørkt fra menyen. Av viser alle temaet ovenfor.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
@@ -5352,6 +5357,11 @@
         <source>No subscription</source>
         <target state="translated">Ingen abonnement</target>
       </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">Sidestørrelse i biblioteket</target>
+        <note priority="1" from="description">Default library page size setting</note>
+      </trans-unit>
       <trans-unit id="1604823060459595401" datatype="html">
         <source>Uploads</source>
         <target state="translated">Opplastinger</target>
@@ -6058,6 +6068,11 @@
         <source>Auto-generated</source>
         <target state="translated">Automatisk generert</target>
         <note priority="1" from="description">Auto-generated label</note>
+      </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">Elementer per bibliotekside for alle som ikke har valgt en størrelse selv.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
       </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>

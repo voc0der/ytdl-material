@@ -167,9 +167,24 @@
                 <div class="settings-row">
                   <span class="settings-row-text">
                     <span class="settings-row-title" id="settings-allow-theme" i18n="Allow theme change setting">Allow theme change</span>
-                    <span class="settings-row-hint" i18n="Allow theme change hint">Lets anyone switch between light and dark from the menu.</span>
+                    <span class="settings-row-hint" i18n="Allow theme change hint">Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</span>
                   </span>
                   <mat-slide-toggle [(ngModel)]="new_config['Themes']['allow_theme_change']" aria-labelledby="settings-allow-theme"></mat-slide-toggle>
+                </div>
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-default-auto-theater" i18n="Menu switch: the player goes into theater mode by itself while the mouse is left alone">Auto theater</span>
+                    <span class="settings-row-hint" i18n="Default auto theater setting hint">Starts the player's auto theater switch on for anyone who has not set it themselves.</span>
+                  </span>
+                  <mat-slide-toggle [(ngModel)]="new_config['Themes']['default_auto_theater']" aria-labelledby="settings-default-auto-theater"></mat-slide-toggle>
+                </div>
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" i18n="Default library page size setting">Library page size</span>
+                    <span class="settings-row-hint" i18n="Default library page size setting hint">Items per library page for anyone who has not picked a size themselves.</span>
+                  </span>
+                  <app-picker [title]="libraryPageSizeLabel" [options]="libraryPageSizeOptions" [value]="libraryPageSize"
+                    (valueChange)="new_config['Themes']['default_library_page_size'] = $any($event)"></app-picker>
                 </div>
               </div>
             </div>

@@ -8,7 +8,7 @@ Use the search field, media-type filter, favorites, and category filters to narr
 
 When an administrator has turned it on, **Discover** sits beside **Videos** and **Playlists** for finding YouTube videos to stream or download. See [Discover](discover.md).
 
-Use the pagination footer to change pages and page size. Open a card to play the item, or use its menu for details, favorites, playlists, downloading, sharing, or removal. Available actions depend on your permissions and whether the entry represents a file or a playlist.
+Use the pagination footer to change pages and page size. Your browser remembers the page size; until you pick one, it uses the default an administrator set under **Settings > Main > Appearance**. Open a card to play the item, or use its menu for details, favorites, playlists, downloading, sharing, or removal. Available actions depend on your permissions and whether the entry represents a file or a playlist.
 
 ## Create and edit playlists
 

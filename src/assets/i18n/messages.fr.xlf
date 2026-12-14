@@ -289,6 +289,11 @@
         <target state="translated">Générés automatiquement</target>
         <note priority="1" from="description">Auto-generated label</note>
       </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">Éléments par page de la bibliothèque pour quiconque n&apos;a pas choisi de taille soi-même.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
+      </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
         <target state="translated">Connexions</target>
@@ -1353,6 +1358,11 @@
         <target state="translated">Rechercher par catégorie</target>
         <note priority="1" from="description">Search args by category button</note>
       </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">Active le mode cinéma automatique du lecteur pour quiconque ne l&apos;a pas réglé soi-même.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">La chaîne est à jour</target>
@@ -2288,6 +2298,11 @@
         <target state="translated">Téléchargeur</target>
         <note priority="1" from="description">Settings downloader section</note>
       </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">Permet à chacun de passer du clair au sombre depuis le menu. Désactivé, tout le monde voit le thème ci-dessus.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
+      </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
         <target state="translated">Actualisation de la chaîne</target>
@@ -2858,11 +2873,6 @@
         <source>Test cookies</source>
         <target state="translated">Tester les cookies</target>
         <note priority="1" from="description">Cookies test section title</note>
-      </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">Permet à chacun de passer du clair au sombre depuis le menu.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
@@ -5581,6 +5591,11 @@
       <trans-unit id="1577061880500104207" datatype="html">
         <source>No subscription</source>
         <target state="translated">Aucun abonnement</target>
+      </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">Taille de page de la bibliothèque</target>
+        <note priority="1" from="description">Default library page size setting</note>
       </trans-unit>
       <trans-unit id="9011677420322442903" datatype="html">
         <source>File size</source>

@@ -115,6 +115,27 @@ describe('Settings page controls', () => {
     expect(root.querySelector('app-admin-api-key')).toBeNull();
   });
 
+  it('sets the auto theater switch and library page size anyone starts with under Appearance', async () => {
+    // As ytdl_default_library_page_size saves it.
+    posts.config.Themes = { default_theme: 'default', allow_theme_change: true, default_auto_theater: false, default_library_page_size: '25' };
+    await render();
+    const picker = fixture.debugElement.queryAll(By.directive(PickerComponent))
+      .map(element => element.componentInstance as PickerComponent)
+      .find(candidate => candidate.title === 'Library page size');
+    expect(picker.selectedLabel).toBe('25');
+    const section = root.querySelector('#settings-default-auto-theater').closest('.settings-section');
+    expect(section.querySelector('h2').textContent.trim()).toBe('Appearance');
+
+    root.querySelector('#settings-default-auto-theater').closest('.settings-row')
+      .querySelector<HTMLButtonElement>('button[role="switch"]').click();
+    picker.choose('auto');
+    await render();
+    component.saveSettings();
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Themes).toEqual({
+      default_theme: 'default', allow_theme_change: true, default_auto_theater: true, default_library_page_size: 'auto'
+    });
+  });
+
   it('puts Discover between Users and Subscriptions, off and with no region until it is turned on', async () => {
     await render();
     const titles = Array.from(root.querySelectorAll('.settings-section-title')).map(title => title.textContent.trim());

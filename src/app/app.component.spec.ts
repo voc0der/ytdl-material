@@ -703,12 +703,12 @@ describe('AppComponent themes', () => {
     vi.restoreAllMocks();
   });
 
-  function loadConfig(default_theme: string) {
+  function loadConfig(default_theme: string, allow_theme_change = true) {
     posts_service_mock.config = {
       Advanced: { multi_user_mode: false },
       Extra: { title_top: 'ytdl-material', enable_downloads_manager: false, file_manager_enabled: false },
       Subscriptions: { allow_subscriptions: false },
-      Themes: { default_theme, allow_theme_change: true }
+      Themes: { default_theme, allow_theme_change }
     };
     component.loadConfig();
   }
@@ -722,7 +722,6 @@ describe('AppComponent themes', () => {
     loadConfig('dark');
 
     expect(posts_service_mock.setTheme).toHaveBeenCalledWith('dark');
-    expect(localStorage.getItem('theme')).toBe('dark');
     expect(overlay.classList.contains('dark-theme')).toBe(true);
 
     component.themeMenuItemClicked({ stopPropagation: () => { } });
@@ -730,6 +729,41 @@ describe('AppComponent themes', () => {
     expect(localStorage.getItem('theme')).toBe('default');
     expect(overlay.classList.contains('dark-theme')).toBe(false);
     expect(overlay.classList.contains('default-theme')).toBe(true);
+  });
+
+  // The default used to be stored as if it had been picked, so changing it on the server never
+  // reached a browser that had opened the app once.
+  it('shows the server\'s theme to a browser that never picked one, and follows it when it changes', () => {
+    loadConfig('dark');
+
+    expect(component.componentCssClass).toBe('dark-theme');
+    expect(localStorage.getItem('theme')).toBeNull();
+
+    loadConfig('default');
+
+    expect(component.componentCssClass).toBe('default-theme');
+    expect(overlay.classList.contains('dark-theme')).toBe(false);
+  });
+
+  it('keeps the theme picked in this browser over the server\'s', () => {
+    localStorage.setItem('theme', 'dark');
+
+    loadConfig('default');
+
+    expect(component.componentCssClass).toBe('dark-theme');
+  });
+
+  it('shows everyone the server\'s theme while theme changes are off, and keeps their pick for later', () => {
+    localStorage.setItem('theme', 'default');
+
+    loadConfig('dark', false);
+
+    expect(component.componentCssClass).toBe('dark-theme');
+    expect(localStorage.getItem('theme')).toBe('default');
+
+    loadConfig('dark', true);
+
+    expect(component.componentCssClass).toBe('default-theme');
   });
 
   it('falls back to the light theme when the configured default does not exist', () => {

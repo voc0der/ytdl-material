@@ -509,6 +509,11 @@
         <target state="translated">依類別搜尋</target>
         <note priority="1" from="description">Search args by category button</note>
       </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">對尚未自行設定的人，預設開啟播放器的自動劇院模式。</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">頻道已是最新</target>
@@ -1026,6 +1031,11 @@
       <trans-unit id="1577061880500104207" datatype="html">
         <source>No subscription</source>
         <target state="translated">沒有訂閱</target>
+      </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">媒體庫每頁項目數</target>
+        <note priority="1" from="description">Default library page size setting</note>
       </trans-unit>
       <trans-unit id="9011677420322442903" datatype="html">
         <source>File size</source>
@@ -1770,6 +1780,11 @@
         <target state="translated">下載器</target>
         <note priority="1" from="description">Settings downloader section</note>
       </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">讓任何人都能從選單切換淺色和深色。關閉後，所有人都會看到上面的主題。</target>
+        <note priority="1" from="description">Allow theme change hint</note>
+      </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
         <target state="translated">頻道重新整理</target>
@@ -2040,6 +2055,11 @@
         <source>Auto-generated</source>
         <target state="translated">自動產生</target>
         <note priority="1" from="description">Auto-generated label</note>
+      </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">尚未自行選擇的人，媒體庫每頁顯示的項目數。</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
       </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
@@ -3848,11 +3868,6 @@
         <source>Test cookies</source>
         <target state="translated">測試 Cookie</target>
         <note priority="1" from="description">Cookies test section title</note>
-      </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">讓任何人都能從選單切換淺色和深色。</target>
-        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>

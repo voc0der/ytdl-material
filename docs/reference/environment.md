@@ -58,6 +58,19 @@ See [databases](../deployment/databases.md) and [migration](../deployment/migrat
 
 Folder paths, filename normalization, metadata, thumbnails, archive settings, notification variables, and other options are listed in [configuration defaults](configuration.md).
 
+## Appearance
+
+Each browser starts with these until someone using it picks otherwise from the **⋮** menu or the library's page-size picker. That choice is kept in the browser. The same settings are under **Settings > Main > Appearance**.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `ytdl_default_theme` | `default` | `default` (light) or `dark` |
+| `ytdl_allow_theme_change` | `true` | `'false'` removes the **Dark** switch and shows everyone `ytdl_default_theme`, including browsers that picked a theme before |
+| `ytdl_default_auto_theater` | `false` | Starts the **Auto theater** switch on; it has no effect on a phone or tablet |
+| `ytdl_default_library_page_size` | `10` | Items per library page: `5`, `10`, `25`, `100`, `250`, or `auto` for loading more as you scroll |
+
+A browser that has opened the app before keeps the theme it was showing then, because earlier versions saved the default as that browser's own choice. Set `ytdl_allow_theme_change: 'false'` to apply a theme to everyone.
+
 ## Accounts and integrations
 
 | Variable | Purpose |

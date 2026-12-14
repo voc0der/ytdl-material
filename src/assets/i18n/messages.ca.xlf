@@ -613,6 +613,11 @@
         <target state="translated">Generats automàticament</target>
         <note priority="1" from="description">Auto-generated label</note>
       </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">Elements per pàgina de la biblioteca per a qui no hagi triat una mida pel seu compte.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
+      </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
         <target state="translated">Connexions</target>
@@ -1784,11 +1789,6 @@
         <source>Test cookies</source>
         <target state="translated">Prova les galetes</target>
         <note priority="1" from="description">Cookies test section title</note>
-      </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">Permet que tothom canviï entre clar i fosc des del menú.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
@@ -3281,6 +3281,11 @@
         <source>No subscription</source>
         <target state="translated">Sense subscripció</target>
       </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">Mida de pàgina de la biblioteca</target>
+        <note priority="1" from="description">Default library page size setting</note>
+      </trans-unit>
       <trans-unit id="1604823060459595401" datatype="html">
         <source>Uploads</source>
         <target state="translated">Pujades</target>
@@ -3724,6 +3729,11 @@
         <source>Search by category</source>
         <target state="translated">Cerca per categoria</target>
         <note priority="1" from="description">Search args by category button</note>
+      </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">Activa el mode cinema automàtic del reproductor per a qui no l&apos;hagi configurat pel seu compte.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
@@ -5586,6 +5596,11 @@
         <source>Downloader</source>
         <target state="translated">Baixador</target>
         <note priority="1" from="description">Settings downloader section</note>
+      </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">Permet que tothom canviï entre clar i fosc des del menú. Desactivat, tothom veu el tema de dalt.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>

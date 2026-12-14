@@ -119,6 +119,26 @@ describe('PostsService session lifecycle', () => {
     expect(service.auto_theater.value).toBe(true);
   });
 
+  it('follows the server\'s auto theater default until the switch is used here', () => {
+    start().flush({ config_file: { YtdlMaterial: { ...configuration(false), Themes: { default_auto_theater: true } } } });
+    expect(service.auto_theater.value).toBe(true);
+    expect(localStorage.getItem('player_auto_theater_enabled')).toBeNull();
+
+    service.setAutoTheater(false);
+    service.reloadConfig();
+    http.expectOne(API + 'config').flush({ config_file: { YtdlMaterial: { ...configuration(false), Themes: { default_auto_theater: true } } } });
+    expect(service.auto_theater.value).toBe(false);
+  });
+
+  it('picks up a changed auto theater default when the config reloads', () => {
+    start().flush({ config_file: { YtdlMaterial: configuration(false) } });
+    expect(service.auto_theater.value).toBe(false);
+
+    service.reloadConfig();
+    http.expectOne(API + 'config').flush({ config_file: { YtdlMaterial: { ...configuration(false), Themes: { default_auto_theater: true } } } });
+    expect(service.auto_theater.value).toBe(true);
+  });
+
   it('restores a saved session and waits for authenticated config before releasing a route guard', async () => {
     const bootstrap = start({ token: 'saved-token' });
     const readyConfigs: unknown[] = [];

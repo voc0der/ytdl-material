@@ -27,6 +27,7 @@ import { openPickerSheet } from '../picker/picker-sheet.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { DiscoverComponent } from '../discover/discover.component';
+import { configuredLibraryPageSize, LIBRARY_PAGE_SIZES, type LibraryPageSize, parseLibraryPageSize } from '../../utils/ux-defaults';
 
 
 type PageSizeOption = number | 'auto';
@@ -60,7 +61,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   readonly autoPageBufferRows = 1;
   readonly virtualRowOverscan = 2;
   readonly autoLoadBufferRows = 2;
-  readonly pageSizeOptions: PageSizeOption[] = [5, 10, 25, 100, 250, this.autoPageSizeOption];
+  readonly pageSizeOptions: PageSizeOption[] = [...LIBRARY_PAGE_SIZES];
   readonly categoryFilterPrefix = 'category:';
   readonly pageSizeTitle = $localize`:Page size picker title:Items per page`;
 
@@ -130,6 +131,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   private scrollListenerTarget: HTMLElement | Window | null = null;
   private pendingScrollRestoreAttempts = 0;
   private pendingNavigationRestoreState: MediaLibraryRestoreState = null;
+  private pageSizeAwaitsConfig = false;
   private pendingScrollRestoreSnapshot: MediaLibraryRestoreSnapshot = null;
   private fullFileRefreshInProgress = false;
   private queuedFullFileRefresh = false;
@@ -175,15 +177,11 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     // Before anything sizes the loading placeholders below, which depend on the layout.
     this.bindNarrowScreenQuery();
 
-    const saved_page_size = this.getStoredPreference(this.pageSizeStorageKey, this.legacyPageSizeStorageKey);
-    if (saved_page_size === this.autoPageSizeOption) {
-      this.autoPaginationEnabled = true;
-    } else {
-      const saved_page_size_number = Number(saved_page_size);
-      if ([5, 10, 25, 100, 250].includes(saved_page_size_number)) {
-        this.pageSize = saved_page_size_number;
-      }
-    }
+    const saved_page_size = parseLibraryPageSize(this.getStoredPreference(this.pageSizeStorageKey, this.legacyPageSizeStorageKey));
+    this.usePageSize(saved_page_size ?? configuredLibraryPageSize(this.postsService.config));
+    // The cached file manager flag can build the library before the config arrives, and with
+    // nothing picked here the server's default is only known then.
+    this.pageSizeAwaitsConfig = saved_page_size === null && !this.postsService.config;
 
     const saved_library_tab = Number(this.getStoredPreference(this.libraryTabStorageKey, this.legacyLibraryTabStorageKey));
     if ([0, 1, 2].includes(saved_library_tab)) {
@@ -243,6 +241,8 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     }
 
     const initializeLibrary = () => {
+      if (this.pageSizeAwaitsConfig && !this.pendingNavigationRestoreState) this.useDefaultPageSize();
+      this.pageSizeAwaitsConfig = false;
       const restored_from_navigation = this.restoreLibraryFromNavigationState();
       if (!restored_from_navigation) {
         this.getAllFiles();
@@ -331,6 +331,22 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     this.unbindGridPressListeners();
     this.unbindVideoGridResizeObserver();
     this.unbindNarrowScreenQuery();
+  }
+
+  private usePageSize(page_size: LibraryPageSize): void {
+    this.autoPaginationEnabled = page_size === 'auto';
+    if (page_size !== 'auto') {
+      this.pageSize = page_size;
+    }
+  }
+
+  private useDefaultPageSize(): void {
+    const page_size = configuredLibraryPageSize(this.postsService.config);
+    if (page_size === this.pageSizeSelectorValue) return;
+    this.usePageSize(page_size);
+    if (!this.cached_file_count) {
+      this.loading_files = Array(this.getLoadingPlaceholderCount()).fill(0);
+    }
   }
 
   private getStoredPreference(storage_key: string, legacy_storage_key: string): string | null {

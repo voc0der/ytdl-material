@@ -190,6 +190,31 @@ describe('Settings from the environment', function() {
         });
     });
 
+    describe('What a browser starts with', function() {
+        let app;
+
+        after(async function() {
+            if (app) await app.stop();
+        });
+
+        it('hands the theme, auto theater and library page size from the environment to the app', async function() {
+            app = await startApp({env: {
+                ytdl_default_theme: 'dark',
+                YTDL_ALLOW_THEME_CHANGE: 'false',
+                ytdl_default_auto_theater: 'true',
+                ytdl_default_library_page_size: 'auto'
+            }});
+
+            const {config_file} = (await app.api.get('/api/config').expect(200)).body;
+            assert.deepStrictEqual(config_file.YtdlMaterial.Themes, {
+                default_theme: 'dark',
+                allow_theme_change: false,
+                default_auto_theater: true,
+                default_library_page_size: 'auto'
+            });
+        });
+    });
+
     describe('Giving unowned files to a user at startup', function() {
         const USERS = [
             {uid: 'alice', name: 'Alice', role: 'user'},

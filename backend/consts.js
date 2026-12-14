@@ -265,6 +265,14 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_allow_theme_change',
         'path': 'YtdlMaterial.Themes.allow_theme_change'
     },
+    'ytdl_default_auto_theater': {
+        'key': 'ytdl_default_auto_theater',
+        'path': 'YtdlMaterial.Themes.default_auto_theater'
+    },
+    'ytdl_default_library_page_size': {
+        'key': 'ytdl_default_library_page_size',
+        'path': 'YtdlMaterial.Themes.default_library_page_size'
+    },
 
     // Discover
     'ytdl_discover_enabled': {

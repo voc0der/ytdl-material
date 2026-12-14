@@ -426,6 +426,11 @@
         <source>No subscription</source>
         <target state="translated">Ei tilausta</target>
       </trans-unit>
+      <trans-unit id="1582915494023910749" datatype="html">
+        <source>Library page size</source>
+        <target state="translated">Kirjaston sivukoko</target>
+        <note priority="1" from="description">Default library page size setting</note>
+      </trans-unit>
       <trans-unit id="1604823060459595401" datatype="html">
         <source>Uploads</source>
         <target state="translated">Lataukset</target>
@@ -1132,6 +1137,11 @@
         <source>Auto-generated</source>
         <target state="translated">Automaattisesti luodut</target>
         <note priority="1" from="description">Auto-generated label</note>
+      </trans-unit>
+      <trans-unit id="253229033648730878" datatype="html">
+        <source>Items per library page for anyone who has not picked a size themselves.</source>
+        <target state="translated">Kohteita kirjaston sivulla kaikille, jotka eivät ole valinneet kokoa itse.</target>
+        <note priority="1" from="description">Default library page size setting hint</note>
       </trans-unit>
       <trans-unit id="2557623954339695776" datatype="html">
         <source>Connections</source>
@@ -2548,11 +2558,6 @@
         <target state="translated">Testaa evästeet</target>
         <note priority="1" from="description">Cookies test section title</note>
       </trans-unit>
-      <trans-unit id="4196461090109093012" datatype="html">
-        <source>Lets anyone switch between light and dark from the menu.</source>
-        <target state="translated">Antaa kenen tahansa vaihtaa valikosta vaalean ja tumman teeman välillä.</target>
-        <note priority="1" from="description">Allow theme change hint</note>
-      </trans-unit>
       <trans-unit id="4196993347625447433" datatype="html">
         <source>Downloads were queued</source>
         <target state="translated">Lataukset lisättiin jonoon</target>
@@ -3521,6 +3526,11 @@
         <source>Downloader</source>
         <target state="translated">Lataaja</target>
         <note priority="1" from="description">Settings downloader section</note>
+      </trans-unit>
+      <trans-unit id="539677983568867445" datatype="html">
+        <source>Lets anyone switch between light and dark from the menu. Off shows everyone the theme above.</source>
+        <target state="translated">Antaa kenen tahansa vaihtaa valikosta vaalean ja tumman teeman välillä. Pois päältä kaikki näkevät yllä olevan teeman.</target>
+        <note priority="1" from="description">Allow theme change hint</note>
       </trans-unit>
       <trans-unit id="539915467595394418" datatype="html">
         <source>Channel refresh</source>
@@ -5632,6 +5642,11 @@
         <source>Search by category</source>
         <target state="translated">Hae luokan mukaan</target>
         <note priority="1" from="description">Search args by category button</note>
+      </trans-unit>
+      <trans-unit id="8272847318596511400" datatype="html">
+        <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
+        <target state="translated">Kytkee soittimen automaattisen teatteritilan päälle kaikille, jotka eivät ole asettaneet sitä itse.</target>
+        <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
