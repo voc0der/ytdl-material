@@ -34,6 +34,8 @@ export class WebhookTemplateDialogComponent {
     '{{event_name}}',
     '{{event_type}}',
     '{{event_body}}',
+    '{{event_body_with_port}}',
+    '{{event_body_original}}',
     '{{video_name}}',
     '{{video_original_url}}',
     '{{task_name}}',

@@ -57,8 +57,18 @@ Source: {{video_original_url}}
 Open: {{notification_url}}
 ```
 
-Available values include `event_name`, `event_type`, `event_body`, `video_name`, `video_original_url`, `notification_url`, `notification_thumbnail`, `task_name`, `error_message`, `error_type`, `notification_uid`, and `timestamp`. Raw event data is available through dotted paths under `data`. Missing values become empty strings.
+`event_body` is the event's text with a link to this app. Two variants change only the link:
+
+| Value | Link in the text |
+| --- | --- |
+| `event_body` | This app, at the URL in **Settings → Main → Server**: `https://media.example.com/?uid=FILE_ID` |
+| `event_body_with_port` | The same page with the port from the same section added: `https://media.example.com:17442/?uid=FILE_ID` |
+| `event_body_original` | Where the media came from, such as its YouTube page |
+
+A finished download links to its player and a failed one to the downloads page. A finished task's text is its title and has no link, so all three are the same. With the custom template off, the body is the same text as `event_body_original`.
+
+Other values include `event_name`, `event_type`, `video_name`, `video_original_url`, `notification_url`, `notification_thumbnail`, `task_name`, `error_message`, `error_type`, `notification_uid`, and `timestamp`. Raw event data is available through dotted paths under `data`. Missing values become empty strings.
 
 Templates replace the payload's title and body; they do not define arbitrary HTTP headers or a completely different JSON schema. For a service requiring another request format, transform the payload in an intermediary webhook service.
 
-If an alert arrives but its app link is wrong, inspect the configured URL and [proxy port behavior](../deployment/reverse-proxy.md#public-urls-and-oidc).
+`notification_url` and the payload's `url` always include the port. If an alert arrives but its app link is wrong, use `event_body` in a custom webhook template, or inspect the configured URL and [proxy port behavior](../deployment/reverse-proxy.md#public-urls-and-oidc).

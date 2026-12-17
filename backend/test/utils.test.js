@@ -1,4 +1,5 @@
 const { assert, fs, path, exec, utils } = require('./test-shared');
+const config_api = require('../config');
 
 describe('Utils', async function() {
     it('Strip properties', async function() {
@@ -55,6 +56,18 @@ describe('Utils', async function() {
             utils.getPublicAssetURL('/favicon.ico'),
             `${baseURL}/favicon.ico`
         );
+    });
+
+    it('Gives the configured URL without the port or a trailing slash', function() {
+        const configured_url = config_api.getConfigItem('ytdl_url');
+        try {
+            for (const url of ['https://media.example.test', 'https://media.example.test/']) {
+                config_api.setConfigItem('ytdl_url', url);
+                assert.strictEqual(utils.getBaseURLWithoutPort(), 'https://media.example.test');
+            }
+        } finally {
+            config_api.setConfigItem('ytdl_url', configured_url);
+        }
     });
 
     it('Parses expected file size from formats for selected format ids', function() {
