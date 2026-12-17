@@ -59,8 +59,10 @@ function parameters(examples) {
     const params = {examples: examples};
     if (exports.fuzzing) {
         params.numRuns = Number.MAX_SAFE_INTEGER;
-        params.interruptAfterTimeLimit = fuzz_time;
-        params.markInterruptAsFailure = false;
+        // fast-check 5 dropped the interruptAfterTimeLimit parameter for this plugin, and
+        // ignores the parameter without a word: with it, each property ran until CI's
+        // timeout. An interrupt is not a failure unless failOnInterrupt says so.
+        params.plugins = [fc.interruptAfterTimeLimit(fuzz_time)];
     } else {
         params.numRuns = REGULAR_RUNS;
         params.seed = REGULAR_SEED;
