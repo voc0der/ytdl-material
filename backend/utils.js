@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { v4: uuid } = require('uuid');
 const { Readable, pipeline } = require('stream');
+const streamPromises = require('stream/promises');
 const winston = require('winston');
 
 const config_api = require('./config');
@@ -684,29 +685,21 @@ exports.writeFetchResponseToFile = async (res, fileStream, file_label) => {
 
     let bodyStream = res.body;
     if (!bodyStream) {
+        fileStream.destroy();
         throw new Error('Fetch response body is empty');
     }
 
     // Native fetch returns a WHATWG ReadableStream. Older clients may still provide a Node stream.
     if (typeof bodyStream.pipe !== 'function') {
         if (typeof Readable.fromWeb !== 'function') {
+            fileStream.destroy();
             throw new Error('Readable.fromWeb is unavailable for fetch response streaming');
         }
         bodyStream = Readable.fromWeb(bodyStream);
     }
 
-    await new Promise((resolve, reject) => {
-        bodyStream.pipe(fileStream);
-        bodyStream.on("error", (err) => {
-          reject(err);
-        });
-        fileStream.on("error", function(err) {
-          reject(err);
-        });
-        fileStream.on("finish", function() {
-          resolve();
-        });
-    });
+    // pipeline closes both ends when either fails, so a caller can remove the file it gave.
+    await streamPromises.pipeline(bodyStream, fileStream);
 }
 
 exports.restartServer = async (is_update = false) => {
