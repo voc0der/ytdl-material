@@ -180,6 +180,14 @@
                 </div>
                 <div class="settings-row">
                   <span class="settings-row-text">
+                    <span class="settings-row-title" i18n="Language select label">Language</span>
+                    <span class="settings-row-hint" i18n="Default language setting hint">For anyone who has not picked a language themselves in their profile.</span>
+                  </span>
+                  <app-picker title="Language" i18n-title="Language select label" [options]="languageOptions" [value]="new_config['Themes']['default_language']"
+                    (valueChange)="new_config['Themes']['default_language'] = $any($event)"></app-picker>
+                </div>
+                <div class="settings-row">
+                  <span class="settings-row-text">
                     <span class="settings-row-title" id="settings-default-auto-theater" i18n="Menu switch: the player goes into theater mode by itself while the mouse is left alone">Auto theater</span>
                     <span class="settings-row-hint" i18n="Default auto theater setting hint">Starts the player's auto theater switch on for anyone who has not set it themselves.</span>
                   </span>

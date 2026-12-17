@@ -975,6 +975,26 @@ function loadConfigValues() {
 
     configureExpressTrustProxy();
     keepLibrariesApart();
+    checkDefaultLanguage();
+}
+
+/*************************************************
+ * The language browsers start in has to be one the
+ * interface has, spelled the way its catalog is
+ * named, because the app loads the catalog by that
+ * name. Anything else becomes English here, where
+ * the log can say so, rather than in every browser.
+ ************************************************/
+function checkDefaultLanguage() {
+    const configured = config_api.getConfigItem('ytdl_default_language');
+    const wanted = String(configured ?? '').trim().replace(/_/g, '-').toLowerCase();
+    const supported = CONSTS['INTERFACE_LANGUAGES'].find(language => language.toLowerCase() === wanted);
+    if (!supported && wanted !== '') {
+        logger.warn(`ytdl_default_language is '${configured}', which the interface is not translated into, so English `
+            + `is used instead. Use one of: ${CONSTS['INTERFACE_LANGUAGES'].join(', ')}.`);
+    }
+    const language = supported || 'en';
+    if (language !== configured) config_api.setConfigItem('ytdl_default_language', language);
 }
 
 /*************************************************

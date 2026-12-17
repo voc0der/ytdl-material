@@ -5,6 +5,8 @@ import { environment } from './environments/environment';
 
 import { loadTranslations } from '@angular/localize';
 
+import { resolveLanguage } from './app/utils/language';
+
 if (environment.production) {
   enableProdMode();
 }
@@ -17,16 +19,13 @@ function bootstrap() {
     .catch(err => console.error(err));
 }
 
-const locale = localStorage.getItem('locale');
-if (!locale) {
-  localStorage.setItem('locale', 'en');
+async function translate() {
+  const language = await resolveLanguage(environment.production ? './api/config' : './assets/default.json');
+  if (language === 'en') return;
+  const catalog = await fetch(`./assets/i18n/messages.${language}.json`);
+  loadTranslations(await catalog.json());
 }
-if (locale && locale !== 'en') {
-  fetch(`./assets/i18n/messages.${locale}.json`)
-    .then(res => res.json())
-    .then(data => loadTranslations(data as any))
-    .catch(() => undefined)
-    .then(() => bootstrap());
-} else {
-  bootstrap();
-}
+
+translate()
+  .catch(() => undefined)
+  .then(() => bootstrap());

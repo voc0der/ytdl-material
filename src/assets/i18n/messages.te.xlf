@@ -4522,6 +4522,11 @@
         <target state="translated">మరింత సంగీతం</target>
         <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
+      <trans-unit id="2173562092420608944" datatype="html">
+        <source>For anyone who has not picked a language themselves in their profile.</source>
+        <target state="translated">తమ ప్రొఫైల్‌లో స్వయంగా భాషను ఎంచుకోని ప్రతి ఒక్కరికీ.</target>
+        <note priority="1" from="description">Default language setting hint</note>
+      </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
         <target state="translated">URL కాపీ చేయి</target>

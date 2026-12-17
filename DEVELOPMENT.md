@@ -203,7 +203,9 @@ The build converts the catalogs into the JSON the app loads (`src/postbuild.mjs`
 language picker offers every language with at least one translated string. To add a language,
 list `messages.<lang>.xlf` under `targetFiles` in `angular.json` and run `npm run i18n-source`,
 which creates it, then give it a name in `src/app/dialogs/user-profile-dialog/locales_list.ts` if
-it has none.
+it has none. Add its code to `INTERFACE_LANGUAGES` in `backend/consts.js` and to the table in
+`docs/reference/environment.md` as well, so `ytdl_default_language` accepts it; a backend test
+fails until both match the catalogs.
 
 None of this runs in CI.
 

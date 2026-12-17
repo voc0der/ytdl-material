@@ -1663,6 +1663,11 @@
         <target state="translated">Další hudba</target>
         <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
       </trans-unit>
+      <trans-unit id="2173562092420608944" datatype="html">
+        <source>For anyone who has not picked a language themselves in their profile.</source>
+        <target state="translated">Pro každého, kdo si jazyk sám nevybral ve svém profilu.</target>
+        <note priority="1" from="description">Default language setting hint</note>
+      </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
         <target state="translated">Kopírovat URL</target>

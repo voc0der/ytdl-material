@@ -12,6 +12,7 @@ import { PickerComponent, PickerOption } from 'app/components/picker/picker.comp
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { SharedLibrary } from 'api-types';
+import { currentLanguage, pickLanguage } from 'app/utils/language';
 
 @Component({
     selector: 'app-user-profile-dialog',
@@ -25,7 +26,7 @@ export class UserProfileDialogComponent implements OnInit {
 
   all_locales = isoLangs;
   supported_locales = ['en', 'es', 'de', 'fr', 'nl', 'pt', 'it', 'ca', 'cs', 'nb', 'ru', 'zh', 'ko', 'id', 'en-GB'];
-  initialLocale = localStorage.getItem('locale') || 'en';
+  initialLocale = currentLanguage();
   sidepanel_mode = this.postsService.sidepanel_mode;
   card_size = this.postsService.card_size;
   sidepanel_options: PickerOption[] = [
@@ -181,7 +182,7 @@ export class UserProfileDialogComponent implements OnInit {
 
   localeSelectChanged(new_val: unknown): void {
     if (typeof new_val !== 'string') return;
-    localStorage.setItem('locale', new_val);
+    pickLanguage(new_val);
     this.postsService.openSnackBar($localize`Language successfully changed! Reload to update the page.`)
   }
 

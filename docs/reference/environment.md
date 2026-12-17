@@ -60,16 +60,65 @@ Folder paths, filename normalization, metadata, thumbnails, archive settings, no
 
 ## Appearance
 
-Each browser starts with these until someone using it picks otherwise from the **⋮** menu or the library's page-size picker. That choice is kept in the browser. The same settings are under **Settings > Main > Appearance**.
+Each browser starts with these until someone using it picks otherwise from the **⋮** menu, their profile, or the library's page-size picker. That choice is kept in the browser. The same settings are under **Settings > Main > Appearance**.
 
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `ytdl_default_theme` | `default` | `default` (light) or `dark` |
 | `ytdl_allow_theme_change` | `true` | `'false'` removes the **Dark** switch and shows everyone `ytdl_default_theme`, including browsers that picked a theme before |
+| `ytdl_default_language` | `en` | Language of the interface, as a code from [the list below](#languages) |
 | `ytdl_default_auto_theater` | `false` | Starts the **Auto theater** switch on; it has no effect on a phone or tablet |
 | `ytdl_default_library_page_size` | `10` | Items per library page: `5`, `10`, `25`, `100`, `250`, or `auto` for loading more as you scroll |
 
 A browser that has opened the app before keeps the theme it was showing then, because earlier versions saved the default as that browser's own choice. Set `ytdl_allow_theme_change: 'false'` to apply a theme to everyone.
+
+### Languages
+
+```yaml
+environment:
+  ytdl_default_language: 'de'
+```
+
+`ytdl_default_language` sets the language for every browser where nobody has picked one, the sign-in page included. Anyone can still pick their own with **Language** in their profile, and that browser keeps it.
+
+Capitals do not matter, and `pt_BR` works as well as `pt-BR`. With a code that is not in this list the interface stays in English, and the server log has a warning with the codes it accepts.
+
+| Code | Language |
+| --- | --- |
+| `en` | English |
+| `en-GB` | British English |
+| `ca` | Catalan |
+| `cs` | Czech |
+| `da` | Danish |
+| `de` | German |
+| `el` | Greek |
+| `es` | Spanish |
+| `et` | Estonian |
+| `fi` | Finnish |
+| `fr` | French |
+| `hi` | Hindi |
+| `hu` | Hungarian |
+| `id` | Indonesian |
+| `is` | Icelandic |
+| `it` | Italian |
+| `ja` | Japanese |
+| `ko` | Korean |
+| `mk` | Macedonian |
+| `nb-NO` | Norwegian Bokmål |
+| `nl` | Dutch |
+| `pl` | Polish |
+| `pt` | Portuguese |
+| `pt-BR` | Brazilian Portuguese |
+| `ru` | Russian |
+| `sv` | Swedish |
+| `ta` | Tamil |
+| `te` | Telugu |
+| `tr` | Turkish |
+| `vi` | Vietnamese |
+| `zh` | Simplified Chinese |
+| `zh-Hant` | Traditional Chinese |
+
+A browser that opened the app in an earlier version keeps the language it was showing then, because those versions saved English as that browser's own choice. Pick the language once in the profile there, or clear the site's data.
 
 ## Accounts and integrations
 

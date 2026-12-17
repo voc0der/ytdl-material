@@ -882,6 +882,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/main/main.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="2827589726081052618" datatype="html">
         <source>Creating download</source>
@@ -1830,6 +1833,13 @@
         <note priority="1" from="description">Title of the pane beside a music playlist that lists the other playlists of audio</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2173562092420608944" datatype="html">
+        <source>For anyone who has not picked a language themselves in their profile.</source>
+        <note priority="1" from="description">Default language setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">

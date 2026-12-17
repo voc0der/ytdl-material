@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 
 import { configureTestBed } from '../../testing/test-bed';
 import { PickerComponent } from '../components/picker/picker.component';
@@ -61,6 +61,7 @@ describe('Settings page controls', () => {
       getDBInfo: vi.fn().mockReturnValue(of({ using_local_db: true, configured_remote_db_label: 'PostgreSQL', stats_by_table: {} })),
       getVersionInfo: vi.fn().mockReturnValue(of({})),
       getLatestGithubRelease: vi.fn().mockReturnValue(of({})),
+      getSupportedLocales: vi.fn().mockReturnValue(of({ supported_locales: ['de', 'pt-BR'] })),
       getOIDCStatus: vi.fn().mockReturnValue(of({ initialized: true })),
       isOIDCEnabled: PostsService.prototype.isOIDCEnabled,
       isHeaderAuthEnabled: PostsService.prototype.isHeaderAuthEnabled,
@@ -134,6 +135,34 @@ describe('Settings page controls', () => {
     expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Themes).toEqual({
       default_theme: 'default', allow_theme_change: true, default_auto_theater: true, default_library_page_size: 'auto'
     });
+  });
+
+  const languagePicker = () => fixture.debugElement.queryAll(By.directive(PickerComponent))
+    .find(element => element.componentInstance.title === 'Language');
+
+  it('sets the language anyone starts in under Appearance, from every language there is', async () => {
+    posts.config.Themes = { default_theme: 'default', default_language: 'de' };
+    await render();
+    const element = languagePicker();
+    const picker = element.componentInstance as PickerComponent;
+    expect(element.nativeElement.closest('.settings-section').querySelector('h2').textContent.trim()).toBe('Appearance');
+    expect(picker.selectedLabel).toBe('Deutsch');
+    expect(picker.options.map(option => option.value)).toEqual(['en', 'en-GB', 'de', 'pt-BR']);
+
+    picker.choose('pt-BR');
+    await render();
+    component.saveSettings();
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Themes).toEqual({ default_theme: 'default', default_language: 'pt-BR' });
+  });
+
+  it('still offers English when the languages cannot be listed', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    posts.getSupportedLocales.mockReturnValue(throwError(() => new Error('not built')));
+    await render();
+
+    expect((languagePicker().componentInstance as PickerComponent).options.map(option => option.label)).toEqual(['English', 'British English']);
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
   });
 
   it('puts Discover between Users and Subscriptions, off and with no region until it is turned on', async () => {

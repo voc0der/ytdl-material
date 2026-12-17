@@ -209,6 +209,7 @@ describe('Settings from the environment', function() {
             assert.deepStrictEqual(config_file.YtdlMaterial.Themes, {
                 default_theme: 'dark',
                 allow_theme_change: false,
+                default_language: 'en',
                 default_auto_theater: true,
                 default_library_page_size: 'auto'
             });

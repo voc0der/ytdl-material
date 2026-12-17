@@ -24,6 +24,10 @@ services:
       # Leave it out to follow each user's chosen language.
       # ytdl_date_format: 'yyyy-mm-dd'
 
+      # Language the interface starts in, until someone picks their own in their profile.
+      # Codes: https://voc0der.github.io/ytdl-material/reference/environment/#languages
+      # ytdl_default_language: 'de'
+
       # Option 1: Let the container start as root, fix permissions, then drop privileges.
       # Default user/group IDs are 1000:1000.
       # ytdl_uid: 1000

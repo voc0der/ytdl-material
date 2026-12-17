@@ -42,6 +42,7 @@ function createHarness() {
     getVersionInfo: vi.fn().mockReturnValue(of({ downloader_info: {} })),
     getOIDCStatus: vi.fn().mockReturnValue(of({ enabled: true, initialized: true, auto_register: true })),
     getLatestGithubRelease: vi.fn().mockReturnValue(of({ tag_name: 'v1.2.5' })),
+    getSupportedLocales: vi.fn().mockReturnValue(of({ supported_locales: ['de'] })),
     setConfig: vi.fn().mockReturnValue(of({ success: true })),
     checkAdminCreationStatus: vi.fn(),
     updateCategories: vi.fn().mockReturnValue(of({ success: true })),

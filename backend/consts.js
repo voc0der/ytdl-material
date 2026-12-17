@@ -265,6 +265,10 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_allow_theme_change',
         'path': 'YtdlMaterial.Themes.allow_theme_change'
     },
+    'ytdl_default_language': {
+        'key': 'ytdl_default_language',
+        'path': 'YtdlMaterial.Themes.default_language'
+    },
     'ytdl_default_auto_theater': {
         'key': 'ytdl_default_auto_theater',
         'path': 'YtdlMaterial.Themes.default_auto_theater'
@@ -611,5 +615,13 @@ exports.SUBSCRIPTION_BACKUP_PATH = 'subscription_backup.json'
 
 // we're using a Set here for performance
 exports.YTDL_ARGS_WITH_VALUES = new Set(YTDL_ARGS_WITH_VALUES);
+
+// The languages the interface can be shown in: English, which is in the code, and every catalog
+// in src/assets/i18n that translates anything. The built app lists those itself, but only a
+// build does, so they are kept here too. default-language.test.js keeps the two in step.
+exports.INTERFACE_LANGUAGES = [
+    'en', 'en-GB', 'ca', 'cs', 'da', 'de', 'el', 'es', 'et', 'fi', 'fr', 'hi', 'hu', 'id', 'is', 'it',
+    'ja', 'ko', 'mk', 'nb-NO', 'nl', 'pl', 'pt', 'pt-BR', 'ru', 'sv', 'ta', 'te', 'tr', 'vi', 'zh', 'zh-Hant'
+];
 
 exports.CURRENT_VERSION = 'v1.4.3';
