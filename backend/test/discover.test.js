@@ -71,7 +71,7 @@ describe('Discover', function() {
                 kind: 'video', id: 'abcdefghijk', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'Video abcdefghijk',
                 uploader: 'Someone', channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw',
                 thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/hq720.jpg', follower_count: null, duration: 125, view_count: 1000,
-                upload_date: '2026-12-01', live: false
+                viewer_count: null, upload_date: '2026-12-01', live: false
             });
         });
 
@@ -230,7 +230,7 @@ describe('Discover', function() {
             assert.deepStrictEqual(page.items[0], {
                 kind: 'video', id: 'abcdefghijk', url: 'https://www.youtube.com/watch?v=abcdefghijk', title: 'Top', uploader: 'Chan',
                 channel_url: 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw', thumbnail: 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg',
-                follower_count: null, duration: 253, view_count: 123456, upload_date: '2026-11-30', live: false, in_library: false
+                follower_count: null, duration: 253, view_count: 123456, viewer_count: null, upload_date: '2026-11-30', live: false, in_library: false
             });
 
             await discover.discover({feed: 'popular', cursor: 'CBgQAA'}, null);
@@ -285,16 +285,74 @@ describe('Discover', function() {
         });
     });
 
+    describe('live', function() {
+        const stream = (id, viewers, overrides = {}) => video(id, {duration: null, view_count: null, live_status: 'is_live', concurrent_view_count: viewers, ...overrides});
+
+        it('lists what is live in the order YouTube sends it, with how many are watching', async function() {
+            listings.set(discover.LIVE_URL, {entries: [stream('aaaaaaaaaaa', 35846), stream('bbbbbbbbbbb', 1200), stream('ccccccccccc', null),
+                video('ddddddddddd', {live_status: 'was_live', concurrent_view_count: 5}), channel()]});
+
+            const page = await discover.discover({feed: 'live'}, null);
+
+            assert.strictEqual(page.feed, 'live');
+            assert.deepStrictEqual(page.items.map(item => [item.id, item.live, item.viewer_count, item.view_count]),
+                [['aaaaaaaaaaa', true, 35846, null], ['bbbbbbbbbbb', true, 1200, null], ['ccccccccccc', true, null, null]]);
+        });
+
+        it('asks YouTube for live videos of any kind, the most watched first', function() {
+            const url = new URL(discover.LIVE_URL);
+            assert.strictEqual(url.searchParams.get('search_query').trim(), '');
+            // YouTube's filters as it encodes them: field 1 is the order (3, views), and field 2
+            // the filters, in which field 8 is Live.
+            assert.deepStrictEqual([...Buffer.from(url.searchParams.get('sp'), 'base64')], [0x08, 3, 0x12, 2, 0x40, 1]);
+        });
+
+        it('pages as the other feeds do', async function() {
+            listings.set(discover.LIVE_URL, args => ({entries: args[3] === '1:24' ? ids(24).map(id => stream(id, 10)) : ids(3, 24).map(id => stream(id, 5))}));
+            const first = await discover.discover({feed: 'live'}, null);
+            assert.strictEqual(first.next_cursor, '24');
+            const second = await discover.discover({feed: 'live', cursor: '24'}, null);
+            assert.strictEqual(second.items.length, 3);
+            assert.strictEqual(second.next_cursor, null);
+        });
+
+        it('asks again sooner than the other feeds do', async function() {
+            listings.set(discover.LIVE_URL, {entries: [stream('aaaaaaaaaaa', 10)]});
+            listings.set(searchURL('x'), {entries: [video('bbbbbbbbbbb')]});
+            const asked = url => calls.filter(call => call.url === url).length;
+            const both = async () => {
+                await discover.discover({feed: 'live'}, null);
+                await discover.discover({feed: 'search', query: 'x'}, null);
+            };
+            const now = Date.now;
+            try {
+                await both();
+                await both();
+                assert.deepStrictEqual([asked(discover.LIVE_URL), asked(searchURL('x'))], [1, 1]);
+                Date.now = () => now() + discover.LIVE_CACHE_TTL_MS + 1000;
+                await both();
+                assert.deepStrictEqual([asked(discover.LIVE_URL), asked(searchURL('x'))], [2, 1]);
+            } finally {
+                Date.now = now;
+            }
+        });
+
+        it('is off until it is turned on', function() {
+            assert.strictEqual(discover.isLiveEnabled(), false);
+        });
+    });
+
     describe('routes', function() {
         let harness;
         afterEach(function() { if (harness) harness.close(); });
 
-        function boot(enabled) {
+        function boot(enabled, live = false) {
             const asked = [];
             harness = createRouteHarness({config: {ytdl_discover_enabled: enabled}, dependencies: {
                 './discover': {
                     DiscoverError: discover.DiscoverError,
                     isEnabled: () => enabled,
+                    isLiveEnabled: () => live,
                     getOptions: async () => ({recommended: true, popular_source: 'chart'}),
                     discover: async (body, owner) => {
                         asked.push({body, owner});
@@ -314,6 +372,25 @@ describe('Discover', function() {
                 assert.strictEqual(res.statusCode, 404, route);
             }
             assert.strictEqual(asked.length, 0);
+        });
+
+        it('answers for Live and for Discover by their own settings', async function() {
+            const feeds = async () => {
+                const statuses = [];
+                for (const feed of ['live', 'popular']) {
+                    const {res} = await harness.request('post', '/api/discover', {body: {feed}, user: {uid: 'alice'}});
+                    statuses.push(res.statusCode);
+                }
+                return statuses;
+            };
+            const live_only = boot(false, true);
+            assert.deepStrictEqual(await feeds(), [200, 404]);
+            assert.deepStrictEqual(plain(live_only.map(request => request.body)), [{feed: 'live'}]);
+            harness.close();
+
+            const discover_only = boot(true, false);
+            assert.deepStrictEqual(await feeds(), [404, 200]);
+            assert.deepStrictEqual(plain(discover_only.map(request => request.body)), [{feed: 'popular'}]);
         });
 
         it('passes the asker along, and says why a request was turned down', async function() {

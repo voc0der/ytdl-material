@@ -29,4 +29,14 @@ Pages of 24 load as you ask with **Load more**. If **Items per page** under **Vi
 
 Select a video to stream it in a player over the page; closing it leaves Discover as it was. **Download** in the player, or the download button where a library card has its **⋯** menu, queues the video at the default settings. Neither opens anything or reloads the page, so you can queue one video after another as fast as you can press. A button shows a check once its download is queued, and a video already queued from Discover is not queued again. Downloads appear on the **Downloads** page and then in your library, as any other download does. See [streaming](downloads.md#stream-without-downloading) for how a stream plays.
 
-Discover is read through yt-dlp, except Popular with an API key. Each page is kept on the server for ten minutes, so switching between pills does not ask YouTube again. Whether a video is in your library is worked out every time. API clients can use `POST /api/discover` and `POST /api/getDiscoverOptions`.
+## Live
+
+**Live** is a page of its own, listing what is streaming on YouTube now with the most watched first. It is off until an administrator turns it on in **Settings → Main → Discover → Live**, or with `ytdl_discover_live=true`. It does not need Discover to be on. Once it is on, **Live** is in the side menu under **Subscriptions** for everyone who can use Discover.
+
+Select a stream to play it in the same player as Discover's videos. Nothing is downloaded. The cards have no download button, because downloading a live stream records it until it ends; **Download** in the player still queues it if that is what you want.
+
+More streams load as you scroll, up to about a hundred. The list is YouTube's own search with its Live filter, sorted by viewers, so which streams are in it can depend on where the server is. It is kept for two minutes; leave the page and come back for a newer one.
+
+## How it is read
+
+Discover is read through yt-dlp, except Popular with an API key. Each page is kept on the server for ten minutes (two for Live), so switching between pills does not ask YouTube again. Whether a video is in your library is worked out every time. API clients can use `POST /api/discover` and `POST /api/getDiscoverOptions`.

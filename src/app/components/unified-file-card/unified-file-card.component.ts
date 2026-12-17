@@ -96,6 +96,9 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
   // preview and none of the library's actions, and in place of the menu is a button that
   // downloads the video, so one card after another can be queued without opening anything.
   @Input() discover = false;
+  // A Discover card with no download button, for the Live page. Downloading a live stream records
+  // it until it ends, which for many is never, so it is left to the player to offer.
+  @Input() streamOnly = false;
   @Input() downloadState: StreamDownloadState | null = null;
   @Input() inLibrary = false;
   @Output() download = new EventEmitter<any>();
@@ -408,11 +411,14 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  // Under a Discover card's title: the channel, then the views and how long ago, as far as the
-  // source said.
+  // Under a Discover card's title: the channel, then how many are watching a live stream, or the
+  // views and how long ago, as far as the source said.
   get discoverDetail(): string {
+    const viewers = this.file_obj?.viewer_count;
     const views = Number(this.file_obj?.view_count);
     const parts = [
+      Number.isFinite(viewers)
+        ? $localize`:People watching a live stream found by Discover:${formatCompactNumber(viewers, this.displayedDateLocale)}:count: watching` : null,
       Number.isFinite(views) && this.file_obj?.view_count !== null
         ? $localize`:Views of a video found by Discover:${formatCompactNumber(views, this.displayedDateLocale)}:count: views` : null,
       this.relativeUploadDate

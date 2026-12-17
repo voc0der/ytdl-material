@@ -179,6 +179,12 @@
               <span matListItemTitle i18n="Navigation menu Subscriptions Page title">Subscriptions</span>
             </a>
           }
+          @if (liveEnabled) {
+            <a mat-list-item class="navigation-link" routerLinkActive="navigation-active" [routerLinkActiveOptions]="navigationMatchOptions" ariaCurrentWhenActive="page" (click)="postsService.sidepanel_mode === 'over' ? sidenav.close() : null" routerLink='/live'>
+              <mat-icon matListItemIcon class="navigation-icon">sensors</mat-icon>
+              <span matListItemTitle i18n="A stream is live">Live</span>
+            </a>
+          }
           @if (postsService.config && enableDownloadsManager && postsService.hasPermission('downloads_manager') && !postsService.viewed_library) {
             <a mat-list-item class="navigation-link" routerLinkActive="navigation-active" [routerLinkActiveOptions]="navigationMatchOptions" ariaCurrentWhenActive="page" (click)="postsService.sidepanel_mode === 'over' ? sidenav.close() : null" routerLink='/downloads'>
               <mat-icon matListItemIcon class="navigation-icon">download</mat-icon>

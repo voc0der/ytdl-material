@@ -115,6 +115,68 @@ describe('AppComponent menu subscriptions', () => {
 });
 
 /*************************************************
+ * The side menu's link to the Live page, which has
+ * to be turned on in Settings.
+ ************************************************/
+describe('AppComponent Live link', () => {
+  let fixture: ComponentFixture<AppComponent>;
+  let postsService: any;
+
+  const paths = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('a.navigation-link')).map(link => link.getAttribute('href'));
+
+  beforeEach(async () => {
+    await configureTestBed({
+      imports: [AppComponent],
+      providers: [
+        provideRouter([]),
+        {provide: Router, useClass: Router},
+        {provide: UrlSerializer, useClass: DefaultUrlSerializer},
+        {provide: ActivatedRoute, useFactory: () => inject(Router).routerState.root}
+      ]
+    }).compileComponents();
+
+    postsService = TestBed.inject(PostsService);
+    postsService.hasPermission = () => true;
+    postsService.subscriptions = [];
+    postsService.user = null;
+    postsService.viewed_library = null;
+    postsService.isLoggedIn = false;
+    postsService.isShadowReadOnly = false;
+    postsService.config = {...postsService.config, Discover: {enabled: false, live: true}};
+    fixture = TestBed.createComponent(AppComponent);
+    fixture.componentInstance.allowSubscriptions = true;
+    fixture.componentInstance.enableDownloadsManager = true;
+  });
+
+  it('sits between Subscriptions and Downloads once it is turned on, without needing Discover', () => {
+    fixture.detectChanges();
+    expect(paths()).toEqual(['/', '/subscriptions', '/live', '/downloads', '/tasks', '/settings']);
+  });
+
+  it.each([[{enabled: true, live: false}], [{enabled: true}], [undefined]])('is left out with the settings %o', discover => {
+    postsService.config = {...postsService.config, Discover: discover};
+    fixture.detectChanges();
+    expect(paths()).toContain('/subscriptions');
+    expect(paths()).not.toContain('/live');
+  });
+
+  it('is only offered to someone signed in, in multi-user mode', () => {
+    postsService.config = {...postsService.config, Advanced: {multi_user_mode: true}};
+    fixture.detectChanges();
+    expect(paths()).not.toContain('/live');
+    postsService.isLoggedIn = true;
+    fixture.detectChanges();
+    expect(paths()).toContain('/live');
+  });
+
+  it.each([['viewed_library', {uid: 'bob', name: 'Bob'}], ['isShadowReadOnly', true]])('is left out with %s set, as Discover is', (name, value) => {
+    postsService[name] = value;
+    fixture.detectChanges();
+    expect(paths()).not.toContain('/live');
+  });
+});
+
+/*************************************************
  * The toolbar's overflow menu, opened the way a
  * person would, and its switches.
  ************************************************/

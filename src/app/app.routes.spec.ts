@@ -47,7 +47,7 @@ describe('App paths', () => {
     expect(player.destroyed).toBe(true);
   });
 
-  it.each(['/downloads', '/subscriptions', '/settings'])('uses an ordinary path for %s', async path => {
+  it.each(['/downloads', '/subscriptions', '/live', '/settings'])('uses an ordinary path for %s', async path => {
     const harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(path, OtherPage);
     expect(platform.pathname + platform.search + platform.hash).toBe(path);

@@ -18,6 +18,7 @@
 
 - Search and filter your library by media type, favorites, categories, and subscriptions.
 - Turn on [Discover](usage/discover.md) to browse popular, recommended and searched YouTube videos and channels beside your library, stream any of them, and download them with one press.
+- Turn on [Live](usage/discover.md#live) to browse YouTube's most watched live streams and play them in place.
 - Sort by upload date or when an item entered the library.
 - Build playlists and continue playback through the player's Autoplay queue.
 - Use available chapters and subtitles, theater mode, and video blackout for listening.

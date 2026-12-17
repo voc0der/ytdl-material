@@ -1,0 +1,6 @@
+<ng-template #title>
+  <h1 class="page-title" i18n="A stream is live">Live</h1>
+</ng-template>
+
+<app-discover [switcher]="title" [narrowScreen]="narrowScreen()" [cardSize]="postsService.card_size"
+  [cardLayout]="narrowScreen() ? 'list' : 'grid'" [cardColumnClass]="narrowScreen() ? 'col-12' : ''" [autoLoad]="true"></app-discover>

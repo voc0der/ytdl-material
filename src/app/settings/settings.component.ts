@@ -464,6 +464,7 @@ export class SettingsComponent implements OnInit {
     const discover = this.initial_config.Discover ??= {};
     discover.enabled ??= false;
     discover.region ??= '';
+    discover.live ??= false;
     this.new_config = JSON.parse(JSON.stringify(this.initial_config));
     this.findAIModels();
     this.checkWhisper();

@@ -412,7 +412,8 @@ const DEFAULT_CONFIG = {
       },
       "Discover": {
         "enabled": false,
-        "region": ""
+        "region": "",
+        "live": false
       },
       "Subscriptions": {
         "allow_subscriptions": true,

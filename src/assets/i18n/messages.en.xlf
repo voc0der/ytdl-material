@@ -2284,6 +2284,13 @@
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5200548314428975325" datatype="html">
+        <source>YouTube listed no live streams. Try again in a few minutes.</source>
+        <note priority="1" from="description">Live page text when YouTube lists no live streams</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5201790281220738609" datatype="html">
         <source>Search playlists</source>
         <note priority="1" from="description">Search playlists</note>
@@ -2546,6 +2553,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5882431240374336554" datatype="html">
+        <source>Adds Live to the side menu, for watching YouTube&apos;s most popular live streams without downloading them.</source>
+        <note priority="1" from="description">Live setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5896927379604759167" datatype="html">
@@ -5186,6 +5200,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5977419215074301594" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> watching</source>
+        <note priority="1" from="description">People watching a live stream found by Discover</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5982496808088686844" datatype="html">
         <source>Medium</source>
         <context-group purpose="location">
@@ -7364,7 +7385,16 @@
         <source>Live</source>
         <note priority="1" from="description">A stream is live</note>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/live/live.component.html</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/stream-player-dialog/stream-player-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8612475568724527886" datatype="html">

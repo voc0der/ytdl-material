@@ -18,71 +18,73 @@
         <ng-container [ngTemplateOutlet]="switcher"></ng-container>
       }
     </div>
-    @if (!narrowScreen) {
+    @if (!narrowScreen && !live) {
       <div class="library-header-tools">
         <ng-container [ngTemplateOutlet]="searchField"></ng-container>
       </div>
     }
   </div>
-  @if (narrowScreen) {
+  @if (narrowScreen && !live) {
     <ng-container [ngTemplateOutlet]="searchField"></ng-container>
   }
 
-  <!-- The feeds take one pill at a time; Not in Library is a filter over whichever is picked. -->
-  <div class="kit-rail kit-rail-wrap discover-pills" role="group" aria-label="Discover feeds" i18n-aria-label="Discover feeds label">
-    <button type="button" class="kit-chip discover-pill-popular" [attr.aria-pressed]="isFeed('popular')" (click)="select({feed: 'popular'})">
-      @if (isFeed('popular')) {
-        <mat-icon>check</mat-icon>
-      }
-      <span i18n="Discover feed of popular videos">Popular</span>
-    </button>
-    @if (recommendedAvailable) {
-      <button type="button" class="kit-chip discover-pill-recommended" [attr.aria-pressed]="isFeed('recommended')" (click)="select({feed: 'recommended'})">
-        @if (isFeed('recommended')) {
+  @if (!live) {
+    <!-- The feeds take one pill at a time; Not in Library is a filter over whichever is picked. -->
+    <div class="kit-rail kit-rail-wrap discover-pills" role="group" aria-label="Discover feeds" i18n-aria-label="Discover feeds label">
+      <button type="button" class="kit-chip discover-pill-popular" [attr.aria-pressed]="isFeed('popular')" (click)="select({feed: 'popular'})">
+        @if (isFeed('popular')) {
           <mat-icon>check</mat-icon>
         }
-        <span i18n="Discover feed recommended for the account in the server's cookies">Recommended</span>
+        <span i18n="Discover feed of popular videos">Popular</span>
       </button>
-    }
-    @if (state.searchQuery) {
-      <span class="discover-removable">
-        <button type="button" class="kit-chip discover-pill-search" [attr.aria-pressed]="isFeed('search')"
-          (click)="select({feed: 'search', query: state.searchQuery})">
-          @if (isFeed('search')) {
+      @if (recommendedAvailable) {
+        <button type="button" class="kit-chip discover-pill-recommended" [attr.aria-pressed]="isFeed('recommended')" (click)="select({feed: 'recommended'})">
+          @if (isFeed('recommended')) {
             <mat-icon>check</mat-icon>
-          } @else {
-            <mat-icon>search</mat-icon>
           }
-          <span class="discover-pill-text">{{state.searchQuery}}</span>
+          <span i18n="Discover feed recommended for the account in the server's cookies">Recommended</span>
         </button>
-        <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeSearch()" [attr.aria-label]="removeLabel + ': ' + state.searchQuery">
-          <mat-icon>close</mat-icon>
-        </button>
-      </span>
-    }
-    @if (state.channel) {
-      <span class="discover-removable">
-        <button type="button" class="kit-chip discover-pill-channel" [attr.aria-pressed]="isFeed('channel')" (click)="selectChannel()">
-          @if (isFeed('channel')) {
-            <mat-icon>check</mat-icon>
-          } @else {
-            <mat-icon>account_circle</mat-icon>
-          }
-          <span class="discover-pill-text">{{state.channel.title}}</span>
-        </button>
-        <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeChannel()" [attr.aria-label]="removeLabel + ': ' + state.channel.title">
-          <mat-icon>close</mat-icon>
-        </button>
-      </span>
-    }
-    <span class="discover-pill-divider" aria-hidden="true"></span>
-    <button type="button" class="kit-chip discover-pill-not-in-library" [attr.aria-pressed]="state.notInLibrary" (click)="toggleNotInLibrary()">
-      @if (state.notInLibrary) {
-        <mat-icon>check</mat-icon>
       }
-      <span i18n="Discover filter that hides videos already downloaded">Not in Library</span>
-    </button>
-  </div>
+      @if (state.searchQuery) {
+        <span class="discover-removable">
+          <button type="button" class="kit-chip discover-pill-search" [attr.aria-pressed]="isFeed('search')"
+            (click)="select({feed: 'search', query: state.searchQuery})">
+            @if (isFeed('search')) {
+              <mat-icon>check</mat-icon>
+            } @else {
+              <mat-icon>search</mat-icon>
+            }
+            <span class="discover-pill-text">{{state.searchQuery}}</span>
+          </button>
+          <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeSearch()" [attr.aria-label]="removeLabel + ': ' + state.searchQuery">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      }
+      @if (state.channel) {
+        <span class="discover-removable">
+          <button type="button" class="kit-chip discover-pill-channel" [attr.aria-pressed]="isFeed('channel')" (click)="selectChannel()">
+            @if (isFeed('channel')) {
+              <mat-icon>check</mat-icon>
+            } @else {
+              <mat-icon>account_circle</mat-icon>
+            }
+            <span class="discover-pill-text">{{state.channel.title}}</span>
+          </button>
+          <button type="button" class="kit-icon-button discover-pill-remove" (click)="removeChannel()" [attr.aria-label]="removeLabel + ': ' + state.channel.title">
+            <mat-icon>close</mat-icon>
+          </button>
+        </span>
+      }
+      <span class="discover-pill-divider" aria-hidden="true"></span>
+      <button type="button" class="kit-chip discover-pill-not-in-library" [attr.aria-pressed]="state.notInLibrary" (click)="toggleNotInLibrary()">
+        @if (state.notInLibrary) {
+          <mat-icon>check</mat-icon>
+        }
+        <span i18n="Discover filter that hides videos already downloaded">Not in Library</span>
+      </button>
+    </div>
+  }
 
   @if (popularFromChart) {
     <p class="discover-note" i18n="Discover note when Popular comes from the music chart">Popular is YouTube's chart of the most played music videos. With a YouTube API key in Settings, it shows the most popular videos of every kind.</p>
@@ -141,7 +143,7 @@
             </button>
           } @else {
             <app-unified-file-card [discover]="true" [file_obj]="card(item)" [index]="i" [card_size]="cardSize" [layout]="cardLayout"
-              [locale]="postsService.locale" displayDateProperty="upload_date" [loading]="false" [inLibrary]="item.in_library"
+              [locale]="postsService.locale" displayDateProperty="upload_date" [loading]="false" [inLibrary]="item.in_library" [streamOnly]="live"
               [downloadState]="downloadState(item)" (goToFile)="play(item)" (download)="download(item)"></app-unified-file-card>
           }
         </div>
@@ -170,7 +172,11 @@
       } @else {
         <span class="empty-state-icon"><mat-icon>search_off</mat-icon></span>
         <h2 i18n="Discover title when a feed has nothing">Nothing here</h2>
-        <p i18n="Discover text when a feed has nothing">YouTube sent nothing for this. Try another search.</p>
+        @if (live) {
+          <p i18n="Live page text when YouTube lists no live streams">YouTube listed no live streams. Try again in a few minutes.</p>
+        } @else {
+          <p i18n="Discover text when a feed has nothing">YouTube sent nothing for this. Try another search.</p>
+        }
       }
     </section>
   }

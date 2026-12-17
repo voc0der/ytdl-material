@@ -6,7 +6,9 @@
     [matMenuTriggerFor]="context_menu">
   </div>
   <!-- A playlist in someone else's library has nothing to offer but opening it. -->
-  @if (discover) {
+  @if (discover && streamOnly) {
+    <!-- Nothing here: pressing a live stream plays it, and the player has the download button. -->
+  } @else if (discover) {
     <!-- Where the menu would be: queued at once, with nothing to open, so card after card can go. -->
     <button type="button" mat-icon-button class="menuButton discover-download" [class.list-menu-button]="isListLayout"
       [class.is-done]="downloadState === 'queued'" [disabled]="loading || downloadState === 'queuing' || downloadState === 'queued'"

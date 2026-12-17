@@ -911,6 +911,11 @@
         <target state="translated">Permessi</target>
         <note priority="1" from="description">Permissions heading</note>
       </trans-unit>
+      <trans-unit id="5200548314428975325" datatype="html">
+        <source>YouTube listed no live streams. Try again in a few minutes.</source>
+        <target state="translated">YouTube non ha elencato nessuna diretta. Riprova tra qualche minuto.</target>
+        <note priority="1" from="description">Live page text when YouTube lists no live streams</note>
+      </trans-unit>
       <trans-unit id="5201790281220738609" datatype="html">
         <source>Search playlists</source>
         <target state="translated">Cerca playlist</target>
@@ -1053,6 +1058,11 @@
       <trans-unit id="5863717627479582785" datatype="html">
         <source>Test URL</source>
         <target state="translated">URL di prova</target>
+      </trans-unit>
+      <trans-unit id="5882431240374336554" datatype="html">
+        <source>Adds Live to the side menu, for watching YouTube&apos;s most popular live streams without downloading them.</source>
+        <target state="translated">Aggiunge In diretta al menu laterale, per guardare le dirette più popolari di YouTube senza scaricarle.</target>
+        <note priority="1" from="description">Live setting hint</note>
       </trans-unit>
       <trans-unit id="5896927379604759167" datatype="html">
         <source>Not connected</source>
@@ -4814,6 +4824,11 @@
       <trans-unit id="5975532227999286857" datatype="html">
         <source>Server URL</source>
         <target state="translated">URL del server</target>
+      </trans-unit>
+      <trans-unit id="5977419215074301594" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> watching</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> spettatori</target>
+        <note priority="1" from="description">People watching a live stream found by Discover</note>
       </trans-unit>
       <trans-unit id="5982496808088686844" datatype="html">
         <source>Medium</source>

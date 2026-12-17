@@ -3014,6 +3014,11 @@
         <source>Test URL</source>
         <target state="translated">테스트 URL</target>
       </trans-unit>
+      <trans-unit id="5882431240374336554" datatype="html">
+        <source>Adds Live to the side menu, for watching YouTube&apos;s most popular live streams without downloading them.</source>
+        <target state="translated">사이드 메뉴에 라이브를 추가하여 YouTube에서 가장 인기 있는 라이브 스트림을 다운로드하지 않고 볼 수 있게 합니다.</target>
+        <note priority="1" from="description">Live setting hint</note>
+      </trans-unit>
       <trans-unit id="5896927379604759167" datatype="html">
         <source>Not connected</source>
         <target state="translated">연결 안 됨</target>
@@ -3034,6 +3039,11 @@
       <trans-unit id="5975532227999286857" datatype="html">
         <source>Server URL</source>
         <target state="translated">서버 URL</target>
+      </trans-unit>
+      <trans-unit id="5977419215074301594" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> watching</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/>명 시청 중</target>
+        <note priority="1" from="description">People watching a live stream found by Discover</note>
       </trans-unit>
       <trans-unit id="5982496808088686844" datatype="html">
         <source>Medium</source>
@@ -3437,6 +3447,11 @@
       <trans-unit id="5196199609108381046" datatype="html">
         <source>LDAP</source>
         <target state="translated">LDAP</target>
+      </trans-unit>
+      <trans-unit id="5200548314428975325" datatype="html">
+        <source>YouTube listed no live streams. Try again in a few minutes.</source>
+        <target state="translated">YouTube에 표시된 라이브 스트림이 없습니다. 몇 분 후에 다시 시도하세요.</target>
+        <note priority="1" from="description">Live page text when YouTube lists no live streams</note>
       </trans-unit>
       <trans-unit id="5201790281220738609" datatype="html">
         <source>Search playlists</source>

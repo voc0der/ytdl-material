@@ -1406,6 +1406,11 @@
         <source>Clear downloads</source>
         <target state="translated">清除下載</target>
       </trans-unit>
+      <trans-unit id="5200548314428975325" datatype="html">
+        <source>YouTube listed no live streams. Try again in a few minutes.</source>
+        <target state="translated">YouTube 沒有列出任何直播。請過幾分鐘再試。</target>
+        <note priority="1" from="description">Live page text when YouTube lists no live streams</note>
+      </trans-unit>
       <trans-unit id="5201790281220738609" datatype="html">
         <source>Search playlists</source>
         <target state="translated">搜尋播放清單</target>
@@ -1570,6 +1575,11 @@
       <trans-unit id="5863717627479582785" datatype="html">
         <source>Test URL</source>
         <target state="translated">測試網址</target>
+      </trans-unit>
+      <trans-unit id="5882431240374336554" datatype="html">
+        <source>Adds Live to the side menu, for watching YouTube&apos;s most popular live streams without downloading them.</source>
+        <target state="translated">在側邊選單加入「直播」，無需下載即可觀看 YouTube 上最熱門的直播。</target>
+        <note priority="1" from="description">Live setting hint</note>
       </trans-unit>
       <trans-unit id="5896927379604759167" datatype="html">
         <source>Not connected</source>
@@ -3199,6 +3209,11 @@
       <trans-unit id="5975532227999286857" datatype="html">
         <source>Server URL</source>
         <target state="translated">伺服器 URL</target>
+      </trans-unit>
+      <trans-unit id="5977419215074301594" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> watching</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> 人正在觀看</target>
+        <note priority="1" from="description">People watching a live stream found by Discover</note>
       </trans-unit>
       <trans-unit id="5982496808088686844" datatype="html">
         <source>Medium</source>
