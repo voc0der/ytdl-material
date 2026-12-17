@@ -1,6 +1,7 @@
 const fs = require('fs-extra');
 const fetch = globalThis.fetch;
 const path = require('path');
+const { randomUUID } = require('crypto');
 const { spawn } = require('child_process');
 const { execa } = require('execa');
 const kill = require('tree-kill');
@@ -456,6 +457,7 @@ exports.killYoutubeDLProcess = async (child_process, timeout_ms = KILL_PROCESS_T
 exports.checkForYoutubeDLUpdate = async (youtubedl_fork = config_api.getConfigItem('ytdl_default_downloader')) => {
     const selected_fork = youtubedl_fork;
     const output_file_path = getYoutubeDLPath(selected_fork);
+    await narrowWorldWritableBinary(output_file_path);
 
     // Refuse to guess at a misspelled channel. Falling back to stable here could silently
     // downgrade a user who moved to nightly specifically to escape a broken stable build.
@@ -508,21 +510,48 @@ async function downloadLatestYoutubeDLBinaryGeneric(youtubedl_fork, new_version,
     const download_url = `${getYoutubeDLSourceUrls(youtubedl_fork)['download_url']}${file_ext}`;
     const output_path = custom_output_path || getYoutubeDLPath(youtubedl_fork);
 
+    // The download goes to a new file beside the binary and is renamed over it once complete,
+    // so a failed download leaves the old binary whole, and a running yt-dlp keeps reading the
+    // file it started from.
+    const temporary_path = `${output_path}.${randomUUID()}.download`;
     try {
         const res = await fetch(download_url);
         if (!res.ok) {
             throw new Error(`HTTP ${res.status}`);
         }
-        await utils.writeFetchResponseToFile(res, fs.createWriteStream(output_path), `${youtubedl_fork} ${new_version}`);
-        fs.chmod(output_path, 0o777);
+        // A new file gets 0755 less the umask. Should the umask take the owner's access too,
+        // that is put back, since the app has to run the file. Some network shares refuse
+        // chmod, and their files' modes come from the mount anyway.
+        await utils.writeFetchResponseToFile(res, fs.createWriteStream(temporary_path, {flags: 'wx', mode: 0o755}), `${youtubedl_fork} ${new_version}`);
+        const created_mode = (await fs.stat(temporary_path)).mode & 0o777;
+        if ((created_mode & 0o700) !== 0o700) await fs.chmod(temporary_path, created_mode | 0o700).catch(() => undefined);
+        await fs.rename(temporary_path, output_path);
 
         updateDetailsJSON(new_version, youtubedl_fork, output_path);
     } catch (e) {
         logger.error(`Failed to download new ${youtubedl_fork} version: ${new_version}`);
         logger.error(e);
         return;
+    } finally {
+        await fs.remove(temporary_path);
     }
-} 
+}
+
+// Up to 1.4.2 every download set the binary to 0777, which let anyone who could reach the
+// file rewrite what the app runs (#797). This takes that back for a binary already on disk,
+// rather than waiting for the next yt-dlp release to replace it. A mode of exactly 0777 is
+// what that code left, and becomes 0755; any other mode was set by someone else and is left
+// alone.
+async function narrowWorldWritableBinary(binary_path) {
+    try {
+        const stats = await fs.stat(binary_path);
+        if ((stats.mode & 0o777) !== 0o777) return;
+        await fs.chmod(binary_path, 0o755);
+        logger.info(`Made '${binary_path}' writable by its owner only.`);
+    } catch (e) {
+        if (e.code !== 'ENOENT') logger.warn(`Could not narrow the permissions of '${binary_path}': ${e.message}`);
+    }
+}
 
 exports.getLatestUpdateVersion = async (youtubedl_fork) => {
     const releases_url = getYoutubeDLSourceUrls(youtubedl_fork)['releases_url'];

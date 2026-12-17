@@ -66,4 +66,91 @@ describe('Updating yt-dlp', function() {
             fs.rmSync(dir, {recursive: true, force: true});
         }
     });
+
+    // The binary and its details live under appdata/ in the working directory, so these run
+    // in a scratch one.
+    describe('in a scratch app directory', function() {
+        const binary = path.join('appdata', 'bin', 'yt-dlp');
+        let dir;
+        let original_cwd;
+        let original_umask;
+
+        const mode = file => fs.statSync(file).mode & 0o777;
+
+        beforeEach(function() {
+            original_cwd = process.cwd();
+            original_umask = process.umask(0o022);
+            dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ytdl-update-'));
+            process.chdir(dir);
+            fs.mkdirSync(path.join('appdata', 'bin'), {recursive: true});
+        });
+
+        afterEach(function() {
+            process.chdir(original_cwd);
+            process.umask(original_umask);
+            fs.rmSync(dir, {recursive: true, force: true});
+        });
+
+        it('replaces a world-writable binary with a new file only its owner can write (#797)', async function() {
+            fs.writeFileSync(binary, 'old binary');
+            fs.chmodSync(binary, 0o777);
+            const running = fs.openSync(binary, 'r');
+            try {
+                process.umask(0o027);
+                answer = async () => new Response('new binary');
+                await api.updateYoutubeDL('2026.01.01', null, 'yt-dlp');
+
+                assert.deepStrictEqual(errors, []);
+                assert.strictEqual(fs.readFileSync(binary, 'utf8'), 'new binary');
+                assert.strictEqual(mode(binary), 0o750, 'the mode is 0755 less the umask');
+                assert.deepStrictEqual(fs.readdirSync(path.dirname(binary)), ['yt-dlp']);
+                const details = JSON.parse(fs.readFileSync(path.join('appdata', 'youtube-dl.json'), 'utf8'));
+                assert.strictEqual(details['yt-dlp'].version, '2026.01.01');
+                // A yt-dlp already running keeps reading the file it started from.
+                assert.strictEqual(fs.readFileSync(running, 'utf8'), 'old binary');
+            } finally {
+                fs.closeSync(running);
+            }
+        });
+
+        it('leaves the binary runnable by its owner whatever the umask', async function() {
+            process.umask(0o177);
+            answer = async () => new Response('new binary');
+            await api.updateYoutubeDL('2026.01.01', null, 'yt-dlp');
+
+            assert.deepStrictEqual(errors, []);
+            assert.strictEqual(mode(binary), 0o700);
+        });
+
+        it('keeps the old binary, and no partial file, when the download breaks off', async function() {
+            fs.writeFileSync(binary, 'old binary', {mode: 0o755});
+            answer = async () => ({ok: true, body: new ReadableStream({
+                pull(controller) {
+                    controller.enqueue(new TextEncoder().encode('partial'));
+                    controller.error(new Error('connection reset'));
+                }
+            })});
+            await api.updateYoutubeDL('2026.01.01', null, 'yt-dlp');
+
+            assert.deepStrictEqual(errors, ['Failed to download new yt-dlp version: 2026.01.01', 'connection reset']);
+            assert.strictEqual(fs.readFileSync(binary, 'utf8'), 'old binary');
+            assert.strictEqual(mode(binary), 0o755);
+            assert.deepStrictEqual(fs.readdirSync(path.dirname(binary)), ['yt-dlp']);
+            assert(!fs.existsSync(path.join('appdata', 'youtube-dl.json')), 'no new version was recorded');
+        });
+
+        it('narrows a binary an earlier version left world-writable, and only that', async function() {
+            fs.writeFileSync(binary, 'old binary');
+            fs.chmodSync(binary, 0o777);
+            await api.checkForYoutubeDLUpdate('yt-dlp');
+            assert.strictEqual(mode(binary), 0o755);
+
+            fs.chmodSync(binary, 0o775);
+            await api.checkForYoutubeDLUpdate('yt-dlp');
+            assert.strictEqual(mode(binary), 0o775, 'a mode someone chose is left alone');
+
+            // The release lookup has no network, so neither check replaced the binary.
+            assert.strictEqual(fs.readFileSync(binary, 'utf8'), 'old binary');
+        });
+    });
 });
