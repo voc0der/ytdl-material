@@ -105,6 +105,7 @@ JSON section: <code>YtdlMaterial.Themes</code>
 | --- | --- | --- |
 | <code>ytdl_default_theme</code> | <code>default_theme</code> | <code>"default"</code> |
 | <code>ytdl_allow_theme_change</code> | <code>allow_theme_change</code> | <code>true</code> |
+| <code>ytdl_default_language</code> | <code>default_language</code> | <code>"en"</code> |
 | <code>ytdl_default_auto_theater</code> | <code>default_auto_theater</code> | <code>false</code> |
 | <code>ytdl_default_library_page_size</code> | <code>default_library_page_size</code> | <code>10</code> |
 

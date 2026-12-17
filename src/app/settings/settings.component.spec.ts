@@ -235,7 +235,8 @@ describe('SettingsComponent tabs', () => {
       config: { Advanced: { multi_user_mode: false } },
       getVersionInfo: vi.fn().mockName('getVersionInfo').mockReturnValue(of({})),
       getDBInfo: vi.fn().mockName('getDBInfo').mockReturnValue(of({})),
-      getLatestGithubRelease: vi.fn().mockName('getLatestGithubRelease').mockReturnValue(of({}))
+      getLatestGithubRelease: vi.fn().mockName('getLatestGithubRelease').mockReturnValue(of({})),
+      getSupportedLocales: vi.fn().mockName('getSupportedLocales').mockReturnValue(of({}))
     };
 
     const route_mock: any = { paramMap: of(tab_params) };

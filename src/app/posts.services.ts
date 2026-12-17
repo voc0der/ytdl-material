@@ -153,6 +153,7 @@ import { Title } from '@angular/platform-browser';
 import { MatDrawerMode } from '@angular/material/sidenav';
 import { environment } from '../environments/environment';
 import { configuredAutoTheater } from './utils/ux-defaults';
+import { currentLanguage } from './utils/language';
 
 export interface DuplicateSummaryResponse {
     has_duplicates: boolean;
@@ -383,11 +384,7 @@ export class PostsService {
         }
 
         // localization
-        const locale = localStorage.getItem('locale');
-        if (!locale) {
-        localStorage.setItem('locale', 'en');
-        }
-
+        const locale = currentLanguage();
         if (isoLangs[locale]) {
             this.locale = isoLangs[locale];
         }

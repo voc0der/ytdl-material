@@ -18,6 +18,7 @@ These apply to many Docker setups regardless of which database or login method y
 * `ytdl_log_level`: backend log level (`error`, `warn`, `info`, `verbose`, `debug`), default `info`
 * `ytdl_umask`: set the process umask before startup (for example `'022'`)
 * `ytdl_default_theme`: the theme a browser starts with, `'default'` (light) or `'dark'`. Set `ytdl_allow_theme_change: 'false'` to apply it to everyone and remove the Dark switch
+* `ytdl_default_language`: the language of the interface in every browser where nobody has picked one, such as `'de'` or `'pt-BR'`, default `'en'`. Every translation the app has can be used; see [the language codes](docs/reference/environment.md#languages). Anyone can still pick their own in their profile
 * `ytdl_default_auto_theater`: set to `'true'` to start the player's Auto theater switch on in every browser that has not set it
 * `ytdl_default_library_page_size`: items per library page in every browser that has not picked a size: `'5'`, `'10'` (the default), `'25'`, `'100'`, `'250'` or `'auto'`
 * `ytdl_date_format`: how dates are written throughout the app. One of `'mm/dd/yyyy'`, `'dd/mm/yyyy'` or `'yyyy-mm-dd'`. Leave unset (the default) to follow each user's chosen language, which already gives `dd/mm/yyyy` for British English and `mm/dd/yyyy` for American English. Also selectable in Settings under the Extra tab

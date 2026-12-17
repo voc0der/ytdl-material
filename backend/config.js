@@ -407,6 +407,7 @@ const DEFAULT_CONFIG = {
       "Themes": {
         "default_theme": "default",
         "allow_theme_change": true,
+        "default_language": "en",
         "default_auto_theater": false,
         "default_library_page_size": 10
       },

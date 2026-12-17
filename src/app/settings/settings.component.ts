@@ -26,6 +26,7 @@ import { ModifyUsersComponent } from '../components/modify-users/modify-users.co
 import { LogsViewerComponent } from '../components/logs-viewer/logs-viewer.component';
 import { AdminAPIKeyComponent } from './admin-api-key.component';
 import { KeyValuePipe } from '@angular/common';
+import { isoLangs } from '../dialogs/user-profile-dialog/locales_list';
 import { configuredLibraryPageSize, LIBRARY_PAGE_SIZES, type LibraryPageSize } from '../utils/ux-defaults';
 
 type CookiesTestResponse = {
@@ -144,6 +145,8 @@ export class SettingsComponent implements OnInit {
     value: page_size, label: page_size === 'auto' ? $localize`Auto` : `${page_size}`
   }));
 
+  languageOptions: PickerOption[] = this.toLanguageOptions([]);
+
   readonly remoteDbTypeOptions: PickerOption[] = [
     { value: '', label: $localize`Automatic` },
     { value: 'postgres', label: 'PostgreSQL' },
@@ -218,6 +221,13 @@ export class SettingsComponent implements OnInit {
   readonly mongoLabel = $localize`MongoDB Connection String`;
   readonly redisLabel = $localize`Redis Connection String`;
   readonly cookiesTestUrlLabel = $localize`Test URL`;
+
+  // English is in the code rather than a catalog, so the list of catalogs leaves it out.
+  private toLanguageOptions(catalogs: string[]): PickerOption[] {
+    return ['en', 'en-GB', ...catalogs].map(language => ({
+      value: language, label: isoLangs[language]?.nativeName || language
+    }));
+  }
 
   // An environment variable saves the size as text, which the picker would match to nothing.
   get libraryPageSize(): LibraryPageSize {
@@ -441,6 +451,11 @@ export class SettingsComponent implements OnInit {
     this.generated_bookmarklet_code = this.sanitizer.bypassSecurityTrustUrl(this.generateBookmarkletCode());
 
     this.getLatestGithubRelease();
+
+    this.postsService.getSupportedLocales().subscribe({
+      next: res => this.languageOptions = this.toLanguageOptions(res?.['supported_locales'] ?? []),
+      error: err => console.error('Failed to retrieve the list of languages.', err)
+    });
 
     // Followed rather than read once, so a link to a tab works while the page is already open,
     // and so do the back and forward buttons.
