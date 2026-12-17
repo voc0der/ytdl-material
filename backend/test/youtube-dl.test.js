@@ -2,6 +2,9 @@ const { assert, path, fs, logger, youtubedl_api, config_api, CONSTS } = require(
 
 describe('youtube-dl', function() {
     beforeEach(async function () {
+        // With the details gone this downloads the whole binary from GitHub again, which
+        // usually takes a fraction of a second but can stall past mocha's default 2s.
+        this.timeout(60000);
         if (fs.existsSync(CONSTS.DETAILS_BIN_PATH)) fs.unlinkSync(CONSTS.DETAILS_BIN_PATH);
         await youtubedl_api.checkForYoutubeDLUpdate();
     });
