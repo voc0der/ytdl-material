@@ -8,7 +8,8 @@ const filename = path.resolve(__dirname, '../notifications.js');
 const requireNotificationDependency = createRequire(filename);
 const loadNotifications = vm.compileFunction(fs.readFileSync(filename, 'utf8'),
     ['exports', 'require', 'globalThis'], {filename});
-const APP_URL = 'https://media.example.test/base';
+const APP_URL = 'https://media.example.test:17442';
+const PUBLIC_URL = 'https://media.example.test';
 const WEBHOOK_URL = 'https://hooks.example.test/events';
 const FILE = {
     uid: 'file-1', title: 'A "quoted" title\nwith another line',
@@ -54,7 +55,7 @@ describe('Notification webhooks', function() {
                     return true;
                 }
             },
-            './utils': {getBaseURL: () => APP_URL},
+            './utils': {getBaseURL: () => APP_URL, getBaseURLWithoutPort: () => PUBLIC_URL},
             './logger': {verbose() {}}
         };
 
@@ -179,7 +180,7 @@ describe('Notification webhooks', function() {
             settings.ytdl_ntfy_topic_url = 'https://ntfy.example.test/topic';
             settings.ytdl_custom_webhook_title_template = '{{ event_name }}: {{video_name}}';
             settings.ytdl_custom_webhook_body_template = [
-                '{{event_type}}', '{{event_body}}', '{{video_original_url}}', '{{video_url}}',
+                '{{event_type}}', '{{event_body_original}}', '{{video_original_url}}', '{{video_url}}',
                 '{{notification_url}}', '{{notification_thumbnail}}', '{{notification_uid}}',
                 '{{timestamp}}', '{{file_uid}}', '{{data.file_title}}'
             ].join('\n');
@@ -203,6 +204,28 @@ describe('Notification webhooks', function() {
                     Click: payloads.download_complete.url, Attach: FILE.thumbnailURL}
             });
         });
+
+        const bodies = {
+            download_complete: link => `${FILE.title}\n${link}`,
+            download_error: link => `Error: Upstream unavailable\nError code: network\n\n${link}`,
+            task_finished: () => TASK.title
+        };
+        const app_paths = {download_complete: '/?uid=file-1', download_error: '/downloads', task_finished: '/tasks'};
+        for (const type of Object.keys(senders)) {
+            it(`links the ${type} body to the app, to the app with its port, or to the source`, async function() {
+                settings.ytdl_custom_webhook_title_template = '{{event_name}}';
+                for (const [variable, link] of [
+                    ['event_body', `URL: ${PUBLIC_URL}${app_paths[type]}`],
+                    ['event_body_with_port', `URL: ${APP_URL}${app_paths[type]}`],
+                    ['event_body_original', `Original URL: ${FILE.url}`]
+                ]) {
+                    requests = [];
+                    settings.ytdl_custom_webhook_body_template = `{{${variable}}}`;
+                    await senders[type]();
+                    assert.deepEqual(webhookPayload(), {...payloads[type], body: bodies[type](link)}, variable);
+                }
+            });
+        }
 
         it('uses the failed download URL and error aliases', async function() {
             settings.ytdl_custom_webhook_title_template = '{{event_name}}: {{error_type}}';

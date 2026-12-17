@@ -925,6 +925,12 @@ exports.getBaseURL = () => {
     return `${config_api.getConfigItem('ytdl_url')}:${config_api.getConfigItem('ytdl_port')}`
 }
 
+// The configured URL as it stands. Behind a reverse proxy this is the address people use,
+// and the port the server listens on is not part of it.
+exports.getBaseURLWithoutPort = () => {
+    return `${config_api.getConfigItem('ytdl_url')}`.replace(/\/+$/, '');
+}
+
 exports.getPublicAssetURL = (assetPath = '') => {
     const normalizedPath = String(assetPath).replace(/^\/+/, '');
     return `${exports.getBaseURL()}/${normalizedPath}`;

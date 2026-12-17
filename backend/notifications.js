@@ -18,16 +18,17 @@ const NOTIFICATION_TYPE_TO_TITLE = {
     download_error: 'Download error'
 }
 
+// A body links to where the media came from, or to this app when given the event's app URL.
 const NOTIFICATION_TYPE_TO_BODY = {
     task_finished: (notification) => notification['data']['task_title'],
-    download_complete: (notification) => {return `${notification['data']['file_title']}\nOriginal URL: ${notification['data']['original_url']}`},
-    download_error: (notification) => {return `Error: ${notification['data']['download_error_message']}\nError code: ${notification['data']['download_error_type']}\n\nOriginal URL: ${notification['data']['download_url']}`}
+    download_complete: (notification, app_url = null) => {return `${notification['data']['file_title']}\n${getBodyLink(notification['data']['original_url'], app_url)}`},
+    download_error: (notification, app_url = null) => {return `Error: ${notification['data']['download_error_message']}\nError code: ${notification['data']['download_error_type']}\n\n${getBodyLink(notification['data']['download_url'], app_url)}`}
 }
 
 const NOTIFICATION_TYPE_TO_URL = {
-    task_finished: () => {return `${utils.getBaseURL()}/tasks`},
-    download_complete: (notification) => {return `${utils.getBaseURL()}/?uid=${notification['data']['file_uid']}`},
-    download_error: () => {return `${utils.getBaseURL()}/downloads`},
+    task_finished: (_notification, base_url) => {return `${base_url}/tasks`},
+    download_complete: (notification, base_url) => {return `${base_url}/?uid=${notification['data']['file_uid']}`},
+    download_error: (_notification, base_url) => {return `${base_url}/downloads`},
 }
 
 const NOTIFICATION_TYPE_TO_THUMBNAIL = {
@@ -42,6 +43,10 @@ const NOTIFICATION_TYPE_TO_APPRISE_TYPE = {
     download_error: 'failure'
 }
 
+function getBodyLink(original_url, app_url) {
+    return app_url ? `URL: ${app_url}` : `Original URL: ${original_url}`;
+}
+
 exports.sendNotification = async (notification) => {
     // info necessary if we are using 3rd party APIs
     const type = notification['type'];
@@ -50,7 +55,7 @@ exports.sendNotification = async (notification) => {
         title: NOTIFICATION_TYPE_TO_TITLE[type],
         body: NOTIFICATION_TYPE_TO_BODY[type](notification),
         type: type,
-        url: NOTIFICATION_TYPE_TO_URL[type](notification),
+        url: NOTIFICATION_TYPE_TO_URL[type](notification, utils.getBaseURL()),
         thumbnail: NOTIFICATION_TYPE_TO_THUMBNAIL[type](notification)
     }
 
@@ -142,13 +147,17 @@ function renderWebhookTemplate(template, context) {
 }
 
 function buildWebhookTemplateContext(notification, payload) {
+    const type = notification['type'];
+    const public_url = NOTIFICATION_TYPE_TO_URL[type](notification, utils.getBaseURLWithoutPort());
     const notification_data = notification['data'] ? notification['data'] : {};
     const video_original_url = notification_data['original_url'] ? notification_data['original_url'] : (notification_data['download_url'] ? notification_data['download_url'] : '');
     const context = Object.assign({}, notification_data);
     context['data'] = notification_data;
     context['event_name'] = payload['title'] ? payload['title'] : '';
-    context['event_type'] = notification['type'] ? notification['type'] : '';
-    context['event_body'] = payload['body'] ? payload['body'] : '';
+    context['event_type'] = type ? type : '';
+    context['event_body'] = NOTIFICATION_TYPE_TO_BODY[type](notification, public_url) || '';
+    context['event_body_with_port'] = NOTIFICATION_TYPE_TO_BODY[type](notification, payload['url']) || '';
+    context['event_body_original'] = payload['body'] ? payload['body'] : '';
     context['notification_url'] = payload['url'] ? payload['url'] : '';
     context['notification_thumbnail'] = payload['thumbnail'] ? payload['thumbnail'] : '';
     context['notification_uid'] = notification['uid'] ? notification['uid'] : '';

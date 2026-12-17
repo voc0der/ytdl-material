@@ -93,6 +93,7 @@ describe('Dialog workflows', () => {
     const component = new WebhookTemplateDialogComponent(null, ref);
     expect(component.titleTemplate).toBe('{{event_name}}');
     expect(component.bodyTemplate).toBe('{{event_body}}');
+    expect(component.availableVariables).toEqual(expect.arrayContaining(['{{event_body}}', '{{event_body_with_port}}', '{{event_body_original}}']));
     component.customEnabled = true;
     component.titleTemplate = 'Downloaded {{video_name}}';
     component.save();

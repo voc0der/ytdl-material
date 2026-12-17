@@ -40,7 +40,7 @@ Set the app's URL to the address people use, and set the OIDC callback explicitl
 https://media.example.com/api/auth/oidc/callback
 ```
 
-There is a current limitation: some generated RSS and notification links concatenate the configured host URL and backend port. If your external HTTPS port differs from the backend's port, inspect the generated link and replace its origin with the public origin when needed. Setting the host URL alone does not consistently solve this, and changing the backend port solely to fix a link also changes where the server listens.
+There is a current limitation: some generated RSS and notification links concatenate the configured host URL and backend port. If your external HTTPS port differs from the backend's port, inspect the generated link and replace its origin with the public origin when needed. For a custom webhook, the template value [`event_body`](../integrations/notifications.md#customize-title-and-body) links to the host URL without the port. Setting the host URL alone does not consistently solve this, and changing the backend port solely to fix a link also changes where the server listens.
 
 Test sign-in, playback, seeking, downloads, and a shared link after installing the proxy. See [authentication](authentication.md) for identity-provider settings, including [sign-in by a header the proxy sets](authentication.md#reverse-proxy-header-sign-in).
 
