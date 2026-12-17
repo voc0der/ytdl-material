@@ -153,7 +153,21 @@ describe('Settings page controls', () => {
     expect(region.disabled).toBe(false);
     await editInput(region, 'GB');
     component.saveSettings();
-    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Discover).toEqual({enabled: true, region: 'GB'});
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Discover).toEqual({enabled: true, region: 'GB', live: false});
+  });
+
+  it('turns Live on under Discover, whether or not Discover is on', async () => {
+    await render();
+    const row = root.querySelector('#settings-discover-live').closest('.settings-row');
+    expect(row.closest('.settings-section').querySelector('.settings-section-title').textContent.trim()).toBe('Discover');
+    expect(row.querySelector('.settings-row-hint').textContent).toContain('without downloading them');
+    const toggle = row.querySelector<HTMLButtonElement>('button[role="switch"]');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
+
+    toggle.click();
+    await render();
+    component.saveSettings();
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Discover).toEqual({enabled: false, region: '', live: true});
   });
 
   it('ends Users with De-duped library, which can be read but not switched on', async () => {

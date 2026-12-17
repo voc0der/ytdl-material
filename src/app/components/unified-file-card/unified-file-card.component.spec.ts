@@ -287,6 +287,24 @@ describe('UnifiedFileCardComponent', () => {
       component.onMouseOut();
     }));
 
+    it('says how many are watching a live stream, and leaves the download button out where it only streams', () => {
+      const other = TestBed.createComponent(UnifiedFileCardComponent);
+      Object.assign(other.componentInstance, {discover: true, streamOnly: true, layout, loading: false, displayDateProperty: 'upload_date',
+        locale: {ngID: 'en-US'}, file_obj: {...found, duration: 'LIVE', view_count: null, viewer_count: 35846}});
+      other.detectChanges();
+      const element: HTMLElement = other.nativeElement;
+      expect(element.textContent).toContain('35.8K watching');
+      expect(element.textContent).not.toContain('views');
+      expect(element.querySelector('.duration-time, .list-duration').textContent.trim()).toBe('LIVE');
+      expect(element.querySelector('button.menuButton')).toBeNull();
+
+      const opened: any[] = [];
+      other.componentInstance.goToFile.subscribe(file => opened.push(file));
+      element.querySelector<HTMLElement>('mat-card, .list-card').click();
+      expect(opened).toHaveLength(1);
+      other.destroy();
+    });
+
     it('hides the duration badge when the length is not known', () => {
       const other = TestBed.createComponent(UnifiedFileCardComponent);
       Object.assign(other.componentInstance, {discover: true, layout, loading: false, file_obj: {...found, duration: ''}});

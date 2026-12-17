@@ -283,6 +283,10 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_discover_region',
         'path': 'YtdlMaterial.Discover.region'
     },
+    'ytdl_discover_live': {
+        'key': 'ytdl_discover_live',
+        'path': 'YtdlMaterial.Discover.live'
+    },
 
     // Subscriptions
     'ytdl_allow_subscriptions': {

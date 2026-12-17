@@ -76,6 +76,13 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return isPlayerRoute(this.router.url);
   }
 
+  // The Live page streams, which a read-only shadow cannot, and marks what your own library has.
+  get liveEnabled(): boolean {
+    const config = this.postsService.config;
+    return !!config?.['Discover']?.['live'] && (!config['Advanced']['multi_user_mode'] || this.postsService.isLoggedIn)
+      && !this.postsService.viewed_library && !this.postsService.isShadowReadOnly;
+  }
+
   notification_count = 0;
   notification_failed_count = 0;
   active_downloads: Download[] = [];

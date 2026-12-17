@@ -116,6 +116,7 @@ JSON section: <code>YtdlMaterial.Discover</code>
 | --- | --- | --- |
 | <code>ytdl_discover_enabled</code> | <code>enabled</code> | <code>false</code> |
 | <code>ytdl_discover_region</code> | <code>region</code> | <code>""</code> |
+| <code>ytdl_discover_live</code> | <code>live</code> | <code>false</code> |
 
 ## Subscriptions
 

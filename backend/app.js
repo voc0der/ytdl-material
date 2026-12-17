@@ -4131,7 +4131,9 @@ app.get('/api/streamRemote/:id', optionalJwt, requireAuthenticated, remote_strea
 /*************************************************
  * Discover: see discover.js. Answers as if it did
  * not exist until it is turned on in Settings, and
- * then for anyone signed in, as search does.
+ * then for anyone signed in, as search does. The
+ * Live page reads one feed of it, behind a setting
+ * of its own, so either can be on without the other.
  ************************************************/
 function refuseUnlessDiscoverEnabled(res) {
     if (discover_api.isEnabled()) return false;
@@ -4145,7 +4147,12 @@ app.post('/api/getDiscoverOptions', optionalJwt, requireAuthenticated, async (re
 });
 
 app.post('/api/discover', optionalJwt, requireAuthenticated, async (req, res) => {
-    if (refuseUnlessDiscoverEnabled(res)) return;
+    if (req.body?.feed === 'live') {
+        if (!discover_api.isLiveEnabled()) {
+            res.status(404).send({error: 'Live is turned off.'});
+            return;
+        }
+    } else if (refuseUnlessDiscoverEnabled(res)) return;
     try {
         res.send(await discover_api.discover(req.body, req.user ? req.user.uid : null));
     } catch (err) {
@@ -4790,7 +4797,7 @@ app.get('/api/rss', optionalJwt, requireAuthenticated, async function (req, res)
 // Page requests load the SPA, which restores the session and preserves the full return URL.
 app.use(function(req, res, next) {
     const page_path = (req.path.replace(/\/$/, '').split(';')[0] || '/');
-    const pages = ['/', '/downloads', '/subscriptions', '/subscription', '/settings', '/login', '/duplicates', '/tasks'];
+    const pages = ['/', '/downloads', '/subscriptions', '/subscription', '/live', '/settings', '/login', '/duplicates', '/tasks'];
     if (!pages.includes(page_path)) return next();
     // A relative base href must resolve beside the page, not inside a trailing-slash folder.
     if (req.path !== '/' && req.path.endsWith('/')) {

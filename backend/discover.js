@@ -28,6 +28,13 @@ const logger = require('./logger');
  *                  lists channels among the videos.
  *                  The channels go first.
  *   channel     -- one channel's uploads.
+ *   live        -- what is streaming now, the most
+ *                  watched first, for the Live page,
+ *                  which has a setting of its own.
+ *                  yt-dlp finds nothing on YouTube's
+ *                  own Live page, so this is a search
+ *                  for nothing in particular, with
+ *                  YouTube's Live filter, by views.
  *
  * Everything but the API goes through yt-dlp with
  * --flat-playlist, which reads the listing without
@@ -42,12 +49,15 @@ const PAGE_SIZE = 24;
 // videos the cursor stops.
 const MAX_OFFSET = 480;
 const CACHE_TTL_MS = 10 * 60 * 1000;
+// Who is live, and how many are watching, goes out of date sooner.
+const LIVE_CACHE_TTL_MS = 2 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 200;
 const MAX_QUERY_LENGTH = 200;
 const POPULAR_CHART_URL = 'https://www.youtube.com/playlist?list=PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM';
 const RECOMMENDED_URL = ':ytrec';
+const LIVE_URL = 'https://www.youtube.com/results?search_query=+&sp=CAMSAkAB';
 const YOUTUBE_API_VIDEOS_URL = 'https://www.googleapis.com/youtube/v3/videos';
-const FEEDS = new Set(['popular', 'recommended', 'search', 'channel']);
+const FEEDS = new Set(['popular', 'recommended', 'search', 'channel', 'live']);
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
 
 class DiscoverError extends Error {
@@ -62,6 +72,7 @@ const cache = new Map();
 const in_flight = new Map();
 
 exports.isEnabled = () => !!config_api.getConfigItem('ytdl_discover_enabled');
+exports.isLiveEnabled = () => !!config_api.getConfigItem('ytdl_discover_live');
 
 function cookiesPath() {
     return path.join(__dirname, 'appdata', 'cookies.txt');
@@ -191,11 +202,12 @@ function toItem(entry) {
             channel_url: `https://www.youtube.com/channel/${id}`,
             thumbnail: pickThumbnail(entry['thumbnails'], 88),
             follower_count: finiteOrNull(entry['channel_follower_count']),
-            duration: null, view_count: null, upload_date: null, live: false
+            duration: null, view_count: null, viewer_count: null, upload_date: null, live: false
         };
     }
     if (!VIDEO_ID.test(id) || (entry['ie_key'] && entry['ie_key'] !== 'Youtube')) return null;
     const channel_id = typeof entry['channel_id'] === 'string' && CHANNEL_ID.test(entry['channel_id']) ? entry['channel_id'] : null;
+    const live = entry['live_status'] === 'is_live';
     return {
         kind: 'video',
         id,
@@ -207,8 +219,9 @@ function toItem(entry) {
         follower_count: null,
         duration: finiteOrNull(entry['duration']),
         view_count: finiteOrNull(entry['view_count']),
+        viewer_count: live ? finiteOrNull(entry['concurrent_view_count']) : null,
         upload_date: isoDate(entry),
-        live: entry['live_status'] === 'is_live'
+        live
     };
 }
 exports.toItem = toItem;
@@ -275,6 +288,7 @@ function apiItem(item) {
         follower_count: null,
         duration: parseISODuration(item['contentDetails']?.['duration']),
         view_count: finiteOrNull(item['statistics']?.['viewCount']),
+        viewer_count: null,
         upload_date: typeof snippet['publishedAt'] === 'string' ? snippet['publishedAt'].slice(0, 10) : null,
         live: snippet['liveBroadcastContent'] === 'live'
     };
@@ -347,6 +361,10 @@ async function fetchPage({feed, query, channel_url, cursor}) {
             const {items, next_cursor} = await listingPage(url, offset);
             return {items: channelsFirst(items, offset), next_cursor, source: 'yt-dlp'};
         }
+        case 'live': {
+            const {items, next_cursor} = await listingPage(LIVE_URL, normalizeOffset(cursor));
+            return {items: items.filter(item => item.live), next_cursor, source: 'yt-dlp'};
+        }
         case 'channel': {
             const offset = normalizeOffset(cursor);
             const {items, next_cursor, root} = await listingPage(channel_url, offset);
@@ -381,7 +399,8 @@ async function cachedPage(request) {
     const key = cacheKey(request);
     const now = Date.now();
     const hit = cache.get(key);
-    if (hit && now - hit.at < CACHE_TTL_MS) return hit.page;
+    const ttl = request.feed === 'live' ? LIVE_CACHE_TTL_MS : CACHE_TTL_MS;
+    if (hit && now - hit.at < ttl) return hit.page;
     // Two people, or two quick clicks, asking for the same page share one yt-dlp.
     if (in_flight.has(key)) return in_flight.get(key);
 
@@ -453,3 +472,5 @@ exports.clearCache = () => {
 
 exports.PAGE_SIZE = PAGE_SIZE;
 exports.POPULAR_CHART_URL = POPULAR_CHART_URL;
+exports.LIVE_URL = LIVE_URL;
+exports.LIVE_CACHE_TTL_MS = LIVE_CACHE_TTL_MS;

@@ -412,8 +412,9 @@ paths:
       description: >-
         One page of up to 24 YouTube videos from a feed, each marked with whether the
         caller's library already has it. A search lists the channels it finds first.
-        Pages are cached for ten minutes; whether a video is in the library is
-        worked out on every request.
+        The live feed lists what is streaming now, the most watched first, and has a
+        setting of its own. Pages are cached for ten minutes, or two for the live feed;
+        whether a video is in the library is worked out on every request.
       operationId: post-discover
       requestBody:
         content:
@@ -434,7 +435,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/StreamErrorResponse'
         '404':
-          description: Discover is turned off.
+          description: Discover is turned off, or Live for the live feed.
         '409':
           description: Recommended was asked for, but the server has no cookies file.
         '502':
@@ -4426,6 +4427,7 @@ components:
             - recommended
             - search
             - channel
+            - live
         query:
           type: string
           description: What to search for, for the search feed. At most 200 characters.
@@ -4474,6 +4476,7 @@ components:
         - follower_count
         - duration
         - view_count
+        - viewer_count
         - upload_date
         - live
         - in_library
@@ -4509,6 +4512,10 @@ components:
         view_count:
           type: number
           nullable: true
+        viewer_count:
+          type: number
+          nullable: true
+          description: How many are watching, for a live stream, when the source says.
         upload_date:
           type: string
           nullable: true

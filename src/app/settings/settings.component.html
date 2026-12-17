@@ -124,6 +124,13 @@
                       maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false">
                   </span>
                 </label>
+                <div class="settings-row">
+                  <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-discover-live" i18n="A stream is live">Live</span>
+                    <span class="settings-row-hint" i18n="Live setting hint">Adds Live to the side menu, for watching YouTube's most popular live streams without downloading them.</span>
+                  </span>
+                  <mat-slide-toggle [(ngModel)]="new_config['Discover']['live']" aria-labelledby="settings-discover-live"></mat-slide-toggle>
+                </div>
               </div>
             </div>
           </section>

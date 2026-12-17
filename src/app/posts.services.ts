@@ -226,7 +226,7 @@ export interface HeaderAuthStatus {
 }
 
 // Pages that only ever show your own things, never a library someone shared with you.
-export const OWN_LIBRARY_PAGES = ['subscriptions', 'subscription', 'downloads', 'duplicates'];
+export const OWN_LIBRARY_PAGES = ['subscriptions', 'subscription', 'live', 'downloads', 'duplicates'];
 
 // Where a tab keeps the handoff value of the OIDC sign-in it started (see beginOIDCHandoff).
 const OIDC_HANDOFF_STORAGE_KEY = 'oidc_handoff';
@@ -826,7 +826,7 @@ export class PostsService {
         return this.http.post<DiscoverOptionsResponse>(this.path + 'getDiscoverOptions', {}, this.httpOptions);
     }
 
-    // A page of a Discover feed: popular, recommended, a search or a channel.
+    // A page of a Discover feed: popular, recommended, live, a search or a channel.
     discover(request: DiscoverRequest) {
         return this.http.post<DiscoverResponse>(this.path + 'discover', request, this.httpOptions);
     }

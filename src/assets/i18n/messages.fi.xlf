@@ -3339,6 +3339,11 @@
         <source>LDAP</source>
         <target state="translated">LDAP</target>
       </trans-unit>
+      <trans-unit id="5200548314428975325" datatype="html">
+        <source>YouTube listed no live streams. Try again in a few minutes.</source>
+        <target state="translated">YouTube ei luetellut yhtään suoraa lähetystä. Yritä uudelleen muutaman minuutin kuluttua.</target>
+        <note priority="1" from="description">Live page text when YouTube lists no live streams</note>
+      </trans-unit>
       <trans-unit id="5201790281220738609" datatype="html">
         <source>Search playlists</source>
         <target state="translated">Hae soittolistoja</target>
@@ -3859,6 +3864,11 @@
         <source>Test URL</source>
         <target state="translated">Testi-URL</target>
       </trans-unit>
+      <trans-unit id="5882431240374336554" datatype="html">
+        <source>Adds Live to the side menu, for watching YouTube&apos;s most popular live streams without downloading them.</source>
+        <target state="translated">Lisää sivuvalikkoon kohdan Suora, josta voit katsoa YouTuben suosituimpia suoria lähetyksiä lataamatta niitä.</target>
+        <note priority="1" from="description">Live setting hint</note>
+      </trans-unit>
       <trans-unit id="5896927379604759167" datatype="html">
         <source>Not connected</source>
         <target state="translated">Ei yhdistetty</target>
@@ -3879,6 +3889,11 @@
       <trans-unit id="5975532227999286857" datatype="html">
         <source>Server URL</source>
         <target state="translated">Palvelimen URL</target>
+      </trans-unit>
+      <trans-unit id="5977419215074301594" datatype="html">
+        <source><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> watching</source>
+        <target state="translated"><x id="count" equiv-text="formatCompactNumber(viewers, this.displayedDateLocale)"/> katsojaa</target>
+        <note priority="1" from="description">People watching a live stream found by Discover</note>
       </trans-unit>
       <trans-unit id="5982496808088686844" datatype="html">
         <source>Medium</source>

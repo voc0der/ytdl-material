@@ -17,6 +17,10 @@ export type DiscoverItem = {
     duration: number | null;
     view_count: number | null;
     /**
+     * How many are watching, for a live stream, when the source says.
+     */
+    viewer_count: number | null;
+    /**
      * YYYY-MM-DD, when the source says.
      */
     upload_date: string | null;

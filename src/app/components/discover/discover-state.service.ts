@@ -4,6 +4,7 @@ import { DiscoverChannel, DiscoverItem, DiscoverOptionsResponse } from 'api-type
 export type DiscoverSource =
   | {feed: 'popular'}
   | {feed: 'recommended'}
+  | {feed: 'live'}
   | {feed: 'search', query: string}
   | {feed: 'channel', channel: string, title: string};
 
@@ -16,6 +17,7 @@ export interface DiscoverCard {
   duration: number | string;
   upload_date: string | null;
   view_count: number | null;
+  viewer_count: number | null;
   isAudio: false;
   url: string;
 }

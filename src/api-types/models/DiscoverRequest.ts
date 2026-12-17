@@ -23,6 +23,7 @@ export namespace DiscoverRequest {
         RECOMMENDED = 'recommended',
         SEARCH = 'search',
         CHANNEL = 'channel',
+        LIVE = 'live',
     }
 }
 

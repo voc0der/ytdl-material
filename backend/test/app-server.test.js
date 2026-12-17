@@ -128,6 +128,17 @@ describe('The server as it runs', function() {
             await app.api.get('/healthz').expect(200);
         });
 
+        it('serves every page the frontend routes, so each can be reloaded or bookmarked', async function() {
+            const routes = fs.readFileSync(path.join(BACKEND, '..', 'src', 'app', 'app.routes.ts'), 'utf8');
+            const pages = [...new Set([...routes.matchAll(/path: '([^']*)'/g)].map(match => `/${match[1]}`))];
+            assert(pages.includes('/') && pages.includes('/live') && pages.length > 5, `read too few routes: ${pages}`);
+            for (const page of pages) {
+                const res = await app.api.get(page).set('Accept', 'text/html');
+                // 500 without a frontend build, as above. A page it does not know is a 404.
+                assert.notStrictEqual(res.status, 404, page);
+            }
+        });
+
         it('does not serve removed app routes', async function() {
             for (const route of ['/home', '/player;uid=old', '/video?id=OldLink1234', '/audio', '/playlist']) {
                 await app.api.get(route).set('Accept', 'text/html').expect(404);

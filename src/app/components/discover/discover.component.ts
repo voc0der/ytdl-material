@@ -29,6 +29,8 @@ const AUTO_LOAD_MARGIN = '0px 0px 50% 0px';
  * of its own. Every video plays as a stream over the page; its card's button, where the library's
  * menu would be, downloads it, as the player's Download button does.
  *
+ * The Live page is this on its live feed, with no pills or search: the feed is the page.
+ *
  * With the library's Videos paged on Auto, Discover loads its next page as the end of the
  * results scrolls near, as the library does, in place of the Load more button.
  */
@@ -40,7 +42,8 @@ const AUTO_LOAD_MARGIN = '0px 0px 50% 0px';
   imports: [NgClass, NgTemplateOutlet, FormsModule, MatIcon, MatProgressSpinner, UnifiedFileCardComponent]
 })
 export class DiscoverComponent implements OnInit, OnDestroy {
-  // The library's Videos | Playlists | Discover switch, shown where it is on the other tabs.
+  // The library's Videos | Playlists | Discover switch, shown where it is on the other tabs. The
+  // Live page's title goes there instead.
   @Input() switcher: TemplateRef<unknown> | null = null;
   @Input() narrowScreen = false;
   @Input() cardSize = 'medium';
@@ -84,7 +87,8 @@ export class DiscoverComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.query = this.state.source.feed === 'search' ? this.state.source.query : '';
-    if (!this.state.options) {
+    // The options are about the pills, and are refused while only Live is turned on.
+    if (!this.state.options && !this.live) {
       this.optionsRequest = this.postsService.getDiscoverOptions().subscribe({
         next: options => {
           this.state.options = options;
@@ -111,6 +115,10 @@ export class DiscoverComponent implements OnInit, OnDestroy {
 
   get source(): DiscoverSource {
     return this.state.source;
+  }
+
+  get live(): boolean {
+    return this.source.feed === 'live';
   }
 
   get recommendedAvailable(): boolean {
@@ -221,7 +229,7 @@ export class DiscoverComponent implements OnInit, OnDestroy {
 
   retry(): void {
     this.error = null;
-    if (!this.state.options) {
+    if (!this.state.options && !this.live) {
       this.ngOnInit();
       return;
     }
@@ -259,6 +267,7 @@ export class DiscoverComponent implements OnInit, OnDestroy {
         duration: item.live ? this.liveLabel : (item.duration ?? ''),
         upload_date: item.upload_date,
         view_count: item.view_count,
+        viewer_count: item.viewer_count,
         isAudio: false,
         url: item.url
       };
