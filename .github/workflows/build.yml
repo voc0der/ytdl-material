@@ -56,12 +56,18 @@ jobs:
           Copy-Item -Path ./backend/appdata -Recurse -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/audio -Recurse -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/authentication -Recurse -Destination ./build/ytdl-material
+          Copy-Item -Path ./backend/lowdb-compat -Recurse -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/public -Recurse -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/subscriptions -Recurse -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/video -Recurse -Destination ./build/ytdl-material
           New-Item -Path ./build/ytdl-material -Name users -ItemType Directory
           Copy-Item -Path ./backend/*.js -Destination ./build/ytdl-material
           Copy-Item -Path ./backend/*.json -Destination ./build/ytdl-material
+          Copy-Item -Path "./Public API v1.yaml" -Destination ./build/ytdl-material
+      # The release ZIP holds only what the step above copies, so a backend folder left off
+      # its list ships as a missing module (#808). This fails the build instead.
+      - name: check local requires in the artifact
+        run: node .github/scripts/check-requires.js build/ytdl-material
       - name: upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
