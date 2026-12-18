@@ -540,14 +540,27 @@ function matchesSubscriptionAvailabilityFilters(output_json = null, match_filter
     return found_evaluable_filter ? false : true;
 }
 
+/*************************************************
+ * Whether an upload is for a channel's paying
+ * members only. When the source says who may
+ * watch it, that settles it either way.
+ *
+ * Only an upload whose source says nothing about
+ * that is judged by its wording, and never by its
+ * description: that is the uploader's own text,
+ * and channels with memberships end every one with
+ * "Join this channel to get access to perks". A
+ * check with a date filter reads descriptions, so
+ * it took every public upload of such a channel
+ * for a members-only one and archived it unseen.
+ ************************************************/
 function isJoinOnlySubscriptionOutput(output_json = null) {
-    const availability = getSubscriptionOutputAvailability(output_json);
-    if (availability && JOIN_ONLY_AVAILABILITY_VALUES.has(availability)) return true;
-
     if (!output_json || typeof output_json !== 'object') return false;
+    const availability = getSubscriptionOutputAvailability(output_json);
+    if (availability) return JOIN_ONLY_AVAILABILITY_VALUES.has(availability);
+
     const searchable_text = [
         output_json.title,
-        output_json.description,
         output_json.reason,
         output_json.message
     ].map(candidate => typeof candidate === 'string' ? candidate.toLowerCase() : '').join(' ');

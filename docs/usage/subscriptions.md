@@ -20,7 +20,7 @@ A date range such as `now-2weeks` controls which uploads are eligible when a che
 
 A check with a date range first lists the source's uploads with their approximate dates, and fetches full details only for uploads near or inside the range, whose exact date decides. On a channel, or its Videos, Shorts or Live tab, uploads are listed newest first, so the check stops where the range ends: a short range on a large channel reads a page or two, not the channel's whole history. A playlist need not be in date order, so it is still listed in full, as is a subscription whose custom args already decide where a check stops (`--playlist-items`, `--playlist-end`, `--max-downloads` or a `--break-...` option).
 
-The global **Skip join-only videos** option skips items identified as membership-only and records skipped subscription items in the Archive. If your access later changes, review that history before expecting those items to download.
+The global **Skip join-only videos** option skips uploads that the source marks as for channel members only, and records them in the Archive so they are not tried again. It goes by what the source reports about access, not by the description, so a channel's usual "Join this channel" line does not make a public upload join-only. If your access changes later, or an upload was skipped by mistake, remove it from the Archive (**⋮ → Archive**, then pick the subscription) and check the subscription again.
 
 ## Check and schedule
 

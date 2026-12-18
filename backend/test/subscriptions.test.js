@@ -1624,6 +1624,77 @@ describe('Subscriptions', function() {
         assert.strictEqual(refreshed_sub.refresh_status.skipped_count, 1);
         assert.strictEqual(refreshed_sub.refresh_status.new_items_count, 2);
     });
+    it('Goes by the reported availability of an upload, not its description, to skip join-only ones', async function() {
+        const original_runYoutubeDLLineStream = youtubedl_api.runYoutubeDLLineStream;
+        const original_skip_join_only = config_api.getConfigItem('ytdl_skip_join_only_videos');
+        const sub = Object.assign({}, new_sub, {id: uuid(), name: 'join_only_availability_sub'});
+        // Full metadata, as a check with a date filter gets it: the channel's stock footer
+        // invites viewers to join, on public uploads as on members-only ones.
+        const channel_footer = 'Join this channel to get access to perks:\nhttps://www.youtube.com/channel/UC0123456789abcdefghijkl/join';
+        const public_output = {
+            extractor: 'youtube',
+            extractor_key: 'Youtube',
+            id: 'public-full-info',
+            webpage_url: 'https://www.youtube.com/watch?v=public-full-info',
+            title: 'Why I stopped making members-only videos',
+            description: `A public upload.\n\n${channel_footer}`,
+            availability: 'public'
+        };
+        const join_only_output = {
+            extractor: 'youtube',
+            extractor_key: 'Youtube',
+            id: 'join-only-full-info',
+            webpage_url: 'https://www.youtube.com/watch?v=join-only-full-info',
+            title: 'Early access',
+            description: 'Thanks for being a member.',
+            availability: 'subscriber_only'
+        };
+        // A source that says nothing of availability is still judged by its title.
+        const unlabelled_exclusive_output = {
+            extractor: 'generic',
+            extractor_key: 'Generic',
+            id: 'unlabelled-exclusive',
+            webpage_url: 'https://example.com/posts/unlabelled-exclusive',
+            title: 'Patron-exclusive cut'
+        };
+
+        youtubedl_api.runYoutubeDLLineStream = async (requested_url, args, line_handlers = {}) => {
+            if (typeof line_handlers.onStdoutLine === 'function') {
+                for (const output of [public_output, join_only_output, unlabelled_exclusive_output]) {
+                    line_handlers.onStdoutLine(JSON.stringify(output));
+                }
+            }
+            return {
+                child_process: {pid: 4322},
+                callback: Promise.resolve({err: null})
+            };
+        };
+
+        try {
+            config_api.setConfigItem('ytdl_skip_join_only_videos', true);
+            await subscriptions_api.subscribe(sub, null, true);
+            assert.strictEqual(await subscriptions_api.getVideosForSub(sub.id), true);
+
+            const completed = await waitForCondition(async () => {
+                const refreshed_sub = await subscriptions_api.getSubscription(sub.id);
+                return !!(refreshed_sub && !refreshed_sub.downloading);
+            });
+            assert.strictEqual(completed, true);
+        } finally {
+            youtubedl_api.runYoutubeDLLineStream = original_runYoutubeDLLineStream;
+            config_api.setConfigItem('ytdl_skip_join_only_videos', original_skip_join_only);
+        }
+
+        const queued_downloads = await db_api.getRecords('download_queue', {sub_id: sub.id});
+        assert.deepStrictEqual(queued_downloads.map(download => download.url), [public_output.webpage_url]);
+        assert.strictEqual(await archive_api.existsInArchive('youtube', public_output.id, sub.type, sub.user_uid, sub.id), false);
+        assert.strictEqual(await archive_api.existsInArchive('youtube', join_only_output.id, sub.type, sub.user_uid, sub.id), true);
+        assert.strictEqual(await archive_api.existsInArchive('generic', unlabelled_exclusive_output.id, sub.type, sub.user_uid, sub.id), true);
+
+        const refreshed_sub = await subscriptions_api.getSubscription(sub.id);
+        assert.strictEqual(refreshed_sub.refresh_status.queued_count, 1);
+        assert.strictEqual(refreshed_sub.refresh_status.skipped_count, 2);
+    });
     it('Filters archived flat playlist entries from cached subscription archive state', async function() {
         const original_runYoutubeDLLineStream = youtubedl_api.runYoutubeDLLineStream;
         const original_existsInArchive = archive_api.existsInArchive;
