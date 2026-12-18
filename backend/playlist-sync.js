@@ -41,9 +41,15 @@ const utils = require('./utils');
  *                      unavailable when the source
  *                      lists it but has nothing to
  *                      download for it
- *   findSource(track, type)  the link to download,
- *                      null when nothing fits, or
- *                      undefined when the search failed
+ *   findSource(track, type, passed_over)  the link
+ *                      to download, null when
+ *                      nothing fits, or undefined
+ *                      when the search failed
+ *   rematches          optional: whether findSource
+ *                      can offer another link when
+ *                      one cannot be downloaded. It
+ *                      is then given the links passed
+ *                      over for the track, to leave
  *   downloadOptions(sync, track)  added to the
  *                      download's options
  *   syncFields(playlist, link)  optional: fields
@@ -209,6 +215,28 @@ exports.describeSync = (sync, user_name = null) => {
 
 function needsFile(track) {
     return !track.file_uid && !track.unavailable && track.status !== 'queued';
+}
+
+// How many links passed over for one track are remembered: a search offers fewer than this.
+const MAX_PASSED_OVER = 10;
+
+/*************************************************
+ * A track whose video failed as one that cannot be
+ * downloaded at all, such as one not playable from
+ * the server's country, lets it go when its source
+ * can offer another: the link is remembered as
+ * passed over, and the track is looked for again.
+ * Without this, every run queued the same video,
+ * and it failed every time. Returns whether it
+ * let one go.
+ ************************************************/
+function passOverUnplayable(source, track) {
+    if (!source.rematches || track.status !== 'failed' || !track.source_url) return false;
+    if (!downloader_api.isUnplayableVideoError(track.error)) return false;
+    const passed_over = (Array.isArray(track.passed_over) ? track.passed_over : []).filter(url => url !== track.source_url);
+    passed_over.push(track.source_url);
+    Object.assign(track, {passed_over: passed_over.slice(-MAX_PASSED_OVER), source_url: null, source_type: null, status: 'pending', error: null});
+    return true;
 }
 
 // What a finished download made of a track. Returns whether anything changed.
@@ -549,34 +577,30 @@ async function runSyncSteps(source, sync_uid, sync, run) {
     // Two tracks found as the same video share its download.
     const download_by_source = new Map(tracks.filter(track => track.status === 'queued' && track.download_uid && track.source_url)
         .map(track => [track.source_url, track.download_uid]));
-    let search_failures = 0;
-    let search_stopped = false;
-    for (const track of listed) {
-        if (!needsFile(track)) continue;
-        if (!(await stillSynced(source, sync_uid))) return result;
-
+    // Looks for one track, unless it has its link already, and queues its download. Says
+    // 'searched' or 'search_failed' when it searched, 'kept' when it did not need to.
+    const queueTrack = async (track) => {
+        let outcome = 'kept';
         let source_url = track.source_type === type ? track.source_url : null;
         if (!source_url) {
-            const found = await source.findSource(track, type);
+            const passed_over = Array.isArray(track.passed_over) ? track.passed_over : [];
+            const found = await source.findSource(track, type, passed_over);
             if (found === undefined) {
                 Object.assign(track, {status: 'failed', error: 'The YouTube search failed.'});
-                if (++search_failures >= MAX_SEARCH_FAILURES_IN_A_ROW) {
-                    search_stopped = true;
-                    break;
-                }
-                continue;
+                return 'search_failed';
             }
-            search_failures = 0;
-            if (!found) {
+            outcome = 'searched';
+            // A link passed over again means there is nothing else to offer.
+            if (!found || passed_over.includes(found)) {
                 Object.assign(track, {status: 'not_found', error: null});
-                continue;
+                return outcome;
             }
             source_url = found;
             Object.assign(track, {source_url, source_type: type});
         }
         if (download_by_source.has(source_url)) {
             Object.assign(track, {status: 'queued', download_uid: download_by_source.get(source_url), error: null});
-            continue;
+            return outcome;
         }
 
         // playlistSync names the sync and the track, so the file finds its way here even when the
@@ -586,11 +610,39 @@ async function runSyncSteps(source, sync_uid, sync, run) {
             user_uid, null, null, null, false, source.displayTitle(track));
         if (!download) {
             Object.assign(track, {status: 'failed', error: 'The download could not be queued.'});
-            continue;
+            return outcome;
         }
         Object.assign(track, {status: 'queued', download_uid: download.uid, error: null});
         download_by_source.set(source_url, download.uid);
         await save();
+        return outcome;
+    };
+    // A video that cannot be downloaded for a track is let go, and another looked for.
+    const passOver = (track) => {
+        const source_url = track.source_url;
+        if (!passOverUnplayable(source, track)) return false;
+        download_by_source.delete(source_url);
+        logger.info(`${source.label} sync '${sync.name}': ${source_url} cannot be downloaded for '${source.displayTitle(track)}', so another match is looked for.`);
+        return true;
+    };
+
+    let search_failures = 0;
+    let search_stopped = false;
+    for (const track of listed) {
+        // One that failed in an earlier run, before its video was let go.
+        passOver(track);
+        if (!needsFile(track)) continue;
+        if (!(await stillSynced(source, sync_uid))) return result;
+
+        const outcome = await queueTrack(track);
+        if (outcome === 'search_failed') {
+            if (++search_failures >= MAX_SEARCH_FAILURES_IN_A_ROW) {
+                search_stopped = true;
+                break;
+            }
+            continue;
+        }
+        if (outcome === 'searched') search_failures = 0;
     }
     await save();
 
@@ -598,15 +650,25 @@ async function runSyncSteps(source, sync_uid, sync, run) {
     while (Date.now() - started_waiting < MAX_DOWNLOAD_WAIT_MS) {
         if (!(await stillSynced(source, sync_uid))) return result;
         const {changed, downloads} = await collectDownloadOutcomes(tracks);
-        if (changed || run.dirty) {
+        let requeued = false;
+        if (!search_stopped) {
+            for (const track of listed) {
+                if (!passOver(track)) continue;
+                if (!(await stillSynced(source, sync_uid))) return result;
+                await queueTrack(track);
+                requeued = true;
+            }
+        }
+        if (changed || run.dirty || requeued) {
             run.dirty = false;
             await save();
             await refreshPlaylist();
         }
-        // A paused download is not waited for. The next run reads how it went.
+        // A paused download is not waited for. The next run reads how it went. One queued just
+        // now is read on the next look.
         const waiting = tracks.filter(track => track.status === 'queued' && downloads.get(track.download_uid)
             && !downloads.get(track.download_uid).paused);
-        if (waiting.length === 0) break;
+        if (waiting.length === 0 && !requeued) break;
         await utils.wait(source.pollInterval());
     }
     if (!(await stillSynced(source, sync_uid))) return result;

@@ -16,6 +16,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { PickerComponent, type PickerOption } from 'app/components/picker/picker.component';
 import { formatRelativeTime } from 'app/utils/relative-time';
+import { isWaitingToRetry } from 'app/utils/download-retry';
 import { AppDatePipe } from 'app/pipes/app-date.pipe';
 
 /** Where a download has got to, which is what its row is coloured and worded by. */
@@ -285,10 +286,16 @@ export class DownloadsComponent implements OnInit, OnDestroy {
     if (download.cancelled || download['error_type'] === 'cancelled') return 'cancelled';
     if (download.finished) return 'finished';
     if (download.paused) return 'paused';
+    // Back in the queue until its next try, at whichever step it got to.
+    if (this.waitingToRetry(download)) return 'queued';
     // Not `running`: that flag goes false between steps, so an active download would flicker
     // back to waiting every time it finished one. Step 0 is the one that has not been
     // picked up by the queue yet.
     return Number(download.step_index) > 0 ? 'running' : 'queued';
+  }
+
+  waitingToRetry(download: Download): boolean {
+    return isWaitingToRetry(download);
   }
 
   statusText(download: Download): string {
@@ -297,7 +304,9 @@ export class DownloadsComponent implements OnInit, OnDestroy {
       case 'cancelled': return $localize`Cancelled`;
       case 'finished': return $localize`Complete`;
       case 'paused': return $localize`Paused`;
-      case 'queued': return $localize`Queued`;
+      case 'queued': return this.waitingToRetry(download)
+        ? $localize`:Status of a download set to be tried again later:Waiting to retry`
+        : $localize`Queued`;
       default: return this.STEP_INDEX_TO_LABEL[download.step_index] ?? $localize`Downloading file`;
     }
   }
@@ -336,6 +345,7 @@ export class DownloadsComponent implements OnInit, OnDestroy {
 
   /** Only a download that is actually moving gets a bar; a finished one is said in words. */
   showProgressBar(download: Download): boolean {
+    if (this.waitingToRetry(download)) return false;
     if (this.state(download) === 'paused') return this.getNormalizedPercent(download) !== null;
     return this.isRunning(download) && this.getNormalizedPercent(download) !== null;
   }

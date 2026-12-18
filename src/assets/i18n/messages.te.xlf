@@ -3336,6 +3336,11 @@
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> షాడోగా · లైబ్రరీకి పూర్తి యాక్సెస్</target>
         <note priority="1" from="description">Full shadow banner</note>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <target state="translated">మళ్లీ ప్రయత్నించడానికి వేచి ఉంది</target>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+      </trans-unit>
       <trans-unit id="840264455199725883" datatype="html">
         <source>Paused</source>
         <target state="translated">పాజ్ అయింది</target>

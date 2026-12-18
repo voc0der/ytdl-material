@@ -168,6 +168,13 @@
   color: #c62828;
 }
 
+// Why a download waits to be tried again: said, not alarming, as nothing has failed yet.
+.download-retry {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--kit-on-surface-variant);
+}
+
 .download-actions {
   display: flex;
   align-items: center;

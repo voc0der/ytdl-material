@@ -418,6 +418,8 @@ describe('AppComponent', () => {
     expect(component.getActiveDownloadDetail(createDownload({ percent_complete: 42.9 }))).toBe('42%');
     expect(component.getActiveDownloadDetail(createDownload({ percent_complete: null, step_index: 1 }))).toBe('Getting info');
     expect(component.getActiveDownloadDetail(createDownload({ percent_complete: 7, sub_name: 'Channel' }))).toBe('Channel · 7%');
+    expect(component.getActiveDownloadDetail(createDownload({ percent_complete: 40, running: false, retry_at: Date.now() + 60 * 1000,
+      sub_name: 'Channel' }))).toBe('Channel · Waiting to retry');
   });
 
   it('emits file refresh when a download disappears from the unfinished queue', () => {

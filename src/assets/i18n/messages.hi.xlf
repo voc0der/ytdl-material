@@ -668,6 +668,11 @@
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> के शैडो के रूप में · लाइब्रेरी की पूरी पहुँच</target>
         <note priority="1" from="description">Full shadow banner</note>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <target state="translated">फिर से कोशिश की प्रतीक्षा में</target>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+      </trans-unit>
       <trans-unit id="3629133364010634687" datatype="html">
         <source>What time of day it starts.</source>
         <target state="translated">दिन में किस समय शुरू होता है।</target>

@@ -351,6 +351,22 @@ describe('DownloadsComponent', () => {
     expect(component.statusText({ uid: 'c', finished: true, error: 'boom' } as unknown as Download)).toBe('Failed');
   });
 
+  it('says a download is waiting to be tried again, at whichever step it got to, with no progress bar', () => {
+    const later = Date.now() + 60 * 1000;
+    const waiting = { uid: 'w', step_index: 1, finished_step: true, percent_complete: 40, retry_at: later,
+      retry_reason: '[youtube] [jsc] Error running deno process (returncode: -9).' } as unknown as Download;
+
+    expect(component.state(waiting)).toBe('queued');
+    expect(component.statusText(waiting)).toBe('Waiting to retry');
+    expect(component.showProgressBar(waiting)).toBe(false);
+    // Its time has come: it is an ordinary download again.
+    const due = { ...waiting, retry_at: Date.now() - 1 } as Download;
+    expect(component.statusText(due)).toBe('Getting info');
+    // One that failed in the end, or was paused, says so.
+    expect(component.statusText({ ...waiting, finished: true, error: 'boom' } as Download)).toBe('Failed');
+    expect(component.statusText({ ...waiting, paused: true } as Download)).toBe('Paused');
+  });
+
   it('shows only the first line of a failure in the row', () => {
     const download = { uid: 'd', error: '\n  ERROR: video unavailable\nTraceback...\n' } as unknown as Download;
 

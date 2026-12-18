@@ -359,6 +359,24 @@ describe('YouTube playlists', function() {
             assert.deepStrictEqual(queued, []);
         });
 
+        it('queues a video that could not be downloaded again next time: the playlist has nothing else to offer for it', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1)]);
+            const url = youtube_playlist_api.watchUrlFor(videoId(1));
+            download_state[url] = {error: `ERROR: [youtube] ${videoId(1)}: Video unavailable. This video is not available`};
+
+            const result = await youtube_playlist_api.runSync(sync.uid);
+            assert.strictEqual(result.failed, 1);
+            const [failed] = (await getSync(sync.uid)).tracks;
+            assert.deepStrictEqual([failed.status, failed.source_url, failed.passed_over], ['failed', url, undefined]);
+
+            download_state = {};
+            queued = [];
+            const next = await youtube_playlist_api.runSync(sync.uid);
+            assert.deepStrictEqual(queued.map(item => item.url), [url]);
+            assert.strictEqual(next.tracks, 1);
+        });
+
         it('takes a download started again into the run still waiting, and saves it with the rest', async function() {
             const sync = await makeSync('video');
             scan = scanOf([video(1), video(2)]);

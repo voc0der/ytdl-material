@@ -668,6 +668,11 @@
         <target state="translated">Kasutaja <x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> varjuna · Täielik juurdepääs teegile</target>
         <note priority="1" from="description">Full shadow banner</note>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <target state="translated">Ootab uut katset</target>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+      </trans-unit>
       <trans-unit id="3000907172637359397" datatype="html">
         <source>That time has already gone by.</source>
         <target state="translated">See aeg on juba möödas.</target>

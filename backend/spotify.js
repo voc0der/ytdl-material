@@ -244,12 +244,17 @@ exports.watchUrlFor = (video_id, type) => type === 'audio'
     : `https://www.youtube.com/watch?v=${video_id}`;
 
 // The link to download for a track, null when the search found nothing that fits, or
-// undefined when the search itself failed.
-async function findSource(track, type) {
+// undefined when the search itself failed. A result whose link is in passed_over, a video
+// that could not be downloaded for this track before, is left for the next one.
+async function findSource(track, type, passed_over = []) {
     const {target, max_items} = exports.searchTargetFor(track, type);
     const entries = await downloader_api.searchEntries(target, max_items);
     if (!entries) return undefined;
-    const entry = exports.pickEntry(entries, track);
+    // Either kind of link: the sync may have switched between audio and video since.
+    const skipped = new Set(passed_over);
+    const candidates = entries.filter(entry => entry
+        && !skipped.has(exports.watchUrlFor(entry.id, 'audio')) && !skipped.has(exports.watchUrlFor(entry.id, 'video')));
+    const entry = exports.pickEntry(candidates, track);
     return entry ? exports.watchUrlFor(entry.id, type) : null;
 }
 
@@ -272,6 +277,9 @@ const SOURCE = playlist_sync.registerSource({
     task_key_prefix: TASK_KEY_PREFIX,
     playlist_marker: 'source_spotify_uid',
     item_noun: 'tracks',
+    // A search has other results, so a video found for a track that cannot be downloaded is
+    // passed over for the next one.
+    rematches: true,
     Error: SpotifyPlaylistError,
     playlistUrl: (spotify_id) => exports.playlistUrl(spotify_id),
     fetchPlaylist: (spotify_id) => exports.fetchPlaylist(spotify_id),
