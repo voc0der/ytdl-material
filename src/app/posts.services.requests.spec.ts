@@ -91,9 +91,10 @@ const REQUESTS: ExpectedRequest[] = [
   {call: 'updateCategories', send: s => s.updateCategories([]), method: 'POST', url: 'updateCategories', body: {categories: []}},
 
   // Subscriptions
-  {call: 'createSubscription', send: s => s.createSubscription('https://example.com/c', 'Channel', 'now-7days', '720', true, '--x', '%(title)s', false, true, true),
+  {call: 'createSubscription', send: s => s.createSubscription('https://example.com/c', 'Channel', 'now-7days', '720', true, '--x', '%(title)s', false, true, true, 'interview', 'trailer'),
     method: 'POST', url: 'subscribe', body: {url: 'https://example.com/c', name: 'Channel', timerange: 'now-7days', maxQuality: '720', audioOnly: true,
-      customArgs: '--x', customFileOutput: '%(title)s', useSubfolder: false, autoCreatePlaylist: true, retrieveChannelPlaylists: true}},
+      customArgs: '--x', customFileOutput: '%(title)s', useSubfolder: false, autoCreatePlaylist: true, retrieveChannelPlaylists: true,
+      titleInclude: 'interview', titleExclude: 'trailer'}},
   {call: 'checkSubscription', send: s => s.checkSubscription('sub-1'), method: 'POST', url: 'checkSubscription', body: {sub_id: 'sub-1'}},
   {call: 'redownloadSubscription', send: s => s.redownloadSubscription('sub-1'), method: 'POST', url: 'redownloadSubscription', body: {sub_id: 'sub-1'}},
   {call: 'cancelCheckSubscription', send: s => s.cancelCheckSubscription('sub-1'), method: 'POST', url: 'cancelCheckSubscription', body: {sub_id: 'sub-1'}},

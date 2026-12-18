@@ -371,6 +371,11 @@
         <source>Untitled category</source>
         <target state="translated">無題のカテゴリ</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">タイトルにこのテキストを含むアップロードのみをダウンロードします。大文字と小文字は区別しません。</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">検索結果をプレイリストとしてダウンロード</target>
@@ -2789,6 +2794,11 @@
         <target state="translated">ライブラリにどれだけ表示するかを選びます。</target>
         <note priority="1" from="description">Profile card size hint</note>
       </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">タイトルにこのテキストを含むアップロードを除外します。大文字と小文字は区別しません。</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
+      </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
         <target state="translated">ソース</target>
@@ -3277,6 +3287,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">Spotify はこのプレイリストの最初の <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> トラックしか公開していないため、それらだけが同期され、何も削除されません。</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">タイトルに含む語句</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4113,6 +4128,11 @@
         <target state="translated">ダウンロードのたびに NFO ファイルを生成します。主に Kodi で使われます。</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">すべてのタイトル</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="1902100407096396858" datatype="html">
         <source>Categories</source>
         <target state="translated">カテゴリ</target>
@@ -4669,6 +4689,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">なし</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -6044,6 +6065,11 @@
         <source>Snip</source>
         <target state="translated">切り抜き</target>
         <note priority="1" from="description">Snip video button</note>
+      </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">タイトルの除外語句</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
       </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>

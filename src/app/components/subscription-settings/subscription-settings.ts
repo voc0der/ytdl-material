@@ -15,6 +15,10 @@ export interface SubscriptionSettings {
   auto_create_playlist: boolean;
   // A channel's own playlists, downloaded and kept as playlists. Means nothing for a playlist.
   retrieve_channel_playlists: boolean;
+  // Only uploads whose title contains the one, and none whose title contains the other, case
+  // aside. Blank lets every title through.
+  title_include: string;
+  title_exclude: string;
   custom_args: string;
   custom_output: string;
 }
@@ -58,6 +62,8 @@ export function defaultSubscriptionSettings(): SubscriptionSettings {
     use_subfolder: true,
     auto_create_playlist: false,
     retrieve_channel_playlists: false,
+    title_include: '',
+    title_exclude: '',
     custom_args: '',
     custom_output: ''
   };
@@ -73,6 +79,8 @@ export function settingsFromSubscription(sub: Subscription): SubscriptionSetting
     use_subfolder: sub.use_subfolder !== false,
     auto_create_playlist: sub.auto_create_playlist === true,
     retrieve_channel_playlists: sub.retrieve_channel_playlists === true,
+    title_include: sub.title_include || '',
+    title_exclude: sub.title_exclude || '',
     custom_args: sub.custom_args || '',
     custom_output: sub.custom_output || ''
   };
@@ -91,6 +99,9 @@ export function changedSubscriptionFields(before: SubscriptionSettings, after: S
   if (after.use_subfolder !== before.use_subfolder) changes.use_subfolder = after.use_subfolder;
   if (after.auto_create_playlist !== before.auto_create_playlist) changes.auto_create_playlist = after.auto_create_playlist;
   if (after.retrieve_channel_playlists !== before.retrieve_channel_playlists) changes.retrieve_channel_playlists = after.retrieve_channel_playlists;
+  // Spaces around a filter mean nothing to it, so they are neither sent nor counted as a change.
+  if (after.title_include.trim() !== before.title_include.trim()) changes.title_include = after.title_include.trim();
+  if (after.title_exclude.trim() !== before.title_exclude.trim()) changes.title_exclude = after.title_exclude.trim();
   if (after.custom_args !== before.custom_args) changes.custom_args = after.custom_args;
   if (after.custom_output !== before.custom_output) changes.custom_output = after.custom_output;
   return changes;

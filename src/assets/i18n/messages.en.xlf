@@ -350,6 +350,13 @@
           <context context-type="sourcefile">src/app/player/player.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <note priority="1" from="description">No files found</note>
@@ -975,6 +982,13 @@
         <source>Untitled category</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
@@ -6447,6 +6461,10 @@
       </trans-unit>
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/generate-rss-url/generate-rss-url.component.ts</context>
         </context-group>
@@ -7038,6 +7056,13 @@
         <note priority="1" from="description">Profile card size hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
@@ -7773,6 +7798,13 @@
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/playlist-sync-dialog/playlist-sync-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
@@ -9589,6 +9621,13 @@
         <note priority="1" from="description">Generate NFO files tooltip</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1902100407096396858" datatype="html">

@@ -15,5 +15,13 @@ export type SubscribeRequest = {
      * For a channel, also download the videos in its playlists and keep each one as a playlist
      */
     retrieveChannelPlaylists?: boolean;
+    /**
+     * Only download uploads whose title contains this text, case aside. Blank for any title
+     */
+    titleInclude?: string;
+    /**
+     * Skip uploads whose title contains this text, case aside. Blank to skip none
+     */
+    titleExclude?: string;
     maxQuality?: string;
 };

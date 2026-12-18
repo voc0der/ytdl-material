@@ -113,13 +113,16 @@ describe('SubscriptionsComponent', () => {
     component.settings.maxQuality = '720';
     component.settings.timerange = 'now-1week';
     component.settings.auto_create_playlist = true;
+    component.settings.title_include = ' Interview ';
+    component.settings.title_exclude = 'trailer';
     postsService.createSubscription.mockReturnValue(of({ new_sub: { id: 'sub-9', name: 'Subscribed' } }));
 
     await component.subscribe();
 
     expect(postsService.createSubscription).toHaveBeenCalledWith(
-      'https://example.com/playlist', 'My name', 'now-1week', '720', false, '', '', true, true, false
+      'https://example.com/playlist', 'My name', 'now-1week', '720', false, '', '', true, true, false, 'Interview', 'trailer'
     );
+    expect(component.settings.title_include).toBe('');
     expect(component.url).toBe('');
     expect(component.name).toBe('');
     expect(component.settings.maxQuality).toBe('best');
@@ -180,6 +183,14 @@ describe('SubscriptionsComponent', () => {
 
     component.settings.custom_args = '--verbose';
 
+    expect(component.hasCustomOptions).toBe(true);
+  });
+
+  it('marks the options chip for a title filter, but not for spaces alone', () => {
+    component.settings.title_exclude = '   ';
+    expect(component.hasCustomOptions).toBe(false);
+
+    component.settings.title_exclude = 'trailer';
     expect(component.hasCustomOptions).toBe(true);
   });
 

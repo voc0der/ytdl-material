@@ -274,6 +274,49 @@ describe('Subscriptions on the server as it runs', function() {
         assert.strictEqual(subscription.custom_output, '%(upload_date)s %(title)s');
     });
 
+    it('queues only the uploads whose titles get past its title filters, and lets a filter changed later have the rest', async function() {
+        const entries = [
+            upload('host-desk', {title: 'The Host at the Desk: Weekly Roundup'}),
+            upload('host-team', {title: 'the host and THE NEWS TEAM on the week'}),
+            upload('guest', {title: 'A Guest Talks Books'}),
+            // Spaced out and cased otherwise, it still counts.
+            upload('host-spaced', {title: 'Late night with  the   HOST'})
+        ];
+        await answer({source: {entries: [channel('Filtered Channel')]}, listing: {entries}});
+        const res = await app.api.post('/api/subscribe')
+            .send({url: 'https://example.com/c/filtered', titleInclude: ' the Host ', titleExclude: 'the news team', customArgs: ''})
+            .expect(200);
+        const sub = res.body.new_sub;
+        await checkFinished(sub.id);
+
+        let {subscription} = await getSub(sub.id);
+        assert.strictEqual(subscription.title_include, 'the Host');
+        assert.strictEqual(subscription.title_exclude, 'the news team');
+        const queued = async () => (await getDownloads()).filter(download => download.sub_id === sub.id).map(download => download.url).sort();
+        assert.deepStrictEqual(await queued(), ['https://example.com/watch/host-desk', 'https://example.com/watch/host-spaced']);
+        // What the filters turned away is not archived, so it is not lost for good.
+        assert.deepStrictEqual((await app.api.post('/api/getArchives').send({sub_id: sub.id}).expect(200)).body.archives, []);
+
+        await app.api.post('/api/updateSubscription').send({subscription: {id: sub.id, title_exclude: ''}}).expect(200);
+        subscription = await check(sub, entries);
+
+        assert.strictEqual(subscription.title_exclude, '');
+        assert.deepStrictEqual(await queued(),
+            ['https://example.com/watch/host-desk', 'https://example.com/watch/host-spaced', 'https://example.com/watch/host-team']);
+    });
+
+    it('stores no title filter that was left blank', async function() {
+        await answer({source: {entries: [channel('Unfiltered Channel')]}, listing: {entries: []}});
+        const res = await app.api.post('/api/subscribe')
+            .send({url: 'https://example.com/c/unfiltered', titleInclude: '   ', titleExclude: ''})
+            .expect(200);
+        await checkFinished(res.body.new_sub.id);
+
+        const {subscription} = await getSub(res.body.new_sub.id);
+        assert(!('title_include' in subscription));
+        assert(!('title_exclude' in subscription));
+    });
+
     it('refuses arguments a download may not be given', async function() {
         const refused = await app.api.post('/api/subscribe')
             .send({url: 'https://example.com/c/refused', customArgs: '--exec,,touch /tmp/owned'})

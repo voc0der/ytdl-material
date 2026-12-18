@@ -208,6 +208,11 @@
         <target state="translated">வெட்டு</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">இதைக் கொண்ட தலைப்புகளைத் தவிர்</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">கோப்புகள் எதுவும் இல்லை</target>
@@ -620,6 +625,11 @@
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">தலைப்பில்லாத வகை</target>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">தலைப்பில் இந்த உரை உள்ள பதிவேற்றங்களை மட்டும் பதிவிறக்கு. பெரிய/சிறிய எழுத்து வேறுபாடு பார்க்கப்படாது.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
@@ -4026,6 +4036,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">எதுவுமில்லை</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -4412,6 +4423,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">உங்கள் நூலகத்தில் எவ்வளவு பொருந்தும் எனத் தேர்ந்தெடுக்கவும்.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">தலைப்பில் இந்த உரை உள்ள பதிவேற்றங்களைத் தவிர். பெரிய/சிறிய எழுத்து வேறுபாடு பார்க்கப்படாது.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
@@ -4897,6 +4913,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">இந்த பிளேலிஸ்டின் முதல் <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> டிராக்குகளை மட்டுமே Spotify பகிர்கிறது, எனவே அவை மட்டுமே ஒத்திசைக்கப்படும், எதுவும் நீக்கப்படாது.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">இதைக் கொண்ட தலைப்புகள் மட்டும்</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -6074,6 +6095,11 @@
         <source>Generates NFO files with every download, primarily used by Kodi.</source>
         <target state="translated">ஒவ்வொரு பதிவிறக்கத்துடனும் NFO கோப்புகளை உருவாக்கும், பெரும்பாலும் Kodi பயன்படுத்துகிறது.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
+      </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">எந்தத் தலைப்பும்</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
       </trans-unit>
       <trans-unit id="1902100407096396858" datatype="html">
         <source>Categories</source>

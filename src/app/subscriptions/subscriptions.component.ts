@@ -97,6 +97,8 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
       || this.settings.use_subfolder !== defaults.use_subfolder
       || this.settings.auto_create_playlist !== defaults.auto_create_playlist
       || (this.settings.retrieve_channel_playlists !== defaults.retrieve_channel_playlists && !this.urlIsPlaylist)
+      || !!this.settings.title_include.trim()
+      || !!this.settings.title_exclude.trim()
       || !!this.settings.custom_args.trim()
       || !!this.settings.custom_output.trim();
   }
@@ -140,7 +142,9 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
         this.settings.custom_output.trim(),
         this.settings.use_subfolder,
         this.settings.auto_create_playlist,
-        this.settings.retrieve_channel_playlists && !this.urlIsPlaylist
+        this.settings.retrieve_channel_playlists && !this.urlIsPlaylist,
+        this.settings.title_include.trim(),
+        this.settings.title_exclude.trim()
       ));
       if (res?.new_sub) {
         this.postsService.openSnackBar($localize`Subscribed to ${res.new_sub.name || url}:subscription name:. Its uploads are on the way.`);

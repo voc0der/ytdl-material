@@ -32,7 +32,8 @@ describe('SubscriptionSettingsComponent', () => {
   const rowTitles = (): string[] => Array.from(fixture.nativeElement.querySelectorAll('.settings-row-title')).map((title: HTMLElement) => title.textContent.trim());
 
   it('shows the choices and the rows of a new subscription', () => {
-    expect(rowTitles()).toEqual(['Name', 'Own folder', 'Auto playlist', 'Retrieve channel playlists', 'File names', 'Extra arguments']);
+    expect(rowTitles()).toEqual(['Name', 'Own folder', 'Auto playlist', 'Retrieve channel playlists', 'Only titles with', 'Skip titles with',
+      'File names', 'Extra arguments']);
     expect(chips().map(chip => chip.textContent.trim())).toContain('Only Audio');
   });
 
@@ -55,7 +56,8 @@ describe('SubscriptionSettingsComponent', () => {
     component.mode = 'edit';
     fixture.detectChanges();
 
-    expect(rowTitles()).toEqual(['Paused', 'Own folder', 'Auto playlist', 'Retrieve channel playlists', 'File names', 'Extra arguments']);
+    expect(rowTitles()).toEqual(['Paused', 'Own folder', 'Auto playlist', 'Retrieve channel playlists', 'Only titles with', 'Skip titles with',
+      'File names', 'Extra arguments']);
   });
 
   it('drops the quality choice for an audio-only subscription', () => {
@@ -127,6 +129,23 @@ describe('SubscriptionSettingsComponent', () => {
 
     expect(component.settings.timerange).toBeNull();
     expect(component.isCustomTimerange).toBe(false);
+  });
+
+  it('takes the title filters as they are typed, starting blank', async () => {
+    const include = fixture.nativeElement.querySelector('input[name="titleInclude"]') as HTMLInputElement;
+    const exclude = fixture.nativeElement.querySelector('input[name="titleExclude"]') as HTMLInputElement;
+    await fixture.whenStable();
+    expect(include.value).toBe('');
+    expect(exclude.value).toBe('');
+
+    include.value = 'Interview';
+    include.dispatchEvent(new Event('input'));
+    exclude.value = 'trailer';
+    exclude.dispatchEvent(new Event('input'));
+
+    expect(component.settings.title_include).toBe('Interview');
+    expect(component.settings.title_exclude).toBe('trailer');
+    expect(changes).toBe(2);
   });
 
   it('takes the arguments the editor returns', () => {

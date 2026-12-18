@@ -40,6 +40,16 @@ describe('subscription settings', () => {
       expect(settings.auto_create_playlist).toBe(false);
       expect(settings.maxQuality).toBe('best');
       expect(settings.timerange).toBeNull();
+      // Blank filters let every title through.
+      expect(settings.title_include).toBe('');
+      expect(settings.title_exclude).toBe('');
+    });
+
+    it('reads the title filters a subscription stores', () => {
+      const settings = settingsFromSubscription({ id: 'sub-1', title_include: 'Interview', title_exclude: 'trailer' } as any);
+
+      expect(settings.title_include).toBe('Interview');
+      expect(settings.title_exclude).toBe('trailer');
     });
 
     it('reads audio only from the type it downloads', () => {
@@ -66,6 +76,19 @@ describe('subscription settings', () => {
       const before = defaultSubscriptionSettings();
 
       expect(changedSubscriptionFields(before, { ...before, audioOnly: true })).toEqual({});
+    });
+
+    it('sends a title filter without the spaces around it, and a cleared one as blank', () => {
+      const before = { ...defaultSubscriptionSettings(), title_exclude: 'trailer' };
+
+      expect(changedSubscriptionFields(before, { ...before, title_include: '  Interview ', title_exclude: '' }))
+        .toEqual({ title_include: 'Interview', title_exclude: '' });
+    });
+
+    it('counts spaces typed around a title filter as no change', () => {
+      const before = { ...defaultSubscriptionSettings(), title_include: 'Interview' };
+
+      expect(changedSubscriptionFields(before, { ...before, title_include: 'Interview ' })).toEqual({});
     });
 
     it('sends a range that was cleared', () => {

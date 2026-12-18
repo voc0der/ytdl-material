@@ -2458,6 +2458,164 @@ describe('Subscriptions', function() {
         assert.deepStrictEqual(logged, []);
     });
 
+    it('Lets a title through its title filters by what it contains, case and spacing aside', function () {
+        const filtered = {title_include: ' Weekly  Talk ', title_exclude: 'TRAILER'};
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters('The weekly talk, part 3', filtered), true);
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters('Weekly\ttalk', filtered), true);
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters('Weekly roundup', filtered), false);
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters('Weekly Talk: the trailer', filtered), false);
+        // A missing title contains neither.
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters(undefined, filtered), false);
+        assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters(undefined, {title_exclude: 'trailer'}), true);
+        // Blank, absent or not text at all, a filter lets everything through.
+        for (const sub of [{}, {title_include: '', title_exclude: '   '}, {title_include: 42}, null]) {
+            assert.strictEqual(subscriptions_api.matchesSubscriptionTitleFilters('Anything', sub), true);
+        }
+        // Only a listing entry whose title is known is ruled out before the check reads it.
+        assert.deepStrictEqual(subscriptions_api.getListingEntriesFailingTitleFilters([
+            {ie_key: 'Youtube', id: 'talk', title: 'Weekly talk'},
+            {ie_key: 'Youtube', id: 'roundup', title: 'Weekly roundup'},
+            {ie_key: 'Youtube', id: 'untitled'},
+            {id: 'no-extractor', title: 'Weekly roundup'}
+        ], filtered), ['youtube roundup']);
+    });
+
+    it('Skips the uploads inside a date filter that its title filters turn away, without fetching them', async function () {
+        const original_runYoutubeDLLineStream = youtubedl_api.runYoutubeDLLineStream;
+        const day = 24 * 60 * 60;
+        const now_seconds = Math.floor(Date.now() / 1000);
+        // Nothing archived yet, so the check has no archive of its own until the filters give it one.
+        const sub = Object.assign({}, new_sub, {
+            id: uuid(),
+            name: 'title_filtered_stop_sub',
+            timerange: 'now-1week',
+            title_include: 'weekly talk',
+            title_exclude: 'trailer',
+            channel_id: 'UCzofo-P8yMMCOv8rsPfIR-g',
+            source_info_checked_at: Date.now()
+        });
+        const runs = [];
+        youtubedl_api.runYoutubeDLLineStream = async (requested_url, args, handlers) => {
+            const archive_index = args.indexOf('--download-archive');
+            runs.push({url: requested_url, args: args, archive: archive_index === -1 ? null : fs.readFileSync(args[archive_index + 1], 'utf8')});
+            const watch = id => `https://www.youtube.com/watch?v=${id}`;
+            const lines = args.includes('--print')
+                ? [
+                    {ie_key: 'Youtube', id: 'talk', title: 'Weekly Talk #12', timestamp: now_seconds - day},
+                    {ie_key: 'Youtube', id: 'roundup', title: 'Roundup', timestamp: now_seconds - 2 * day},
+                    {ie_key: 'Youtube', id: 'talk-trailer', title: 'Weekly talk trailer', timestamp: now_seconds - 3 * day},
+                    {ie_key: 'Youtube', id: 'untitled', timestamp: now_seconds - 4 * day}
+                ]
+                // What the check fetches. The upload the listing had no title for is read here.
+                : [
+                    {webpage_url: watch('talk'), title: 'Weekly Talk #12', extractor: 'youtube', id: 'talk'},
+                    {webpage_url: watch('untitled'), title: 'Behind the scenes', extractor: 'youtube', id: 'untitled'}
+                ];
+            lines.forEach(line => handlers.onStdoutLine(JSON.stringify(line)));
+            return {child_process: {pid: 4321}, callback: Promise.resolve({err: Object.assign(new Error('yt-dlp process exited with code 101'), {code: 101})})};
+        };
+
+        let logged;
+        try {
+            await subscriptions_api.subscribe(sub, null, true);
+            logged = await captureWarningsAndErrors(() => checkAndWait(sub.id));
+        } finally {
+            youtubedl_api.runYoutubeDLLineStream = original_runYoutubeDLLineStream;
+        }
+
+        assert.strictEqual(runs.length, 2);
+        const [listing, check] = runs;
+        assert.strictEqual(listing.archive, null);
+        // The listing prints each title, so the filters can rule uploads out before they are fetched.
+        assert.match(listing.args[listing.args.indexOf('--print') + 1], /\btitle\b/);
+        assert.deepStrictEqual(check.archive.split('\n').filter(Boolean).sort(), ['youtube roundup', 'youtube talk-trailer']);
+        // Still stopped where the date filter ends.
+        assert(check.args.includes('--break-match-filters'));
+
+        const queued = await db_api.getRecords('download_queue', {sub_id: sub.id});
+        assert.deepStrictEqual(queued.map(download => download.url), ['https://www.youtube.com/watch?v=talk']);
+        // The user's archive is left alone: a filter changed later gets them all back.
+        assert.deepStrictEqual(await db_api.getRecords('archives', {sub_id: sub.id}), []);
+        assert.deepStrictEqual(logged, []);
+    });
+
+    it('Skips the uploads its title filters turn away along with the older ones, when a check goes through every upload', async function () {
+        const original_runYoutubeDLLineStream = youtubedl_api.runYoutubeDLLineStream;
+        const day = 24 * 60 * 60;
+        const now_seconds = Math.floor(Date.now() / 1000);
+        const sub = Object.assign({}, new_sub, {
+            id: uuid(),
+            name: 'title_filtered_full_sub',
+            custom_args: '--playlist-end,,500',
+            timerange: 'now-1week',
+            title_exclude: 'Trailer',
+            channel_id: 'UCzofo-P8yMMCOv8rsPfIR-g',
+            source_info_checked_at: Date.now()
+        });
+        youtubedl_api.runYoutubeDL = async () => ({child_process: null, callback: Promise.resolve({parsed_output: [
+            {ie_key: 'Youtube', id: 'new-talk', title: 'New talk', timestamp: now_seconds - day},
+            {ie_key: 'Youtube', id: 'new-trailer', title: 'New TRAILER', timestamp: now_seconds - day},
+            {ie_key: 'Youtube', id: 'old-talk', title: 'Old talk', timestamp: now_seconds - 30 * day}
+        ], err: null})});
+        let discovery_archive = null;
+        youtubedl_api.runYoutubeDLLineStream = async (requested_url, args) => {
+            discovery_archive = fs.readFileSync(args[args.indexOf('--download-archive') + 1], 'utf8');
+            return {child_process: {pid: 4321}, callback: Promise.resolve({err: null})};
+        };
+
+        try {
+            await subscriptions_api.subscribe(sub, null, true);
+            await archive_api.addToArchive('youtube', 'had-it', 'video', 'Had it', null, sub.id);
+            await checkAndWait(sub.id);
+        } finally {
+            youtubedl_api.runYoutubeDLLineStream = original_runYoutubeDLLineStream;
+        }
+
+        assert.deepStrictEqual(discovery_archive.split('\n').filter(Boolean).sort(), ['youtube had-it', 'youtube new-trailer', 'youtube old-talk']);
+    });
+
+    it('Skips the Shorts its title filters turn away along with the older ones', async function () {
+        const original_runYoutubeDLLineStream = youtubedl_api.runYoutubeDLLineStream;
+        const day = 24 * 60 * 60;
+        const now_seconds = Math.floor(Date.now() / 1000);
+        const sub = Object.assign({}, new_sub, {
+            id: uuid(),
+            name: 'title_filtered_shorts_sub',
+            url: 'https://www.youtube.com/channel/UCzofo-P8yMMCOv8rsPfIR-g/shorts',
+            timerange: 'now-1week',
+            title_include: 'tip',
+            channel_id: 'UCzofo-P8yMMCOv8rsPfIR-g',
+            source_info_checked_at: Date.now()
+        });
+        let check_archive = null;
+        youtubedl_api.runYoutubeDLLineStream = async (requested_url, args, handlers) => {
+            let lines = [];
+            if (args.includes('--break-match-filters')) {
+                lines = ['tip-short', 'joke-short'].map(id => ({ie_key: 'Youtube', id: id, timestamp: now_seconds - day}));
+            } else if (args.includes('--print')) {
+                lines = [
+                    {ie_key: 'Youtube', id: 'tip-short', title: 'Quick tip'},
+                    {ie_key: 'Youtube', id: 'joke-short', title: 'A joke'},
+                    {ie_key: 'Youtube', id: 'old-short', title: 'Old tip'}
+                ];
+            } else {
+                check_archive = fs.readFileSync(args[args.indexOf('--download-archive') + 1], 'utf8');
+            }
+            lines.forEach(line => handlers.onStdoutLine(JSON.stringify(line)));
+            const err = args.includes('--break-match-filters') ? Object.assign(new Error('yt-dlp process exited with code 101'), {code: 101}) : null;
+            return {child_process: {pid: 4321}, callback: Promise.resolve({err: err})};
+        };
+
+        try {
+            await subscriptions_api.subscribe(sub, null, true);
+            await checkAndWait(sub.id);
+        } finally {
+            youtubedl_api.runYoutubeDLLineStream = original_runYoutubeDLLineStream;
+        }
+
+        assert.deepStrictEqual(check_archive.split('\n').filter(Boolean).sort(), ['youtube joke-short', 'youtube old-short']);
+    });
+
     it('Goes through every upload as before where a check cannot stop at its date filter', async function () {
         // Six checks, one after another, can take longer than the default two seconds on a
         // busy machine, and one cut off would carry on into the next test.

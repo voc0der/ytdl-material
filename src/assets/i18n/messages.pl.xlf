@@ -371,6 +371,11 @@
         <source>Untitled category</source>
         <target state="translated">Kategoria bez nazwy</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Pobieraj tylko przesłane filmy, których tytuł zawiera ten tekst. Wielkość liter nie ma znaczenia.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Pobierz wyniki wyszukiwania jako playlistę</target>
@@ -2789,6 +2794,11 @@
         <target state="translated">Wybierz, ile mieści się w bibliotece.</target>
         <note priority="1" from="description">Profile card size hint</note>
       </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Pomijaj przesłane filmy, których tytuł zawiera ten tekst. Wielkość liter nie ma znaczenia.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
+      </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
         <target state="translated">Źródło</target>
@@ -3277,6 +3287,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">Spotify udostępnia tylko pierwsze <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> utworów tej playlisty, więc tylko one są synchronizowane i nic nie jest usuwane.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Tylko tytuły z</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4113,6 +4128,11 @@
         <target state="translated">Generuje pliki NFO przy każdym pobraniu, używane głównie przez Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Dowolny tytuł</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="1902100407096396858" datatype="html">
         <source>Categories</source>
         <target state="translated">Kategorie</target>
@@ -4565,6 +4585,11 @@
         <target state="translated">Wytnij</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Pomijaj tytuły z</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">Nie znaleziono plików</target>
@@ -4641,6 +4666,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Brak</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>

@@ -1138,6 +1138,11 @@
         <target state="translated">다운로드할 때마다 NFO 파일을 생성합니다. 주로 Kodi에서 씁니다.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">모든 제목</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="8700121026680200191" datatype="html">
         <source>Clear</source>
         <target>삭제</target>
@@ -1262,6 +1267,11 @@
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">제목 없는 카테고리</target>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">제목에 이 텍스트가 포함된 업로드만 다운로드합니다. 대소문자를 구분하지 않습니다.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
@@ -3183,6 +3193,11 @@
         <target state="translated">잘라내기</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">제외할 제목 문구</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">파일을 찾을 수 없음</target>
@@ -4121,6 +4136,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">없음</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -5435,6 +5451,11 @@
         <target state="translated">Spotify가 이 재생목록의 처음 <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/>개 트랙만 공개하므로 그 트랙만 동기화되며 아무것도 삭제되지 않습니다.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">포함할 제목 문구</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>로 설정합니다.</target>
@@ -5753,6 +5774,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">라이브러리에 얼마나 담을지 고르세요.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">제목에 이 텍스트가 포함된 업로드를 제외합니다. 대소문자를 구분하지 않습니다.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>

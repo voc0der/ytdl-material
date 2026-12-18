@@ -24,6 +24,14 @@ export type Subscription = {
      * For a channel, also download the videos in its playlists and keep each one as a playlist
      */
     retrieve_channel_playlists?: boolean;
+    /**
+     * Only download uploads whose title contains this text, case aside. Blank or absent for any title
+     */
+    title_include?: string;
+    /**
+     * Skip uploads whose title contains this text, case aside. Blank or absent to skip none
+     */
+    title_exclude?: string;
     downloading?: boolean;
     paused?: boolean;
     refresh_status?: SubscriptionRefreshStatus;

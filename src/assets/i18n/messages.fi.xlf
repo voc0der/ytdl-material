@@ -759,6 +759,11 @@
         <target state="translated">Spotify jakaa tästä soittolistasta vain ensimmäiset <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> kappaletta, joten vain ne synkronoidaan eikä mitään poisteta.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Vain otsikot, joissa on</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated">Asetetaan muuttujalla <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
@@ -1243,6 +1248,11 @@
         <source>Generates NFO files with every download, primarily used by Kodi.</source>
         <target state="translated">Luo jokaisen latauksen yhteydessä NFO-tiedostot, joita käyttää lähinnä Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
+      </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Mikä tahansa otsikko</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
       </trans-unit>
       <trans-unit id="2708782400477690156" datatype="html">
         <source>Next <x id="relative time" equiv-text="formatRelativeTime(next_invocation)"/></source>
@@ -4106,6 +4116,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Ei mitään</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -4700,6 +4711,11 @@
         <target state="translated">Leikkaa</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Ohita otsikot, joissa on</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">Tiedostoja ei löytynyt</target>
@@ -5283,6 +5299,11 @@
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">Nimetön luokka</target>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Lataa vain lataukset, joiden otsikossa on tämä teksti. Kirjainkoolla ei ole väliä.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
@@ -6359,6 +6380,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">Valitse, kuinka paljon kirjastoon mahtuu.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Jätä pois lataukset, joiden otsikossa on tämä teksti. Kirjainkoolla ei ole väliä.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>

@@ -3844,6 +3844,12 @@ components:
         retrieveChannelPlaylists:
           type: boolean
           description: For a channel, also download the videos in its playlists and keep each one as a playlist
+        titleInclude:
+          type: string
+          description: Only download uploads whose title contains this text, case aside. Blank for any title
+        titleExclude:
+          type: string
+          description: Skip uploads whose title contains this text, case aside. Blank to skip none
         maxQuality:
           type: string
     SubscribeResponse:
@@ -5201,6 +5207,12 @@ components:
         retrieve_channel_playlists:
           type: boolean
           description: For a channel, also download the videos in its playlists and keep each one as a playlist
+        title_include:
+          type: string
+          description: Only download uploads whose title contains this text, case aside. Blank or absent for any title
+        title_exclude:
+          type: string
+          description: Skip uploads whose title contains this text, case aside. Blank or absent to skip none
         downloading:
           type: boolean
         paused:
