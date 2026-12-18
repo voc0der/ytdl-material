@@ -32,6 +32,18 @@ export type Download = {
      * Error type, may or may not be set in case of an error
      */
     error_type?: string | null;
+    /**
+     * When the next try starts, for a download set to be tried again after a failure that passes, such as the downloader's JavaScript runtime being killed.
+     */
+    retry_at?: number | null;
+    /**
+     * How many times the download has been set to be tried again.
+     */
+    retry_count?: number;
+    /**
+     * What the downloader said of the failure the download is to be tried again after.
+     */
+    retry_reason?: string | null;
     user_uid?: string;
     sub_id?: string;
     sub_name?: string;

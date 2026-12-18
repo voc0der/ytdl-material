@@ -45,6 +45,7 @@ const DOWNLOAD_QUEUE_CHECK_PROJECTION_FIELDS = Object.freeze([
     'running',
     'finished_step',
     'step_index',
+    'retry_at',
     'sub_id',
     'url',
     'type',
@@ -83,6 +84,27 @@ const SKIPPABLE_SUBSCRIPTION_DOWNLOAD_ERROR_TEXT = [
 const TRANSIENT_SUBSCRIPTION_DOWNLOAD_ERROR_TEXT = [
     'premieres in',
     'this live event will begin'
+];
+// yt-dlp solves the site's JavaScript challenges in a runtime of its own, such as Deno. When
+// something kills that process (a negative return code, often -9 from the out-of-memory killer
+// while several downloads run), the formats it was solving for are missing and the step fails.
+// The video is fine, and the same step works a little later.
+const JS_RUNTIME_KILLED_PATTERN = /\[jsc\][^\n]*?Error running \S+ process \(returncode: -\d+\)/i;
+// What the downloader says when it cannot have this video at all, from this server, however
+// often it tries. A playlist sync that found the video by searching looks for another.
+const UNPLAYABLE_VIDEO_ERROR_TEXT = [
+    'video unavailable',
+    'this video is unavailable',
+    'this video is not available',
+    'no longer available',
+    'private video',
+    'has been removed',
+    'not made this video available in your country',
+    'not available in your country',
+    'join this channel',
+    'members-only',
+    'member-only',
+    'sign in to confirm your age'
 ];
 const SUBSCRIPTION_REFRESH_QUEUED_PHASE = 'queued';
 const SUBSCRIPTION_REFRESH_COMPLETE_PHASE = 'complete';
@@ -309,6 +331,70 @@ function isTransientSubscriptionDownloadError(error_message = '') {
 
     const normalized_message = error_message.toLowerCase();
     return TRANSIENT_SUBSCRIPTION_DOWNLOAD_ERROR_TEXT.some(error_text => normalized_message.includes(error_text));
+}
+
+// yt-dlp's warning that the JavaScript runtime was killed, without its WARNING: or anything
+// before that on the line, or null when it was not.
+function getKilledJsRuntimeLine(error_message = '') {
+    if (typeof error_message !== 'string') return null;
+    const match = JS_RUNTIME_KILLED_PATTERN.exec(error_message);
+    if (!match) return null;
+    const line_start = error_message.lastIndexOf('\n', match.index) + 1;
+    const line_end = error_message.indexOf('\n', match.index);
+    const line = error_message.slice(line_start, line_end === -1 ? undefined : line_end);
+    const warning_at = line.lastIndexOf('WARNING:', match.index - line_start);
+    return (warning_at === -1 ? line : line.slice(warning_at + 'WARNING:'.length)).trim();
+}
+exports.getKilledJsRuntimeLine = getKilledJsRuntimeLine;
+
+function isUnplayableVideoError(error_message = '') {
+    if (typeof error_message !== 'string') return false;
+
+    const normalized_message = error_message.toLowerCase();
+    return UNPLAYABLE_VIDEO_ERROR_TEXT.some(error_text => normalized_message.includes(error_text));
+}
+exports.isUnplayableVideoError = isUnplayableVideoError;
+
+// How long a download waits before each new try after a failure that passes. It fails as
+// usual once these run out. Read through exports, so a test can shorten them.
+exports.download_retry_delays_ms = [60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000];
+
+function isWaitingToRetry(download, now = Date.now()) {
+    return Number(download && download['retry_at']) > now;
+}
+
+function describeRetryDelay(delay_ms) {
+    const seconds = Math.round(delay_ms / 1000);
+    if (seconds < 60) return `${seconds} second${seconds === 1 ? '' : 's'}`;
+    const minutes = Math.round(seconds / 60);
+    return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+}
+
+/*************************************************
+ * A step that failed for a reason that passes is
+ * run again later, as the same download, instead
+ * of failing: the step goes back to waiting, and
+ * the queue leaves it there until retry_at. The
+ * downloader's JavaScript runtime being killed is
+ * such a reason. Returns whether a retry was set.
+ ************************************************/
+async function scheduleDownloadRetry(download, error_message) {
+    const reason = getKilledJsRuntimeLine(error_message);
+    if (!reason || download['cancelled']) return false;
+    const delays = exports.download_retry_delays_ms;
+    const retry_count = asNonNegativeInteger(download['retry_count']);
+    if (retry_count >= delays.length) return false;
+
+    const delay_ms = delays[retry_count];
+    await db_api.updateRecord('download_queue', {uid: download['uid']}, {
+        ...getRetryableDownloadStepUpdate(download),
+        retry_count: retry_count + 1,
+        retry_at: Date.now() + delay_ms,
+        retry_reason: reason
+    });
+    logger.warn(`Download '${download['title'] || download['url']}' failed because the downloader's JavaScript runtime was killed (${reason}). `
+        + `Trying again in ${describeRetryDelay(delay_ms)} (retry ${retry_count + 1} of ${delays.length}).`);
+    return true;
 }
 
 function asNonNegativeInteger(value, default_value = 0) {
@@ -1863,6 +1949,7 @@ async function handleDownloadError(download_uid, error_message, error_type = nul
     const download = await db_api.getRecord('download_queue', {uid: download_uid});
     if (!download || download['error']) return;
     const persisted_error_message = truncateDownloadError(error_message) || 'Unknown download error.';
+    if (await scheduleDownloadRetry(download, persisted_error_message)) return;
     const is_skippable_subscription_error = download['sub_id'] && isSkippableSubscriptionDownloadError(persisted_error_message, error_type);
     const is_transient_subscription_error = download['sub_id'] && isTransientSubscriptionDownloadError(persisted_error_message);
     await archiveSkippedSubscriptionDownload(download, persisted_error_message, error_type);
@@ -2028,7 +2115,9 @@ async function checkDownloads() {
         });
 
         let running_downloads_count = downloads.filter(download => download['running']).length;
-        const waiting_downloads = downloads.filter(download => !download['paused'] && download['finished_step'] && !download['finished']);
+        const now = Date.now();
+        const waiting_downloads = downloads.filter(download => !download['paused'] && download['finished_step'] && !download['finished']
+            && !isWaitingToRetry(download, now));
         const running_downloads = downloads.filter(download => download['running']);
         const running_capped_queue_group_counts = new Map();
 
@@ -2211,6 +2300,8 @@ exports.collectInfo = async (download_uid) => {
         options.customOutput = category['custom_output'];
         args = await exports.generateArgs(url, type, options, download['user_uid']);
         info = await exports.getVideoInfoByURL(url, args, download_uid, options);
+        // Failed, or set to be tried again: either is recorded already.
+        if (!info || info.length === 0) return;
     }
 
     // A pasted list skips what the library already has whatever the setting says.

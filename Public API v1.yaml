@@ -4963,6 +4963,17 @@ components:
           type: string
           description: Error type, may or may not be set in case of an error
           nullable: true
+        retry_at:
+          type: number
+          description: When the next try starts, for a download set to be tried again after a failure that passes, such as the downloader's JavaScript runtime being killed.
+          nullable: true
+        retry_count:
+          type: number
+          description: How many times the download has been set to be tried again.
+        retry_reason:
+          type: string
+          description: What the downloader said of the failure the download is to be tried again after.
+          nullable: true
         user_uid:
           type: string
         sub_id:

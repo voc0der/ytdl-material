@@ -84,6 +84,10 @@
               </span>
             }
 
+            @if (waitingToRetry(download) && download.retry_reason) {
+              <span class="download-retry kit-one-line" [matTooltip]="download.retry_reason">{{download.retry_reason}}</span>
+            }
+
             @if (state(download) === 'failed') {
               <button type="button" class="download-error kit-one-line" (click)="showError(download)" [matTooltip]="errorSummary(download)">
                 {{errorSummary(download)}}

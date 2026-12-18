@@ -424,7 +424,7 @@ describe('Spotify playlists', function() {
             const sync = await makeSync();
             scan = scanOf([track(1), track(2)]);
             search_result = (target) => target.includes('Song%201') ? [] : [{id: videoIdFor(target)}];
-            download_state[`https://music.youtube.com/watch?v=${videoIdFor('https://music.youtube.com/search?q=Artist%202%20Song%202#songs')}`] = {error: 'Video unavailable'};
+            download_state[`https://music.youtube.com/watch?v=${videoIdFor('https://music.youtube.com/search?q=Artist%202%20Song%202#songs')}`] = {error: 'HTTP Error 403: Forbidden'};
 
             const result = await spotify_api.runSync(sync.uid);
             assert.strictEqual(result.not_found, 1);
@@ -432,7 +432,7 @@ describe('Spotify playlists', function() {
             assert.strictEqual(result.tracks, 0);
             const tracks = (await getSync(sync.uid)).tracks;
             assert.deepStrictEqual(tracks.map(item => item.status), ['not_found', 'failed']);
-            assert.strictEqual(tracks[1].error, 'Video unavailable');
+            assert.strictEqual(tracks[1].error, 'HTTP Error 403: Forbidden');
             assert.strictEqual((await getSync(sync.uid)).playlist_id, null);
 
             search_result = (target) => [{id: videoIdFor(target)}];
@@ -442,6 +442,89 @@ describe('Spotify playlists', function() {
             // The failed download keeps the link it was found at; only the other is looked for.
             assert.strictEqual(searches.length, 1);
             assert.strictEqual(retried.tracks, 2);
+        });
+
+        describe('when the video it found cannot be downloaded', function() {
+            const link = (id) => spotify_api.watchUrlFor(id, 'audio');
+            // As the downloader records it for a video the server cannot play, such as one not
+            // offered in its country.
+            const unplayable = (id) => ({error: `Error while retrieving info on video with URL ${link(id)} with the following message: `
+                + `ERROR: [youtube] ${id}: Video unavailable. This video is not available`});
+
+            it('passes it over for the next result, in the same run', async function() {
+                const sync = await makeSync();
+                scan = scanOf([track(1)]);
+                search_result = () => [{id: 'unplayable1'}, {id: 'playable001'}];
+                download_state[link('unplayable1')] = unplayable('unplayable1');
+
+                const result = await spotify_api.runSync(sync.uid);
+
+                assert.deepStrictEqual(queued.map(item => item.url), [link('unplayable1'), link('playable001')]);
+                assert.strictEqual(searches.length, 2);
+                assert.deepStrictEqual([result.tracks, result.failed, result.not_found], [1, 0, 0]);
+                const [stored] = (await getSync(sync.uid)).tracks;
+                assert.deepStrictEqual([stored.status, stored.source_url, stored.passed_over], ['done', link('playable001'), [link('unplayable1')]]);
+                const playlist = await db_api.getRecord('playlists', {id: (await getSync(sync.uid)).playlist_id});
+                assert.deepStrictEqual(playlist.uids, [stored.file_uid]);
+
+                // The next run has its file, and looks for nothing.
+                searches = [];
+                queued = [];
+                await spotify_api.runSync(sync.uid);
+                assert.deepStrictEqual([searches.length, queued.length], [0, 0]);
+            });
+
+            it('lets go of one that failed in a run before, instead of downloading it again', async function() {
+                const sync = await makeSync();
+                scan = scanOf([track(1)]);
+                // As every run before this change left it, and queued it again.
+                await db_api.updateRecord('spotify_playlists', {uid: sync.uid}, {tracks: [{
+                    ...track(1), listed: true, status: 'failed', download_uid: null,
+                    source_url: link('unplayable1'), source_type: 'audio', error: unplayable('unplayable1').error
+                }]});
+                search_result = () => [{id: 'unplayable1'}, {id: 'playable001'}];
+                download_state[link('unplayable1')] = unplayable('unplayable1');
+
+                const result = await spotify_api.runSync(sync.uid);
+
+                assert.deepStrictEqual(queued.map(item => item.url), [link('playable001')]);
+                assert.deepStrictEqual([result.tracks, result.failed], [1, 0]);
+                assert.deepStrictEqual((await getSync(sync.uid)).tracks[0].passed_over, [link('unplayable1')]);
+            });
+
+            it('finds nothing for the track when no result can be downloaded, and does not download them again', async function() {
+                const sync = await makeSync();
+                scan = scanOf([track(1)]);
+                search_result = () => [{id: 'unplayable1'}, {id: 'unplayable2'}];
+                download_state[link('unplayable1')] = unplayable('unplayable1');
+                download_state[link('unplayable2')] = unplayable('unplayable2');
+
+                const result = await spotify_api.runSync(sync.uid);
+                assert.deepStrictEqual(queued.map(item => item.url), [link('unplayable1'), link('unplayable2')]);
+                assert.deepStrictEqual([result.tracks, result.failed, result.not_found], [0, 0, 1]);
+
+                searches = [];
+                queued = [];
+                const next = await spotify_api.runSync(sync.uid);
+                assert.strictEqual(searches.length, 1);
+                assert.deepStrictEqual(queued, []);
+                assert.strictEqual(next.not_found, 1);
+
+                // A new result is downloaded.
+                search_result = () => [{id: 'unplayable1'}, {id: 'unplayable2'}, {id: 'playable001'}];
+                const found = await spotify_api.runSync(sync.uid);
+                assert.deepStrictEqual(queued.map(item => item.url), [link('playable001')]);
+                assert.strictEqual(found.tracks, 1);
+            });
+
+            it('passes it over as either kind of link, so a switch to video does not find it again', async function() {
+                search_result = () => [{id: 'unplayable1'}, {id: 'playable001'}];
+                assert.strictEqual(await spotify_api.SOURCE.findSource(track(1), 'video', [link('unplayable1')]),
+                    spotify_api.watchUrlFor('playable001', 'video'));
+                assert.strictEqual(await spotify_api.SOURCE.findSource(track(1), 'audio', [spotify_api.watchUrlFor('unplayable1', 'video')]),
+                    link('playable001'));
+                assert.strictEqual(await spotify_api.SOURCE.findSource(track(1), 'audio'), link('unplayable1'));
+            });
         });
 
         it('takes a failed track\'s download into the playlist once Restart gets it through, after the run has ended', async function() {

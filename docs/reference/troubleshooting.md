@@ -9,6 +9,12 @@ docker compose logs --tail=200 ytdl-material
 
 Use **Settings → Logs** or set `ytdl_log_level: 'debug'` temporarily for more detail. Remove credentials, tokens, and cookie contents before sharing logs.
 
+## Error running deno process (returncode: -9)
+
+yt-dlp runs a JavaScript runtime, Deno in the image, to solve the site's challenges. A negative return code means something killed that process: `-9` is usually the system's out-of-memory killer, when several downloads run at once in a container with little memory. The challenges then go unsolved, and the download fails with whatever the site says next, often a sign-in or bot check.
+
+The app tries such a download again on its own, after 1, 5 and 15 minutes, and shows it as **Waiting to retry** meanwhile. If it keeps happening, give the container more memory, or lower **Max concurrent downloads**.
+
 ## HTTP 403 while downloading
 
 A source can reject media even after yt-dlp successfully reads its title and available formats. A failure in one format does not prove every other format fails.

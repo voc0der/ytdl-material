@@ -668,6 +668,11 @@
         <target state="translated">以影子身分使用 <x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> · 媒體庫完整存取</target>
         <note priority="1" from="description">Full shadow banner</note>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <target state="translated">等待重試</target>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+      </trans-unit>
       <trans-unit id="3629133364010634687" datatype="html">
         <source>What time of day it starts.</source>
         <target state="translated">每天開始執行的時間。</target>

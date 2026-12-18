@@ -29,6 +29,7 @@ import { MatNavList, MatListItem, MatListItemIcon, MatListItemTitle, MatDivider 
 import { AvatarComponent } from 'ngx-avatars';
 import { SubscriptionActionsService } from './subscriptions/subscription-actions.service';
 import { autoTheaterSupported } from './player/auto-theater';
+import { isWaitingToRetry } from './utils/download-retry';
 
 @Component({
     selector: 'app-root',
@@ -511,9 +512,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   getActiveDownloadDetail(download: Download): string {
-    const progress = this.shouldShowActiveDownloadPercent(download)
-      ? `${this.getActiveDownloadPercent(download)}%`
-      : this.getActiveDownloadStepLabel(download);
+    const progress = isWaitingToRetry(download)
+      ? $localize`:Status of a download set to be tried again later:Waiting to retry`
+      : this.shouldShowActiveDownloadPercent(download)
+        ? `${this.getActiveDownloadPercent(download)}%`
+        : this.getActiveDownloadStepLabel(download);
     return download?.sub_name ? `${download.sub_name} · ${progress}` : progress;
   }
 

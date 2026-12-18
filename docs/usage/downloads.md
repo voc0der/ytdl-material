@@ -40,6 +40,8 @@ Paste a link to a public Spotify playlist, such as `https://open.spotify.com/pla
 
 Each track is then queued as an ordinary download, so it shows under **Downloads** and follows the queue's limits. A video your library already has is used rather than downloaded again. As tracks arrive, a library playlist named after the Spotify playlist fills up in Spotify's order.
 
+Some results cannot be downloaded at all, such as a song that is not available in the server's country, even though they open in a browser elsewhere. When a track's video fails for that reason, the sync takes the next result for the track instead, in the same run, and never picks that video for the track again. If no result can be downloaded, the track counts as not found.
+
 The sync gets a task of its own, **Spotify: *playlist name***, on the [Tasks](tasks.md#spotify-playlists) page, which runs it again every day. Each run:
 
 - downloads the tracks that joined the playlist, and any track whose file has gone from the library;
@@ -86,7 +88,9 @@ While anything downloads, a ring in the toolbar fills with how far your download
 
 Once everything has finished, the ring turns into a green check for a moment and goes. A failed download turns it red with an exclamation mark, or adds a red dot while others carry on, and it stays that way until you open it: the failure is listed there with its error and a **Restart** button. A download you cancel counts as neither.
 
-The **Downloads** page shows queued, running, completed, and failed work. Inspect a failed download's error before retrying it. Cancellation stops the associated downloader processes; removing an entry from history is separate from managing the saved media in your library.
+The **Downloads** page shows queued, running, completed, and failed work. Inspect a failed download's error before retrying it.
+
+Some failures pass on their own, so the download is not failed for them. When yt-dlp's JavaScript runtime, such as Deno, is killed while solving the site's challenges (`Error running deno process (returncode: -9)`), the download shows **Waiting to retry** with that message. It goes back to the step it had reached after 1 minute, then 5, then 15. Only when all three tries fail does it fail, and only then is its failure reported. Cancellation stops the associated downloader processes; removing an entry from history is separate from managing the saved media in your library.
 
 Playlist URLs may create several batches. The defaults are **20 items per chunk** and a maximum of **20 automatically created chunks**. That cap can leave a large playlist only partially queued; increase `ytdl_max_playlist_chunks` when you intentionally want more, or use a subscription for recurring collection. When the batches have finished, their files make one library playlist. A batch that failed and is started again with **Restart** or **Retry failed** adds its files to that playlist, in their place, when it finishes; if the playlist has been reordered since, they go at the end.
 

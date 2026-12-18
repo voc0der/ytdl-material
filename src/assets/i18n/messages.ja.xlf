@@ -418,6 +418,11 @@
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{postsService.user.name}}"/> さんのシャドウ · ライブラリへのフルアクセス</target>
         <note priority="1" from="description">Full shadow banner</note>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <target state="translated">再試行待ち</target>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+      </trans-unit>
       <trans-unit id="3000907172637359397" datatype="html">
         <source>That time has already gone by.</source>
         <target state="translated">その時刻はすでに過ぎています。</target>

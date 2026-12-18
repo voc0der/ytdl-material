@@ -1053,6 +1053,16 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8399661420541957145" datatype="html">
+        <source>Waiting to retry</source>
+        <note priority="1" from="description">Status of a download set to be tried again later</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3629133364010634687" datatype="html">
         <source>What time of day it starts.</source>
         <note priority="1" from="description">Task schedule time hint</note>
