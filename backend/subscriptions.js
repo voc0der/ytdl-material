@@ -111,7 +111,7 @@ const SUBSCRIPTION_SOURCE_INFO_REFRESH_INTERVAL_MS = DAY_MS;
 // the margin absorbs its rounding; anything inside it still gets the exact check.
 const SUBSCRIPTION_LISTING_DATE_MIN_MARGIN_MS = 3 * DAY_MS;
 const SUBSCRIPTION_LISTING_DATE_MARGIN_RATIO = 0.1;
-const SUBSCRIPTION_LISTING_ENTRY_TEMPLATE = '%(.{ie_key,extractor_key,id,timestamp,upload_date})j';
+const SUBSCRIPTION_LISTING_ENTRY_TEMPLATE = '%(.{ie_key,extractor_key,id,title,timestamp,upload_date})j';
 // A channel's own pages that list its uploads newest first: the channel itself, and its videos,
 // live and Shorts tabs. Its other tabs are not ordered by date.
 const SUBSCRIPTION_CHANNEL_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']);
@@ -591,8 +591,51 @@ async function archiveSkippedJoinOnlySubscriptionOutput(output_json = null, sub 
     return true;
 }
 
+// Case and runs of spaces left aside, as a title is read by eye.
+function normalizeSubscriptionTitleText(value) {
+    return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().toLowerCase() : '';
+}
+
+/*************************************************
+ * Whether a title gets past a subscription's title
+ * filters: it has to contain the text the
+ * subscription asks for, if it asks for any, and
+ * must not contain the text it leaves out, case
+ * aside. A missing title contains neither.
+ *
+ * An upload turned away is not archived, so a
+ * filter changed later applies to it at the next
+ * check.
+ ************************************************/
+function matchesSubscriptionTitleFilters(title = null, sub = null) {
+    const include = normalizeSubscriptionTitleText(sub && sub.title_include);
+    const exclude = normalizeSubscriptionTitleText(sub && sub.title_exclude);
+    if (!include && !exclude) return true;
+
+    const normalized_title = normalizeSubscriptionTitleText(title);
+    if (include && !normalized_title.includes(include)) return false;
+    return !exclude || !normalized_title.includes(exclude);
+}
+exports.matchesSubscriptionTitleFilters = matchesSubscriptionTitleFilters;
+
+// Archive lines for the listing entries whose titles the subscription's title filters turn
+// away. An entry listed without a title goes on to the check, which reads its title itself.
+function getListingEntriesFailingTitleFilters(listing_entries = [], sub = null) {
+    if (!Array.isArray(listing_entries)) return [];
+    return listing_entries
+        .filter(entry => !!entry && typeof entry.title === 'string' && !matchesSubscriptionTitleFilters(entry.title, sub))
+        .map(getListingEntryArchiveLine)
+        .filter(Boolean);
+}
+exports.getListingEntriesFailingTitleFilters = getListingEntriesFailingTitleFilters;
+
 async function shouldSkipSubscriptionOutput(output_json = null, sub = null, discovery_filter_context = null, skip_context = null) {
     if (!output_json || typeof output_json !== 'object') return true;
+
+    if (!matchesSubscriptionTitleFilters(output_json.title, sub)) {
+        logger.debug(`Skipping subscription video '${output_json.webpage_url || output_json.url || output_json.id}' because its title did not match the subscription's title filters.`);
+        return true;
+    }
 
     if (config_api.getConfigItem('ytdl_skip_join_only_videos') && isJoinOnlySubscriptionOutput(output_json)) {
         await archiveSkippedJoinOnlySubscriptionOutput(output_json, sub);
@@ -2122,12 +2165,20 @@ async function skipUploadsBeforeDateFilter(sub, base_path, discovery_args, on_sp
         return 0;
     }
 
-    const archive_lines = getListingEntriesDatedBefore(parsed_output, getSubscriptionListingDateThreshold(lower_bound, now));
+    const older_lines = getListingEntriesDatedBefore(parsed_output, getSubscriptionListingDateThreshold(lower_bound, now));
+    // Uploads the title filters turn away would otherwise be fetched one by one on every check.
+    const unwanted_lines = getListingEntriesFailingTitleFilters(parsed_output, sub);
+    const archive_lines = [...new Set([...older_lines, ...unwanted_lines])];
     if (archive_lines.length === 0) return parsed_output.length;
 
     await addToSubscriptionCheckArchive(archive_path, archive_lines);
     if (effective_archive_path === null) discovery_args.push('--download-archive', archive_path);
-    logger.verbose(`Subscription: skipping ${archive_lines.length} uploads of ${sub.name} that predate its date filter.`);
+    if (older_lines.length > 0) {
+        logger.verbose(`Subscription: skipping ${older_lines.length} uploads of ${sub.name} that predate its date filter.`);
+    }
+    if (unwanted_lines.length > 0) {
+        logger.verbose(`Subscription: skipping ${unwanted_lines.length} uploads of ${sub.name} whose titles its title filters turn away.`);
+    }
     return parsed_output.length;
 }
 
@@ -2255,28 +2306,43 @@ async function stopSubscriptionCheckAtDateFilter(sub, base_path, discovery_args,
             .filter(entry => !inside_keys.has(getArchiveKey(entry.ie_key || entry.extractor_key, entry.id)))
             .map(getListingEntryArchiveLine)
             .filter(Boolean);
+        const unwanted_lines = getListingEntriesFailingTitleFilters(shorts.entries, sub);
+        const skipped_lines = [...new Set([...older_lines, ...unwanted_lines])];
         const check_args = [...discovery_args, ...window_args];
-        if (older_lines.length > 0) {
-            await addToSubscriptionCheckArchive(archive_path, older_lines);
+        if (skipped_lines.length > 0) {
+            await addToSubscriptionCheckArchive(archive_path, skipped_lines);
             if (effective_archive_path === null) check_args.push('--download-archive', archive_path);
         }
         logger.verbose(`Subscription: ${sub.name} has ${entries.length} uploads inside its date filter, so its check goes through the first ${shorts.entries.length} Shorts and skips ${older_lines.length} older ones.`);
+        if (unwanted_lines.length > 0) {
+            logger.verbose(`Subscription: skipping ${unwanted_lines.length} Shorts of ${sub.name} whose titles its title filters turn away.`);
+        }
         return {url: check_listing.url, args: check_args};
     }
 
-    if (effective_archive_path !== null) {
-        const archive_lines = (await fs.readFile(archive_path, 'utf8')).split('\n').filter(line => {
+    // Uploads inside the filter whose titles the title filters turn away join the archive too,
+    // so they are not fetched one by one on every check. Being inside, none of them is where the
+    // check would stop.
+    const unwanted_lines = getListingEntriesFailingTitleFilters(entries, sub);
+    const check_args = [...discovery_args, ...stop_args];
+    if (effective_archive_path !== null || unwanted_lines.length > 0) {
+        const kept_lines = effective_archive_path === null ? [] : (await fs.readFile(archive_path, 'utf8')).split('\n').filter(line => {
             const [extractor, id] = line.trim().split(/\s+/);
             return inside_keys.has(getArchiveKey(extractor, id));
         });
-        await fs.writeFile(archive_path, archive_lines.join('\n'));
+        await fs.ensureDir(path.dirname(archive_path));
+        await fs.writeFile(archive_path, [...new Set([...kept_lines, ...unwanted_lines])].join('\n'));
+        if (effective_archive_path === null) check_args.push('--download-archive', archive_path);
     }
     logger.verbose(`Subscription: ${sub.name} has ${entries.length} uploads inside its date filter, and its check stops at the first one before it.`);
+    if (unwanted_lines.length > 0) {
+        logger.verbose(`Subscription: skipping ${unwanted_lines.length} uploads of ${sub.name} whose titles its title filters turn away.`);
+    }
 
     return {
         url: check_listing.url,
         // The check dates its own listing for the stop, as the listing above did.
-        args: appendExtractorArg([...discovery_args, ...stop_args], 'youtubetab', 'approximate_date')
+        args: appendExtractorArg(check_args, 'youtubetab', 'approximate_date')
     };
 }
 

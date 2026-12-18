@@ -493,6 +493,11 @@
         <source>Untitled category</source>
         <target state="translated">Categoria sense títol</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Baixa només les pujades el títol de les quals contingui aquest text. No distingeix majúscules i minúscules.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Baixa la cerca com a llista de reproducció</target>
@@ -785,6 +790,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">Tria quant hi cap a la biblioteca.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Omet les pujades el títol de les quals contingui aquest text. No distingeix majúscules i minúscules.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
@@ -2198,6 +2208,11 @@
         <target state="translated">Spotify només comparteix les primeres <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> pistes d&apos;aquesta llista, així que només se sincronitzen aquestes i no se n&apos;esborra cap.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Només títols amb</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated">Es defineix amb <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
@@ -2631,6 +2646,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Cap</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -5682,6 +5698,11 @@
         <target state="translated">Genera fitxers NFO amb cada baixada, utilitzats sobretot per Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Qualsevol títol</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="5814623807722416834" datatype="html">
         <source><x id="count" equiv-text="count"/> tracks</source>
         <target state="translated"><x id="count" equiv-text="count"/> pistes</target>
@@ -6445,6 +6466,11 @@
         <source>Snip</source>
         <target state="translated">Retalla</target>
         <note priority="1" from="description">Snip video button</note>
+      </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Omet els títols amb</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
       </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>

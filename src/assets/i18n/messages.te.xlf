@@ -39,6 +39,11 @@
         <target state="translated">క్లిప్ చేయి</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">ఇది ఉన్న శీర్షికలను దాటవేయి</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">ఫైల్‌లు ఏవీ కనబడలేదు</target>
@@ -2493,6 +2498,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">ఏదీ లేదు</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -3081,6 +3087,11 @@
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">శీర్షిక లేని వర్గం</target>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">శీర్షికలో ఈ వచనం ఉన్న అప్‌లోడ్‌లను మాత్రమే డౌన్‌లోడ్ చేయి. పెద్ద/చిన్న అక్షరాల తేడా పట్టించుకోదు.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
@@ -4377,6 +4388,11 @@
         <target state="translated">Spotify ఈ ప్లేలిస్ట్‌లోని మొదటి <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> ట్రాక్‌లను మాత్రమే పంచుకుంటుంది, కాబట్టి అవి మాత్రమే సమకాలీకరించబడతాయి, ఏదీ తొలగించబడదు.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">ఇది ఉన్న శీర్షికలు మాత్రమే</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated"><x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>తో సెట్ అవుతుంది.</target>
@@ -4862,6 +4878,11 @@
         <target state="translated">ప్రతి డౌన్‌లోడ్‌తో NFO ఫైల్‌లను సృష్టిస్తుంది, ప్రధానంగా Kodi ఉపయోగిస్తుంది.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">ఏ శీర్షికైనా</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="2708782400477690156" datatype="html">
         <source>Next <x id="relative time" equiv-text="formatRelativeTime(next_invocation)"/></source>
         <target state="translated">తదుపరి <x id="relative time" equiv-text="formatRelativeTime(next_invocation)"/></target>
@@ -5272,6 +5293,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">మీ లైబ్రరీలో ఎంత సరిపోవాలో ఎంచుకోండి.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">శీర్షికలో ఈ వచనం ఉన్న అప్‌లోడ్‌లను వదిలివేయి. పెద్ద/చిన్న అక్షరాల తేడా పట్టించుకోదు.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>

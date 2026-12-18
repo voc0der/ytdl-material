@@ -361,6 +361,11 @@
         <source>Untitled category</source>
         <target state="translated">Categoria senza titolo</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Scarica solo i caricamenti il cui titolo contiene questo testo. Non distingue tra maiuscole e minuscole.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Scarica la ricerca come playlist</target>
@@ -534,6 +539,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">Scegli quanto ci sta nella tua libreria.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Escludi i caricamenti il cui titolo contiene questo testo. Non distingue tra maiuscole e minuscole.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
@@ -1314,6 +1324,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">Spotify condivide solo i primi <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> brani di questa playlist, quindi vengono sincronizzati solo quelli e nessuno viene eliminato.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Solo titoli con</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -3628,6 +3643,11 @@
         <target state="translated">Genera file NFO a ogni download, usati soprattutto da Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Qualsiasi titolo</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="1716030487077666916" datatype="html">
         <source>Failed to transfer DB -- API call failed. See browser logs for details.</source>
         <target state="translated">Trasferimento del DB non riuscito -- Errore chiamata API. Guarda il registro del browser per più informazioni.</target>
@@ -5440,6 +5460,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Nessuno</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -6003,6 +6024,11 @@
         <source>Snip</source>
         <target state="translated">Ritaglia</target>
         <note priority="1" from="description">Snip video button</note>
+      </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Salta i titoli con</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
       </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>

@@ -14,11 +14,14 @@ Open **Subscriptions**, paste the channel or playlist URL, and choose the downlo
 | Use subfolder | Keeps the subscription in its own directory; enabled by default |
 | Auto playlist | Maintains a library playlist for the subscription's downloaded files |
 | Retrieve channel playlists | For a channel, also downloads the videos in its playlists, whatever the date range, and keeps each one as a library playlist |
+| Only titles with / Skip titles with | Downloads only uploads whose title contains the first text, and none whose title contains the second; both are blank by default |
 | Custom args / output | Overrides download details for this subscription |
 
 A date range such as `now-2weeks` controls which uploads are eligible when a check runs. It does not delete older files that were already downloaded. Use the **Delete old files** task with **Subscription files only** on for retention.
 
 A check with a date range first lists the source's uploads with their approximate dates, and fetches full details only for uploads near or inside the range, whose exact date decides. On a channel, or its Videos, Shorts or Live tab, uploads are listed newest first, so the check stops where the range ends: a short range on a large channel reads a page or two, not the channel's whole history. A playlist need not be in date order, so it is still listed in full, as is a subscription whose custom args already decide where a check stops (`--playlist-items`, `--playlist-end`, `--max-downloads` or a `--break-...` option).
+
+**Only titles with** and **Skip titles with** narrow a subscription down by title. Each takes one piece of text, matched anywhere in the title, ignoring case and extra spaces: `weekly recap` with `trailer` skipped keeps "The Weekly Recap, part 3" and drops "Weekly Recap: Trailer". Either can be used alone. The filters apply to the channel's playlists too when **Retrieve channel playlists** is on. An upload a filter turns away is not recorded in the Archive, so changing or clearing a filter lets the next check pick it up, if it is still inside the date range. Files and downloads queued before the filter changed are kept.
 
 The global **Skip join-only videos** option skips uploads that the source marks as for channel members only, and records them in the Archive so they are not tried again. It goes by what the source reports about access, not by the description, so a channel's usual "Join this channel" line does not make a public upload join-only. If your access changes later, or an upload was skipped by mistake, remove it from the Archive (**⋮ → Archive**, then pick the subscription) and check the subscription again.
 
@@ -36,7 +39,7 @@ A check that cannot read one upload, such as a live event that has not started, 
 
 Pause a subscription to stop recurring collection while retaining its files and settings. Stop an active check when you need to interrupt the current refresh. Use **Downloads** to inspect individual queued or running jobs.
 
-Open the subscription's settings to change quality, date range, folder behavior, playlist creation, and custom options. Changes affect subsequent work; they do not automatically reorganize every existing file on disk.
+Open the subscription's settings to change quality, date range, folder behavior, playlist creation, title filters, and custom options. Changes affect subsequent work; they do not automatically reorganize every existing file on disk.
 
 When automatic playlist creation is enabled, the app adds downloaded files without duplicating playlist entries. It waits until there are files before creating the playlist. Unsubscribing also cleans up the managed playlist and subscription references.
 

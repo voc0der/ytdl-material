@@ -390,6 +390,11 @@
         <source>Untitled category</source>
         <target state="translated">Naamloze categorie</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Alleen uploads downloaden waarvan de titel deze tekst bevat. Niet hoofdlettergevoelig.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Zoekresultaten als afspeellijst downloaden</target>
@@ -649,6 +654,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">Kies hoeveel er in je bibliotheek past.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Uploads weglaten waarvan de titel deze tekst bevat. Niet hoofdlettergevoelig.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
@@ -3348,6 +3358,11 @@
         <target state="translated">Spotify deelt alleen de eerste <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> nummers van deze afspeellijst, dus alleen die worden gesynchroniseerd en er wordt niets verwijderd.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Alleen titels met</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated">Ingesteld met <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
@@ -4271,6 +4286,11 @@
         <target state="translated">Maakt bij elke download NFO-bestanden aan, vooral gebruikt door Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Elke titel</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="6105951674460989207" datatype="html">
         <source>Writes up this file with your AI server, in the style set in Auto-transcribe&apos;s options</source>
         <target state="translated">Schrijft dit bestand uit met je AI-server, in de stijl die in de opties van Auto-transcribe is gekozen</target>
@@ -4832,6 +4852,11 @@
         <source>Snip</source>
         <target state="translated">Knippen</target>
         <note priority="1" from="description">Snip video button</note>
+      </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Titels overslaan met</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
       </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
@@ -5415,6 +5440,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Geen</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>

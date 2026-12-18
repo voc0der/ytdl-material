@@ -566,6 +566,11 @@
         <source>Untitled category</source>
         <target state="translated">Unbenannte Kategorie</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Nur Uploads herunterladen, deren Titel diesen Text enthält. Groß-/Kleinschreibung wird nicht beachtet.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Suche als Wiedergabeliste herunterladen</target>
@@ -1322,6 +1327,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">Spotify gibt nur die ersten <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> Titel dieser Wiedergabeliste heraus, daher werden nur diese synchronisiert und keine gelöscht.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Nur Titel mit</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -4137,6 +4147,11 @@
         <target state="translated">Legen Sie fest, wie viel in Ihre Bibliothek passt.</target>
         <note priority="1" from="description">Profile card size hint</note>
       </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Uploads auslassen, deren Titel diesen Text enthält. Groß-/Kleinschreibung wird nicht beachtet.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
+      </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
         <target state="translated">Quelle</target>
@@ -4481,6 +4496,11 @@
         <target state="translated">Erzeugt bei jedem Download NFO-Dateien, vor allem für Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
       </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Jeder Titel</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
+      </trans-unit>
       <trans-unit id="4603969185463440677" datatype="html">
         <source>This will delete every downloaded video in <x id="subscription name" equiv-text="sub.name"/> and queue that subscription again using its current settings. Other videos are not affected.</source>
         <target state="translated">Dadurch werden alle heruntergeladenen Videos in <x id="subscription name" equiv-text="sub.name"/> gelöscht und das Abonnement mit seinen aktuellen Einstellungen erneut eingereiht. Andere Videos sind nicht betroffen.</target>
@@ -4733,6 +4753,11 @@
         <source>Snip</source>
         <target state="translated">Ausschneiden</target>
         <note priority="1" from="description">Snip video button</note>
+      </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Keine Titel mit</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
       </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
@@ -5227,6 +5252,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Keine</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>

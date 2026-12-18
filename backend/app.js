@@ -2345,6 +2345,8 @@ app.post('/api/subscribe', optionalJwt, requirePermission('subscriptions'), asyn
     let useSubfolder = req.body.useSubfolder;
     let autoCreatePlaylist = req.body.autoCreatePlaylist;
     let retrieveChannelPlaylists = req.body.retrieveChannelPlaylists;
+    let titleInclude = req.body.titleInclude;
+    let titleExclude = req.body.titleExclude;
     let user_uid = req.isAuthenticated() ? req.user.uid : null;
     const new_sub = {
                         name: name,
@@ -2369,6 +2371,15 @@ app.post('/api/subscribe', optionalJwt, requirePermission('subscriptions'), asyn
 
     if (customOutput && customOutput !== '') {
         new_sub.custom_output = customOutput;
+    }
+
+    // Both start blank, which lets every title through.
+    if (typeof titleInclude === 'string' && titleInclude.trim() !== '') {
+        new_sub.title_include = titleInclude.trim();
+    }
+
+    if (typeof titleExclude === 'string' && titleExclude.trim() !== '') {
+        new_sub.title_exclude = titleExclude.trim();
     }
 
     const refusal = await refuseUnsafeDownloadOptions(req, {customArgs: customArgs, customOutput: customOutput}, url);

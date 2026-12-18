@@ -39,6 +39,11 @@
         <target state="translated">Исечи</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">Прескокни наслови со</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">Не се пронајдени датотеки</target>
@@ -1073,6 +1078,11 @@
         <source>Untitled category</source>
         <target state="translated">Категорија без наслов</target>
       </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Преземај само прикачувања чиј наслов го содржи овој текст. Не прави разлика меѓу големи и мали букви.</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
+      </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
         <target state="translated">Преземи го пребарувањето како плејлиста</target>
@@ -1631,6 +1641,11 @@
         <source>Generates NFO files with every download, primarily used by Kodi.</source>
         <target state="translated">Генерира NFO датотеки со секое преземање, главно за Kodi.</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
+      </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">Кој било наслов</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
       </trans-unit>
       <trans-unit id="2708782400477690156" datatype="html">
         <source>Next <x id="relative time" equiv-text="formatRelativeTime(next_invocation)"/></source>
@@ -4437,6 +4452,11 @@
         <target state="translated">Spotify ги споделува само првите <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> нумери од оваа плејлиста, па се синхронизираат само тие и ништо не се брише.</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
       </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">Само наслови со</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
+      </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
         <target state="translated">Се поставува со <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</target>
@@ -5373,6 +5393,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">Ништо</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -6359,6 +6380,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">Изберете колку да собира вашата библиотека.</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">Изостави прикачувања чиј наслов го содржи овој текст. Не прави разлика меѓу големи и мали букви.</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>

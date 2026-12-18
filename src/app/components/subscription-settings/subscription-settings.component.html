@@ -87,6 +87,28 @@
 
     <label class="settings-row settings-field-row">
       <span class="settings-row-text">
+        <span class="settings-row-title" i18n="Subscription title include filter setting">Only titles with</span>
+        <span class="settings-row-hint" i18n="Subscription title include filter hint">Download only uploads whose title contains this text. Not case-sensitive.</span>
+      </span>
+      <span class="kit-field">
+        <input type="text" name="titleInclude" [(ngModel)]="settings.title_include" (ngModelChange)="changed.emit()" [disabled]="disabled"
+          placeholder="Any title" i18n-placeholder="Subscription title include filter placeholder" autocomplete="off">
+      </span>
+    </label>
+
+    <label class="settings-row settings-field-row">
+      <span class="settings-row-text">
+        <span class="settings-row-title" i18n="Subscription title exclude filter setting">Skip titles with</span>
+        <span class="settings-row-hint" i18n="Subscription title exclude filter hint">Leave out uploads whose title contains this text. Not case-sensitive.</span>
+      </span>
+      <span class="kit-field">
+        <input type="text" name="titleExclude" [(ngModel)]="settings.title_exclude" (ngModelChange)="changed.emit()" [disabled]="disabled"
+          placeholder="None" i18n-placeholder="Subscription title exclude filter placeholder" autocomplete="off">
+      </span>
+    </label>
+
+    <label class="settings-row settings-field-row">
+      <span class="settings-row-text">
         <span class="settings-row-title" i18n="Custom file output">File names</span>
         <span class="settings-row-hint">
           <ng-container i18n="Custom Output input hint">Relative to the download folder, without an extension.</ng-container>

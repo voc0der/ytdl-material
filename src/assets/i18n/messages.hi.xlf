@@ -208,6 +208,11 @@
         <target state="translated">क्लिप बनाएँ</target>
         <note priority="1" from="description">Snip video button</note>
       </trans-unit>
+      <trans-unit id="7044486986762339740" datatype="html">
+        <source>Skip titles with</source>
+        <target state="translated">इन शब्दों वाले शीर्षक छोड़ें</target>
+        <note priority="1" from="description">Subscription title exclude filter setting</note>
+      </trans-unit>
       <trans-unit id="7047085906097912357" datatype="html">
         <source>No files found</source>
         <target state="translated">कोई फ़ाइल नहीं मिली</target>
@@ -620,6 +625,11 @@
       <trans-unit id="7732048565420720259" datatype="html">
         <source>Untitled category</source>
         <target state="translated">बिना शीर्षक की श्रेणी</target>
+      </trans-unit>
+      <trans-unit id="7751581760454733292" datatype="html">
+        <source>Download only uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">केवल वे अपलोड डाउनलोड करें जिनके शीर्षक में यह टेक्स्ट हो। बड़े-छोटे अक्षरों से फ़र्क नहीं पड़ता।</target>
+        <note priority="1" from="description">Subscription title include filter hint</note>
       </trans-unit>
       <trans-unit id="7772129997362543995" datatype="html">
         <source>Download Search as Playlist</source>
@@ -4026,6 +4036,7 @@
       <trans-unit id="6252070156626006029" datatype="html">
         <source>None</source>
         <target state="translated">कोई नहीं</target>
+        <note priority="1" from="description">Subscription title exclude filter placeholder</note>
       </trans-unit>
       <trans-unit id="6256212616798424840" datatype="html">
         <source>PostgreSQL to MongoDB on startup</source>
@@ -4412,6 +4423,11 @@
         <source>Choose how much fits in your library.</source>
         <target state="translated">चुनें कि आपकी लाइब्रेरी में कितना समाए।</target>
         <note priority="1" from="description">Profile card size hint</note>
+      </trans-unit>
+      <trans-unit id="914924972136075201" datatype="html">
+        <source>Leave out uploads whose title contains this text. Not case-sensitive.</source>
+        <target state="translated">वे अपलोड छोड़ दें जिनके शीर्षक में यह टेक्स्ट हो। बड़े-छोटे अक्षरों से फ़र्क नहीं पड़ता।</target>
+        <note priority="1" from="description">Subscription title exclude filter hint</note>
       </trans-unit>
       <trans-unit id="9155608366859514313" datatype="html">
         <source>Source</source>
@@ -4897,6 +4913,11 @@
         <source>Spotify shares only the first <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> tracks of this playlist, so only those are synced, and none are deleted.</source>
         <target state="translated">Spotify इस प्लेलिस्ट के केवल पहले <x id="INTERPOLATION" equiv-text="{{playlist.track_count}}"/> ट्रैक साझा करता है, इसलिए केवल वही सिंक होते हैं और कोई नहीं मिटाया जाता।</target>
         <note priority="1" from="description">Note in the Spotify playlist dialog when Spotify lists only part of a playlist</note>
+      </trans-unit>
+      <trans-unit id="1970804682798953356" datatype="html">
+        <source>Only titles with</source>
+        <target state="translated">केवल इन शब्दों वाले शीर्षक</target>
+        <note priority="1" from="description">Subscription title include filter setting</note>
       </trans-unit>
       <trans-unit id="1971355297344383322" datatype="html">
         <source>Set with <x id="START_TAG_CODE" ctype="x-code" equiv-text="&lt;code&gt;"/><x id="INTERPOLATION" equiv-text="{{environmentVariable}}"/><x id="CLOSE_TAG_CODE" ctype="x-code" equiv-text="&lt;/code&gt;"/>.</source>
@@ -6074,6 +6095,11 @@
         <source>Generates NFO files with every download, primarily used by Kodi.</source>
         <target state="translated">हर डाउनलोड के साथ NFO फ़ाइलें बनाता है, जिनका उपयोग मुख्यतः Kodi करता है।</target>
         <note priority="1" from="description">Generate NFO files tooltip</note>
+      </trans-unit>
+      <trans-unit id="2689829324509563165" datatype="html">
+        <source>Any title</source>
+        <target state="translated">कोई भी शीर्षक</target>
+        <note priority="1" from="description">Subscription title include filter placeholder</note>
       </trans-unit>
       <trans-unit id="1902100407096396858" datatype="html">
         <source>Categories</source>
