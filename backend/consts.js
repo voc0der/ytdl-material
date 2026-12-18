@@ -624,4 +624,4 @@ exports.INTERFACE_LANGUAGES = [
     'ja', 'ko', 'mk', 'nb-NO', 'nl', 'pl', 'pt', 'pt-BR', 'ru', 'sv', 'ta', 'te', 'tr', 'vi', 'zh', 'zh-Hant'
 ];
 
-exports.CURRENT_VERSION = 'v1.4.3';
+exports.CURRENT_VERSION = 'v1.4.4';
