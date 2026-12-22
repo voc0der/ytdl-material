@@ -27,25 +27,25 @@
     @if (!burn) {
       <div class="settings-row">
         <div class="settings-row-text">
-          <span class="settings-row-title" id="share-sharing" i18n="Enable sharing checkbox">Sharing</span>
+          <span class="settings-row-title" id="link-sharing" i18n="Enable sharing checkbox">Sharing</span>
           <span class="settings-row-hint" i18n="Enable sharing hint">Turn it off again and the link stops working.</span>
         </div>
         <mat-slide-toggle [checked]="sharing_enabled" (change)="sharingChanged($event)" [disabled]="locked"
-          aria-labelledby="share-sharing"></mat-slide-toggle>
+          aria-labelledby="link-sharing"></mat-slide-toggle>
       </div>
     }
     @if (part) {
       <div class="settings-row">
         <div class="settings-row-text">
-          <span class="settings-row-title" id="share-part" i18n="Share only a part of the video">Only this part</span>
+          <span class="settings-row-title" id="link-part" i18n="Share only a part of the video">Only this part</span>
           <span class="settings-row-hint" i18n="Share only a part of the video hint">The link plays {{formatTime(part.start)}}–{{formatTime(part.end)}}.</span>
         </div>
-        <mat-slide-toggle [(ngModel)]="part_enabled" (change)="optionsChanged()" aria-labelledby="share-part"></mat-slide-toggle>
+        <mat-slide-toggle [(ngModel)]="part_enabled" (change)="optionsChanged()" aria-labelledby="link-part"></mat-slide-toggle>
       </div>
     } @else if (!is_playlist) {
       <div class="settings-row">
         <div class="settings-row-text">
-          <span class="settings-row-title" id="share-timestamp" i18n="Use timestamp">Start at a time</span>
+          <span class="settings-row-title" id="link-start" i18n="Use timestamp">Start at a time</span>
           <span class="settings-row-hint" i18n="Use timestamp hint">The link opens at the second you give.</span>
         </div>
         <span class="timestamp-controls">
@@ -53,12 +53,12 @@
             <input type="number" min="0" [(ngModel)]="current_timestamp" [disabled]="!timestamp_enabled"
               (change)="optionsChanged()" [attr.aria-label]="secondsLabel">
           </span>
-          <mat-slide-toggle [(ngModel)]="timestamp_enabled" (change)="optionsChanged()" aria-labelledby="share-timestamp"></mat-slide-toggle>
+          <mat-slide-toggle [(ngModel)]="timestamp_enabled" (change)="optionsChanged()" aria-labelledby="link-start"></mat-slide-toggle>
         </span>
       </div>
     }
     @if (!locked) {
-      <div class="settings-row share-expiry">
+      <div class="settings-row expiry-row">
         <div class="settings-row-text">
           <span class="settings-row-title" i18n="Share link expiry date">Last day it works</span>
           @if (latest_date) {
@@ -75,7 +75,7 @@
     }
   </div>
 
-  <div class="share-link">
+  <div class="link-result">
     @if (!burn || burn_link) {
       <span class="kit-field">
         <mat-icon>link</mat-icon>
