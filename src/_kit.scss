@@ -98,6 +98,11 @@
   opacity: 1;
 }
 
+// The browser draws the picker button of these itself, in black unless told the page is dark.
+.dark-theme .kit-field > input:is([type='date'], [type='time']) {
+  color-scheme: dark;
+}
+
 .kit-field > .mat-icon {
   flex-shrink: 0;
   color: var(--kit-on-surface-variant);

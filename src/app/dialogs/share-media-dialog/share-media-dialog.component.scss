@@ -20,3 +20,37 @@
 .share-link .kit-field > input {
   font-size: 14px;
 }
+
+.link-kinds {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.link-kinds > button {
+  flex: 1 1 0;
+}
+
+.date-field {
+  flex-shrink: 0;
+  padding-right: 16px;
+}
+
+.date-field > input {
+  font-size: 15px;
+}
+
+.create-link {
+  margin-top: 12px;
+}
+
+.create-link:first-child {
+  margin-top: 0;
+}
+
+@media (max-width: 576px) {
+  .share-expiry {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+}

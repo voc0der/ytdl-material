@@ -164,6 +164,14 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_auto_retrieve_comments',
         'path': 'YtdlMaterial.Extra.auto_retrieve_comments'
     },
+    'ytdl_allow_burn_links': {
+        'key': 'ytdl_allow_burn_links',
+        'path': 'YtdlMaterial.Extra.allow_burn_links'
+    },
+    'ytdl_share_expiry_days': {
+        'key': 'ytdl_share_expiry_days',
+        'path': 'YtdlMaterial.Extra.share_expiry_days'
+    },
 
     // API
     'ytdl_enable_documentation_api': {

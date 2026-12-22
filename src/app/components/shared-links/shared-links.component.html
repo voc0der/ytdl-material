@@ -1,0 +1,91 @@
+<header class="dialog-header">
+  <span class="dialog-symbol" aria-hidden="true"><mat-icon>share</mat-icon></span>
+  <div class="dialog-heading">
+    <h2 mat-dialog-title class="dialog-title" i18n="Shared links dialog title">Shared</h2>
+    <p class="dialog-subtitle" i18n="Shared links dialog subtitle">Links that work now. Delete one and nobody can open it.</p>
+  </div>
+  <button type="button" class="kit-icon-button" mat-dialog-close aria-label="Close" i18n-aria-label="Close"><mat-icon>close</mat-icon></button>
+</header>
+
+<mat-dialog-content class="dialog-content" [attr.aria-busy]="!links && !failed">
+  @if (can_see_all) {
+    <div class="kit-segmented whose-links" role="radiogroup" aria-label="Whose links" i18n-aria-label="Choice between your shared links and everybody's">
+      <button type="button" role="radio" [attr.aria-checked]="!all" (click)="showAll(false)" i18n="Show only your own shared links">Your links</button>
+      <button type="button" role="radio" [attr.aria-checked]="all" (click)="showAll(true)" i18n="Show the shared links of every account">Everyone's links</button>
+    </div>
+  }
+
+  @if (failed) {
+    <section class="empty-state">
+      <span class="empty-state-icon"><mat-icon>error_outline</mat-icon></span>
+      <h2 i18n="Shared links could not be loaded">Couldn't load the links</h2>
+    </section>
+  } @else if (!links) {
+    <div class="list-loading">
+      <mat-spinner [diameter]="32"></mat-spinner>
+    </div>
+  } @else if (links.length === 0) {
+    <section class="empty-state">
+      <span class="empty-state-icon"><mat-icon>link_off</mat-icon></span>
+      <h2 i18n="No shared links title">Nothing is shared</h2>
+      <p i18n="No shared links text">Links you make with Share, on a file's or playlist's page, are listed here.</p>
+    </section>
+  } @else {
+    <ul class="link-list">
+      @for (link of page_links; track link.burn + link.type + link.id) {
+        <li class="link-row">
+          <span class="link-symbol" [class.is-burn]="link.burn" role="img" [attr.aria-label]="link.burn ? burnLabel : regularLabel"
+            [matTooltip]="link.burn ? burnLabel : regularLabel">
+            <mat-icon>{{link.burn ? 'local_fire_department' : 'link'}}</mat-icon>
+          </span>
+          <span class="link-text">
+            <span class="link-title kit-one-line" [matTooltip]="link.title || null">{{link.title || untitledLabel}}</span>
+            <span class="link-meta">
+              <span>{{typeLabel(link)}}</span>
+              <span aria-hidden="true">·</span>
+              @if (link.expires) {
+                <span i18n="When a shared link stops working">Until {{link.expires | appDate: 'short'}}</span>
+              } @else {
+                <span i18n="A shared link that does not expire">No end date</span>
+              }
+              @if (all && link.user_name) {
+                <span aria-hidden="true">·</span>
+                <span class="kit-one-line">{{link.user_name}}</span>
+              }
+            </span>
+          </span>
+          @if (link.link_path) {
+            <button type="button" class="kit-icon-button" (click)="copy(link)" matTooltip="Copy to clipboard" i18n-matTooltip="Copy to clipboard button"
+              aria-label="Copy to clipboard" i18n-aria-label="Copy to clipboard button">
+              <mat-icon>content_copy</mat-icon>
+            </button>
+          }
+          <button type="button" class="kit-icon-button" (click)="confirmDelete(link)" matTooltip="Delete" i18n-matTooltip="Delete video button"
+            aria-label="Delete" i18n-aria-label="Delete video button">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (page_count > 1) {
+      <div class="pager">
+        <span class="pager-range" i18n="Archive page range">{{range_start}}–{{range_end}} of {{links.length}}</span>
+        <div class="pager-controls">
+          <button type="button" class="kit-icon-button" [disabled]="page_index === 0" (click)="goToPage(page_index - 1)"
+            [attr.aria-label]="previousPageLabel" [matTooltip]="previousPageLabel">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <button type="button" class="kit-icon-button" [disabled]="page_index >= page_count - 1" (click)="goToPage(page_index + 1)"
+            [attr.aria-label]="nextPageLabel" [matTooltip]="nextPageLabel">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions">
+  <button type="button" class="kit-chip kit-primary dialog-actions-end" mat-dialog-close i18n="Close">Close</button>
+</mat-dialog-actions>

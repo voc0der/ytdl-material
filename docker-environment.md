@@ -22,6 +22,8 @@ These apply to many Docker setups regardless of which database or login method y
 * `ytdl_default_auto_theater`: set to `'true'` to start the player's Auto theater switch on in every browser that has not set it
 * `ytdl_default_library_page_size`: items per library page in every browser that has not picked a size: `'5'`, `'10'` (the default), `'25'`, `'100'`, `'250'` or `'auto'`
 * `ytdl_date_format`: how dates are written throughout the app. One of `'mm/dd/yyyy'`, `'dd/mm/yyyy'` or `'yyyy-mm-dd'`. Leave unset (the default) to follow each user's chosen language, which already gives `dd/mm/yyyy` for British English and `mm/dd/yyyy` for American English. Also selectable in Settings under the Extra tab
+* `ytdl_allow_burn_links`: set to `'true'` to offer [links that work once](docs/usage/library.md#links-that-work-once) wherever a share link is made
+* `ytdl_share_expiry_days`: the most days a shared link can last, including links that are already shared. Default `'0'`, no limit
 * `ytdl_enable_ytdlp_impersonation_dependencies`: set to `'true'` to install an up-to-date `curl_cffi` into `appdata`, show the Downloader impersonation option, and enable it for new configs. This is only needed to force impersonation on every download, or to get a newer `curl_cffi` than the image ships; extractors that ask for impersonation themselves already get it out of the box
 
 You can use Docker's `user: "<uid>:<gid>"` directly in your compose file together with `ytdl_uid` and `ytdl_gid` for clearer container isolation and ownership behavior.

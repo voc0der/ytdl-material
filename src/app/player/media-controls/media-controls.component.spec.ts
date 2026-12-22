@@ -527,6 +527,28 @@ describe('MediaControlsComponent', () => {
       expect(flashLabel()).toBe('Couldn\'t copy');
     });
 
+    it('leaves the link to the player when there is a kind of link to choose', () => {
+      const requested = vi.fn();
+      component.linkRequested.subscribe(requested);
+      fixture.componentRef.setInput('chooseLink', true);
+      media.currentTime = 30;
+      rightClick();
+      item('Copy video URL').click();
+      fixture.detectChanges();
+      expect(requested).toHaveBeenLastCalledWith({start: null, end: null});
+      expect(contextMenu()).toBeNull();
+
+      rightClick();
+      item('Copy video URL at 0:30').click();
+      expect(requested).toHaveBeenLastCalledWith({start: 30, end: null});
+
+      const scrubber = layOutScrubber();
+      rightClickScrubber(scrubber, 150);
+      item('Copy video URL at 0:30–0:45').click();
+      expect(requested).toHaveBeenLastCalledWith({start: 30, end: 45});
+      expect(copy).not.toHaveBeenCalled();
+    });
+
     it('offers only Loop without a link to copy', () => {
       fixture.componentRef.setInput('shareLink', null);
       rightClick();

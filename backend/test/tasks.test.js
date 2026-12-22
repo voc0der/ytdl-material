@@ -71,6 +71,16 @@ describe('Tasks', function() {
         assert.strictEqual(tasks_api.TASKS['delete_old_transcodes']['notifyOnFinish'], false);
     });
 
+    it('Creates the expired link cleanup task with a quiet daily default schedule', async function() {
+        const task = await db_api.getRecord('tasks', {key: 'delete_expired_links'});
+
+        assert(task);
+        assert.strictEqual(task['title'], 'Delete expired shared links');
+        assert.strictEqual(task['schedule']['type'], 'recurring');
+        assert(!!tasks_api.TASKS['delete_expired_links']['job']);
+        assert.strictEqual(tasks_api.TASKS['delete_expired_links']['notifyOnFinish'], false);
+    });
+
     it('Creates the apply categories task without a default schedule', async function() {
         const task = await db_api.getRecord('tasks', {key: 'apply_categories'});
 

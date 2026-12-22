@@ -2,6 +2,7 @@ const config_api = require('../config');
 const CONSTS = require('../consts');
 const logger = require('../logger');
 const db_api = require('../db');
+const share_links = require('../share-links');
 
 const jwt = require('jsonwebtoken');
 const { v4: uuid } = require('uuid');
@@ -715,7 +716,7 @@ exports.getUserVideo = async function(user_uid, file_uid, requireSharing = false
   let file = await db_api.getRecord('files', filter_obj);
 
   // prevent unauthorized users from accessing the file info
-  if (file && !file['sharingEnabled'] && requireSharing) file = null;
+  if (file && requireSharing && !share_links.isShared(file)) file = null;
 
   return file;
 }
@@ -732,7 +733,7 @@ exports.getUserVideo = async function(user_uid, file_uid, requireSharing = false
  * updateRecord reports success even when its filter
  * matched nothing.
  ************************************************/
-exports.changeSharingMode = async function(user_uid, file_uid, is_playlist, enabled) {
+exports.changeSharingMode = async function(user_uid, file_uid, is_playlist, enabled, expires = null) {
   const table = is_playlist ? 'playlists' : 'files';
   const filter_obj = is_playlist ? {id: file_uid} : {uid: file_uid};
 
@@ -744,7 +745,7 @@ exports.changeSharingMode = async function(user_uid, file_uid, is_playlist, enab
     }
   }
 
-  await db_api.updateRecord(table, filter_obj, {sharingEnabled: enabled});
+  await db_api.updateRecord(table, filter_obj, {sharingEnabled: enabled, share_expires: enabled ? expires : null});
   return true;
 }
 

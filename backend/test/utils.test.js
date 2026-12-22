@@ -399,6 +399,43 @@ describe('Utils', async function() {
     });
 
 
+    describe('sendMediaFile', function() {
+        const express = require('express');
+        const rateLimit = require('express-rate-limit');
+        const request = require('supertest');
+        const sample = path.join(__dirname, 'sample_mp4.mp4');
+        const bytes = fs.readFileSync(sample);
+        const app = express();
+        // As the server has in front of the routes that use it.
+        app.use(rateLimit({windowMs: 60 * 1000, limit: 1000}));
+        app.get('/media', (req, res) => utils.sendMediaFile(req, res, sample, 'video/mp4', 'send_uid'));
+        const get = range => request(app).get('/media').set(range ? {Range: range} : {});
+
+        it('sends the whole file, or the range asked for', async function() {
+            const whole = await get().expect(200);
+            assert.deepStrictEqual([whole.headers['content-length'], whole.headers['accept-ranges'], whole.headers['content-type']],
+                [`${bytes.length}`, 'bytes', 'video/mp4']);
+            assert(bytes.equals(whole.body));
+
+            const part = await get('bytes=100-199').expect(206);
+            assert.strictEqual(part.headers['content-range'], `bytes 100-199/${bytes.length}`);
+            assert(bytes.subarray(100, 200).equals(part.body));
+        });
+
+        it('says how big the file is when the range is outside it', async function() {
+            const res = await get(`bytes=${bytes.length}-`).expect(416);
+            assert.strictEqual(res.headers['content-range'], `bytes */${bytes.length}`);
+        });
+
+        it('answers a HEAD with the headers alone, and opens nothing', async function() {
+            const whole = await request(app).head('/media').expect(200);
+            assert.strictEqual(whole.headers['content-length'], `${bytes.length}`);
+            const part = await request(app).head('/media').set('Range', 'bytes=0-4').expect(206);
+            assert.deepStrictEqual([part.headers['content-range'], part.headers['content-length']], [`bytes 0-4/${bytes.length}`, '5']);
+            assert.strictEqual(require('../config').descriptors['send_uid'], undefined);
+        });
+    });
+
     /*************************************************
      * /api/stream used a bare .pipe(), which neither
      * listens for a read error nor closes the source

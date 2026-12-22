@@ -45,6 +45,7 @@ describe('PlayerComponent', () => {
       }),
       incrementViewCount: vi.fn().mockReturnValue(of({success: true})),
       auto_theater: new BehaviorSubject(false),
+      shared_link_deleted: new Subject(),
       service_initialized: {
         pipe: () => ({
           subscribe: () => ({ unsubscribe() { } })
@@ -441,7 +442,7 @@ describe('PlayerComponent', () => {
 
   it('should share the file playing, and keep the queue when the dialog closes', () => {
     const closed = new Subject<void>();
-    const dialogRef = {afterClosed: () => closed, componentInstance: {sharing_enabled: false}};
+    const dialogRef = {afterClosed: () => closed, componentInstance: {sharing_enabled: false, share_expires: null as number | null}};
     matDialogStub.open.mockReturnValue(dialogRef);
     // Autoplay has moved on from the file the page opened with.
     component.uid = 'f1';
@@ -453,9 +454,54 @@ describe('PlayerComponent', () => {
     }));
 
     dialogRef.componentInstance.sharing_enabled = true;
+    dialogRef.componentInstance.share_expires = 4_070_000_000_000;
     closed.next();
     expect(component.db_file.sharingEnabled).toBe(true);
+    expect(component.db_file.share_expires).toBe(4_070_000_000_000);
     expect(postsServiceStub.getFile).not.toHaveBeenCalled();
+  });
+
+  it('should ask which kind of link to make for the file playing, from the right-click menu', () => {
+    postsServiceStub.path = 'https://media.example.com/api/';
+    matDialogStub.open.mockReturnValue({afterClosed: () => new Subject<void>()});
+    showPlayer();
+    fixture.detectChanges();
+    const controls: MediaControlsComponent = fixture.debugElement.query(By.directive(MediaControlsComponent)).componentInstance;
+    expect(controls.chooseLink).toBeFalsy();
+    postsServiceStub.canCreateBurnLinks = true;
+    // In a playlist too, the menu is about the file.
+    component.playlist_id = 'p1';
+    component.currentFile = {uid: 'f3', share_id: 'AbCdEf12345', sharingEnabled: true} as DatabaseFile;
+    fixture.detectChanges();
+    expect(controls.chooseLink).toBe(true);
+
+    controls.linkRequested.emit({start: 83.6, end: 95.2});
+    expect(matDialogStub.open.mock.lastCall[1].data).toEqual(expect.objectContaining({
+      uid: 'f3', share_id: 'AbCdEf12345', sharing_enabled: true, is_playlist: false, part: {start: 83.6, end: 95.2}
+    }));
+    controls.linkRequested.emit({start: 83.6, end: null});
+    expect(matDialogStub.open.mock.lastCall[1].data).toEqual(expect.objectContaining({current_timestamp: 83600, use_timestamp: true, part: null}));
+    controls.linkRequested.emit({start: null, end: null});
+    expect(matDialogStub.open.mock.lastCall[1].data).toEqual(expect.objectContaining({use_timestamp: false, part: null}));
+  });
+
+  it('should know when the Shared window stops sharing what is open', () => {
+    const shared = {sharingEnabled: true, share_expires: 4_070_000_000_000};
+    component.db_file = {uid: 'f1', ...shared} as DatabaseFile;
+    component.db_playlist = {id: 'p1', ...shared} as any;
+    const deleted = (link: object) => postsServiceStub.shared_link_deleted.next(link);
+
+    deleted({type: 'file', id: 'f2', burn: false});
+    // A burn link going leaves sharing as it was.
+    deleted({type: 'file', id: 'f1', burn: true});
+    deleted({type: 'playlist', id: 'f1', burn: false});
+    expect(component.db_file.sharingEnabled).toBe(true);
+
+    deleted({type: 'file', id: 'f1', burn: false});
+    expect([component.db_file.sharingEnabled, component.db_file.share_expires]).toEqual([false, null]);
+    expect(component.db_playlist.sharingEnabled).toBe(true);
+    deleted({type: 'playlist', id: 'p1', burn: false});
+    expect(component.db_playlist.sharingEnabled).toBe(false);
   });
 
   it('should mark only the engaged playback toggles', () => {

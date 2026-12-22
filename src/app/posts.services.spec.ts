@@ -1,3 +1,4 @@
+import { Subject } from 'rxjs';
 import { OWN_LIBRARY_PAGES, PostsService } from './posts.services';
 
 describe('PostsService route guard while browsing someone else\'s library', () => {
@@ -25,5 +26,37 @@ describe('PostsService route guard while browsing someone else\'s library', () =
 
     expect(await guard('downloads', service)).toBe(false);
     expect(service.hasPermission).toHaveBeenCalledWith('downloads_manager');
+  });
+});
+
+describe('PostsService shared links', () => {
+  const canCreate = (service: object): boolean =>
+    Object.getOwnPropertyDescriptor(PostsService.prototype, 'canCreateBurnLinks').get.call(service);
+
+  it('offers links that work once when they are on, to those who may share', () => {
+    const service = {config: {Extra: {allow_burn_links: true}}, isShadowReadOnly: false, hasPermission: vi.fn().mockReturnValue(true)};
+    expect(canCreate(service)).toBe(true);
+    expect(service.hasPermission).toHaveBeenCalledWith('sharing');
+
+    expect(canCreate({...service, hasPermission: () => false})).toBe(false);
+    expect(canCreate({...service, isShadowReadOnly: true})).toBe(false);
+    expect(canCreate({...service, config: {Extra: {}}})).toBe(false);
+    // Asked for by a page before the settings have come.
+    expect(canCreate({...service, config: null})).toBe(false);
+  });
+
+  it('says which link was deleted, once it was', () => {
+    const link = {type: 'file', id: 'file-1', burn: false} as any;
+    const answer = new Subject<{success: boolean}>();
+    const service = {path: '/api/', http: {post: vi.fn().mockReturnValue(answer)}, shared_link_deleted: new Subject()};
+    const deleted = vi.fn();
+    service.shared_link_deleted.subscribe(deleted);
+
+    PostsService.prototype.deleteSharedLink.call(service, link).subscribe();
+    expect(service.http.post.mock.lastCall.slice(0, 2)).toEqual(['/api/deleteSharedLink', link]);
+    answer.next({success: false});
+    expect(deleted).not.toHaveBeenCalled();
+    answer.next({success: true});
+    expect(deleted).toHaveBeenCalledWith(link);
   });
 });

@@ -98,6 +98,11 @@
         <target state="translated">లైక్‌లు</target>
         <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">ఇప్పుడు పనిచేస్తున్న లింక్‌లు. ఒకదాన్ని తొలగిస్తే ఎవరూ దాన్ని తెరవలేరు.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
+      </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
         <target state="translated">అప్‌డేటర్</target>
@@ -317,6 +322,11 @@
         <source>Token revoked.</source>
         <target state="translated">టోకెన్ ఉపసంహరించబడింది.</target>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">మరొకటి సృష్టించు</target>
+        <note priority="1" from="description">Create one more link that works once</note>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <target state="translated">నమోదు అయింది: <x id="user name" equiv-text="name"/>. కొనసాగడానికి లాగిన్ అవ్వండి.</target>
@@ -500,6 +510,10 @@
         <target state="translated">1 నుండి 10000 వరకు పూర్ణ సంఖ్య అయి ఉండాలి.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">సాధారణ లింక్</target>
+      </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
         <target state="translated">ఇంకా ప్లేలిస్ట్‌లు లేవు</target>
@@ -609,6 +623,11 @@
         <source>Runs <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{whisperName}}"/> నడుస్తోంది.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
+      </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">ముగింపు తేదీ లేదు</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
       </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
@@ -799,6 +818,10 @@
         <target state="translated">ఒక సమయం నుండి మొదలుపెట్టు</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">షేర్ లింక్‌ను తొలగించు</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">ముందుగా YouTube టాప్ కామెంట్‌లు. రిప్లైలు కూడా లెక్కలోకి వస్తాయి, ఒక్కో కామెంట్ కింద 10 వరకు.</target>
@@ -927,6 +950,11 @@
         <target state="translated">RSS ఫీడ్</target>
         <note priority="1" from="description">RSS feed token type</note>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">షేర్ లింక్‌లు</target>
+        <note priority="1" from="description">Settings shared links section</note>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <target state="translated">ఈ వర్గ నియమాలు సరిపోలినప్పుడు డౌన్‌లోడ్ దీని కింద ఉంచబడుతుంది.</target>
@@ -962,6 +990,11 @@
       <trans-unit id="4198035112366277884" datatype="html">
         <source>Database</source>
         <target state="translated">డేటాబేస్</target>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">మీ లింక్‌లు</target>
+        <note priority="1" from="description">Show only your own shared links</note>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
@@ -1695,6 +1728,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {ఈ సర్వర్‌లో ఏ మోడల్ రన్ కావడం లేదు.} =1 {ఈ సర్వర్‌లో 1 మోడల్ రన్ అవుతోంది.} other {ఈ సర్వర్‌లో <x id="INTERPOLATION"/> మోడల్‌లు రన్ అవుతున్నాయి.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">ముగింపు తేదీ లేని లింక్ కోసం ఖాళీగా వదిలేయండి.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">అధికారిక ytdl-material Chrome ఎక్స్‌టెన్షన్‌ను మాన్యువల్‌గా డౌన్‌లోడ్ చేయడానికి.</target>
@@ -1802,6 +1840,11 @@
         <target state="translated">ప్లేలిస్ట్‌కు జోడించు</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">ముందుగా తెరిచినవారు లాగిన్ లేకుండానే చూడవచ్చు. ప్లే నొక్కగానే లింక్ వాడబడినట్లు అవుతుంది.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">సెట్టింగ్‌ల విభాగాలు</target>
@@ -1844,6 +1887,10 @@
         <source>New</source>
         <target state="translated">కొత్తది</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">లింక్ తొలగించబడింది.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -2162,6 +2209,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">ఈ ఫైల్‌ను క్యాస్ట్‌కు సిద్ధం చేయలేకపోయింది.</target>
       </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">షేర్ చేసినవి</target>
+        <note priority="1" from="description">Shared links menu label</note>
+      </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
         <target state="translated">పిన్ చేయబడింది</target>
@@ -2242,6 +2294,11 @@
         <source>Files show up here as this subscription downloads them.</source>
         <target state="translated">ఈ సబ్‌స్క్రిప్షన్ ఫైల్‌లను డౌన్‌లోడ్ చేసే కొద్దీ అవి ఇక్కడ కనిపిస్తాయి.</target>
         <note priority="1" from="description">Empty subscription library text</note>
+      </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">అందరి లింక్‌లు</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
       </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
@@ -2928,6 +2985,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">ప్రాక్సీ <x id="header" equiv-text="status.user_header"/> పంపలేదు, కాబట్టి ఎవరినీ సైన్ ఇన్ చేయలేదు.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">లింక్ రకం</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">ఏ గ్రూప్ అయినా</target>
@@ -2949,6 +3011,11 @@
         <source>Signing in</source>
         <target state="translated">సైన్ ఇన్</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">ఒక లింక్ గరిష్ఠంగా ఎన్ని రోజులు ఉండవచ్చు. ఇప్పటికే షేర్ చేసిన లింక్‌లకు కూడా ఈ పరిమితి వర్తిస్తుంది. 0 అంటే పరిమితి లేదు.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html">
         <source>Download completed</source>
@@ -3263,6 +3330,10 @@
         <target state="translated">స్వయంగా సెట్ చేయని ప్రతి ఒక్కరికీ ప్లేయర్ ఆటో థియేటర్ మోడ్‌ను ఆన్ చేస్తుంది.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">చూసిన తర్వాత తొలగించు</target>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">ఛానెల్ తాజాగా ఉంది</target>
@@ -3439,6 +3510,10 @@
         <source>Not sent</source>
         <target state="translated">పంపలేదు</target>
       </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">లింక్‌ను సృష్టించడం సాధ్యం కాలేదు.</target>
+      </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
         <source>Finished downloads</source>
         <target state="translated">పూర్తయిన డౌన్‌లోడ్‌లు</target>
@@ -3468,6 +3543,11 @@
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper సర్వర్ (ఐచ్ఛికం)</target>
+      </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">ఏదీ షేర్ చేయబడలేదు</target>
+        <note priority="1" from="description">No shared links title</note>
       </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
@@ -3569,6 +3649,11 @@
         <source>See docs here.</source>
         <target state="translated">డాక్యుమెంటేషన్ ఇక్కడ చూడండి.</target>
         <note priority="1" from="description">Discord API setting hint</note>
+      </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">తప్పనిసరి గడువు</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
       </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
@@ -3741,6 +3826,10 @@
         <target state="translated">సబ్‌స్క్రయిబ్ చేయి</target>
         <note priority="1" from="description">Subscribe button</note>
       </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/>కి ఉన్న ఈ లింక్ పనిచేయడం ఆగిపోతుంది, దాన్ని తిరిగి తీసుకురాలేరు.</target>
+      </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
         <target state="translated">నవల</target>
@@ -3772,6 +3861,11 @@
         <source>Download the whole playlist as a zip</source>
         <target state="translated">మొత్తం ప్లేలిస్ట్‌ను zipగా డౌన్‌లోడ్ చేయి</target>
         <note priority="1" from="description">Download playlist tooltip</note>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">లింక్ <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/> భాగాన్ని ప్లే చేస్తుంది.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -3829,6 +3923,10 @@
         <source>Preview</source>
         <target state="translated">ప్రివ్యూ</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">ఆ లింక్‌ను తొలగించడం సాధ్యం కాలేదు.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -3900,6 +3998,11 @@
         <source>Use my account</source>
         <target state="translated">నా ఖాతాను ఉపయోగించు</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">ప్రతి కొత్త లింక్ ఒక్కసారి మాత్రమే పనిచేసేదిగా ఉండవచ్చు. ఇవి /s/burn/ లో, వీడియో మాత్రమే ఉన్న పేజీలో ఉంటాయి, లాగిన్ అవసరం లేదు.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -4036,6 +4139,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">షాడో యాక్సెస్ ఈ వినియోగదారు సొంత లైబ్రరీకి బదులుగా ఎంచుకున్న ఖాతా లైబ్రరీని తెరుస్తుంది. సొంత లైబ్రరీని ఎంచుకోవడం ద్వారా అడ్మినిస్ట్రేటర్ మాత్రమే దీన్ని ముగించగలరు.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/> వరకు</target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -4678,6 +4786,11 @@
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated">సబ్‌స్క్రిప్షన్ రద్దయింది: <x id="subscription name" equiv-text="sub.name || sub.url"/>.</target>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">లింక్ సృష్టించు</target>
+        <note priority="1" from="description">Create a link that works once</note>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <target state="translated">అప్‌లోడ్ చేసిన కుకీలతో మెటాడేటా-మాత్రమే తనిఖీని అమలు చేసి, సెటప్‌ను నిర్ధారించడానికి లాగ్‌లను చూడండి.</target>
@@ -4808,6 +4921,10 @@
       <trans-unit id="2587589599419998764" datatype="html">
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">మీ బ్రౌజర్‌లో ఉంటే, వీడియో ⋮ మెనూలో క్యాస్ట్ ఎంచుకోండి.</target>
+      </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/> షేరింగ్ ఆఫ్ చేయబడుతుంది, కాబట్టి దాని లింక్ పనిచేయడం ఆగిపోతుంది.</target>
       </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
@@ -4944,6 +5061,11 @@
         <source>No active downloads</source>
         <target state="translated">సక్రియ డౌన్‌లోడ్‌లు లేవు</target>
         <note priority="1" from="description">No active downloads available</note>
+      </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">ఫైల్ లేదా ప్లేలిస్ట్ పేజీలో షేర్ చేయి తో మీరు సృష్టించే లింక్‌లు ఇక్కడ కనిపిస్తాయి.</target>
+        <note priority="1" from="description">No shared links text</note>
       </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
@@ -5155,6 +5277,11 @@
         <target state="translated">ఒక్కో పేజీకి అంశాలు</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">లింక్‌లను లోడ్ చేయడం సాధ్యం కాలేదు</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
+      </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
         <target state="translated">ఒక Spotify ప్లేలిస్ట్. డౌన్‌లోడ్ చేసేటప్పుడు దాని ట్రాక్‌లను ఆడియోగా సమకాలీకరించాలా, వీడియోగానా అని అడుగుతుంది.</target>
@@ -5349,6 +5476,11 @@
         <source>Read only</source>
         <target state="translated">చదవడానికి మాత్రమే</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">ఈ సర్వర్‌లోని లింక్‌లు గరిష్ఠంగా <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> నాటికి ముగుస్తాయి.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -5888,6 +6020,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">ప్లేలిస్ట్, ఫైల్‌లు తీసివేయబడ్డాయి.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">పనిచేసే చివరి రోజు</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">URL ఉపయోగించు: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -5921,6 +6058,11 @@
         <source>Copy token</source>
         <target state="translated">టోకెన్ కాపీ చేయి</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">ఈ భాగం మాత్రమే</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>
@@ -6198,6 +6340,11 @@
         <source>Previous page</source>
         <target state="translated">మునుపటి పేజీ</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">ఎవరి లింక్‌లు</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
         <target state="translated">కంటెంట్ చూడు</target>
@@ -6215,6 +6362,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">SSL సర్టిఫికెట్</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">తేదీ దాటిన షేర్ లింక్‌లను తొలగిస్తుంది. ఆ తేదీన అవి తమంతట తామే పనిచేయడం ఆగిపోతాయి; ఇది వాటిని శుభ్రం చేస్తుంది.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -6339,6 +6490,10 @@
         <source>Comments</source>
         <target state="translated">కామెంట్‌లు</target>
         <note priority="1" from="description">Comments title</note>
+      </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">గడువు తేదీ సేవ్ చేయబడింది.</target>
       </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>

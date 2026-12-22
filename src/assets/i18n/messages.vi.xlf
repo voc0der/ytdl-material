@@ -519,6 +519,10 @@
         <target state="translated">Bật chế độ rạp hát tự động của trình phát cho những ai chưa tự đặt.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">Hủy sau khi xem</target>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">Kênh đã được cập nhật</target>
@@ -546,6 +550,11 @@
         <source>Runs <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</source>
         <target state="translated">Đang chạy <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
+      </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">Không có ngày kết thúc</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
       </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
@@ -692,6 +701,11 @@
         <source>Previous page</source>
         <target state="translated">Trang trước</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">Liên kết của ai</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
         <target state="translated">Xem nội dung</target>
@@ -709,6 +723,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">Chứng chỉ SSL</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">Xóa các liên kết chia sẻ đã quá ngày. Chúng tự ngừng hoạt động vào ngày đó; tác vụ này dọn chúng đi.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -764,6 +782,11 @@
       <trans-unit id="8477103350171067630" datatype="html">
         <source>Not sent</source>
         <target state="translated">Không được gửi</target>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">Liên kết phát đoạn <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -821,6 +844,10 @@
         <source>Preview</source>
         <target state="translated">Xem trước</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">Không thể xóa liên kết đó.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -892,6 +919,11 @@
         <source>Use my account</source>
         <target state="translated">Dùng tài khoản của tôi</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">Mỗi liên kết mới có thể là loại chỉ dùng được một lần. Chúng nằm ở /s/burn/, trên một trang chỉ có video, và không cần đăng nhập.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -1028,6 +1060,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">Chế độ bóng mở thư viện của tài khoản đã chọn thay cho thư viện riêng của người dùng này. Chỉ quản trị viên mới có thể kết thúc chế độ này, bằng cách chọn Thư viện riêng.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated">Đến <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -1407,6 +1444,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">Đã xóa danh sách phát và các tệp.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">Ngày cuối cùng còn hoạt động</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">Dùng URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -1454,6 +1496,10 @@
         <source> No description available. </source>
         <target state="translated"> Không có mô tả. </target>
         <note priority="1" from="description">No description</note>
+      </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">Không thể tạo liên kết.</target>
       </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
         <source>Finished downloads</source>
@@ -1578,6 +1624,11 @@
         <target state="translated">Các tệp sẽ xuất hiện ở đây khi mục đăng ký này tải chúng xuống.</target>
         <note priority="1" from="description">Empty subscription library text</note>
       </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">Liên kết của mọi người</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
+      </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
         <target state="translated">AI cục bộ</target>
@@ -1615,6 +1666,11 @@
         <source>Likes</source>
         <target state="translated">Lượt thích</target>
         <note priority="1" from="description">Comment likes label</note>
+      </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">Các liên kết đang hoạt động. Xóa một liên kết thì không ai mở được nữa.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -1683,6 +1739,11 @@
         <target state="translated">Thêm vào danh sách phát</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">Người mở đầu tiên có thể xem mà không cần đăng nhập. Nhấn Phát là liên kết đã được dùng.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">Các mục cài đặt</target>
@@ -1725,6 +1786,10 @@
         <source>New</source>
         <target state="translated">Mới</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">Đã xóa liên kết.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -1985,6 +2050,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Không thể chuẩn bị tệp này để truyền.</target>
       </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">Đã chia sẻ</target>
+        <note priority="1" from="description">Shared links menu label</note>
+      </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
         <target state="translated">Đã ghim</target>
@@ -2117,6 +2187,10 @@
       <trans-unit id="2587589599419998764" datatype="html">
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">Chọn &quot;Truyền&quot; trong menu ⋮ của video, nếu trình duyệt của bạn có.</target>
+      </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated">Chia sẻ được tắt cho <x id="shared file or playlist title" equiv-text="title"/>, nên liên kết của nó ngừng hoạt động.</target>
       </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
@@ -2299,6 +2373,10 @@
         <source>Comments</source>
         <target state="translated">Bình luận</target>
         <note priority="1" from="description">Comments title</note>
+      </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">Đã lưu ngày hết hạn.</target>
       </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
@@ -2486,6 +2564,10 @@
         <source>Subscribe</source>
         <target state="translated">Đăng ký</target>
         <note priority="1" from="description">Subscribe button</note>
+      </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated">Liên kết này tới <x id="shared file or playlist title" equiv-text="title"/> ngừng hoạt động và không thể khôi phục.</target>
       </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
@@ -2681,6 +2763,11 @@
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated">Đã hủy đăng ký <x id="subscription name" equiv-text="sub.name || sub.url"/>.</target>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">Tạo liên kết</target>
+        <note priority="1" from="description">Create a link that works once</note>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <target state="translated">Chạy kiểm tra chỉ siêu dữ liệu bằng cookie bạn đã tải lên và xem nhật ký để xác nhận thiết lập.</target>
@@ -2731,6 +2818,11 @@
       <trans-unit id="4516710756538206828" datatype="html">
         <source>Failed to clear logs!</source>
         <target state="translated">Không thể xóa nhật ký!</target>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">Liên kết của bạn</target>
+        <note priority="1" from="description">Show only your own shared links</note>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
@@ -3092,6 +3184,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {Máy chủ này không chạy mô hình nào.} =1 {Máy chủ này chạy 1 mô hình.} other {Máy chủ này chạy <x id="INTERPOLATION"/> mô hình.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">Để trống nếu liên kết không có ngày kết thúc.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">để tải tiện ích Chrome chính thức của ytdl-material theo cách thủ công.</target>
@@ -3307,6 +3404,11 @@
         <source>Whisper server (optional)</source>
         <target state="translated">Máy chủ Whisper (tùy chọn)</target>
       </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">Chưa chia sẻ gì</target>
+        <note priority="1" from="description">No shared links title</note>
+      </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
         <target state="translated">Đăng nhập một lần</target>
@@ -3347,6 +3449,11 @@
         <source>See docs here.</source>
         <target state="translated">Xem tài liệu tại đây.</target>
         <note priority="1" from="description">Discord API setting hint</note>
+      </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">Bắt buộc hết hạn</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
       </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
@@ -3432,6 +3539,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">Proxy không gửi <x id="header" equiv-text="status.user_header"/>, nên không đăng nhập cho ai.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">Loại liên kết</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">Bất kỳ nhóm nào</target>
@@ -3453,6 +3565,11 @@
         <source>Signing in</source>
         <target state="translated">Đăng nhập</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">Số ngày tối đa một liên kết có hiệu lực. Các liên kết đã chia sẻ cũng áp dụng giới hạn này. 0 nghĩa là không giới hạn.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html">
         <source>Download completed</source>
@@ -3876,6 +3993,11 @@
         <target state="translated">Nguồn cấp RSS</target>
         <note priority="1" from="description">RSS feed token type</note>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">Liên kết chia sẻ</target>
+        <note priority="1" from="description">Settings shared links section</note>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <target state="translated">Một lượt tải xuống được xếp vào danh mục này khi khớp với các quy tắc của nó.</target>
@@ -4008,6 +4130,11 @@
         <source>Items per page</source>
         <target state="translated">Số mục mỗi trang</target>
         <note priority="1" from="description">Page size picker title</note>
+      </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">Không thể tải các liên kết</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
       </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
@@ -4262,6 +4389,10 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">Phải là số nguyên từ 1 đến 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">Liên kết thường</target>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -5421,6 +5552,10 @@
         <target state="translated">Bắt đầu tại một thời điểm</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">Xóa liên kết chia sẻ</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">Bình luận hàng đầu của YouTube trước. Phản hồi cũng được tính, tối đa 10 dưới mỗi bình luận.</target>
@@ -5581,6 +5716,11 @@
         <target state="translated">Không có lượt tải xuống nào đang chạy</target>
         <note priority="1" from="description">No active downloads available</note>
       </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">Các liên kết bạn tạo bằng Chia sẻ, trên trang của tệp hoặc danh sách phát, được liệt kê ở đây.</target>
+        <note priority="1" from="description">No shared links text</note>
+      </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
         <target state="translated">Chế độ chỉ tải xuống</target>
@@ -5651,6 +5791,11 @@
         <source>Read only</source>
         <target state="translated">Chỉ đọc</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">Liên kết trên máy chủ này kết thúc muộn nhất vào <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/>.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -5865,6 +6010,11 @@
         <source>Token revoked.</source>
         <target state="translated">Đã thu hồi token.</target>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">Tạo thêm</target>
+        <note priority="1" from="description">Create one more link that works once</note>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <target state="translated">Đã đăng ký <x id="user name" equiv-text="name"/>. Hãy đăng nhập để tiếp tục.</target>
@@ -5923,6 +6073,11 @@
         <source>Copy token</source>
         <target state="translated">Sao chép token</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">Chỉ phần này</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>

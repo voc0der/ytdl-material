@@ -6,6 +6,7 @@ import { THEMES_CONFIG } from '../themes';
 import { AboutDialogComponent } from './dialogs/about-dialog/about-dialog.component';
 import { UserProfileDialogComponent } from './dialogs/user-profile-dialog/user-profile-dialog.component';
 import { ArchiveViewerComponent } from './components/archive-viewer/archive-viewer.component';
+import { SharedLinksComponent } from './components/shared-links/shared-links.component';
 
 describe('AppComponent', () => {
   let component: AppComponent;
@@ -935,13 +936,14 @@ describe('AppComponent navigation', () => {
     expect(router_mock.navigate).not.toHaveBeenCalled();
   });
 
-  it('opens the about, profile and archive dialogs', () => {
+  it('opens the about, profile, archive and shared links dialogs', () => {
     component.openAboutDialog();
     component.openProfileDialog();
     component.openArchiveDialog();
+    component.openSharedLinksDialog();
 
     expect(dialog_mock.open.mock.calls.map(([dialog]) => dialog))
-      .toEqual([AboutDialogComponent, UserProfileDialogComponent, ArchiveViewerComponent]);
+      .toEqual([AboutDialogComponent, UserProfileDialogComponent, ArchiveViewerComponent, SharedLinksComponent]);
   });
 
   it('counts unread notifications and marks them read once the menu closes', () => {

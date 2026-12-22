@@ -30,7 +30,33 @@ Use **Share** on a file or playlist to enable sharing and copy its link. In mult
 
 Links are short, such as `https://media.example.com/s/AbCdEf12345`, and open the player. **Start at a time** adds `?t=` and the second to start at. The player's right-click menu copies the same link for the video playing, and one for a part of it, which adds `end=` and the second to stop at: `?t=815&end=895` plays 13:35 to 14:55.
 
+**Last day it works** ends sharing after the day you pick; left empty, sharing lasts until you turn it off. Nobody can use the share after that date, and the [Delete expired shared links](tasks.md) task later clears it from the library.
+
 Recipients still need a reachable server address. Test the link outside your signed-in session, and use a [reverse proxy](../deployment/reverse-proxy.md) when sharing beyond your local network.
+
+Single-user mode has no accounts, so anyone who can reach the server can already open everything in it. Turning sharing off, or a date passing, does not keep them out there. A link that works once does stop working in either mode.
+
+### Links that work once
+
+An administrator can turn on **Burn after view** under **Settings → Extra → Shared links**. **Share** then asks whether to make a **Regular link** or one to **Burn after view**, and so do the **Copy video URL** items of the player's right-click menu.
+
+A link that works once looks like `https://media.example.com/s/burn/` and 22 letters and digits. It opens a plain page with a **Play** button. The first person to press it can watch, and from then on the link opens nothing for anybody else. Opening the page, or a chat app fetching the link for its preview, does not use it up. A link that was used, has expired or never existed gives no page at all, only the browser's own "not found" error.
+
+- The page needs no login. It has the video or audio, its title and your browser's own controls, and nothing else of the app. For a playlist it plays one file at a time, with links to the previous and next.
+- Whoever pressed Play can pause, seek and reload in that browser for the length of the media plus six hours. The browser has to accept a cookie for the site.
+- Each press of **Create link** makes a new link, so make one for each person. It does not turn on sharing for the file.
+- **Start at a time**, a part chosen on the timeline, and **Last day it works** apply to these links too.
+- Once somebody is watching, they can save the file. Burning the link stops others from opening it, not that person from keeping a copy.
+
+To let these links through a proxy that asks everybody to sign in, see [links that work once](../deployment/reverse-proxy.md#links-that-work-once).
+
+### See and delete what is shared
+
+**⋮ → Shared** lists the links that work now: files and playlists with sharing on, and links that work once and have not been opened, which have a flame beside them. Copy a link again, or delete it. Deleting a regular link turns sharing off for its file or playlist. In multi-user mode it needs the sharing permission, and administrators can switch to **Everyone's links** to see and delete those of every account.
+
+### Limit how long links last
+
+**Settings → Extra → Shared links → Forced expiry** is the most days a link can last. Every new link gets a date no later than that, and links already shared with no date, or a later one, are given the limit counted from when you save it. `0`, the default, means no limit. Raising the limit or removing it leaves the dates links already have.
 
 ## Share your whole library
 

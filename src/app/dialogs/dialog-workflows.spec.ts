@@ -62,8 +62,7 @@ describe('Dialog workflows', () => {
     it(`updates sharing to ${enabled} only after a successful server response`, () => {
       const posts: any = { path: '/api/', enableSharing: vi.fn(), disableSharing: vi.fn(), openSnackBar: vi.fn() };
       const service = enabled ? posts.enableSharing : posts.disableSharing;
-      const snack: any = { open: vi.fn() };
-      const component = new ShareMediaDialogComponent({ uid: 'clip', uuid: 'alice', sharing_enabled: !enabled, current_timestamp: 1000 }, null, snack, posts);
+      const component = new ShareMediaDialogComponent({ uid: 'clip', uuid: 'alice', sharing_enabled: !enabled, current_timestamp: 1000 }, posts, null);
       component.ngOnInit();
       service.mockReturnValue(of({ success: false }));
       component.sharingChanged({ checked: enabled });
@@ -74,16 +73,15 @@ describe('Dialog workflows', () => {
       service.mockReturnValue(of({ success: true }));
       component.sharingChanged({ checked: enabled });
       expect(component.sharing_enabled).toBe(enabled);
-      expect(service).toHaveBeenCalledWith('clip', undefined);
+      if (enabled) expect(service).toHaveBeenCalledWith('clip', false, null);
+      else expect(service).toHaveBeenCalledWith('clip', false);
       component.timestamp_enabled = true;
-      component.timestampInputChanged({ target: { value: 5 } });
+      component.current_timestamp = 5;
       expect(component.share_url).toMatch(/;uuid=alice;timestamp=5$/);
-      component.timestampInputChanged({ target: { value: -1 } });
+      component.current_timestamp = -1;
       expect(component.share_url).toBe(component.default_share_url);
       component.copiedToClipboard();
       expect(posts.openSnackBar).toHaveBeenLastCalledWith('Copied to clipboard!');
-      component.openSnackBar('Message');
-      expect(snack.open).toHaveBeenCalledWith('Message', '', { duration: 2000 });
     });
   }
 

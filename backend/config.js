@@ -379,6 +379,8 @@ const DEFAULT_CONFIG = {
         "enable_comments": false,
         "allow_interactive_comment_scroll": false,
         "auto_retrieve_comments": true,
+        "allow_burn_links": false,
+        "share_expiry_days": 0,
       },
       "API": {
         "enable_documentation_api": false,

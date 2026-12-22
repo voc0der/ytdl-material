@@ -19,4 +19,5 @@ export enum TaskType {
     AUTO_TRANSCRIBE = 'auto_transcribe',
     RESYNC_CUT_AUDIO = 'resync_cut_audio',
     RETRIEVE_COMMENTS = 'retrieve_comments',
+    DELETE_EXPIRED_LINKS = 'delete_expired_links',
 }

@@ -59,6 +59,11 @@
         <source>Token revoked.</source>
         <target state="translated">S&apos;ha revocat el testimoni.</target>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">Crea&apos;n un altre</target>
+        <note priority="1" from="description">Create one more link that works once</note>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <target state="translated">S&apos;ha registrat <x id="user name" equiv-text="name"/>. Inicia la sessió per continuar.</target>
@@ -323,6 +328,10 @@
         <target state="translated">Comentaris</target>
         <note priority="1" from="description">Comments title</note>
       </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">Data de caducitat desada.</target>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Principal</target>
@@ -413,6 +422,11 @@
         <source>Runs <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</source>
         <target state="translated">Executa <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
+      </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">Sense data de finalització</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
       </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
@@ -654,6 +668,10 @@
       <trans-unit id="2587589599419998764" datatype="html">
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">Selecciona «Emet» al menú ⋮ del vídeo, si el teu navegador ho permet.</target>
+      </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated">Es desactiva la compartició de <x id="shared file or playlist title" equiv-text="title"/>, de manera que el seu enllaç deixa de funcionar.</target>
       </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
@@ -1111,6 +1129,11 @@
         <target state="translated">Consulta la documentació aquí.</target>
         <note priority="1" from="description">Discord API setting hint</note>
       </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">Caducitat forçada</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
+      </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
         <target state="translated">Hash del commit</target>
@@ -1252,6 +1275,11 @@
         <target state="translated">Sense definir</target>
         <note priority="1" from="description">A setting with no value</note>
       </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">Els teus enllaços</target>
+        <note priority="1" from="description">Show only your own shared links</note>
+      </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
         <target state="translated">Creat</target>
@@ -1307,6 +1335,11 @@
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Servidor Whisper (opcional)</target>
+      </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">No hi ha res compartit</target>
+        <note priority="1" from="description">No shared links title</note>
       </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
@@ -1608,6 +1641,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {Aquest servidor no executa cap model.} =1 {Aquest servidor executa 1 model.} other {Aquest servidor executa <x id="INTERPOLATION"/> models.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">Deixa-ho buit per a un enllaç sense data de finalització.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">per baixar manualment l&apos;extensió oficial de ytdl-material per al Chrome.</target>
@@ -1776,6 +1814,11 @@
         <source>RSS feed</source>
         <target state="translated">Canal RSS</target>
         <note priority="1" from="description">RSS feed token type</note>
+      </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">Enllaços compartits</target>
+        <note priority="1" from="description">Settings shared links section</note>
       </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
@@ -1971,6 +2014,10 @@
         <target state="translated">Ha de ser un nombre enter de l&apos;1 al 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">Enllaç normal</target>
+      </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
         <target state="translated">Encara no hi ha llistes de reproducció</target>
@@ -2116,6 +2163,11 @@
         <source>Items per page</source>
         <target state="translated">Elements per pàgina</target>
         <note priority="1" from="description">Page size picker title</note>
+      </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">No s&apos;han pogut carregar els enllaços</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
       </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
@@ -2486,6 +2538,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">S&apos;han eliminat la llista de reproducció i els fitxers.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">Últim dia que funciona</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">Utilitza l&apos;URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -2519,6 +2576,11 @@
         <source>Copy token</source>
         <target state="translated">Copia el testimoni</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">Només aquesta part</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>
@@ -2774,6 +2836,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">No s&apos;ha pogut preparar aquest fitxer per emetre&apos;l.</target>
       </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">Compartits</target>
+        <note priority="1" from="description">Shared links menu label</note>
+      </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
         <target state="translated">Fixat</target>
@@ -2988,6 +3055,10 @@
         <target state="translated">Subscriu-te</target>
         <note priority="1" from="description">Subscribe button</note>
       </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated">Aquest enllaç a <x id="shared file or playlist title" equiv-text="title"/> deixa de funcionar i no es pot recuperar.</target>
+      </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
         <target state="translated">Novel·la</target>
@@ -3019,6 +3090,11 @@
         <source>Download the whole playlist as a zip</source>
         <target state="translated">Baixa tota la llista de reproducció en un zip</target>
         <note priority="1" from="description">Download playlist tooltip</note>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">L&apos;enllaç reprodueix <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -3076,6 +3152,10 @@
         <source>Preview</source>
         <target state="translated">Previsualització</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">No s&apos;ha pogut suprimir aquest enllaç.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -3147,6 +3227,11 @@
         <source>Use my account</source>
         <target state="translated">Usa el meu compte</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">Cada enllaç nou pot ser d&apos;un sol ús. Aquests són a /s/burn/, en una pàgina amb només el vídeo, i no cal iniciar sessió.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -3283,6 +3368,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">L&apos;accés ombra obre la biblioteca del compte triat en lloc de la d&apos;aquest usuari. Només un administrador el pot acabar, triant Biblioteca pròpia.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated">Fins al <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -3520,6 +3610,11 @@
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated">S&apos;ha cancel·lat la subscripció a <x id="subscription name" equiv-text="sub.name || sub.url"/>.</target>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">Crea un enllaç</target>
+        <note priority="1" from="description">Create a link that works once</note>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <target state="translated">Fes una comprovació només de metadades amb les galetes que has pujat i revisa els registres per verificar la configuració.</target>
@@ -3756,6 +3851,10 @@
         <target state="translated">Activa el mode cinema automàtic del reproductor per a qui no l&apos;hagi configurat pel seu compte.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">Destrueix després de veure</target>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">El canal està al dia</target>
@@ -3885,6 +3984,10 @@
       <trans-unit id="8477103350171067630" datatype="html">
         <source>Not sent</source>
         <target state="translated">No enviada</target>
+      </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">No s&apos;ha pogut crear l&apos;enllaç.</target>
       </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
         <source>Finished downloads</source>
@@ -4742,6 +4845,11 @@
         <source>Previous page</source>
         <target state="translated">Pàgina anterior</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">De qui són els enllaços</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
         <target state="translated">Mira el contingut</target>
@@ -4759,6 +4867,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">Certificat SSL</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">Suprimeix els enllaços compartits amb la data vençuda. Aquell dia deixen de funcionar sols; això els treu de la base de dades.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -4910,6 +5022,10 @@
         <target state="translated">Comença en un moment</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">Suprimeix l&apos;enllaç compartit</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">Primer els comentaris principals de YouTube. Les respostes compten per al límit, fins a 10 sota cada comentari.</target>
@@ -4950,6 +5066,11 @@
         <source>No active downloads</source>
         <target state="translated">No hi ha baixades actives</target>
         <note priority="1" from="description">No active downloads available</note>
+      </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">Els enllaços que crees amb Comparteix, a la pàgina d&apos;un fitxer o d&apos;una llista de reproducció, apareixen aquí.</target>
+        <note priority="1" from="description">No shared links text</note>
       </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
@@ -5059,6 +5180,11 @@
         <source>Read only</source>
         <target state="translated">Només lectura</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">Els enllaços d&apos;aquest servidor acaben com a molt tard el <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/>.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -5501,6 +5627,11 @@
         <target state="translated">Afegeix a una llista de reproducció</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">Qui l&apos;obri primer el pot veure sense iniciar sessió. En prémer Reprodueix, l&apos;enllaç queda gastat.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">Seccions de la configuració</target>
@@ -5543,6 +5674,10 @@
         <source>New</source>
         <target state="translated">Nova</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">Enllaç suprimit.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -5730,6 +5865,11 @@
         <target state="translated">Els fitxers apareixen aquí a mesura que aquesta subscripció els baixa.</target>
         <note priority="1" from="description">Empty subscription library text</note>
       </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">Enllaços de tothom</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
+      </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
         <target state="translated">IA local</target>
@@ -5898,6 +6038,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">El servidor intermediari no ha enviat <x id="header" equiv-text="status.user_header"/>, així que no ha identificat ningú.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">Tipus d&apos;enllaç</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">Qualsevol grup</target>
@@ -5919,6 +6064,11 @@
         <source>Signing in</source>
         <target state="translated">Inici de sessió</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">El màxim de dies que pot durar un enllaç. Els enllaços ja compartits també reben aquest límit. 0 vol dir sense límit.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html">
         <source>Download completed</source>
@@ -6116,6 +6266,11 @@
         <source>Likes</source>
         <target state="translated">M&apos;agrada</target>
         <note priority="1" from="description">Comment likes label</note>
+      </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">Enllaços que funcionen ara. Si en suprimeixes un, ningú no el podrà obrir.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>

@@ -146,7 +146,15 @@ import {
     SyncYouTubePlaylistRequest,
     SyncYouTubePlaylistResponse,
     GetSharedLibrariesResponse,
-    SharedLibrary
+    SharedLibrary,
+    CreateBurnLinkRequest,
+    CreateBurnLinkResponse,
+    DeleteSharedLinkRequest,
+    EnableSharingRequest,
+    EnableSharingResponse,
+    GetSharedLinksRequest,
+    GetSharedLinksResponse,
+    SharedLink
 } from '../api-types';
 import { isoLangs } from './dialogs/user-profile-dialog/locales_list';
 import { Title } from '@angular/platform-browser';
@@ -289,6 +297,8 @@ export class PostsService {
     playlists_changed = new Subject<boolean>();
     categories_changed = new Subject<boolean>();
     notifications_changed = new Subject<void>();
+    // A link taken off the Shared list, which the player may still show its file as having.
+    shared_link_deleted = new Subject<SharedLink>();
 
     // Someone else's library the home page is showing, read only. Null while it shows your own.
     // It lasts until you switch back, log out or log in again, and is never stored: a reload
@@ -904,14 +914,36 @@ export class PostsService {
     }
 
 
-    enableSharing(uid: string, is_playlist: boolean) {
-        const body: SharingToggle = {uid: uid, is_playlist: is_playlist};
-        return this.http.post<SuccessObject>(this.path + 'enableSharing', body, this.httpOptions);
+    // Sent again, it changes when sharing ends: a time in ms, or null for as long as Settings allows.
+    enableSharing(uid: string, is_playlist: boolean, expires: number | null = null) {
+        const body: EnableSharingRequest = {uid: uid, is_playlist: is_playlist, expires: expires};
+        return this.http.post<EnableSharingResponse>(this.path + 'enableSharing', body, this.httpOptions);
     }
 
     disableSharing(uid: string, is_playlist: boolean) {
         const body: SharingToggle = {uid: uid, is_playlist: is_playlist};
         return this.http.post<SuccessObject>(this.path + 'disableSharing', body, this.httpOptions);
+    }
+
+    createBurnLink(request: CreateBurnLinkRequest) {
+        return this.http.post<CreateBurnLinkResponse>(this.path + 'createBurnLink', request, this.httpOptions);
+    }
+
+    getSharedLinks(all = false) {
+        const body: GetSharedLinksRequest = {all: all};
+        return this.http.post<GetSharedLinksResponse>(this.path + 'getSharedLinks', body, this.httpOptions);
+    }
+
+    deleteSharedLink(link: SharedLink) {
+        const body: DeleteSharedLinkRequest = {type: link.type, id: link.id, burn: link.burn};
+        return this.http.post<SuccessObject>(this.path + 'deleteSharedLink', body, this.httpOptions).pipe(tap(res => {
+            if (res.success) this.shared_link_deleted.next(link);
+        }));
+    }
+
+    // Whether this person can make links that work once: the setting is on, and they may share.
+    get canCreateBurnLinks(): boolean {
+        return !!this.config?.['Extra']?.['allow_burn_links'] && !this.isShadowReadOnly && this.hasPermission('sharing');
     }
 
     createPlaylist(playlistName: string, uids: string[], thumbnailURL: string) {

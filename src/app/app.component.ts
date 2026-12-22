@@ -14,6 +14,7 @@ import { UserProfileDialogComponent } from './dialogs/user-profile-dialog/user-p
 import { SetDefaultAdminDialogComponent } from './dialogs/set-default-admin-dialog/set-default-admin-dialog.component';
 import { NotificationsComponent } from './components/notifications/notifications.component';
 import { ArchiveViewerComponent } from './components/archive-viewer/archive-viewer.component';
+import { SharedLinksComponent } from './components/shared-links/shared-links.component';
 import { PlaylistDownloadProgressDialogComponent } from './dialogs/playlist-download-progress-dialog/playlist-download-progress-dialog.component';
 import { Download } from 'api-types';
 import { filter, take } from 'rxjs/operators';
@@ -346,6 +347,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.dialog.open(ArchiveViewerComponent, {
       panelClass: 'kit-dialog-panel',
       width: '760px',
+      maxWidth: 'calc(100vw - 32px)',
+      maxHeight: 'calc(100dvh - 32px)',
+      autoFocus: 'dialog'
+    });
+  }
+
+  openSharedLinksDialog(): void {
+    this.dialog.open(SharedLinksComponent, {
+      panelClass: 'kit-dialog-panel',
+      width: '640px',
       maxWidth: 'calc(100vw - 32px)',
       maxHeight: 'calc(100dvh - 32px)',
       autoFocus: 'dialog'

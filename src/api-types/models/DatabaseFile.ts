@@ -63,6 +63,11 @@ export type DatabaseFile = {
     user_uid?: string;
     sharingEnabled?: boolean;
     /**
+     * When sharing ends, in milliseconds since the epoch. Past it, this is not shared,
+     * whatever sharingEnabled says.
+     */
+    share_expires?: number | null;
+    /**
      * The id in the file's short link, /s/{share_id}, which opens it in the player.
      */
     share_id?: string;

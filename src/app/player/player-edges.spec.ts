@@ -22,6 +22,7 @@ describe('Player edges', () => {
       config: { Downloader: { 'path-audio': 'audio', 'path-video': 'video' }, Subscriptions: { subscriptions_base_path: 'subscriptions' } },
       service_initialized: new Subject<boolean>(),
       auto_theater: new BehaviorSubject(false),
+      shared_link_deleted: new Subject(),
       incrementViewCount: vi.fn().mockReturnValue(of({ success: true })),
       getFile: vi.fn().mockReturnValue(of({ file: {} })),
       getAllFiles: vi.fn()

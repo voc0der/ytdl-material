@@ -24,6 +24,7 @@ const WRITE_ROUTES = new Set([
     'downloadFile', 'downloadFiles', 'generateArgs', 'removeNewestDuplicates', 'removeDuplicates',
     'updateFile', 'generateThumbnail', 'updateConcurrentStream', 'downloadTwitchChatByVODID',
     'enableSharing', 'disableSharing', 'incrementViewCount', 'subscribe', 'unsubscribe',
+    'getSharedLinks', 'deleteSharedLink', 'createBurnLink',
     'deleteSubscriptionFile', 'downloadVideosForSubscription', 'updateSubscription',
     'checkSubscription', 'redownloadSubscription', 'cancelCheckSubscription', 'createPlaylist',
     'addFileToPlaylist', 'updatePlaylist', 'deletePlaylist', 'deleteFile', 'snipFile', 'deleteAllFiles',

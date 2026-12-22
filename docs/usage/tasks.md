@@ -17,6 +17,7 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 | Apply categories to existing files | Re-evaluates category membership using current rules |
 | Check subscriptions | Checks active subscriptions and queues eligible missing items |
 | Delete old playback transcodes | Deletes copies made for transcoding playback links once they are over six hours old and no unexpired link, queued or running transcode uses them |
+| Delete expired shared links | Deletes [shared links](library.md#share-media) whose date has passed, which stopped working on that date by themselves. Also gives links with no date, or a later one, the limit set by **Forced expiry** |
 | Codec discovery | Records the video and audio codec of files that have none; with a preferred codec set, converts other videos to it. See [codec discovery](#codec-discovery) |
 | Auto-transcribe | Has a Whisper server or the local AI model write up library audio and video in the style set in its options, with what is on screen when Vision is on, and saves it in metadata sidecars. Visible when AI integration is enabled; see [local AI transcription](#local-ai-transcription) |
 | Retrieve comments | Saves the top comments of library video and audio beside each file. Visible when comments are enabled; see [retrieve comments](#retrieve-comments) |
@@ -34,7 +35,7 @@ The **Auto confirm** option applies a task's findings without manual review. Lea
 
 Open the task's schedule dialog and select a one-time or recurring schedule. The UI saves the browser's timezone; recurring tasks use that timezone when calculating their next run. Old schedules without a timezone use server time. If a timezone is invalid, the server logs a warning and falls back to its local timezone; resave the schedule to correct it.
 
-The default **Check subscriptions** and **Delete old playback transcodes** schedules run daily at midnight in server time. An unset recurring field means every value of that field: leaving the minute unspecified can run a task every minute during the selected hour. Select both hour and minute for a once-daily schedule.
+The default **Check subscriptions**, **Delete old playback transcodes** and **Delete expired shared links** schedules run daily at midnight in server time. An unset recurring field means every value of that field: leaving the minute unspecified can run a task every minute during the selected hour. Select both hour and minute for a once-daily schedule.
 
 A task that is already running or waiting for confirmation is skipped at its next scheduled invocation. Complete or dismiss pending work if the schedule appears to stop running.
 

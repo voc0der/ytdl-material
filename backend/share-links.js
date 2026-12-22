@@ -27,14 +27,49 @@ const SHARE_ID_LENGTH = 11;
 const SHARE_ID_PATTERN = new RegExp(`^[A-Za-z0-9]{${SHARE_ID_LENGTH}}$`);
 // The table, and the field that names a record in it.
 const SHARE_TABLES = [['files', 'uid'], ['playlists', 'id']];
+const DAY_MS = 24 * 60 * 60 * 1000;
+// A hundred years. Far enough on, a time is no longer one a Date can hold.
+const MAX_EXPIRY_DAYS = 36500;
 
-exports.generateShareId = () => {
+exports.generateShareId = (length = SHARE_ID_LENGTH) => {
     let share_id = '';
-    for (let i = 0; i < SHARE_ID_LENGTH; i++) share_id += SHARE_ID_ALPHABET[crypto.randomInt(SHARE_ID_ALPHABET.length)];
+    for (let i = 0; i < length; i++) share_id += SHARE_ID_ALPHABET[crypto.randomInt(SHARE_ID_ALPHABET.length)];
     return share_id;
 }
 
+// Where a link is, from the root of the server.
+exports.linkPath = (share_id) => `s/${share_id}`;
+
 exports.isShareId = (value) => typeof value === 'string' && SHARE_ID_PATTERN.test(value);
+
+/*************************************************
+ * Whether a file or playlist is shared now. A
+ * share may have a date it ends on, and past it
+ * there is no share, whether or not the task that
+ * clears expired ones has run since. Anything that
+ * lets somebody in on a share asks this, never
+ * sharingEnabled on its own.
+ ************************************************/
+exports.isShared = (record) => !!(record && record.sharingEnabled) && !exports.hasExpired(record.share_expires);
+
+exports.hasExpired = (expires) => Number.isFinite(expires) && expires <= Date.now();
+
+// The latest a link made now may last until, or null when Settings puts no limit on links.
+exports.latestExpiry = () => {
+    const days = Number(config_api.getConfigItem('ytdl_share_expiry_days'));
+    return days > 0 ? Date.now() + Math.min(days, MAX_EXPIRY_DAYS) * DAY_MS : null;
+}
+
+// What a request may ask for: a time still to come, or none.
+exports.isExpiry = (value) => value === undefined || value === null
+    || (Number.isFinite(value) && value > Date.now() && value <= Date.now() + MAX_EXPIRY_DAYS * DAY_MS);
+
+// When a link ends: when it was asked to, but never later than the limit in Settings.
+exports.limitExpiry = (expires = null) => {
+    const latest = exports.latestExpiry();
+    if (latest === null) return expires;
+    return Number.isFinite(expires) ? Math.min(expires, latest) : latest;
+}
 
 // An authenticated player's alias lookup. The route checks the requested library before
 // this runs; a short id never grants access to another owner's private records.
@@ -106,7 +141,7 @@ exports.resolveShareLink = async (share_id, start_time = null, end_time = null) 
     if (!record) return null;
 
     const params = new URLSearchParams(file ? {v: share_id} : {list: share_id});
-    if (config_api.getConfigItem('ytdl_multi_user_mode') && record.sharingEnabled && record.user_uid) {
+    if (config_api.getConfigItem('ytdl_multi_user_mode') && exports.isShared(record) && record.user_uid) {
         // Public sharing keeps the existing uid/owner authorization, while ordinary
         // player aliases are resolved only within an authenticated library.
         params.delete(file ? 'v' : 'list');

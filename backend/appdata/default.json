@@ -43,7 +43,9 @@
       "warn_on_duplicate": false,
       "enable_comments": false,
       "allow_interactive_comment_scroll": false,
-      "auto_retrieve_comments": true
+      "auto_retrieve_comments": true,
+      "allow_burn_links": false,
+      "share_expiry_days": 0
     },
     "API": {
       "use_youtube_API": false,

@@ -1595,3 +1595,51 @@ exports.pipeMediaFileToResponse = (file, res, uid) => {
         logger.error(`Error while streaming ${uid}: ${err.message}`);
     });
 }
+
+/*************************************************
+ * Answers a request for a media file, whole or the
+ * range it asks for. The caller has checked who is
+ * asking and that the path may be served.
+ ************************************************/
+exports.sendMediaFile = (req, res, file_path, mimetype, uid) => {
+    const file_size = fs.statSync(file_path).size;
+    const requested_range = exports.parseByteRange(req.headers.range, file_size);
+
+    if (requested_range && requested_range.satisfiable === false) {
+        // Tells the client how big the file actually is, which is how it recovers: an
+        // unsatisfiable range used to be answered with a 206 whose Content-Range named
+        // bytes beyond the end of the file, followed by nothing at all.
+        res.writeHead(416, {
+            'Content-Range': `bytes */${file_size}`,
+            'Accept-Ranges': 'bytes'
+        });
+        res.end();
+        return;
+    }
+
+    if (requested_range) {
+        const {start, end, length} = requested_range;
+        res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${file_size}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': length,
+            'Content-Type': mimetype
+        });
+    } else {
+        res.writeHead(200, {
+            'Content-Length': file_size,
+            'Accept-Ranges': 'bytes',
+            'Content-Type': mimetype
+        });
+    }
+
+    // A HEAD asks what a GET would return, so it gets the same headers and no body. It
+    // used to open a read stream and register a descriptor for bytes node was going to
+    // discard anyway.
+    if (req.method === 'HEAD') {
+        res.end();
+        return;
+    }
+    const part = requested_range ? {start: requested_range.start, end: requested_range.end} : {};
+    exports.pipeMediaFileToResponse(fs.createReadStream(file_path, part), res, uid);
+}

@@ -70,7 +70,8 @@ describe('Rate limit exemptions', function() {
         it('exempts the paths it is meant to', function() {
             for (const exempt_path of ['/api/getPlaylists', '/api/getFile', '/api/versionInfo',
                 '/api/updaterStatus', '/api/checkConcurrentStream', '/api/auth/jwtAuth',
-                '/api/auth/adminExists', '/api/stream', '/api/rss', '/api/thumbnail/abc', '/api/subscriptionArtwork/abc']) {
+                '/api/auth/adminExists', '/api/stream', '/api/rss', '/api/thumbnail/abc', '/api/subscriptionArtwork/abc',
+                '/s/burn/media/abc']) {
                 assert.strictEqual(skipApiRateLimit(requestFor(exempt_path)), true,
                     `${exempt_path} is fetched constantly and must stay exempt`);
             }
@@ -81,6 +82,12 @@ describe('Rate limit exemptions', function() {
                 '/api/downloadFile', '/api/auth/login', '/api/updateServer']) {
                 assert.strictEqual(skipApiRateLimit(requestFor(limited_path)), false,
                     `${limited_path} mutates something and must be counted`);
+            }
+        });
+
+        it('counts opening a share link or a burn link, though not the media of one', function() {
+            for (const link of ['/s/abc', '/s/burn/abc', '/s/burn/abc?x=/s/burn/media/', '/s/burn/media']) {
+                assert.strictEqual(skipApiRateLimit(requestFor(link)), false, link);
             }
         });
 

@@ -33,6 +33,11 @@ export type Playlist = {
     auto?: boolean;
     sharingEnabled?: boolean;
     /**
+     * When sharing ends, in milliseconds since the epoch. Past it, this is not shared,
+     * whatever sharingEnabled says.
+     */
+    share_expires?: number | null;
+    /**
      * The id in the playlist's short link, /s/{share_id}. Automatic playlists have none.
      */
     share_id?: string;
