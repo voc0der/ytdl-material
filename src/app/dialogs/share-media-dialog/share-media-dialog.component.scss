@@ -13,11 +13,13 @@
   font-size: 15px;
 }
 
-.share-link {
+// Not named after sharing, nor is anything else in the template: ad blockers hide page elements
+// that are, to get rid of social buttons, and hid the link itself.
+.link-result {
   margin-top: 20px;
 }
 
-.share-link .kit-field > input {
+.link-result .kit-field > input {
   font-size: 14px;
 }
 
@@ -48,7 +50,7 @@
 }
 
 @media (max-width: 576px) {
-  .share-expiry {
+  .expiry-row {
     flex-direction: column;
     align-items: stretch;
     gap: 10px;

@@ -45,7 +45,7 @@ describe('ShareMediaDialogComponent', () => {
 
   const element = (): HTMLElement => fixture.nativeElement;
   const titles = (): string[] => Array.from(element().querySelectorAll('.settings-row-title')).map(title => title.textContent.trim());
-  const linkField = (): HTMLInputElement | null => element().querySelector('.share-link input');
+  const linkField = (): HTMLInputElement | null => element().querySelector('.link-result input');
   const inDays = (days: number): string => toDateInput(new Date(Date.now() + days * DAY_MS));
 
   function press(label: string): void {
@@ -59,6 +59,18 @@ describe('ShareMediaDialogComponent', () => {
     input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
   }
+
+  // Ad blockers hide elements named after sharing, as social buttons are. One hid the link.
+  it('should have nothing in it that is named after sharing', () => {
+    const names = (): string[] => Array.from(element().querySelectorAll('[class], [id]'))
+      .flatMap(each => [...Array.from(each.classList), each.id]).filter(name => /share|social/i.test(name));
+    open({share_id: 'AbCdEf12345', part: {start: 1, end: 2}}, {burn_links: true, expiry_days: 7});
+    expect(names()).toEqual([]);
+    press('Burn after view');
+    press('Create link');
+    expect(linkField().value).toContain('/s/burn/');
+    expect(names()).toEqual([]);
+  });
 
   describe('a regular link', () => {
     it('should give the short link, opening at the time asked for', () => {

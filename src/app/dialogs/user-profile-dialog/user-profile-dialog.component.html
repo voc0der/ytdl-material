@@ -73,11 +73,11 @@
       @if (postsService.isLoggedIn && postsService.user && !postsService.user.shadow_session) {
         <div class="settings-row">
           <div class="settings-row-text">
-            <span class="settings-row-title" id="share-library-title" i18n="Share library setting">Share library</span>
+            <span class="settings-row-title" id="library-access-title" i18n="Share library setting">Share library</span>
             <span class="settings-row-hint" i18n="Share library setting hint">Everyone with an account here can browse and watch your library. Nobody else can change anything in it.</span>
           </div>
           <mat-slide-toggle [checked]="!!postsService.user.library_shared" [disabled]="library_sharing_saving"
-            (change)="librarySharingChanged($event)" aria-labelledby="share-library-title"></mat-slide-toggle>
+            (change)="librarySharingChanged($event)" aria-labelledby="library-access-title"></mat-slide-toggle>
         </div>
       }
     </div>
