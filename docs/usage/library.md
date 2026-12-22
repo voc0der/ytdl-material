@@ -40,7 +40,7 @@ Single-user mode has no accounts, so anyone who can reach the server can already
 
 An administrator can turn on **Burn after view** under **Settings → Extra → Shared links**. **Share** then asks whether to make a **Regular link** or one to **Burn after view**, and so do the **Copy video URL** items of the player's right-click menu.
 
-A link that works once looks like `https://media.example.com/s/burn/` and 22 letters and digits. It opens a plain page with a **Play** button. The first person to press it can watch, and from then on the link opens nothing for anybody else. Opening the page, or a chat app fetching the link for its preview, does not use it up.
+A link that works once looks like `https://media.example.com/s/burn/` and 22 letters and digits. It opens a plain page with a **Play** button. The first person to press it can watch, and from then on the link opens nothing for anybody else. Opening the page, or a chat app fetching the link for its preview, does not use it up. A link that was used, has expired or never existed gives no page at all, only the browser's own "not found" error.
 
 - The page needs no login. It has the video or audio, its title and your browser's own controls, and nothing else of the app. For a playlist it plays one file at a time, with links to the previous and next.
 - Whoever pressed Play can pause, seek and reload in that browser for the length of the media plus six hours. The browser has to accept a cookie for the site.

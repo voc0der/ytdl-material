@@ -41,7 +41,8 @@ exports.TABLE = TABLE;
 
 // 131 bits. Unlike a share link's id, knowing this one is all it takes.
 const SLUG_LENGTH = 22;
-const SLUG_PATTERN = new RegExp(`^[A-Za-z0-9]{${SLUG_LENGTH}}$`);
+// The only addresses there are under /s/burn: a link, and its media.
+const PATH_PATTERN = new RegExp(`^/(media/)?([A-Za-z0-9]{${SLUG_LENGTH}})$`);
 
 const VIEWER_COOKIE = 'burn_viewer';
 const VIEWER_COOKIE_PATTERN = new RegExp(`(?:^|;\\s*)${VIEWER_COOKIE}=([A-Za-z0-9_-]{43})(?:;|$)`);
@@ -193,9 +194,55 @@ async function burn(slug, viewer) {
     return view;
 }
 
-function readSlug(req) {
-    const slug = req.params.slug;
-    return exports.isEnabled() && typeof slug === 'string' && SLUG_PATTERN.test(slug) ? slug : null;
+/*************************************************
+ * Everything under /s/burn, which a proxy may leave
+ * open to anybody. It is closed: there is nothing
+ * here but what a link that still works has, so one
+ * is looked for first, and without it, or should
+ * anything fail on the way, the request is refused.
+ *
+ * It answers every request itself and passes none
+ * on, so no other route, parser or error page of
+ * the app can. app.js has it ahead of all of them.
+ ************************************************/
+exports.handler = async (req, res) => {
+    let answered = false;
+    try {
+        answered = await answer(req, res);
+    } catch (err) {
+        logger.error(err);
+    }
+    if (!answered) exports.refuse(req, res);
+}
+
+/*************************************************
+ * The one way of refusing, whatever the reason: no
+ * such link, a used one, a wrong method, too many
+ * requests. An empty 404, the same each time, so it
+ * does not say which. The connection is closed, and
+ * what was still being sent is not read.
+ ************************************************/
+exports.refuse = (req, res) => {
+    if (res.headersSent) {
+        res.destroy();
+        return;
+    }
+    for (const name of res.getHeaderNames()) res.removeHeader(name);
+    res.writeHead(404, {'Cache-Control': 'no-store', 'Content-Length': 0, 'Connection': 'close'});
+    res.end();
+}
+
+// Each of these says whether it answered, and has sent nothing if it did not.
+async function answer(req, res) {
+    const [, media, slug] = PATH_PATTERN.exec(req.path) || [];
+    if (!slug || !exports.isEnabled()) return false;
+
+    if (req.method === 'POST') return !media && await play(req, res, slug);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+
+    const view = await findView(req, slug);
+    if (media) return !!view && await sendMedia(req, res, view);
+    return view ? await sendPlayer(req, res, slug, view) : await sendAskPage(req, res, slug);
 }
 
 function sendPage(res, html, status = 200) {
@@ -208,38 +255,23 @@ function sendPage(res, html, status = 200) {
         'X-Frame-Options': 'DENY'
     });
     res.status(status).type('html').send(html);
+    return true;
 }
 
-// Used, expired, deleted, mistyped, or turned off in Settings. The page does not say which.
-function sendNothingHere(res) {
-    sendPage(res, renderMessagePage('This link does not work', 'It may have been opened already, or have expired.'), 404);
-}
-
-/*************************************************
- * GET /s/burn/<slug>. The player, for the browser
- * that pressed Play. For anybody else, the page
- * that asks them to, if the link is still there.
- ************************************************/
-exports.show = async (req, res) => {
-    const slug = readSlug(req);
-    if (!slug) return sendNothingHere(res);
-    // The pages' own links are relative to the folder the link is in, as is the cookie.
-    if (req.path.endsWith('/')) return res.redirect(308, `../${slug}`);
-
-    const view = await findView(req, slug);
-    if (view) return await sendPlayer(req, res, slug, view);
-
-    if (!await findUnusedLink(slug)) return sendNothingHere(res);
+// GET /s/burn/<slug>, for a link nobody has used: the page that asks them to press Play.
+async function sendAskPage(req, res, slug) {
+    if (!await findUnusedLink(slug)) return false;
     giveViewer(req, res, readViewer(req) || crypto.randomBytes(32).toString('base64url'), VIEWER_COOKIE_SECONDS);
     // Nothing about what it opens, which a chat app would show in its preview.
     return sendPage(res, renderAskPage());
 }
 
+// GET /s/burn/<slug>, for the browser that pressed Play.
 async function sendPlayer(req, res, slug, view) {
     const items = await findItems(view);
     const position = readPosition(req);
     const index = Math.max(0, items.findIndex(item => item.position === position));
-    if (!items[index]) return sendNothingHere(res);
+    if (!items[index]) return false;
     return sendPage(res, renderPlayerPage({slug, items, index, start: view.start, end: view.end}));
 }
 
@@ -250,31 +282,28 @@ async function sendPlayer(req, res, slug, view) {
  * not be told apart from any other once the link
  * was gone, so it is told, and the link is kept.
  ************************************************/
-exports.open = async (req, res) => {
-    const slug = readSlug(req);
-    if (!slug) return sendNothingHere(res);
-
+async function play(req, res, slug) {
     const viewer = readViewer(req);
     if (!viewer) {
-        if (!await findUnusedLink(slug)) return sendNothingHere(res);
-        return sendPage(res, renderMessagePage('This browser is blocking cookies',
+        return !!await findUnusedLink(slug) && sendPage(res, renderMessagePage('This browser is blocking cookies',
             'The video needs one to know it was you who pressed Play. The link has not been used: allow cookies for this site and open it again.'), 400);
     }
 
     // The view first: Play pressed twice asks twice, and the second time the link is gone.
     const view = await burning.runExclusive(async () => await findView(req, slug) || await burn(slug, viewer));
-    if (!view) return sendNothingHere(res);
+    if (!view) return false;
 
     giveViewer(req, res, viewer, Math.ceil((view.expires - Date.now()) / 1000));
     res.set('Cache-Control', 'no-store');
-    return res.redirect(303, `./${slug}`);
+    res.redirect(303, `./${slug}`);
+    return true;
 }
 
-/*************************************************
- * GET /s/burn/media/<slug>[?item=<position>], for
- * the browser that pressed Play and nobody else.
- ************************************************/
-exports.media = async (req, res) => {
+// GET /s/burn/media/<slug>[?item=<position>], for the browser that pressed Play and nobody else.
+async function sendMedia(req, res, view) {
+    const file = await findFile(view, readPosition(req));
+    if (!isPlayable(file)) return false;
+
     res.set({
         'Content-Security-Policy': "default-src 'none'; sandbox",
         'Cache-Control': 'private, no-store',
@@ -282,18 +311,10 @@ exports.media = async (req, res) => {
         'Referrer-Policy': 'no-referrer',
         'X-Robots-Tag': 'noindex, nofollow'
     });
-
-    const slug = readSlug(req);
-    const view = slug ? await findView(req, slug) : null;
-    const file = view ? await findFile(view, readPosition(req)) : null;
-    if (!isPlayable(file)) {
-        res.sendStatus(404);
-        return;
-    }
-
     // Only ever media: this path may be open to everybody, and a file is named by whoever
     // downloaded it.
     const mimetype = mime.lookup(file.path) || '';
     utils.sendMediaFile(req, res, file.path,
         /^(video|audio)\//.test(mimetype) ? mimetype : (file.isAudio ? 'audio/mpeg' : 'video/mp4'), file.uid);
+    return true;
 }

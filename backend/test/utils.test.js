@@ -401,10 +401,13 @@ describe('Utils', async function() {
 
     describe('sendMediaFile', function() {
         const express = require('express');
+        const rateLimit = require('express-rate-limit');
         const request = require('supertest');
         const sample = path.join(__dirname, 'sample_mp4.mp4');
         const bytes = fs.readFileSync(sample);
         const app = express();
+        // As the server has in front of the routes that use it.
+        app.use(rateLimit({windowMs: 60 * 1000, limit: 1000}));
         app.get('/media', (req, res) => utils.sendMediaFile(req, res, sample, 'video/mp4', 'send_uid'));
         const get = range => request(app).get('/media').set(range ? {Range: range} : {});
 

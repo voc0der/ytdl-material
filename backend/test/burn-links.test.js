@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const request = require('supertest');
 
 const { assert, fs, path, config_api, db_api, useTemporaryMediaRoots } = require('./test-shared');
@@ -22,15 +23,15 @@ describe('Burn links', function() {
     let media;
 
     const app = express();
+    // As the server has in front of these routes.
+    app.use(rateLimit({windowMs: 60 * 1000, limit: 1000}));
     app.use(express.json());
     app.use((req, res, next) => {
         req.user = {uid: req.headers['x-user'] || OWNER};
         next();
     });
     app.post('/create', burn_links.create);
-    app.get('/s/burn/media/:slug', burn_links.media);
-    app.get('/s/burn/:slug', burn_links.show);
-    app.post('/s/burn/:slug', burn_links.open);
+    app.use('/s/burn', burn_links.handler);
 
     async function addFile(uid, fields = {}) {
         const file_path = path.join(media.users, OWNER, 'video', `${uid}.mp4`);
@@ -190,8 +191,7 @@ describe('Burn links', function() {
                 assert.strictEqual(part.body.length, 10);
             }
 
-            const gone = await other.get(link).expect(404);
-            assert.match(gone.text, /This link does not work/);
+            await other.get(link).expect(404);
             await other.press().expect(404);
             await other.get(mediaOf(link)).expect(404);
             await request(app).get(link).expect(404);
@@ -325,9 +325,20 @@ describe('Burn links', function() {
         }
     });
 
-    it('sends an address with a slash on the end to the one without', async function() {
+    it('is closed when the database fails', async function() {
         const link = await createLink();
-        assert.strictEqual((await request(app).get(`${link}/`).expect(308)).headers.location, `../${slugOf(link)}`);
+        const viewer = await browser(link);
+        const original_getRecord = db_api.getRecord;
+        db_api.getRecord = async () => { throw new Error('no database'); };
+        try {
+            for (const asked of [request(app).get(link), viewer.get(link), viewer.press(), viewer.get(mediaOf(link))]) {
+                const res = await asked.expect(404);
+                assert.deepStrictEqual([res.text || '', res.headers['set-cookie']], ['', undefined]);
+            }
+        } finally {
+            db_api.getRecord = original_getRecord;
+        }
+        await viewer.press().expect(303);
     });
 
     describe('of a playlist', function() {

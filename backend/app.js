@@ -319,6 +319,31 @@ config_api.configExistsCheck();
 
 setAndLoadConfig();
 
+const rateLimitValidateOptions = {
+    xForwardedForHeader: false
+};
+
+// Links that work once. Open to anybody on purpose, and a proxy may let /s/burn/ through where it
+// guards the rest, so it comes ahead of everything that reads or answers a request, and what is
+// not a link that still works is refused: see handler in burn-links.js.
+const burnRateLimitStore = new DelegatingRateLimitStore('ytdl:rate-limit:burn-links:');
+app.use('/s/burn',
+    (req, res, next) => isFromAllowedProxy(req) ? next() : burn_links.refuse(req, res),
+    rateLimit({
+        windowMs: 60 * 1000,
+        max: 300,
+        standardHeaders: true,
+        legacyHeaders: false,
+        validate: rateLimitValidateOptions,
+        store: burnRateLimitStore,
+        passOnStoreError: false,
+        skip: skipApiRateLimit,
+        handler: burn_links.refuse
+    }),
+    burn_links.handler,
+    (err, req, res, next) => burn_links.refuse(req, res) // eslint-disable-line no-unused-vars -- Express knows an error handler by its four arguments
+);
+
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
@@ -459,21 +484,26 @@ function getReverseProxyWhitelist(whitelist) {
 }
 
 // Reverse proxy whitelist middleware
-function reverseProxyWhitelistMiddleware(req, res, next) {
+function isFromAllowedProxy(req) {
     const whitelist = config_api.getConfigItem('ytdl_reverse_proxy_whitelist');
 
     if (!whitelist || whitelist.trim() === '') {
         // No whitelist configured, allow all
-        return next();
+        return true;
     }
 
     // The direct connecting IP (the reverse proxy itself, not the end client)
     const proxyIp = req.socket.remoteAddress;
     if (ip_ranges.addressInList(getReverseProxyWhitelist(whitelist), proxyIp)) {
-        return next();
+        return true;
     }
 
     logger.warn(`Access denied for reverse proxy IP ${ip_ranges.normalizeAddress(proxyIp) || proxyIp} - not in whitelist`);
+    return false;
+}
+
+function reverseProxyWhitelistMiddleware(req, res, next) {
+    if (isFromAllowedProxy(req)) return next();
     return res.status(403).send('Access forbidden');
 }
 
@@ -1127,11 +1157,6 @@ app.use(function(req, res, next) {
 
 app.use(compression());
 
-const rateLimitValidateOptions = {
-    xForwardedForHeader: false
-};
-
-
 const testCookiesRateLimitStore = new DelegatingRateLimitStore('ytdl:rate-limit:test-cookies:');
 const apiRateLimitStore = new DelegatingRateLimitStore('ytdl:rate-limit:api:');
 const authRateLimitStore = new DelegatingRateLimitStore('ytdl:rate-limit:auth:');
@@ -1241,6 +1266,7 @@ async function connectRedisRateLimitClient(connectionString, options = {}) {
         await apiRateLimitStore.useRedisStore(redisRateLimitClient);
         await authRateLimitStore.useRedisStore(redisRateLimitClient);
         await docsRateLimitStore.useRedisStore(redisRateLimitClient);
+        await burnRateLimitStore.useRedisStore(redisRateLimitClient);
         await reauthenticationRateLimitStore.useRedisStore(redisRateLimitClient);
         logger.info('Redis-backed rate limiting enabled.');
         return true;
@@ -1256,6 +1282,7 @@ async function initializeRateLimiters() {
     await apiRateLimitStore.useMemoryStore();
     await authRateLimitStore.useMemoryStore();
     await docsRateLimitStore.useMemoryStore();
+    await burnRateLimitStore.useMemoryStore();
     await reauthenticationRateLimitStore.useMemoryStore();
     clearRedisRateLimitReconnectTimer();
 
@@ -2207,12 +2234,6 @@ app.post('/api/disableSharing', optionalJwt, requirePermission('sharing'), async
 app.post('/api/getSharedLinks', optionalJwt, requirePermission('sharing'), share_manager.list);
 app.post('/api/deleteSharedLink', optionalJwt, requirePermission('sharing'), share_manager.remove);
 app.post('/api/createBurnLink', optionalJwt, requirePermission('sharing'), burn_links.create);
-
-// Links that work once. Open to anybody on purpose, and a proxy may let /s/burn/ through where
-// it guards the rest, so nothing else belongs under it. See burn-links.js.
-app.get('/s/burn/media/:slug', apiRateLimiter, burn_links.media);
-app.get('/s/burn/:slug', apiRateLimiter, burn_links.show);
-app.post('/s/burn/:slug', apiRateLimiter, burn_links.open);
 
 // Short share links. Ahead of the pages below, which would send the link to the OIDC login.
 app.get('/s/:share_id', apiRateLimiter, share_links.redirect);

@@ -60,7 +60,9 @@ location /s/burn/ {
 }
 ```
 
-Allow `GET`, `HEAD` and `POST`, since pressing **Play** posts a form, and pass cookies through. Do not cache this path. Regular share links are at `/s/` and open the app, which needs `/api/` and its own files too, so letting `/s/burn/` through does not open those. With links that work once turned off, everything under `/s/burn/` answers 404.
+Allow `GET`, `HEAD` and `POST`, since pressing **Play** posts a form, and pass cookies through. Do not cache this path. Regular share links are at `/s/` and open the app, which needs `/api/` and its own files too, so letting `/s/burn/` through does not open those.
+
+Nothing under `/s/burn/` answers but a link that still works. Every other request there gets the same empty 404 and a closed connection, whatever its method, address or body, and none reaches the rest of the app. That goes for all of `/s/burn/` while links that work once are turned off.
 
 ## Direct HTTPS and subpaths
 

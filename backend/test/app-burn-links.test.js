@@ -1,4 +1,5 @@
 const assert = require('assert');
+const net = require('net');
 const path = require('path');
 const { startApp, addSampleMedia } = require('./helpers/app-process');
 
@@ -66,6 +67,58 @@ describe('Burn links and expiring shares on a running server', function() {
         assert.deepStrictEqual((await as('alice', '/api/getSharedLinks').expect(200)).body, {links: []});
     });
 
+    // Everything the server sends, but for the time, until it closes the connection.
+    function raw(method, target, {headers = [], body = ''} = {}) {
+        return new Promise((resolve, reject) => {
+            const socket = net.connect(new URL(app.url).port, '127.0.0.1');
+            let received = '';
+            socket.setTimeout(5000, () => socket.destroy(new Error(`${method} ${target} was left open`)));
+            socket.on('data', data => received += data);
+            socket.on('error', reject);
+            socket.on('close', () => resolve(received.replace(/^Date: .*\r\n/m, '')));
+            socket.write([`${method} ${target} HTTP/1.1`, 'Host: localhost', ...headers, '', body].join('\r\n'));
+        });
+    }
+    const REFUSED = 'HTTP/1.1 404 Not Found\r\nCache-Control: no-store\r\nContent-Length: 0\r\nConnection: close\r\n\r\n';
+    const NO_SUCH_LINK = `/s/burn/${'A'.repeat(22)}`;
+
+    it('has nothing under /s/burn but links that still work', async function() {
+        const createLink = async () => `/${(await as('alice', '/api/createBurnLink', {uid: files.alice}).expect(200)).body.link_path}`;
+        const mediaOf = link => link.replace('/s/burn/', '/s/burn/media/');
+        const live = await createLink();
+        const used = await createLink();
+        const cookie = (await app.api.get(used).expect(200)).headers['set-cookie'][0].split(';')[0];
+        await app.api.post(used).set('Cookie', cookie).expect(303);
+
+        const json = body => ({headers: ['Content-Type: application/json', `Content-Length: ${body.length}`], body});
+        const signed_in = {headers: [`Authorization: Bearer ${tokens.admin}`]};
+        const requests = [
+            ['GET', '/s/burn'], ['GET', '/s/burn/'], ['GET', '/s/burn?jwt=x'], ['POST', '/s/burn/'], ['GET', '/s/burn/media'], ['GET', '/s/burn/media/'],
+            ['GET', '/s/burn/short'], ['GET', '/s/burn/%'], ['GET', '/s/burn/%2e%2e/api/config'], ['GET', '/s/burn/../../api/config'], ['GET', '/s/burn/index.html'],
+            // No such link, as whoever and however it is asked for.
+            ...['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH', 'PROPFIND'].flatMap(method => [[method, NO_SUCH_LINK], [method, mediaOf(NO_SUCH_LINK)]]),
+            ['GET', `${NO_SUCH_LINK}/`], ['GET', NO_SUCH_LINK, signed_in], ['GET', `${NO_SUCH_LINK}?jwt=${tokens.admin}`], ['GET', NO_SUCH_LINK, {headers: [`Cookie: ${cookie}`]}],
+            // Bodies the app would complain about, and one that never comes.
+            ['POST', NO_SUCH_LINK, json('{"broken')], ['POST', '/s/burn/', json('{"broken')], ['POST', NO_SUCH_LINK, {headers: ['Content-Length: 9999999999']}],
+            // A used one, for anybody but the browser that used it.
+            ['GET', used], ['HEAD', used], ['POST', used], ['GET', mediaOf(used)],
+            // One that works, any other way than it is meant to be opened.
+            ['GET', `${live}/`], ['GET', `${live}/x`], ['GET', mediaOf(live)], ['GET', mediaOf(live), {headers: [`Cookie: ${cookie}`]}], ['POST', mediaOf(live)],
+            ...['OPTIONS', 'PUT', 'DELETE', 'PATCH'].map(method => [method, live])
+        ];
+        for (const [method, target, options] of requests) assert.strictEqual(await raw(method, target, options), REFUSED, `${method} ${target}`);
+        // Which left the one that works as it was.
+        await app.api.get(live).expect(200);
+
+        await setSettings({allow_burn_links: false});
+        assert.strictEqual(await raw('GET', live), REFUSED);
+        assert.strictEqual(await raw('GET', used, {headers: [`Cookie: ${cookie}`]}), REFUSED);
+
+        await setSettings({allow_burn_links: true});
+        for (const link of (await as('alice', '/api/getSharedLinks').expect(200)).body.links) await as('alice', '/api/deleteSharedLink', link).expect(200);
+        assert.strictEqual(await raw('GET', live), REFUSED);
+    });
+
     it('lists and removes links by whose they are', async function() {
         await as('bob', '/api/enableSharing', {uid: files.bob}).expect(200, {success: true, expires: null});
         await as('alice', '/api/createBurnLink', {uid: files.alice}).expect(200);
@@ -110,5 +163,20 @@ describe('Burn links and expiring shares on a running server', function() {
         await app.api.post('/api/auth/register').query({jwt: tokens.admin}).send({userid: 'bob', username: 'bob', password: 'bob-password'}).expect(200);
         tokens.bob = (await app.api.post('/api/auth/login').send({username: 'bob', password: 'bob-password'}).expect(200)).body.token;
         assert.deepStrictEqual((await as('bob', '/api/getSharedLinks').expect(200)).body.links, []);
+    });
+
+    // Last, since neither can be undone from here.
+    it('refuses too many requests, and an address the proxy allowlist does not have, the same way', async function() {
+        const {link_path} = (await as('alice', '/api/createBurnLink', {uid: files.alice}).expect(200)).body;
+        const {config_file} = (await app.api.get('/api/config').query({jwt: tokens.admin}).expect(200)).body;
+        await app.api.get(`/${link_path}`).expect(200);
+        for (let sent = 0; sent < 300; sent += 50) await Promise.all(Array.from({length: 50}, () => raw('GET', NO_SUCH_LINK)));
+        assert.strictEqual(await raw('GET', `/${link_path}`), REFUSED);
+
+        config_file.YtdlMaterial.Host.reverse_proxy_whitelist = '203.0.113.7';
+        await as('admin', '/api/setConfig', {new_config_file: config_file}).expect(200, {success: true});
+        await app.api.get('/').expect(403);
+        // The media, which is not counted.
+        assert.strictEqual(await raw('GET', link_path.replace('s/burn/', '/s/burn/media/')), REFUSED);
     });
 });

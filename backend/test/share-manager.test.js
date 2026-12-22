@@ -74,7 +74,8 @@ describe('Shared links', function() {
         it('has everybody\'s for an administrator who asks, and for nobody else', async function() {
             assert.deepStrictEqual(await titles('shares_admin'), []);
             const {links} = (await as('shares_admin', '/list', {all: true}).expect(200)).body;
-            assert.strictEqual(links.length, 5);
+            // Everybody is also whoever another suite left a share of.
+            assert.strictEqual(links.filter(link => ['shares_alice', 'shares_bob'].includes(link.user_uid)).length, 5);
             assert.strictEqual(links.find(link => link.id === 'shares_a1').user_name, 'Alice');
             // An account that is gone is still said by its uid.
             assert.strictEqual(links.find(link => link.id === 'shares_b1').user_name, 'shares_bob');
