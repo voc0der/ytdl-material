@@ -16,6 +16,11 @@
         <target state="translated">Kör <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
       </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">Inget slutdatum</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
+      </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
         <target state="translated">Senaste</target>
@@ -205,6 +210,10 @@
         <target state="translated">Starta vid en tidpunkt</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">Ta bort delad länk</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">YouTubes främsta kommentarer först. Svar räknas in, upp till 10 under varje kommentar.</target>
@@ -393,6 +402,10 @@
       <trans-unit id="2587589599419998764" datatype="html">
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">Välj Cast i videons ⋮-meny, om din webbläsare har det.</target>
+      </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated">Delning stängs av för <x id="shared file or playlist title" equiv-text="title"/>, så länken slutar fungera.</target>
       </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
@@ -803,6 +816,10 @@
         <target state="translated">Kommentarer</target>
         <note priority="1" from="description">Comments title</note>
       </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">Utgångsdatumet har sparats.</target>
+      </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
         <target state="translated">Allmänt</target>
@@ -1160,6 +1177,11 @@
         <source>Read only</source>
         <target state="translated">Skrivskyddat</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">Länkar på den här servern upphör senast <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/>.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -1604,6 +1626,11 @@
         <source>See docs here.</source>
         <target state="translated">Se dokumentationen här.</target>
         <note priority="1" from="description">Discord API setting hint</note>
+      </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">Tvingat utgångsdatum</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
       </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
@@ -2065,6 +2092,11 @@
         <source>Token revoked.</source>
         <target state="translated">Token återkallad.</target>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">Skapa en till</target>
+        <note priority="1" from="description">Create one more link that works once</note>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <target state="translated"><x id="user name" equiv-text="name"/> har registrerats. Logga in för att fortsätta.</target>
@@ -2354,6 +2386,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">Spellistan och filerna har tagits bort.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">Sista dagen den fungerar</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">Använd URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -2387,6 +2424,11 @@
         <source>Copy token</source>
         <target state="translated">Kopiera token</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">Bara den här delen</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>
@@ -2664,6 +2706,11 @@
         <source>Previous page</source>
         <target state="translated">Föregående sida</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">Vems länkar</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
         <target state="translated">Titta på innehåll</target>
@@ -2681,6 +2728,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">SSL-certifikat</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">Tar bort delade länkar vars datum har passerat. De slutar själva fungera den dagen; det här städar bort dem.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -2814,6 +2865,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {Den här servern kör inga modeller.} =1 {Den här servern kör 1 modell.} other {Den här servern kör <x id="INTERPOLATION"/> modeller.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">Lämna tomt för en länk utan slutdatum.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">för att ladda ned det officiella ytdl-material-tillägget för Chrome manuellt.</target>
@@ -2946,6 +3002,11 @@
         <target state="translated">Inga aktiva nedladdningar</target>
         <note priority="1" from="description">No active downloads available</note>
       </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">Länkar du skapar med Dela, på en fils eller spellistas sida, visas här.</target>
+        <note priority="1" from="description">No shared links text</note>
+      </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
         <target state="translated">Läge för enbart nedladdning</target>
@@ -2997,6 +3058,11 @@
         <source>Files show up here as this subscription downloads them.</source>
         <target state="translated">Filer visas här allteftersom prenumerationen laddar ned dem.</target>
         <note priority="1" from="description">Empty subscription library text</note>
+      </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">Allas länkar</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
       </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
@@ -3152,6 +3218,11 @@
         <target state="translated">Gilla-markeringar</target>
         <note priority="1" from="description">Comment likes label</note>
       </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">Länkar som fungerar nu. Ta bort en så kan ingen öppna den.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
+      </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
         <target state="translated">Uppdaterare</target>
@@ -3242,6 +3313,11 @@
       <trans-unit id="5737476398151553144" datatype="html">
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">Det gick inte att förbereda filen för cast.</target>
+      </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">Delat</target>
+        <note priority="1" from="description">Shared links menu label</note>
       </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
@@ -3758,6 +3834,10 @@
         <target state="translated">Prenumerera</target>
         <note priority="1" from="description">Subscribe button</note>
       </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated">Den här länken till <x id="shared file or playlist title" equiv-text="title"/> slutar fungera och kan inte återställas.</target>
+      </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
         <target state="translated">Roman</target>
@@ -3789,6 +3869,11 @@
         <source>Download the whole playlist as a zip</source>
         <target state="translated">Ladda ned hela spellistan som zip</target>
         <note priority="1" from="description">Download playlist tooltip</note>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">Länken spelar upp <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -3846,6 +3931,10 @@
         <source>Preview</source>
         <target state="translated">Förhandsgranska</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">Det gick inte att ta bort länken.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -3917,6 +4006,11 @@
         <source>Use my account</source>
         <target state="translated">Använd mitt konto</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">Varje ny länk kan vara en som fungerar en gång. De finns på /s/burn/, på en sida med bara videon, och kräver ingen inloggning.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -4053,6 +4147,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">Skuggåtkomst öppnar det valda kontots bibliotek i stället för användarens eget. Bara en administratör kan avsluta den, genom att välja Eget bibliotek.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated">Till <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -4276,6 +4375,11 @@
         <target state="translated">RSS-flöde</target>
         <note priority="1" from="description">RSS feed token type</note>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">Delade länkar</target>
+        <note priority="1" from="description">Settings shared links section</note>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <target state="translated">En nedladdning sorteras in i den här kategorin när reglerna matchar.</target>
@@ -4311,6 +4415,11 @@
       <trans-unit id="4198035112366277884" datatype="html">
         <source>Database</source>
         <target state="translated">Databas</target>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">Dina länkar</target>
+        <note priority="1" from="description">Show only your own shared links</note>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
@@ -4546,6 +4655,10 @@
         <target state="translated">Slår på spelarens automatiska biografläge för alla som inte har ställt in det själva.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">Förstör efter visning</target>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">Kanalen är uppdaterad</target>
@@ -4741,6 +4854,10 @@
         <target state="translated">Måste vara ett heltal från 1 till 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">Vanlig länk</target>
+      </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
         <target state="translated">Inga spellistor ännu</target>
@@ -4887,6 +5004,11 @@
         <target state="translated">Objekt per sida</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">Det gick inte att läsa in länkarna</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
+      </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
         <target state="translated">En Spotify-spellista. Nedladdning frågar om spåren ska synkroniseras som ljud eller video.</target>
@@ -5025,6 +5147,10 @@
         <source>Not sent</source>
         <target state="translated">Inte skickad</target>
       </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">Det gick inte att skapa länken.</target>
+      </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
         <source>Finished downloads</source>
         <target state="translated">Färdiga nedladdningar</target>
@@ -5054,6 +5180,11 @@
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper-server (valfri)</target>
+      </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">Inget är delat</target>
+        <note priority="1" from="description">No shared links title</note>
       </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
@@ -5250,6 +5381,11 @@
         <target state="translated">Lägg till i spellista</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">Den som öppnar den först kan titta utan att logga in. När någon trycker på Spela upp är länken förbrukad.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">Inställningsavsnitt</target>
@@ -5292,6 +5428,10 @@
         <source>New</source>
         <target state="translated">Ny</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">Länken har tagits bort.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -6081,6 +6221,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">Proxyn skickade inte <x id="header" equiv-text="status.user_header"/>, så den loggade inte in någon.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">Typ av länk</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">Valfri grupp</target>
@@ -6102,6 +6247,11 @@
         <source>Signing in</source>
         <target state="translated">Inloggning</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">Hur många dagar en länk som mest kan gälla. Länkar som redan är delade får också gränsen. 0 betyder ingen gräns.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html">
         <source>Download completed</source>
@@ -6430,6 +6580,11 @@
       <trans-unit id="2357975932555735433" datatype="html">
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated">Prenumerationen på <x id="subscription name" equiv-text="sub.name || sub.url"/> har avslutats.</target>
+      </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">Skapa länk</target>
+        <note priority="1" from="description">Create a link that works once</note>
       </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>

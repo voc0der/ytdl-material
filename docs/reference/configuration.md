@@ -67,6 +67,8 @@ JSON section: <code>YtdlMaterial.Extra</code>
 | <code>ytdl_enable_comments</code> | <code>enable_comments</code> | <code>false</code> |
 | <code>ytdl_allow_interactive_comment_scroll</code> | <code>allow_interactive_comment_scroll</code> | <code>false</code> |
 | <code>ytdl_auto_retrieve_comments</code> | <code>auto_retrieve_comments</code> | <code>true</code> |
+| <code>ytdl_allow_burn_links</code> | <code>allow_burn_links</code> | <code>false</code> |
+| <code>ytdl_share_expiry_days</code> | <code>share_expiry_days</code> | <code>0</code> |
 
 ## API
 

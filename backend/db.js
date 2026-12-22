@@ -41,7 +41,8 @@ const tables = {
             url: 'text',
             path: 'text',
             'category.uid': 'text',
-            share_id: 'text'
+            share_id: 'text',
+            sharingEnabled: 'boolean'
         },
         text_search: {
             title: 'text',
@@ -61,7 +62,8 @@ const tables = {
             { keys: { url: 1, sub_id: 1 } },
             { keys: { path: 1, sub_id: 1 } },
             { keys: { 'category.uid': 1 } },
-            { keys: { share_id: 1 } }
+            { keys: { share_id: 1 } },
+            { keys: { sharingEnabled: 1 } }
         ]
     },
     playlists: {
@@ -71,7 +73,8 @@ const tables = {
             id: 'text',
             user_uid: 'text',
             source_sub_id: 'text',
-            share_id: 'text'
+            share_id: 'text',
+            sharingEnabled: 'boolean'
         },
         indexes: [
             { keys: { user_uid: 1 } },
@@ -256,6 +259,29 @@ const tables = {
         },
         indexes: [
             { keys: { user_uid: 1, youtube_id: 1 } }
+        ]
+    },
+    /*************************************************
+     * Links that open a file or playlist once: one
+     * record per link, found by its slug until it is
+     * opened. Opening it erases the slug, so nothing
+     * is left for the link to find, and the record
+     * goes on as that one viewer's until it expires.
+     * See burn-links.js.
+     ************************************************/
+    burn_links: {
+        name: 'burn_links',
+        primary_key: 'uid',
+        field_types: {
+            uid: 'text',
+            slug: 'text',
+            viewer: 'text',
+            user_uid: 'text'
+        },
+        indexes: [
+            { keys: { slug: 1 } },
+            { keys: { viewer: 1 } },
+            { keys: { user_uid: 1 } }
         ]
     },
     test: {

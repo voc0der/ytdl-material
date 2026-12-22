@@ -3,8 +3,8 @@ import { PlaybackLink, PostsService } from 'app/posts.services';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { ShareMediaDialogComponent } from '../dialogs/share-media-dialog/share-media-dialog.component';
-import { DatabaseFile, FileType, FileTypeFilter, Playlist, Sort } from '../../api-types';
+import { ShareMediaDialogComponent, type ShareMediaDialogData } from '../dialogs/share-media-dialog/share-media-dialog.component';
+import { DatabaseFile, FileType, FileTypeFilter, Playlist, SharedLink, SharedLinkType, Sort } from '../../api-types';
 import { TwitchChatComponent } from 'app/components/twitch-chat/twitch-chat.component';
 import { VideoInfoDialogComponent } from 'app/dialogs/video-info-dialog/video-info-dialog.component';
 import { openConfirmDialog } from 'app/dialogs/confirm-dialog/confirm-dialog.component';
@@ -25,7 +25,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { SeeMoreComponent } from '../components/see-more/see-more.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ConcurrentStreamComponent } from '../components/concurrent-stream/concurrent-stream.component';
-import { CastRequest, CastSource, MediaControlsComponent, TimeRange, attempt } from './media-controls/media-controls.component';
+import { CastRequest, CastSource, LinkRequest, MediaControlsComponent, TimeRange, attempt } from './media-controls/media-controls.component';
 import { AutoTheaterWatch, autoTheaterSupported } from './auto-theater';
 import { TwitchChatComponent as TwitchChatComponent_1 } from '../components/twitch-chat/twitch-chat.component';
 import { VideoCommentsComponent } from '../components/video-comments/video-comments.component';
@@ -192,6 +192,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     moved: () => this.onAutoTheaterMoved()
   });
   private auto_theater_setting: Subscription | null = null;
+  private deleted_shares: Subscription | null = null;
   // The fade bringing theater mode on by itself, while it lasts.
   private theater_fade: ViewTransition | null = null;
   // How far the page was scrolled when theater mode came on. Theater mode collapses the page
@@ -256,6 +257,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   ngOnInit(): void {
     this.initPlaybackModeToggles();
     this.auto_theater_setting = this.postsService.auto_theater.subscribe(enabled => this.watchForAutoTheater(enabled));
+    this.deleted_shares = this.postsService.shared_link_deleted.subscribe(link => this.forgetShare(link));
     this.playlist_id = this.linkParam('playlist_id');
     this.uid = this.linkParam('uid');
     this.share_id = this.linkParam('v') ?? this.linkParam('list');
@@ -322,6 +324,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     this.destroyed = true;
     this.cast_token += 1;
     this.auto_theater_setting?.unsubscribe();
+    this.deleted_shares?.unsubscribe();
     this.auto_theater.stop();
     this.setTheaterMode(false);
     this.playlistDownloadSubscription?.unsubscribe();
@@ -1203,15 +1206,33 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
 
   openShareDialog(): void {
     // The file playing, which Autoplay may have moved on from the one the page opened with.
-    const shared = this.playlist_id ? this.db_playlist : this.db_file;
+    this.openShareDialogFor(this.playlist_id ? this.db_playlist : this.db_file, {
+      is_playlist: !!this.playlist_id,
+      current_timestamp: (this.media?.currentTime ?? 0) * 1000
+    });
+  }
+
+  // From the player's right-click menu, which is about the file playing even in a playlist.
+  openLinkDialog({start, end}: LinkRequest): void {
+    // The dialog is on the page, which a player that fills the screen covers.
+    if (document.fullscreenElement) document.exitFullscreen?.()?.catch(() => undefined);
+    this.openShareDialogFor(this.currentFile, {
+      is_playlist: false,
+      current_timestamp: (start ?? this.media?.currentTime ?? 0) * 1000,
+      use_timestamp: start !== null,
+      part: end !== null ? {start, end} : null
+    });
+  }
+
+  private openShareDialogFor(shared: DatabaseFile | Playlist, options: Partial<ShareMediaDialogData>): void {
     const dialogRef = this.dialog.open(ShareMediaDialogComponent, {
       data: {
-        uid: this.playlist_id ? this.playlist_id : this.db_file.uid,
+        uid: options.is_playlist ? this.playlist_id : (shared as DatabaseFile).uid,
         share_id: shared.share_id,
         sharing_enabled: shared.sharingEnabled,
-        is_playlist: !!this.playlist_id,
+        share_expires: shared.share_expires,
         uuid: this.postsService.isLoggedIn ? this.postsService.user.uid : this.uuid,
-        current_timestamp: (this.media?.currentTime ?? 0) * 1000
+        ...options
       },
       panelClass: 'kit-dialog-panel',
       width: '520px',
@@ -1224,9 +1245,23 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     // one the page opened with, and so went back to it once Autoplay had moved on.
     dialogRef.afterClosed().subscribe(() => {
       shared.sharingEnabled = dialogRef.componentInstance.sharing_enabled;
+      shared.share_expires = dialogRef.componentInstance.share_expires;
     });
   }
-  
+
+  // The Shared window, which opens over any page, has turned sharing off for something. If it is
+  // open here, the share dialog would go on saying it is shared.
+  private forgetShare(link: SharedLink): void {
+    if (link.burn) return;
+    const records = link.type === SharedLinkType.PLAYLIST
+      ? [this.db_playlist].filter(playlist => playlist?.id === link.id)
+      : [this.db_file, this.currentFile, ...(this.file_objs ?? [])].filter(file => file?.uid === link.id);
+    for (const record of records) {
+      record.sharingEnabled = false;
+      record.share_expires = null;
+    }
+  }
+
   openFileInfoDialog(): void {
     let file_obj = this.db_file;
     const original_uid = this.currentItem.uid;

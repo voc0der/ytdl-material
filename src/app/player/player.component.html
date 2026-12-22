@@ -52,6 +52,8 @@
                   [loop]="repeat_enabled"
                   (toggleLoop)="toggleRepeat()"
                   [shareLink]="currentShareLink"
+                  [chooseLink]="postsService.canCreateBurnLinks"
+                  (linkRequested)="openLinkDialog($event)"
                   [castSource]="castSource"
                   (prepareCast)="prepareCast($event)"
                   (castMessage)="postsService.openSnackBar($event)"></app-media-controls>

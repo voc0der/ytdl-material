@@ -1,8 +1,12 @@
+// The address of a link the server gives as a path from its root, such as s/burn/<slug>. Those
+// sit beside the API, so it is made from the API's address.
+export function serverLink(api_path: string, link_path: string): string {
+  return new URL(`../${link_path}`, new URL(api_path, document.baseURI)).href;
+}
+
 // A file's or playlist's short link, /s/<share_id>, which the server redirects to the player.
-// It sits at the root beside the API, as the API itself does, so it is made from the API's
-// address.
 export function shareLink(api_path: string, share_id: string): string {
-  return new URL(`../s/${encodeURIComponent(share_id)}`, new URL(api_path, document.baseURI)).href;
+  return serverLink(api_path, `s/${encodeURIComponent(share_id)}`);
 }
 
 // The same link, opening at a time, in whole seconds.

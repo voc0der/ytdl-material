@@ -100,11 +100,13 @@ describe('Media route responses', function() {
         const reads = [];
         const file = { uid: 'clip', path: '/media/original.mkv' };
         harness = createRouteHarness({ dependencies: {
-            'fs-extra': { existsSync: value => value.startsWith('/media/'), statSync: () => ({ size: 10 }),
-                createReadStream: value => { reads.push(value); return value; } },
+            'fs-extra': { existsSync: value => value.startsWith('/media/') },
             './files': { getVideo: async () => file },
             './playback-transcode': { getCopy: uid => { assert.strictEqual(uid, 'clip'); return copy; } },
-            './utils': { isServableMediaFile: () => true, parseByteRange: () => null, pipeMediaFileToResponse: (stream, res) => res.send(stream) }
+            './utils': { isServableMediaFile: () => true, sendMediaFile: (req, res, file_path, mimetype) => {
+                reads.push(file_path);
+                res.type(mimetype).send(file_path);
+            } }
         }});
         const request = { playback: { uid: 'clip', owner: 'alice', transcode: true } };
         let response = await harness.request('get', '/api/stream', request);
@@ -116,9 +118,7 @@ describe('Media route responses', function() {
         assert.strictEqual((await harness.request('get', '/api/stream', request)).res.statusCode, 404);
         assert.deepStrictEqual(reads, []);
         copy = { status: 'ready', path: '/media/copy.mp4' };
-        response = await harness.request('get', '/api/stream', request, {
-            writeHead(code, headers) { this.statusCode = code; this.headers = headers; }
-        });
+        response = await harness.request('get', '/api/stream', request);
         assert.strictEqual(response.res.body, '/media/copy.mp4');
         assert.deepStrictEqual(reads, ['/media/copy.mp4']);
         assert.strictEqual(response.res.headers['Content-Type'], 'video/mp4');

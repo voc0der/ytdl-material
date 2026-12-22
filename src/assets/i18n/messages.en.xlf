@@ -11,6 +11,9 @@
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
         <context-group purpose="location">
@@ -272,6 +275,9 @@
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.ts</context>
         </context-group>
         <context-group purpose="location">
@@ -297,6 +303,12 @@
       <trans-unit id="7022070615528435141" datatype="html">
         <source>Delete</source>
         <note priority="1" from="description">Delete video button</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.html</context>
         </context-group>
@@ -804,6 +816,18 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <context-group purpose="location">
@@ -848,6 +872,13 @@
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <note priority="1" from="description">A shared link that does not expire</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
@@ -1098,6 +1129,16 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
@@ -1126,6 +1167,12 @@
         <source>SSL certificate</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
@@ -1219,6 +1266,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <note priority="1" from="description">Share only a part of the video hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
         <context-group purpose="location">
@@ -1306,6 +1360,12 @@
         <note priority="1" from="description">Preview snip button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
@@ -1415,6 +1475,13 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
         <note priority="1" from="description">Settings browser extensions section</note>
@@ -1462,6 +1529,9 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1431416938026210429" datatype="html">
@@ -1634,6 +1704,13 @@
         <note priority="1" from="description">Shadow library hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <note priority="1" from="description">When a shared link stops working</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
@@ -2291,6 +2368,16 @@
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <note priority="1" from="description">Share link expiry date</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <note priority="1" from="description">Select YouTube result for download</note>
@@ -2357,6 +2444,12 @@
         <note priority="1" from="description">No description</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
@@ -2551,6 +2644,13 @@
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <note priority="1" from="description">Show the shared links of every account</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
         <context-group purpose="location">
@@ -2618,6 +2718,13 @@
         <note priority="1" from="description">Comment likes label</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
@@ -2720,6 +2827,13 @@
           <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <note priority="1" from="description">Settings sections label</note>
@@ -2779,6 +2893,12 @@
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/main/main.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
@@ -2857,6 +2977,9 @@
         <source>Playlist</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/music-player/music-player.component.ts</context>
@@ -3185,6 +3308,16 @@
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <note priority="1" from="description">Shared links menu label</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
         <note priority="1" from="description">Pinned comment</note>
@@ -3394,6 +3527,12 @@
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
         <context-group purpose="location">
@@ -3454,6 +3593,9 @@
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
         </context-group>
         <context-group purpose="location">
@@ -3487,6 +3629,9 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/manage-user/manage-user.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
@@ -3705,6 +3850,9 @@
           <context context-type="sourcefile">src/app/components/downloads/downloads.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/tasks/tasks.component.ts</context>
         </context-group>
         <context-group purpose="location">
@@ -3742,6 +3890,12 @@
         <note priority="1" from="description">Comments title</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/video-comments/video-comments.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
@@ -4034,6 +4188,12 @@
         <note priority="1" from="description">Subscribe button</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
@@ -4344,6 +4504,13 @@
           <context context-type="sourcefile">src/app/subscriptions/subscription-actions.service.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <note priority="1" from="description">Create a link that works once</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <note priority="1" from="description">Cookies test section description</note>
@@ -4430,6 +4597,13 @@
         <source>Failed to clear logs!</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/logs-viewer/logs-viewer.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <note priority="1" from="description">Show only your own shared links</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
@@ -5010,6 +5184,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <note priority="1" from="description">Share link expiry date hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <note priority="1" from="description">Chrome click here suffix</note>
@@ -5358,6 +5539,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <note priority="1" from="description">No shared links title</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
         <note priority="1" from="description">Single sign-on setting</note>
@@ -5419,6 +5607,13 @@
       <trans-unit id="8661382700508726680" datatype="html">
         <source>See docs here.</source>
         <note priority="1" from="description">Discord API setting hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
@@ -5552,6 +5747,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <context-group purpose="location">
@@ -5580,6 +5782,13 @@
       <trans-unit id="6858207717814520392" datatype="html">
         <source>Signing in</source>
         <note priority="1" from="description">Settings signing in section</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
@@ -6228,6 +6437,13 @@
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <note priority="1" from="description">Settings shared links section</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <note priority="1" from="description">Category rules hint</note>
@@ -6423,6 +6639,13 @@
         <note priority="1" from="description">Page size picker title</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <note priority="1" from="description">Shared links could not be loaded</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
@@ -6820,6 +7043,15 @@
         <note priority="1" from="description">Max comments per video invalid hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
@@ -7298,6 +7530,9 @@
       </trans-unit>
       <trans-unit id="4405359614885145063" datatype="html">
         <source>Couldn&apos;t copy</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/media-controls/media-controls.component.ts</context>
         </context-group>
@@ -8193,6 +8428,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.ts</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="7872439336023611363" datatype="html">
         <source>How do I get the chat ID?</source>
@@ -8589,6 +8827,12 @@
           <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <note priority="1" from="description">Max comments per video option hint</note>
@@ -8825,6 +9069,13 @@
           <context context-type="sourcefile">src/app/app.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <note priority="1" from="description">No shared links text</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
         <note priority="1" from="description">Download only mode setting</note>
@@ -8936,6 +9187,13 @@
         <note priority="1" from="description">A shared library, in the library switch</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
@@ -9254,6 +9512,13 @@
           <context context-type="sourcefile">src/app/dialogs/user-profile-dialog/user-profile-dialog.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <note priority="1" from="description">Create one more link that works once</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <note priority="1" from="description">Registration succeeded</note>
@@ -9354,6 +9619,13 @@
           <context context-type="sourcefile">src/app/dialogs/generate-rss-url/generate-rss-url.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <note priority="1" from="description">Share only a part of the video</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/dialogs/share-media-dialog/share-media-dialog.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>
         <note priority="1" from="description">Load the next page of Discover results</note>
@@ -9393,6 +9665,9 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/shared-links/shared-links.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="3342369883891022532" datatype="html">

@@ -4,6 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const http = require('node:http');
 const os = require('node:os');
+const { utils: { sendMediaFile } } = require('./test-shared');
 const root = path.resolve(__dirname, '..');
 const ID = 'AbcD_123-xy';
 
@@ -44,13 +45,7 @@ describe('Playback links', function() {
         }};
         const utils = {
             isServableMediaFile: p => p !== 'missing.mp4',
-            parseByteRange: (range, size) => {
-                if (!range) return null;
-                const [, start, end] = /bytes=(\d+)-(\d+)/.exec(range);
-                if (+start >= size) return {satisfiable: false};
-                return {start: +start, end: +end, length: end - start + 1};
-            },
-            pipeMediaFileToResponse: (stream, res) => stream.pipe(res)
+            sendMediaFile
         };
         const transcode = {requested: [], reaped: [], ready: false, copy: {status: 'missing'},
             request(file) {this.requested.push(file.uid); return this.ready;},

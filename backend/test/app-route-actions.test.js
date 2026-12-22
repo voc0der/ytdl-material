@@ -92,8 +92,8 @@ describe('Server route actions', function() {
         assert.strictEqual((await toggle('disableSharing', { uid: 'list', is_playlist: true })).res.body.success, true);
         assert.strictEqual((await toggle('disableSharing', { uid: 'channel', type: 'subscription' })).res.body.success, false);
         assert.deepStrictEqual(plain(updates), [
-            ['playlists', { id: 'list' }, { sharingEnabled: true }],
-            ['playlists', { id: 'list' }, { sharingEnabled: false }]
+            ['playlists', { id: 'list' }, { sharingEnabled: true, share_expires: null }],
+            ['playlists', { id: 'list' }, { sharingEnabled: false, share_expires: null }]
         ]);
     });
 

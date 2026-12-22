@@ -519,6 +519,10 @@
         <target state="translated">தானே அமைக்காத அனைவருக்கும் பிளேயரின் தானியங்கு திரையரங்குப் பயன்முறையை இயக்கும்.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
       </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">பார்த்த பின் அழி</target>
+      </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>
         <target state="translated">சேனல் புதுப்பித்த நிலையில் உள்ளது</target>
@@ -546,6 +550,11 @@
         <source>Runs <x id="INTERPOLATION" equiv-text="{{whisperName}}"/>.</source>
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{whisperName}}"/> இயங்குகிறது.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
+      </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">முடிவு தேதி இல்லை</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
       </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
@@ -692,6 +701,11 @@
         <source>Previous page</source>
         <target state="translated">முந்தைய பக்கம்</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">யாருடைய இணைப்புகள்</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html" xml:space="preserve">
         <source>Watch content</source>
         <target state="translated">உள்ளடக்கத்தைப் பாருங்கள்</target>
@@ -709,6 +723,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">SSL சான்றிதழ்</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">தேதி கடந்த பகிர்வு இணைப்புகளை நீக்குகிறது. அவை அந்தத் தேதியில் தாமாகவே செயல்படுவதை நிறுத்தும்; இது அவற்றை அகற்றுகிறது.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -764,6 +782,11 @@
       <trans-unit id="8477103350171067630" datatype="html">
         <source>Not sent</source>
         <target state="translated">அனுப்பப்படவில்லை</target>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">இணைப்பு <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/> பகுதியை இயக்கும்.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -821,6 +844,10 @@
         <source>Preview</source>
         <target state="translated">முன்னோட்டம்</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">அந்த இணைப்பை நீக்க முடியவில்லை.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -892,6 +919,11 @@
         <source>Use my account</source>
         <target state="translated">என் கணக்கைப் பயன்படுத்து</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">ஒவ்வொரு புதிய இணைப்பும் ஒருமுறை மட்டும் செயல்படுவதாக இருக்கலாம். இவை /s/burn/ இல், வீடியோ மட்டும் உள்ள பக்கத்தில் இருக்கும்; உள்நுழைவு தேவையில்லை.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -1028,6 +1060,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">நிழல் அணுகல் இந்தப் பயனரின் சொந்த நூலகத்திற்குப் பதிலாகத் தேர்ந்தெடுத்த கணக்கின் நூலகத்தைத் திறக்கும். சொந்த நூலகம் என்பதைத் தேர்ந்தெடுத்து ஒரு நிர்வாகி மட்டுமே இதை முடிக்க முடியும்.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/> வரை</target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -1407,6 +1444,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">பிளேலிஸ்ட்டும் கோப்புகளும் அகற்றப்பட்டன.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">செயல்படும் கடைசி நாள்</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">URL-ஐப் பயன்படுத்து: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -1454,6 +1496,10 @@
         <source> No description available. </source>
         <target state="translated"> விளக்கம் இல்லை. </target>
         <note priority="1" from="description">No description</note>
+      </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">இணைப்பை உருவாக்க முடியவில்லை.</target>
       </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html" xml:space="preserve">
         <source>Finished downloads</source>
@@ -1578,6 +1624,11 @@
         <target state="translated">இந்தச் சந்தா கோப்புகளைப் பதிவிறக்கும்போது அவை இங்கே தோன்றும்.</target>
         <note priority="1" from="description">Empty subscription library text</note>
       </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">அனைவரின் இணைப்புகள்</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
+      </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
         <target state="translated">உள்ளூர் AI</target>
@@ -1615,6 +1666,11 @@
         <source>Likes</source>
         <target state="translated">விருப்பங்கள்</target>
         <note priority="1" from="description">Comment likes label</note>
+      </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">இப்போது செயல்படும் இணைப்புகள். ஒன்றை நீக்கினால் யாரும் அதைத் திறக்க முடியாது.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -1683,6 +1739,11 @@
         <target state="translated">பிளேலிஸ்ட்டில் சேர்</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">முதலில் திறப்பவர் உள்நுழையாமலே பார்க்கலாம். இயக்கு பொத்தானை அழுத்தியதும் இணைப்பு பயன்படுத்தப்பட்டுவிடும்.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">அமைப்புப் பிரிவுகள்</target>
@@ -1725,6 +1786,10 @@
         <source>New</source>
         <target state="translated">புதியது</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">இணைப்பு நீக்கப்பட்டது.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -1985,6 +2050,11 @@
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">இந்தக் கோப்பைக் காஸ்ட் செய்யத் தயார் செய்ய முடியவில்லை.</target>
       </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">பகிரப்பட்டவை</target>
+        <note priority="1" from="description">Shared links menu label</note>
+      </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
         <target state="translated">பின் செய்யப்பட்டது</target>
@@ -2117,6 +2187,10 @@
       <trans-unit id="2587589599419998764" datatype="html">
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">உங்கள் உலாவியில் இருந்தால், வீடியோவின் ⋮ மெனுவில் காஸ்ட்டைத் தேர்ந்தெடுக்கவும்.</target>
+      </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/> க்கான பகிர்வு முடக்கப்படுகிறது, எனவே அதன் இணைப்பு செயல்படாது.</target>
       </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
@@ -2299,6 +2373,10 @@
         <source>Comments</source>
         <target state="translated">கருத்துகள்</target>
         <note priority="1" from="description">Comments title</note>
+      </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">காலாவதி தேதி சேமிக்கப்பட்டது.</target>
       </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
@@ -2486,6 +2564,10 @@
         <source>Subscribe</source>
         <target state="translated">சந்தா செலுத்து</target>
         <note priority="1" from="description">Subscribe button</note>
+      </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/> க்கான இந்த இணைப்பு செயல்படாது, அதை மீட்டெடுக்க முடியாது.</target>
       </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
@@ -2681,6 +2763,11 @@
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated">சந்தா நீக்கப்பட்டது: <x id="subscription name" equiv-text="sub.name || sub.url"/>.</target>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">இணைப்பை உருவாக்கு</target>
+        <note priority="1" from="description">Create a link that works once</note>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <target state="translated">பதிவேற்றிய குக்கீகளுடன் மெட்டாடேட்டா-மட்டும் சரிபார்ப்பை இயக்கி, அமைவைச் சரிபார்க்கப் பதிவுகளைப் பாருங்கள்.</target>
@@ -2731,6 +2818,11 @@
       <trans-unit id="4516710756538206828" datatype="html" xml:space="preserve">
         <source>Failed to clear logs!</source>
         <target state="translated">பதிவுகளை அழிக்கத் தவறிவிட்டது!</target>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">உங்கள் இணைப்புகள்</target>
+        <note priority="1" from="description">Show only your own shared links</note>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
@@ -3092,6 +3184,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {இந்தச் சேவையகத்தில் எந்த மாதிரியும் இயங்கவில்லை.} =1 {இந்தச் சேவையகத்தில் 1 மாதிரி இயங்குகிறது.} other {இந்தச் சேவையகத்தில் <x id="INTERPOLATION"/> மாதிரிகள் இயங்குகின்றன.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">முடிவு தேதி இல்லாத இணைப்புக்கு காலியாக விடவும்.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">அதிகாரப்பூர்வ ytdl-material Chrome நீட்டிப்பைக் கைமுறையாகப் பதிவிறக்க.</target>
@@ -3307,6 +3404,11 @@
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper சேவையகம் (விருப்பத்தேர்வு)</target>
       </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">எதுவும் பகிரப்படவில்லை</target>
+        <note priority="1" from="description">No shared links title</note>
+      </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
         <target state="translated">ஒற்றை உள்நுழைவு</target>
@@ -3347,6 +3449,11 @@
         <source>See docs here.</source>
         <target state="translated">ஆவணங்களை இங்கே பார்க்கவும்.</target>
         <note priority="1" from="description">Discord API setting hint</note>
+      </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">கட்டாய காலாவதி</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
       </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
@@ -3432,6 +3539,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">ப்ராக்ஸி <x id="header" equiv-text="status.user_header"/>-ஐ அனுப்பவில்லை, எனவே யாரையும் உள்நுழைக்கவில்லை.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">இணைப்பு வகை</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">ஏதேனும் குழு</target>
@@ -3453,6 +3565,11 @@
         <source>Signing in</source>
         <target state="translated">உள்நுழைவு</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">ஒரு இணைப்பு அதிகபட்சம் எத்தனை நாட்கள் நீடிக்கலாம். ஏற்கனவே பகிரப்பட்ட இணைப்புகளுக்கும் இந்த வரம்பு பொருந்தும். 0 என்றால் வரம்பு இல்லை.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html" xml:space="preserve">
         <source>Download completed</source>
@@ -3876,6 +3993,11 @@
         <target state="translated">RSS ஊட்டம்</target>
         <note priority="1" from="description">RSS feed token type</note>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">பகிர்வு இணைப்புகள்</target>
+        <note priority="1" from="description">Settings shared links section</note>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <target state="translated">இந்த வகையின் விதிகள் பொருந்தும்போது பதிவிறக்கம் இதன் கீழ் வைக்கப்படும்.</target>
@@ -4008,6 +4130,11 @@
         <source>Items per page</source>
         <target state="translated">ஒரு பக்கத்திற்கான உருப்படிகள்</target>
         <note priority="1" from="description">Page size picker title</note>
+      </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">இணைப்புகளை ஏற்ற முடியவில்லை</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
       </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
@@ -4262,6 +4389,10 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">1 முதல் 10000 வரையிலான முழு எண்ணாக இருக்க வேண்டும்.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">வழக்கமான இணைப்பு</target>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -5421,6 +5552,10 @@
         <target state="translated">ஒரு நேரத்தில் தொடங்கு</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">பகிர்வு இணைப்பை நீக்கு</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">முதலில் YouTube இன் சிறந்த கருத்துகள். பதில்களும் கணக்கில் வரும், ஒவ்வொரு கருத்தின் கீழும் 10 வரை.</target>
@@ -5581,6 +5716,11 @@
         <target state="translated">செயலில் உள்ள பதிவிறக்கங்கள் இல்லை</target>
         <note priority="1" from="description">No active downloads available</note>
       </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">கோப்பு அல்லது பிளேலிஸ்ட் பக்கத்தில் பகிர் மூலம் நீங்கள் உருவாக்கும் இணைப்புகள் இங்கே காட்டப்படும்.</target>
+        <note priority="1" from="description">No shared links text</note>
+      </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
         <target state="translated">பதிவிறக்கம்-மட்டும் பயன்முறை</target>
@@ -5651,6 +5791,11 @@
         <source>Read only</source>
         <target state="translated">படிக்க மட்டும்</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">இந்த சேவையகத்தின் இணைப்புகள் அதிகபட்சம் <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> அன்று முடிவடையும்.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -5865,6 +6010,11 @@
         <source>Token revoked.</source>
         <target state="translated">டோக்கன் திரும்பப் பெறப்பட்டது.</target>
       </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">மற்றொன்றை உருவாக்கு</target>
+        <note priority="1" from="description">Create one more link that works once</note>
+      </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
         <target state="translated"><x id="user name" equiv-text="name"/> பதிவுசெய்யப்பட்டார். தொடர உள்நுழையவும்.</target>
@@ -5923,6 +6073,11 @@
         <source>Copy token</source>
         <target state="translated">டோக்கனை நகலெடு</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">இந்தப் பகுதி மட்டும்</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>

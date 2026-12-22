@@ -52,7 +52,8 @@ export const TASK_ICONS: { [key in TaskType]?: string } = {
   [TaskType.AUTO_TRANSCRIBE]: 'transcribe',
   [TaskType.CODEC_DISCOVERY]: 'video_settings',
   [TaskType.RESYNC_CUT_AUDIO]: 'graphic_eq',
-  [TaskType.RETRIEVE_COMMENTS]: 'forum'
+  [TaskType.RETRIEVE_COMMENTS]: 'forum',
+  [TaskType.DELETE_EXPIRED_LINKS]: 'link_off'
 };
 
 const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
@@ -71,7 +72,8 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
   [TaskType.DELETE_OLD_TRANSCODES]: $localize`Deletes playback copies made for players that cannot decode the original, once they are over six hours old and no link still uses them.`,
   [TaskType.CODEC_DISCOVERY]: $localize`Records the codec of every file that has none. With a preferred codec set, also converts other videos to it: downloaded again when the source has it, transcoded when not.`,
   [TaskType.RESYNC_CUT_AUDIO]: $localize`Puts the audio back in sync in videos where it runs late after a SponsorBlock cut. New downloads are fixed as they finish; this fixes older ones. Nothing is re-encoded.`,
-  [TaskType.RETRIEVE_COMMENTS]: $localize`Saves the top comments of each video and audio file beside it. Sources without comments are skipped.`
+  [TaskType.RETRIEVE_COMMENTS]: $localize`Saves the top comments of each video and audio file beside it. Sources without comments are skipped.`,
+  [TaskType.DELETE_EXPIRED_LINKS]: $localize`Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.`
 };
 
 export function taskIcon(task: Task): string {

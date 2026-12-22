@@ -9,6 +9,7 @@ const categories_api = require('./categories');
 const config_api = require('./config');
 const auth_api = require('./authentication/auth');
 const playback_links = require('./playback-links');
+const share_manager = require('./share-manager');
 const codec_discovery = require('./codec-discovery');
 const cut_audio = require('./cut-audio');
 const ai_transcription = require('./ai-transcription');
@@ -92,6 +93,12 @@ const TASKS = {
     delete_old_transcodes: {
         run: playback_links.reapTranscodes,
         title: 'Delete old playback transcodes',
+        notifyOnFinish: false,
+        defaultSchedule: () => JSON.parse(JSON.stringify(DEFAULT_DAILY_SCHEDULE))
+    },
+    delete_expired_links: {
+        run: share_manager.removeExpired,
+        title: 'Delete expired shared links',
         notifyOnFinish: false,
         defaultSchedule: () => JSON.parse(JSON.stringify(DEFAULT_DAILY_SCHEDULE))
     },

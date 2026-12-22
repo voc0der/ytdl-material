@@ -1,56 +1,105 @@
 <header class="dialog-header">
-  <span class="dialog-symbol" aria-hidden="true"><mat-icon>share</mat-icon></span>
+  <span class="dialog-symbol" aria-hidden="true"><mat-icon>{{burn ? 'local_fire_department' : 'share'}}</mat-icon></span>
   <div class="dialog-heading">
     @if (is_playlist) {
       <h2 mat-dialog-title class="dialog-title" i18n="Share playlist dialog title">Share playlist</h2>
     } @else {
       <h2 mat-dialog-title class="dialog-title" i18n="Share video dialog title">Share file</h2>
     }
-    <p class="dialog-subtitle" i18n="Share dialog subtitle">Anyone with the link can watch it while sharing is on.</p>
+    @if (burn) {
+      <p class="dialog-subtitle" i18n="Share dialog subtitle for a link that works once">Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</p>
+    } @else {
+      <p class="dialog-subtitle" i18n="Share dialog subtitle">Anyone with the link can watch it while sharing is on.</p>
+    }
   </div>
   <button type="button" class="kit-icon-button" mat-dialog-close aria-label="Close" i18n-aria-label="Close"><mat-icon>close</mat-icon></button>
 </header>
 
 <mat-dialog-content class="dialog-content">
-  <div class="settings-rows">
-    <div class="settings-row">
-      <div class="settings-row-text">
-        <span class="settings-row-title" i18n="Enable sharing checkbox">Sharing</span>
-        <span class="settings-row-hint" i18n="Enable sharing hint">Turn it off again and the link stops working.</span>
-      </div>
-      <mat-slide-toggle [checked]="sharing_enabled" (change)="sharingChanged($event)"
-        [disabled]="uuid && (!postsService.isLoggedIn || postsService.user?.uid !== uuid)"></mat-slide-toggle>
+  @if (can_burn) {
+    <div class="kit-segmented link-kinds" role="radiogroup" aria-label="Kind of link" i18n-aria-label="Choice between a regular link and one that works once">
+      <button type="button" role="radio" [attr.aria-checked]="!burn" (click)="chooseKind(false)" i18n="A share link that works until it is turned off">Regular link</button>
+      <button type="button" role="radio" [attr.aria-checked]="burn" (click)="chooseKind(true)" i18n="A share link that works once">Burn after view</button>
     </div>
-    @if (!is_playlist) {
+  }
+
+  <div class="settings-rows">
+    @if (!burn) {
       <div class="settings-row">
         <div class="settings-row-text">
-          <span class="settings-row-title" i18n="Use timestamp">Start at a time</span>
+          <span class="settings-row-title" id="share-sharing" i18n="Enable sharing checkbox">Sharing</span>
+          <span class="settings-row-hint" i18n="Enable sharing hint">Turn it off again and the link stops working.</span>
+        </div>
+        <mat-slide-toggle [checked]="sharing_enabled" (change)="sharingChanged($event)" [disabled]="locked"
+          aria-labelledby="share-sharing"></mat-slide-toggle>
+      </div>
+    }
+    @if (part) {
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <span class="settings-row-title" id="share-part" i18n="Share only a part of the video">Only this part</span>
+          <span class="settings-row-hint" i18n="Share only a part of the video hint">The link plays {{formatTime(part.start)}}–{{formatTime(part.end)}}.</span>
+        </div>
+        <mat-slide-toggle [(ngModel)]="part_enabled" (change)="optionsChanged()" aria-labelledby="share-part"></mat-slide-toggle>
+      </div>
+    } @else if (!is_playlist) {
+      <div class="settings-row">
+        <div class="settings-row-text">
+          <span class="settings-row-title" id="share-timestamp" i18n="Use timestamp">Start at a time</span>
           <span class="settings-row-hint" i18n="Use timestamp hint">The link opens at the second you give.</span>
         </div>
         <span class="timestamp-controls">
           <span class="kit-field timestamp-field">
             <input type="number" min="0" [(ngModel)]="current_timestamp" [disabled]="!timestamp_enabled"
-              (change)="timestampInputChanged($event)" [attr.aria-label]="secondsLabel">
+              (change)="optionsChanged()" [attr.aria-label]="secondsLabel">
           </span>
-          <mat-slide-toggle [(ngModel)]="timestamp_enabled" (change)="useTimestampChanged()"></mat-slide-toggle>
+          <mat-slide-toggle [(ngModel)]="timestamp_enabled" (change)="optionsChanged()" aria-labelledby="share-timestamp"></mat-slide-toggle>
+        </span>
+      </div>
+    }
+    @if (!locked) {
+      <div class="settings-row share-expiry">
+        <div class="settings-row-text">
+          <span class="settings-row-title" i18n="Share link expiry date">Last day it works</span>
+          @if (latest_date) {
+            <span class="settings-row-hint" i18n="Share link expiry date hint, when the server has a limit">Links on this server end by {{latest_date | appDate}} at the latest.</span>
+          } @else {
+            <span class="settings-row-hint" i18n="Share link expiry date hint">Leave it empty for a link with no end date.</span>
+          }
+        </div>
+        <span class="kit-field date-field">
+          <input type="date" [min]="today" [max]="latest_date || null" [ngModel]="expires_date" (ngModelChange)="expiryChanged($event)"
+            (blur)="expiryLeft()" [attr.aria-label]="expiresLabel">
         </span>
       </div>
     }
   </div>
 
   <div class="share-link">
-    <span class="kit-field">
-      <mat-icon>link</mat-icon>
-      <input [disabled]="!sharing_enabled" [readonly]="true" [value]="share_url" [attr.aria-label]="linkLabel">
-      <button type="button" class="kit-icon-button" [disabled]="!sharing_enabled" [cdkCopyToClipboard]="share_url"
-        (click)="copiedToClipboard()" matTooltip="Copy to clipboard" i18n-matTooltip="Copy to clipboard button"
-        aria-label="Copy to clipboard" i18n-aria-label="Copy to clipboard button">
-        <mat-icon>content_copy</mat-icon>
+    @if (!burn || burn_link) {
+      <span class="kit-field">
+        <mat-icon>link</mat-icon>
+        <input [disabled]="!burn && !sharing_enabled" [readonly]="true" [value]="link" [attr.aria-label]="linkLabel">
+        <button type="button" class="kit-icon-button" [disabled]="!burn && !sharing_enabled" [cdkCopyToClipboard]="link"
+          (click)="copiedToClipboard()" matTooltip="Copy to clipboard" i18n-matTooltip="Copy to clipboard button"
+          aria-label="Copy to clipboard" i18n-aria-label="Copy to clipboard button">
+          <mat-icon>content_copy</mat-icon>
+        </button>
+      </span>
+    }
+    @if (burn) {
+      <button type="button" class="kit-chip create-link" [class.kit-primary]="!burn_link" [disabled]="creating || date_invalid" (click)="createBurnLink()">
+        <mat-icon>local_fire_department</mat-icon>
+        @if (burn_link) {
+          <span i18n="Create one more link that works once">Create another</span>
+        } @else {
+          <span i18n="Create a link that works once">Create link</span>
+        }
       </button>
-    </span>
+    }
   </div>
 </mat-dialog-content>
 
 <mat-dialog-actions class="dialog-actions">
-  <button type="button" class="kit-chip kit-primary dialog-actions-end" mat-dialog-close i18n="Close button">Close</button>
+  <button type="button" class="kit-chip dialog-actions-end" [class.kit-primary]="!burn || !!burn_link" mat-dialog-close i18n="Close button">Close</button>
 </mat-dialog-actions>

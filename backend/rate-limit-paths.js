@@ -31,7 +31,10 @@ const PUBLIC_API_PREFIXES = [
     '/api/thumbnail/',
     '/api/subscriptionArtwork/',
     '/api/rss',
-    '/api/telegramRequest'
+    '/api/telegramRequest',
+    // The media of a burn link, which only the browser that opened it gets. A player asks for
+    // it in many parts, and one refused part way through could not be opened again.
+    '/s/burn/media/'
 ];
 
 // Read-only browsing and status calls the UI makes constantly. '/api/get' stays a prefix

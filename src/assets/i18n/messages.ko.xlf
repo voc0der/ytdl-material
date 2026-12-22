@@ -247,6 +247,11 @@
         <source>Playlist and files successfully removed.</source>
         <target state="translated">재생목록과 파일을 삭제했습니다.</target>
       </trans-unit>
+      <trans-unit id="328304061832546884" datatype="html">
+        <source>Last day it works</source>
+        <target state="translated">작동하는 마지막 날</target>
+        <note priority="1" from="description">Share link expiry date</note>
+      </trans-unit>
       <trans-unit id="3289427852113299653" datatype="html">
         <source>Use URL: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></source>
         <target state="translated">URL 사용: <x id="INTERPOLATION" equiv-text="{{result.title}}"/></target>
@@ -280,6 +285,11 @@
         <source>Copy token</source>
         <target state="translated">토큰 복사</target>
         <note priority="1" from="description">Copy RSS token button</note>
+      </trans-unit>
+      <trans-unit id="3314782041400592258" datatype="html">
+        <source>Only this part</source>
+        <target state="translated">이 부분만</target>
+        <note priority="1" from="description">Share only a part of the video</note>
       </trans-unit>
       <trans-unit id="33149636091572968" datatype="html">
         <source>Load more</source>
@@ -557,6 +567,11 @@
         <source>Previous page</source>
         <target state="translated">이전 페이지</target>
       </trans-unit>
+      <trans-unit id="3634625795946159903" datatype="html">
+        <source>Whose links</source>
+        <target state="translated">누구의 링크</target>
+        <note priority="1" from="description">Choice between your shared links and everybody&apos;s</note>
+      </trans-unit>
       <trans-unit id="3640026747176198246" datatype="html">
         <source>Watch content</source>
         <target state="translated">콘텐츠 보기</target>
@@ -574,6 +589,10 @@
       <trans-unit id="3654207334752999943" datatype="html">
         <source>SSL certificate</source>
         <target state="translated">SSL 인증서</target>
+      </trans-unit>
+      <trans-unit id="366863425574834053" datatype="html">
+        <source>Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.</source>
+        <target state="translated">날짜가 지난 공유 링크를 삭제합니다. 링크는 그 날짜에 저절로 작동을 멈추며, 이 작업은 이를 정리합니다.</target>
       </trans-unit>
       <trans-unit id="3677695850929829054" datatype="html">
         <source>These <x id="removed archive amount" equiv-text="count"/> items are removed from your archive, so they can be downloaded again.</source>
@@ -698,6 +717,10 @@
         <source>Comments</source>
         <target state="translated">댓글</target>
         <note priority="1" from="description">Comments title</note>
+      </trans-unit>
+      <trans-unit id="3814722604561021866" datatype="html">
+        <source>Expiry date saved.</source>
+        <target state="translated">만료일이 저장되었습니다.</target>
       </trans-unit>
       <trans-unit id="3815928829326879804" datatype="html">
         <source>Main</source>
@@ -1069,6 +1092,10 @@
         <source>Select Cast in the video&apos;s ⋮ menu, if your browser has it.</source>
         <target state="translated">브라우저에서 지원하면 동영상의 ⋮ 메뉴에서 &apos;전송&apos;을 선택하세요.</target>
       </trans-unit>
+      <trans-unit id="2589227637830358426" datatype="html">
+        <source>Sharing is turned off for <x id="shared file or playlist title" equiv-text="title"/>, so its link stops working.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/>의 공유가 꺼지므로 링크가 작동하지 않습니다.</target>
+      </trans-unit>
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
         <target state="translated">새 다운로드를 대기열에 추가하는 중</target>
@@ -1415,6 +1442,11 @@
         <target state="translated">RSS 피드</target>
         <note priority="1" from="description">RSS feed token type</note>
       </trans-unit>
+      <trans-unit id="4131701565504573410" datatype="html">
+        <source>Shared links</source>
+        <target state="translated">공유 링크</target>
+        <note priority="1" from="description">Settings shared links section</note>
+      </trans-unit>
       <trans-unit id="4142379880008933319" datatype="html">
         <source>A download is filed under this category when its rules match.</source>
         <target state="translated">다운로드가 규칙과 일치하면 이 카테고리로 분류됩니다.</target>
@@ -1450,6 +1482,11 @@
       <trans-unit id="4198035112366277884" datatype="html">
         <source>Database</source>
         <target state="translated">데이터베이스</target>
+      </trans-unit>
+      <trans-unit id="4200421813033505382" datatype="html">
+        <source>Your links</source>
+        <target state="translated">내 링크</target>
+        <note priority="1" from="description">Show only your own shared links</note>
       </trans-unit>
       <trans-unit id="4207916966377787111" datatype="html">
         <source>Created</source>
@@ -2092,6 +2129,11 @@
         <target state="translated"><x id="INTERPOLATION" equiv-text="{{whisperName}}"/>을(를) 실행 중입니다.</target>
         <note priority="1" from="description">What the Whisper server runs, such as faster-whisper small-int8</note>
       </trans-unit>
+      <trans-unit id="2814561397801849447" datatype="html">
+        <source>No end date</source>
+        <target state="translated">종료일 없음</target>
+        <note priority="1" from="description">A shared link that does not expire</note>
+      </trans-unit>
       <trans-unit id="2820031676440667416" datatype="html">
         <source>Latest</source>
         <target state="translated">최신</target>
@@ -2281,6 +2323,10 @@
         <target state="translated">특정 시점부터 시작</target>
         <note priority="1" from="description">Use timestamp</note>
       </trans-unit>
+      <trans-unit id="2998869967273224039" datatype="html">
+        <source>Delete shared link</source>
+        <target state="translated">공유 링크 삭제</target>
+      </trans-unit>
       <trans-unit id="299985185162066424" datatype="html">
         <source>YouTube&apos;s top comments first. Replies count toward it, up to 10 under each comment.</source>
         <target state="translated">YouTube 인기 댓글부터 가져옵니다. 답글도 개수에 포함되며, 댓글당 최대 10개입니다.</target>
@@ -2342,6 +2388,11 @@
       <trans-unit id="7347449471665978437" datatype="html">
         <source>Token revoked.</source>
         <target state="translated">토큰을 취소했습니다.</target>
+      </trans-unit>
+      <trans-unit id="7353088372892252529" datatype="html">
+        <source>Create another</source>
+        <target state="translated">하나 더 만들기</target>
+        <note priority="1" from="description">Create one more link that works once</note>
       </trans-unit>
       <trans-unit id="7354001675935863538" datatype="html">
         <source>Registered <x id="user name" equiv-text="name"/>. Log in to continue.</source>
@@ -2525,6 +2576,10 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">1에서 10000 사이의 정수여야 합니다.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7582678508903975638" datatype="html">
+        <source>Regular link</source>
+        <target state="translated">일반 링크</target>
       </trans-unit>
       <trans-unit id="7584540230842805515" datatype="html">
         <source>No playlists yet</source>
@@ -2801,6 +2856,10 @@
         <source>Not sent</source>
         <target state="translated">전송 안 됨</target>
       </trans-unit>
+      <trans-unit id="8480816472977486961" datatype="html">
+        <source>Couldn&apos;t create the link.</source>
+        <target state="translated">링크를 만들지 못했습니다.</target>
+      </trans-unit>
       <trans-unit id="8485375438204712002" datatype="html">
         <source>Finished downloads</source>
         <target state="needs-translation">완료된 다운로드</target>
@@ -2830,6 +2889,11 @@
       <trans-unit id="8538332069454297927" datatype="html">
         <source>Whisper server (optional)</source>
         <target state="translated">Whisper 서버(선택 사항)</target>
+      </trans-unit>
+      <trans-unit id="8542138254166639869" datatype="html">
+        <source>Nothing is shared</source>
+        <target state="translated">공유된 항목이 없습니다</target>
+        <note priority="1" from="description">No shared links title</note>
       </trans-unit>
       <trans-unit id="8547434482108418130" datatype="html">
         <source>Single sign-on</source>
@@ -2932,6 +2996,11 @@
         <target state="translated">문서는 여기에서 확인하세요.</target>
         <note priority="1" from="description">Discord API setting hint</note>
       </trans-unit>
+      <trans-unit id="8662054441954370252" datatype="html">
+        <source>Forced expiry</source>
+        <target state="translated">강제 만료</target>
+        <note priority="1" from="description">Forced expiry of shared links setting</note>
+      </trans-unit>
       <trans-unit id="8663263707598478592" datatype="html">
         <source>Commit hash</source>
         <target state="translated">커밋 해시</target>
@@ -3010,6 +3079,11 @@
         <source>Files show up here as this subscription downloads them.</source>
         <target state="translated">이 구독이 다운로드한 파일이 여기에 나타납니다.</target>
         <note priority="1" from="description">Empty subscription library text</note>
+      </trans-unit>
+      <trans-unit id="5840365403474292624" datatype="html">
+        <source>Everyone&apos;s links</source>
+        <target state="translated">모두의 링크</target>
+        <note priority="1" from="description">Show the shared links of every account</note>
       </trans-unit>
       <trans-unit id="5847422406693848816" datatype="html">
         <source>Local AI</source>
@@ -3131,6 +3205,11 @@
         <target state="translated">진행 중인 다운로드 없음</target>
         <note priority="1" from="description">No active downloads available</note>
       </trans-unit>
+      <trans-unit id="2763436780348143125" datatype="html">
+        <source>Links you make with Share, on a file&apos;s or playlist&apos;s page, are listed here.</source>
+        <target state="translated">파일이나 재생목록 페이지에서 공유로 만든 링크가 여기에 표시됩니다.</target>
+        <note priority="1" from="description">No shared links text</note>
+      </trans-unit>
       <trans-unit id="2765258699599899343" datatype="html">
         <source>Download only mode</source>
         <target state="translated">다운로드 전용 모드</target>
@@ -3251,6 +3330,11 @@
         <source>Likes</source>
         <target state="translated">좋아요</target>
         <note priority="1" from="description">Comment likes label</note>
+      </trans-unit>
+      <trans-unit id="7113422754344962389" datatype="html">
+        <source>Links that work now. Delete one and nobody can open it.</source>
+        <target state="translated">지금 작동하는 링크입니다. 삭제하면 아무도 열 수 없습니다.</target>
+        <note priority="1" from="description">Shared links dialog subtitle</note>
       </trans-unit>
       <trans-unit id="7113575027620819093" datatype="html">
         <source>Updater</source>
@@ -3427,6 +3511,11 @@
         <target state="translated">{VAR_PLURAL, plural, =0 {이 서버에서 실행 중인 모델이 없습니다.} =1 {이 서버에서 모델 1개가 실행 중입니다.} other {이 서버에서 모델 <x id="INTERPOLATION"/>개가 실행 중입니다.}}</target>
         <note priority="1" from="description">AI server model count</note>
       </trans-unit>
+      <trans-unit id="5109330154303452137" datatype="html">
+        <source>Leave it empty for a link with no end date.</source>
+        <target state="translated">종료일이 없는 링크로 하려면 비워 두세요.</target>
+        <note priority="1" from="description">Share link expiry date hint</note>
+      </trans-unit>
       <trans-unit id="512547681740720854" datatype="html">
         <source>to download the official ytdl-material Chrome extension manually.</source>
         <target state="translated">공식 ytdl-material Chrome 확장 프로그램을 직접 다운로드할 수 있습니다.</target>
@@ -3534,6 +3623,11 @@
         <target state="translated">재생목록에 추가</target>
         <note priority="1" from="description">Add to playlist menu item</note>
       </trans-unit>
+      <trans-unit id="5246100957296576620" datatype="html">
+        <source>Whoever opens it first can watch it, without logging in. Pressing Play uses the link up.</source>
+        <target state="translated">가장 먼저 연 사람이 로그인 없이 볼 수 있습니다. 재생을 누르면 링크가 소진됩니다.</target>
+        <note priority="1" from="description">Share dialog subtitle for a link that works once</note>
+      </trans-unit>
       <trans-unit id="5247417012054982935" datatype="html">
         <source>Settings sections</source>
         <target state="translated">설정 섹션</target>
@@ -3576,6 +3670,10 @@
         <source>New</source>
         <target state="translated">새로 만들기</target>
         <note priority="1" from="description">Create playlist button, short form for a row of chips</note>
+      </trans-unit>
+      <trans-unit id="5280556570494012285" datatype="html">
+        <source>Link deleted.</source>
+        <target state="translated">링크가 삭제되었습니다.</target>
       </trans-unit>
       <trans-unit id="5281967351302299287" datatype="html">
         <source>1 download queued</source>
@@ -3893,6 +3991,11 @@
       <trans-unit id="5737476398151553144" datatype="html">
         <source>Couldn&apos;t get this file ready to cast.</source>
         <target state="translated">이 파일을 전송할 준비를 하지 못했습니다.</target>
+      </trans-unit>
+      <trans-unit id="5739581984228459958" datatype="html">
+        <source>Shared</source>
+        <target state="translated">공유됨</target>
+        <note priority="1" from="description">Shared links menu label</note>
       </trans-unit>
       <trans-unit id="5743757503664322992" datatype="html">
         <source>Pinned</source>
@@ -4566,6 +4669,11 @@
         <source>The proxy did not send <x id="header" equiv-text="status.user_header"/>, so it signed nobody in.</source>
         <target state="translated">프록시가 <x id="header" equiv-text="status.user_header"/>을(를) 보내지 않아 아무도 로그인되지 않았습니다.</target>
       </trans-unit>
+      <trans-unit id="6820278114214840571" datatype="html">
+        <source>Kind of link</source>
+        <target state="translated">링크 종류</target>
+        <note priority="1" from="description">Choice between a regular link and one that works once</note>
+      </trans-unit>
       <trans-unit id="6837195182939276592" datatype="html">
         <source>Any group</source>
         <target state="translated">모든 그룹</target>
@@ -4587,6 +4695,11 @@
         <source>Signing in</source>
         <target state="translated">로그인</target>
         <note priority="1" from="description">Settings signing in section</note>
+      </trans-unit>
+      <trans-unit id="6864908117039824877" datatype="html">
+        <source>The most days a link can last. Links that are already shared get this limit too. 0 means no limit.</source>
+        <target state="translated">링크가 유지되는 최대 일수입니다. 이미 공유한 링크에도 이 제한이 적용됩니다. 0은 제한 없음입니다.</target>
+        <note priority="1" from="description">Forced expiry of shared links setting hint</note>
       </trans-unit>
       <trans-unit id="6876310993601590130" datatype="html">
         <source>Download completed</source>
@@ -4804,6 +4917,10 @@
         <target state="translated">구독</target>
         <note priority="1" from="description">Subscribe button</note>
       </trans-unit>
+      <trans-unit id="1153516191564510103" datatype="html">
+        <source>This link to <x id="shared file or playlist title" equiv-text="title"/> stops working, and cannot be brought back.</source>
+        <target state="translated"><x id="shared file or playlist title" equiv-text="title"/>(으)로 연결되는 이 링크는 작동을 멈추며 되돌릴 수 없습니다.</target>
+      </trans-unit>
       <trans-unit id="1161846231647163951" datatype="html">
         <source>Novel</source>
         <target state="translated">소설</target>
@@ -4835,6 +4952,11 @@
         <source>Download the whole playlist as a zip</source>
         <target state="translated">재생목록 전체를 zip으로 다운로드</target>
         <note priority="1" from="description">Download playlist tooltip</note>
+      </trans-unit>
+      <trans-unit id="1224371721699814857" datatype="html">
+        <source>The link plays <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/>.</source>
+        <target state="translated">이 링크는 <x id="INTERPOLATION" equiv-text="{{formatTime(part.start)}}"/>–<x id="INTERPOLATION_1" equiv-text="{{formatTime(part.end)}}"/> 구간을 재생합니다.</target>
+        <note priority="1" from="description">Share only a part of the video hint</note>
       </trans-unit>
       <trans-unit id="1225203534534338921" datatype="html">
         <source>Replay</source>
@@ -4892,6 +5014,10 @@
         <source>Preview</source>
         <target state="translated">미리보기</target>
         <note priority="1" from="description">Preview snip button</note>
+      </trans-unit>
+      <trans-unit id="1299504253177623154" datatype="html">
+        <source>Couldn&apos;t delete that link.</source>
+        <target state="translated">해당 링크를 삭제하지 못했습니다.</target>
       </trans-unit>
       <trans-unit id="1301128027472651759" datatype="html">
         <source>Spotify playlist</source>
@@ -4963,6 +5089,11 @@
         <source>Use my account</source>
         <target state="translated">내 계정 사용</target>
         <note priority="1" from="description">Stop shadow button</note>
+      </trans-unit>
+      <trans-unit id="1392544442441498469" datatype="html">
+        <source>Each new link can be one that works once. These are at /s/burn/, on a page with only the video, and need no login.</source>
+        <target state="translated">새 링크를 한 번만 작동하는 링크로 만들 수 있습니다. 이 링크는 /s/burn/에 있으며, 동영상만 있는 페이지로 열리고 로그인이 필요 없습니다.</target>
+        <note priority="1" from="description">Allow links that work once setting hint</note>
       </trans-unit>
       <trans-unit id="1392649733530265400" datatype="html">
         <source>Browser extensions</source>
@@ -5099,6 +5230,11 @@
         <source>Shadow access opens the selected account&apos;s library instead of this user&apos;s own. Only an administrator can end it, by choosing Own library.</source>
         <target state="translated">섀도 액세스는 이 사용자 본인의 라이브러리 대신 선택한 계정의 라이브러리를 엽니다. 관리자만 본인 라이브러리를 선택해 종료할 수 있습니다.</target>
         <note priority="1" from="description">Shadow library hint</note>
+      </trans-unit>
+      <trans-unit id="1536850590587257204" datatype="html">
+        <source>Until <x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/></source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{link.expires | appDate: &apos;short&apos;}}"/>까지</target>
+        <note priority="1" from="description">When a shared link stops working</note>
       </trans-unit>
       <trans-unit id="155129120174034016" datatype="html">
         <source>It stops checking for new uploads.</source>
@@ -5636,6 +5772,11 @@
         <target state="translated">페이지당 항목 수</target>
         <note priority="1" from="description">Page size picker title</note>
       </trans-unit>
+      <trans-unit id="8941721682381415881" datatype="html">
+        <source>Couldn&apos;t load the links</source>
+        <target state="translated">링크를 불러오지 못했습니다</target>
+        <note priority="1" from="description">Shared links could not be loaded</note>
+      </trans-unit>
       <trans-unit id="89419252217449218" datatype="html">
         <source>A Spotify playlist. Download asks whether to sync its tracks as audio or video.</source>
         <target state="translated">Spotify 재생목록입니다. 다운로드할 때 트랙을 오디오로 동기화할지 동영상으로 동기화할지 묻습니다.</target>
@@ -5830,6 +5971,11 @@
         <source>Read only</source>
         <target state="translated">읽기 전용</target>
         <note priority="1" from="description">A shared library, in the library switch</note>
+      </trans-unit>
+      <trans-unit id="9215080396482989151" datatype="html">
+        <source>Links on this server end by <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/> at the latest.</source>
+        <target state="translated">이 서버의 링크는 늦어도 <x id="INTERPOLATION" equiv-text="{{latest_date | appDate}}"/>에 종료됩니다.</target>
+        <note priority="1" from="description">Share link expiry date hint, when the server has a limit</note>
       </trans-unit>
       <trans-unit id="921806454742404419" datatype="html">
         <source>Use YouTube API</source>
@@ -6266,6 +6412,11 @@
         <source>Unsubscribed from <x id="subscription name" equiv-text="sub.name || sub.url"/>.</source>
         <target state="translated"><x id="subscription name" equiv-text="sub.name || sub.url"/> 구독을 취소했습니다.</target>
       </trans-unit>
+      <trans-unit id="2362798555008696742" datatype="html">
+        <source>Create link</source>
+        <target state="translated">링크 만들기</target>
+        <note priority="1" from="description">Create a link that works once</note>
+      </trans-unit>
       <trans-unit id="2368086377036766316" datatype="html">
         <source>Run a metadata-only check with your uploaded cookies and inspect logs to verify the setup.</source>
         <target state="translated">업로드한 쿠키로 메타데이터만 확인하는 검사를 실행하고 로그를 보며 설정을 검증하세요.</target>
@@ -6501,6 +6652,10 @@
         <source>Starts the player&apos;s auto theater switch on for anyone who has not set it themselves.</source>
         <target state="translated">직접 설정하지 않은 사람에게는 플레이어의 자동 극장 모드를 켠 상태로 시작합니다.</target>
         <note priority="1" from="description">Default auto theater setting hint</note>
+      </trans-unit>
+      <trans-unit id="8273492321650936845" datatype="html">
+        <source>Burn after view</source>
+        <target state="translated">본 후 삭제</target>
       </trans-unit>
       <trans-unit id="8273795411531518652" datatype="html">
         <source>Channel is up to date</source>

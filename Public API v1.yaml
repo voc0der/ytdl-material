@@ -1001,20 +1001,23 @@ paths:
         - files
         - playlists
       summary: Enable sharing
-      description: Enables sharing for a video or playlist
+      description: >-
+        Enables sharing for a video or playlist, until the date it is given. Sent again, it changes the date.
       operationId: post-enableSharing
       requestBody:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SharingToggle'
+              $ref: '#/components/schemas/EnableSharingRequest'
       responses:
         '200':
           description: OK
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessObject'
+                $ref: '#/components/schemas/EnableSharingResponse'
+        '400':
+          description: The expiry date is not a time to come.
       security:
         - JWT token parameter: []
         - API bearer token: []
@@ -1038,6 +1041,98 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SuccessObject'
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/createBurnLink:
+    post:
+      tags:
+        - files
+        - playlists
+      summary: Create a link that works once
+      description: >-
+        Creates a link to one of the caller's files or playlists that is erased when somebody presses Play on its page.
+        A new one is made each time. The page is at link_path, from the root of the server, and needs neither a login
+        nor the app. It does not turn on sharing. Requires the sharing permission, and "Burn after view" to be on in
+        the settings.
+      operationId: post-createBurnLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBurnLinkRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBurnLinkResponse'
+        '400':
+          description: The uid is missing, or the expiry date is not a time to come.
+        '403':
+          description: Burn links are turned off, or the account may not share.
+        '404':
+          description: No such file or playlist, or it belongs to another account.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/getSharedLinks:
+    post:
+      tags:
+        - files
+        - playlists
+      summary: List shared links
+      description: >-
+        Lists the links that open something now: the caller's own, or every account's for an administrator who asks.
+        Links that work once come first, the newest at the top, and then the others by title. Requires the sharing
+        permission.
+      operationId: post-getSharedLinks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GetSharedLinksRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetSharedLinksResponse'
+        '403':
+          description: Every account's links were asked for by an account that is not an administrator.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/deleteSharedLink:
+    post:
+      tags:
+        - files
+        - playlists
+      summary: Delete a shared link
+      description: >-
+        Deletes a link listed by getSharedLinks. For an ordinary one, this turns off sharing for its file or playlist.
+        An administrator may delete any account's. Requires the sharing permission.
+      operationId: post-deleteSharedLink
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteSharedLinkRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessObject'
+        '400':
+          description: The type or id is missing.
+        '404':
+          description: No such link, or it belongs to another account.
       security:
         - JWT token parameter: []
         - API bearer token: []
@@ -3819,6 +3914,144 @@ components:
           type: string
         is_playlist:
           type: boolean
+    EnableSharingRequest:
+      required:
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+        is_playlist:
+          type: boolean
+        expires:
+          type: number
+          nullable: true
+          description: When sharing ends, in milliseconds since the epoch. Left out, it lasts as long as the settings allow.
+    EnableSharingResponse:
+      required:
+        - success
+      type: object
+      properties:
+        success:
+          type: boolean
+        expires:
+          type: number
+          nullable: true
+          description: When sharing ends, which the settings may have brought forward. Null when it does not.
+    CreateBurnLinkRequest:
+      required:
+        - uid
+      type: object
+      properties:
+        uid:
+          type: string
+          description: The file's uid, or the playlist's id.
+        is_playlist:
+          type: boolean
+        start:
+          type: number
+          description: Where to start a file, in whole seconds.
+        end:
+          type: number
+          description: Where to stop it, in whole seconds, after the start.
+        expires:
+          type: number
+          nullable: true
+          description: When the link stops working if nobody has opened it, in milliseconds since the epoch.
+    CreateBurnLinkResponse:
+      required:
+        - success
+        - link_path
+        - expires
+      type: object
+      properties:
+        success:
+          type: boolean
+        link_path:
+          type: string
+          description: Where the link is, from the root of the server, such as s/burn/{slug}.
+        expires:
+          type: number
+          nullable: true
+          description: When it stops working, which the settings may have brought forward. Null when it does not.
+    SharedLinkType:
+      type: string
+      enum:
+        - file
+        - playlist
+    SharedLink:
+      required:
+        - type
+        - title
+        - is_audio
+        - user_uid
+        - id
+        - burn
+        - link_path
+        - created
+        - expires
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SharedLinkType'
+        title:
+          type: string
+          nullable: true
+        is_audio:
+          type: boolean
+        user_uid:
+          type: string
+          nullable: true
+        user_name:
+          type: string
+          nullable: true
+          description: Whose link it is. Only in a list of every account's.
+        id:
+          type: string
+          description: What deleteSharedLink calls it.
+        burn:
+          type: boolean
+          description: Whether it works only once.
+        link_path:
+          type: string
+          nullable: true
+          description: Where the link is, from the root of the server.
+        created:
+          type: number
+          nullable: true
+          description: When it was made, in milliseconds since the epoch. Only for links that work once.
+        expires:
+          type: number
+          nullable: true
+          description: When it stops working, in milliseconds since the epoch. Null when it does not.
+    GetSharedLinksRequest:
+      type: object
+      properties:
+        all:
+          type: boolean
+          description: Every account's links, for an administrator.
+    GetSharedLinksResponse:
+      required:
+        - links
+      type: object
+      properties:
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/SharedLink'
+    DeleteSharedLinkRequest:
+      required:
+        - type
+        - id
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/SharedLinkType'
+        id:
+          type: string
+        burn:
+          type: boolean
+          description: Whether it is a link that works once, as getSharedLinks says.
     SubscribeRequest:
       required:
         - name
@@ -4815,6 +5048,10 @@ components:
           type: string
         sharingEnabled:
           type: boolean
+        share_expires:
+          type: number
+          nullable: true
+          description: When sharing ends, in milliseconds since the epoch. Past it, this is not shared, whatever sharingEnabled says.
         share_id:
           type: string
           description: The id in the file's short link, /s/{share_id}, which opens it in the player.
@@ -4892,6 +5129,10 @@ components:
           type: boolean
         sharingEnabled:
           type: boolean
+        share_expires:
+          type: number
+          nullable: true
+          description: When sharing ends, in milliseconds since the epoch. Past it, this is not shared, whatever sharingEnabled says.
         share_id:
           type: string
           description: The id in the playlist's short link, /s/{share_id}. Automatic playlists have none.
@@ -5100,6 +5341,7 @@ components:
       - auto_transcribe
       - resync_cut_audio
       - retrieve_comments
+      - delete_expired_links
     Schedule:
       required:
         - type

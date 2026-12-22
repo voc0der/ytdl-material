@@ -46,6 +46,8 @@ const playback_links = require('./playback-links');
 const remote_stream = require('./remote-stream');
 const discover_api = require('./discover');
 const share_links = require('./share-links');
+const burn_links = require('./burn-links');
+const share_manager = require('./share-manager');
 const playback_transcode = require('./playback-transcode');
 const codec_discovery = require('./codec-discovery');
 const local_ai = require('./local-ai');
@@ -919,6 +921,9 @@ async function loadConfig() {
         logger.error(`Could not give every file and playlist a short share link: ${err.message}`);
     }
 
+    // The limit may have been set in the environment since these links were made.
+    await share_manager.applyExpiryLimit().catch(err => logger.error(`Could not apply the shared link expiry: ${err.message}`));
+
     // A codec conversion the last shutdown cut off is undone before anything else can
     // reach its files. The task itself stays idle until it is next run.
     try {
@@ -1334,7 +1339,7 @@ function keepHeaderAuthSettings(new_config_file) {
     return header_auth_api.findConflictInConfig(new_root);
 }
 
-app.post('/api/setConfig', optionalJwt, requireAdmin, function(req, res) {
+app.post('/api/setConfig', optionalJwt, requireAdmin, async function(req, res) {
     let new_config_file = normalizeConfigRoot(req.body.new_config_file);
     if (new_config_file && new_config_file[CONFIG_ROOT_KEY]) {
         try {
@@ -1351,6 +1356,7 @@ app.post('/api/setConfig', optionalJwt, requireAdmin, function(req, res) {
 
         let success = config_api.setConfigFile(new_config_file);
         loadConfigValues(); // reloads config values that exist as variables
+        await share_manager.applyExpiryLimit().catch(err => logger.error(`Could not apply the shared link expiry: ${err.message}`));
         res.send({
             success: success
         });
@@ -2130,12 +2136,17 @@ app.post('/api/downloadTwitchChatByVODID', optionalJwt, requireAuthenticated, as
 app.post('/api/enableSharing', optionalJwt, requirePermission('sharing'), async (req, res) => {
     const uid = req.body.uid;
     const is_playlist = req.body.is_playlist;
+    if (!share_links.isExpiry(req.body.expires)) {
+        res.status(400).send({success: false, error: 'expires must be a time still to come, in milliseconds'});
+        return;
+    }
+    const expires = share_links.limitExpiry(req.body.expires);
     let success;
     // multi-user mode
     if (req.isAuthenticated()) {
         // if multi user mode, use this method instead
-        success = await auth_api.changeSharingMode(req.user.uid, uid, is_playlist, true);
-        res.send({success: success});
+        success = await auth_api.changeSharingMode(req.user.uid, uid, is_playlist, true, expires);
+        res.send({success: success, expires: success ? expires : null});
         return;
     }
 
@@ -2143,9 +2154,9 @@ app.post('/api/enableSharing', optionalJwt, requirePermission('sharing'), async 
     try {
         success = true;
         if (is_playlist) {
-            await db_api.updateRecord('playlists', {id: uid}, {sharingEnabled: true});
+            await db_api.updateRecord('playlists', {id: uid}, {sharingEnabled: true, share_expires: expires});
         } else {
-            await db_api.updateRecord('files', {uid: uid}, {sharingEnabled: true});
+            await db_api.updateRecord('files', {uid: uid}, {sharingEnabled: true, share_expires: expires});
         }
     } catch(err) {
         logger.error(err);
@@ -2153,7 +2164,8 @@ app.post('/api/enableSharing', optionalJwt, requirePermission('sharing'), async 
     }
 
     res.send({
-        success: success
+        success: success,
+        expires: success ? expires : null
     });
 });
 
@@ -2174,9 +2186,9 @@ app.post('/api/disableSharing', optionalJwt, requirePermission('sharing'), async
     try {
         success = true;
         if (!is_playlist && type !== 'subscription') {
-            await db_api.updateRecord('files', {uid: uid}, {sharingEnabled: false})
+            await db_api.updateRecord('files', {uid: uid}, {sharingEnabled: false, share_expires: null})
         } else if (is_playlist) {
-            await db_api.updateRecord(`playlists`, {id: uid}, {sharingEnabled: false});
+            await db_api.updateRecord(`playlists`, {id: uid}, {sharingEnabled: false, share_expires: null});
         } else {
             // error
             success = false;
@@ -2190,6 +2202,17 @@ app.post('/api/disableSharing', optionalJwt, requirePermission('sharing'), async
         success: success
     });
 });
+
+// What is shared, with a file or playlist's ordinary link or a burn link.
+app.post('/api/getSharedLinks', optionalJwt, requirePermission('sharing'), share_manager.list);
+app.post('/api/deleteSharedLink', optionalJwt, requirePermission('sharing'), share_manager.remove);
+app.post('/api/createBurnLink', optionalJwt, requirePermission('sharing'), burn_links.create);
+
+// Links that work once. Open to anybody on purpose, and a proxy may let /s/burn/ through where
+// it guards the rest, so nothing else belongs under it. See burn-links.js.
+app.get('/s/burn/media/:slug', apiRateLimiter, burn_links.media);
+app.get('/s/burn/:slug', apiRateLimiter, burn_links.show);
+app.post('/s/burn/:slug', apiRateLimiter, burn_links.open);
 
 // Short share links. Ahead of the pages below, which would send the link to the OIDC login.
 app.get('/s/:share_id', apiRateLimiter, share_links.redirect);
@@ -3284,7 +3307,6 @@ app.get('/api/stream', playback_links.authorizeStream(optionalJwt, requireAuthen
     const type = req.query.type;
     const uuid = req.playback ? req.playback.owner : (req.user ? libraryOwnerUid(req) : (req.query.uuid ? req.query.uuid : null));
     const sub_id = req.query.sub_id;
-    let head;
     const requestedUID = typeof req.query.uid === 'string' ? req.query.uid : '';
     const uid = req.playback ? req.playback.uid : (requestedUID ? decodeURIComponent(requestedUID) : '');
 
@@ -3340,54 +3362,7 @@ app.get('/api/stream', playback_links.authorizeStream(optionalJwt, requireAuthen
         file_path = copy.path;
     }
     const mimetype = mime.lookup(file_path) || (type === 'audio' ? 'audio/mpeg' : 'video/mp4');
-    const stat = fs.statSync(file_path);
-    const fileSize = stat.size;
-    const requested_range = utils.parseByteRange(req.headers.range, fileSize);
-
-    if (requested_range && requested_range.satisfiable === false) {
-        // Tells the client how big the file actually is, which is how it recovers: an
-        // unsatisfiable range used to be answered with a 206 whose Content-Range named
-        // bytes beyond the end of the file, followed by nothing at all.
-        res.writeHead(416, {
-            'Content-Range': `bytes */${fileSize}`,
-            'Accept-Ranges': 'bytes'
-        });
-        res.end();
-        return;
-    }
-
-    // A HEAD asks what a GET would return, so it gets the same headers and no body. It
-    // used to open a read stream and register a descriptor for bytes node was going to
-    // discard anyway.
-    const body_wanted = req.method !== 'HEAD';
-
-    if (requested_range) {
-        const {start, end, length} = requested_range;
-        head = {
-        'Content-Range': `bytes ${start}-${end}/${fileSize}`,
-        'Accept-Ranges': 'bytes',
-        'Content-Length': length,
-        'Content-Type': mimetype,
-        }
-        res.writeHead(206, head);
-        if (!body_wanted) {
-            res.end();
-            return;
-        }
-        utils.pipeMediaFileToResponse(fs.createReadStream(file_path, {start, end}), res, uid);
-    } else {
-        head = {
-        'Content-Length': fileSize,
-        'Accept-Ranges': 'bytes',
-        'Content-Type': mimetype,
-        }
-        res.writeHead(200, head)
-        if (!body_wanted) {
-            res.end();
-            return;
-        }
-        utils.pipeMediaFileToResponse(fs.createReadStream(file_path), res, uid);
-    }
+    utils.sendMediaFile(req, res, file_path, mimetype, uid);
 });
 
 app.get('/api/streamSubtitle', optionalJwt, requireAuthenticatedOrShared, resolveLibraryOwner, async (req, res) => {
@@ -4064,13 +4039,14 @@ app.post('/api/getDBBackups', optionalJwt, requireAdmin, async (req, res) => {
 app.post('/api/restoreDBBackup', optionalJwt, requireAdmin, async (req, res) => {
     const file_name = req.body.file_name;
 
-    const success = await db_api.restoreDB(file_name);
+    const success = await share_manager.keepBurnedLinksGone(() => db_api.restoreDB(file_name));
     if (success) {
         // The restored tasks bring their own schedules, which nothing ran until a restart, while
         // the jobs of the tasks they replaced went on firing.
         await tasks_api.setupTasks();
         // A backup from before short share links has records without one.
         await share_links.assignMissingShareIds();
+        await share_manager.applyExpiryLimit();
     }
 
     res.send({success: success});
@@ -4609,6 +4585,8 @@ app.post('/api/deleteUser', optionalJwt, requireAdmin, async (req, res) => {
         // orphan when it meets one, but that leaves a window where the credential is still
         // presentable, and nothing should have to rely on being asked.
         if (success) await api_tokens_api.revokeAllTokensForUser(uid);
+        // Nor its burn links, which a later account given the same uid would take over.
+        if (success) await db_api.removeAllRecords(burn_links.TABLE, {user_uid: uid});
         res.send({success: success});
     } catch (err) {
         logger.error(err);

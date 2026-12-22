@@ -111,6 +111,13 @@ export function attempt<T>(call: () => Promise<T>): Promise<T> {
   }
 }
 
+// What a link is asked for from the right-click menu for, in seconds: the file from its beginning,
+// from a time, or from that time to another.
+export interface LinkRequest {
+  start: number | null;
+  end: number | null;
+}
+
 export function formatMediaTime(total_seconds: number): string {
   const safe_seconds = Math.max(0, Math.floor(total_seconds || 0));
   const hours = Math.floor(safe_seconds / 3600);
@@ -141,6 +148,8 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   @Input() loop = false;
   // The file's short link, which the right-click menu copies. Null when there is none to give.
   @Input() shareLink: string | null = null;
+  // Whether the player asks which kind of link to make, rather than this one being copied at once.
+  @Input() chooseLink = false;
   // Null for anything the browser can seek in itself, which is everything but a remuxed stream.
   @Input() timeline: MediaTimeline | null = null;
 
@@ -148,6 +157,8 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   @Output() toggleTheater = new EventEmitter<void>();
   @Output() playNext = new EventEmitter<void>();
   @Output() toggleLoop = new EventEmitter<void>();
+  // What to link to, for the player to ask what kind of link that should be.
+  @Output() linkRequested = new EventEmitter<LinkRequest>();
   // Asks the player for a source a cast device can fetch; castSource says when it has one.
   @Output() prepareCast = new EventEmitter<CastRequest>();
   // Why a cast did not start, for the player to show.
@@ -887,13 +898,26 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
 
   copyLink(at_time: boolean): void {
     if (!this.shareLink) return;
+    if (this.chooseLink) {
+      this.requestLink(at_time ? this.context_time : null);
+      return;
+    }
     this.copy(at_time ? shareLinkAt(this.shareLink, this.context_time) : this.shareLink);
   }
 
   // The part the menu showed, even once the video has played past its end.
   copyRangeLink(): void {
     if (!this.shareLink || !this.context_range) return;
+    if (this.chooseLink) {
+      this.requestLink(this.context_range.start, this.context_range.end);
+      return;
+    }
     this.copy(shareLinkBetween(this.shareLink, this.context_range.start, this.context_range.end));
+  }
+
+  private requestLink(start: number | null, end: number | null = null): void {
+    this.setMenu(null);
+    this.linkRequested.emit({start, end});
   }
 
   private copy(link: string): void {

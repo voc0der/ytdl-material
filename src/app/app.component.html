@@ -128,6 +128,12 @@
                   <mat-icon>archive</mat-icon>
                   <span i18n="Archive menu label">Archive</span>
                 </button>
+                @if (postsService.config && postsService.hasPermission('sharing')) {
+                  <button (click)="openSharedLinksDialog()" mat-menu-item>
+                    <mat-icon>share</mat-icon>
+                    <span i18n="Shared links menu label">Shared</span>
+                  </button>
+                }
               }
               @if (autoTheaterAvailable || allowThemeChange) {
                 <mat-divider></mat-divider>

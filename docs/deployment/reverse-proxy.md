@@ -44,6 +44,24 @@ There is a current limitation: some generated RSS and notification links concate
 
 Test sign-in, playback, seeking, downloads, and a shared link after installing the proxy. See [authentication](authentication.md) for identity-provider settings, including [sign-in by a header the proxy sets](authentication.md#reverse-proxy-header-sign-in).
 
+## Links that work once
+
+[Links that work once](../usage/library.md#links-that-work-once) are for people outside your sign-in. Everything one needs is under `/s/burn/`: two small pages without scripts, and the media itself. They call no API and load nothing of the app, so a proxy that guards every other path can let this one through. For the Nginx example above, with `auth_request` or `auth_basic` on the server:
+
+```nginx
+location /s/burn/ {
+    auth_request off;
+    auth_basic off;
+    proxy_pass http://127.0.0.1:17442;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+}
+```
+
+Allow `GET`, `HEAD` and `POST`, since pressing **Play** posts a form, and pass cookies through. Do not cache this path. Regular share links are at `/s/` and open the app, which needs `/api/` and its own files too, so letting `/s/burn/` through does not open those. With links that work once turned off, everything under `/s/burn/` answers 404.
+
 ## Direct HTTPS and subpaths
 
 For direct TLS, mount a certificate and private key, set `ytdl_ssl_cert_path` and `ytdl_ssl_key_path`, and restart. Both paths must be readable inside the app container.

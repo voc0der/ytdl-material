@@ -94,28 +94,25 @@ describe('Server route edges', function() {
     describe('streaming', function() {
         let servable;
         let exists;
-        let piped;
+        let sent;
         beforeEach(function() {
             servable = true;
             exists = true;
-            piped = [];
+            sent = [];
             harness = createRouteHarness({ dependencies: {
-                'fs-extra': { existsSync: file => String(file).startsWith('/media/') && exists, statSync: () => ({ size: 10 }), createReadStream: (file, range) => ({ file, range }) },
+                'fs-extra': { existsSync: file => String(file).startsWith('/media/') && exists },
                 './files': { getVideo: async uid => ({ uid, path: '/media/clip.mp4', user_uid: null }) },
-                './utils': { isServableMediaFile: () => servable, parseByteRange: () => ({ start: 0, end: 4, length: 5 }),
-                    pipeMediaFileToResponse: stream => piped.push(stream) }
+                './utils': { isServableMediaFile: () => servable, sendMediaFile: (req, res, file_path, mimetype, uid) => sent.push([file_path, mimetype, uid]) }
             }});
         });
-        const stream = fields => harness.request('get', '/api/stream', { query: { uid: 'clip' }, headers: { range: 'bytes=0-4' }, ...fields }, {
-            writeHead(code, headers) { this.statusCode = code; this.headers = headers; },
-            end() { this.ended = true; }
-        });
+        const stream = fields => harness.request('get', '/api/stream', { query: { uid: 'clip' }, headers: { range: 'bytes=0-4' }, ...fields });
 
         it('refuses a file whose path is not a regular file in its owner\'s media folder', async function() {
             servable = false;
             const { res } = await stream();
             assert.deepStrictEqual([res.statusCode, res.body], [404, 'Media file not found']);
             assert.deepStrictEqual(logged('error'), ['Refusing to stream clip: its path is not a regular file inside its owner\'s media folder.']);
+            assert.deepStrictEqual(sent, []);
         });
 
         it('says when the file is gone from the disk', async function() {
@@ -125,12 +122,9 @@ describe('Server route edges', function() {
             assert.deepStrictEqual(logged('error'), ['File /media/clip.mp4 could not be found! UID: clip, ID: undefined']);
         });
 
-        it('answers a HEAD for part of a file with its headers alone', async function() {
-            const { res } = await stream({ method: 'HEAD' });
-            assert.strictEqual(res.statusCode, 206);
-            assert.strictEqual(res.headers['Content-Range'], 'bytes 0-4/10');
-            assert.strictEqual(res.ended, true);
-            assert.deepStrictEqual(piped, []);
+        it('sends the file as what its name says it is', async function() {
+            await stream();
+            assert.deepStrictEqual(sent, [['/media/clip.mp4', 'video/mp4', 'clip']]);
         });
     });
 

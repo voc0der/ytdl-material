@@ -5,6 +5,7 @@ import { Schedule, Task, TaskKey, TaskType } from 'api-types';
 import { isSpotifyTask, isSyncTask, isYouTubeSyncTask } from 'app/components/tasks/task-info';
 import { PostsService } from 'app/posts.services';
 import { PickerComponent, type PickerOption } from 'app/components/picker/picker.component';
+import { toDateInput } from 'app/utils/date-input';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
@@ -373,9 +374,4 @@ function onceAt(date: string, time: string): Date {
 
 function toTimeInput(hours: number, minutes: number): string {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-}
-
-function toDateInput(date: Date): string {
-  if (!date || Number.isNaN(date.getTime())) return '';
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
