@@ -37,6 +37,7 @@ JSON section: <code>YtdlMaterial.Downloader</code>
 | <code>ytdl_include_metadata</code> | <code>include_metadata</code> | <code>true</code> |
 | <code>ytdl_max_concurrent_downloads</code> | <code>max_concurrent_downloads</code> | <code>5</code> |
 | <code>ytdl_min_sleep_between_downloads</code> | <code>min_sleep_between_downloads</code> | <code>0</code> |
+| <code>ytdl_max_concurrent_subscription_checks</code> | <code>max_concurrent_subscription_checks</code> | <code>2</code> |
 | <code>ytdl_playlist_chunk_size</code> | <code>playlist_chunk_size</code> | <code>20</code> |
 | <code>ytdl_download_rate_limit</code> | <code>download_rate_limit</code> | <code>""</code> |
 | <code>ytdl_skip_join_only_videos</code> | <code>skip_join_only_videos</code> | <code>false</code> |

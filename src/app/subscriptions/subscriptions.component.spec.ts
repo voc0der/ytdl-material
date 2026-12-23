@@ -281,6 +281,14 @@ describe('SubscriptionsComponent', () => {
       expect(component.isChecking(sub as any)).toBe(true);
     });
 
+    it('says a subscription is in line for its check', () => {
+      const sub = channel({ refresh_status: { phase: 'waiting', active: true } });
+
+      expect(component.statusText(sub as any)).toBe('Waiting to check');
+      expect(component.state(sub as any)).toBe('waiting');
+      expect(component.isChecking(sub as any)).toBe(true);
+    });
+
     it('says when a quiet subscription was last checked', () => {
       const sub = channel({ refresh_status: { phase: 'complete', completed_at: Date.now() - 5 * 60_000 } });
 

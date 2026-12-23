@@ -108,7 +108,9 @@
                  to, so it is no reason to mark the cover. -->
             @if (state(sub) !== 'idle' && state(sub) !== 'failed') {
               <span class="card-state">
-                @if (isBusy(sub)) {
+                @if (state(sub) === 'waiting') {
+                  <mat-icon>schedule</mat-icon>
+                } @else if (isBusy(sub)) {
                   <mat-spinner [diameter]="12" [strokeWidth]="2"></mat-spinner>
                 } @else {
                   <mat-icon>{{state(sub) === 'paused' ? 'pause' : 'error_outline'}}</mat-icon>

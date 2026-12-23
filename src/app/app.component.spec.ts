@@ -1,7 +1,7 @@
 import { NavigationEnd, NavigationStart } from '@angular/router';
 import { AppComponent } from './app.component';
 import { of, Subject, throwError } from 'rxjs';
-import { Download } from 'api-types';
+import { Download, Subscription } from 'api-types';
 import { THEMES_CONFIG } from '../themes';
 import { AboutDialogComponent } from './dialogs/about-dialog/about-dialog.component';
 import { UserProfileDialogComponent } from './dialogs/user-profile-dialog/user-profile-dialog.component';
@@ -35,7 +35,7 @@ describe('AppComponent', () => {
     playlists_changed_subject = new Subject<boolean>();
     posts_service_mock = {
       config_reloaded: of(false),
-      files_changed: files_changed_subject,
+      files_changed: files_changed_subject, subscription_checks_changed: new Subject<void>(),
       playlists_changed: playlists_changed_subject,
       open_create_default_admin_dialog: of(false),
       service_initialized: of(true),
@@ -522,6 +522,136 @@ describe('AppComponent', () => {
     expect(cancel_spy).toHaveBeenCalledWith('active-1');
   });
 
+  describe('subscription checks', () => {
+    const check = (name: string, phase: 'waiting' | 'collecting' | 'queueing' = 'collecting', status = {}): Subscription => ({
+      id: name.toLowerCase(), name, url: `https://example.com/c/${name}`, type: 'video' as any, user_uid: null, isPlaylist: false, videos: [],
+      refresh_status: { active: true, phase, discovered_count: 0, ...status }
+    });
+    const serveChecks = (...checks: Subscription[]) => posts_service_mock.getSubscriptionChecks.mockReturnValue(of({ subscriptions: checks }));
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      posts_service_mock.config = { Advanced: { multi_user_mode: false }, Subscriptions: { allow_subscriptions: true } };
+      posts_service_mock.getSubscriptionChecks = vi.fn().mockReturnValue(of({ subscriptions: [] }));
+      posts_service_mock.getCurrentDownloads = vi.fn().mockReturnValue(of({ downloads: [] }));
+    });
+
+    afterEach(() => {
+      component.ngOnDestroy();
+      vi.useRealTimers();
+    });
+
+    it('take over the ring while nothing downloads, counting down as they finish', () => {
+      serveChecks(check('One'), check('Two'), check('Three', 'waiting'), check('Four', 'waiting'));
+      component.ngOnInit();
+
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(true);
+      expect(component.downloadRingState).toBe('checking');
+      expect(component.downloadRingCount).toBe(4);
+      expect(component.downloadsIndicatorLabel).toBe('Checking subscriptions: 4');
+      expect(component.running_checks.map(sub => sub.name)).toEqual(['One', 'Two']);
+      expect(component.waitingCheckNames).toBe('Three, Four');
+      expect(component.showsDownloadsInMenu).toBe(false);
+
+      serveChecks(check('Four'));
+      vi.advanceTimersByTime(1000);
+      expect(component.downloadRingCount).toBe(1);
+
+      serveChecks();
+      vi.advanceTimersByTime(1000);
+      expect(component.shouldShowActiveDownloadsIndicator()).toBe(false);
+    });
+
+    it('leave the ring to the downloads under way, and are still told of', () => {
+      posts_service_mock.getCurrentDownloads.mockReturnValue(of({ downloads: [createDownload({ percent_complete: 40 })] }));
+      serveChecks(check('One'), check('Two', 'waiting'));
+      component.ngOnInit();
+
+      expect(component.downloadRingState).toBe('active');
+      expect(component.downloadRingCount).toBe(1);
+      expect(component.downloadsIndicatorLabel).toBe('Downloads in progress: 1, 40% done. Checking subscriptions: 2');
+      expect(component.showsDownloadsInMenu).toBe(true);
+    });
+
+    it('come back to the ring once finished downloads have had their moment', () => {
+      posts_service_mock.getCurrentDownloads.mockReturnValueOnce(of({ downloads: [createDownload({})] }));
+      serveChecks(check('One'));
+      component.ngOnInit();
+      component['setActiveDownloads']([]);
+      component['recordEndedDownloads'](['download-1'], []);
+
+      expect(component.downloadRingState).toBe('complete');
+      vi.advanceTimersByTime(2500);
+      expect(component.downloadRingState).toBe('checking');
+    });
+
+    it('are watched closely while there are any, and the queue they fill with them', () => {
+      component.ngOnInit();
+      vi.advanceTimersByTime(9000);
+      expect(posts_service_mock.getSubscriptionChecks).toHaveBeenCalledTimes(1);
+
+      // Asked for from another page, so it is looked up at once.
+      serveChecks(check('One'));
+      posts_service_mock.getCurrentDownloads.mockClear();
+      posts_service_mock.subscription_checks_changed.next();
+      expect(component.downloadRingState).toBe('checking');
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(3000);
+      expect(posts_service_mock.getSubscriptionChecks).toHaveBeenCalledTimes(5);
+      expect(posts_service_mock.getCurrentDownloads).toHaveBeenCalledTimes(4);
+
+      serveChecks();
+      vi.advanceTimersByTime(1000);
+      posts_service_mock.getSubscriptionChecks.mockClear();
+      vi.advanceTimersByTime(9999);
+      expect(posts_service_mock.getSubscriptionChecks).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(posts_service_mock.getSubscriptionChecks).toHaveBeenCalledTimes(1);
+
+      component.ngOnDestroy();
+      vi.advanceTimersByTime(30000);
+      expect(posts_service_mock.getSubscriptionChecks).toHaveBeenCalledTimes(1);
+    });
+
+    it('are gone from the ring when the server stops answering, and an answer overtaken by a newer one is dropped', () => {
+      const slow = new Subject<any>();
+      posts_service_mock.getSubscriptionChecks.mockReturnValueOnce(slow);
+      component.ngOnInit();
+      serveChecks(check('One'));
+      posts_service_mock.subscription_checks_changed.next();
+      slow.next({ subscriptions: [] });
+      expect(component.check_count).toBe(1);
+
+      posts_service_mock.getSubscriptionChecks.mockReturnValue(throwError(() => new Error('Offline')));
+      vi.advanceTimersByTime(1000);
+      expect(component.check_count).toBe(0);
+    });
+
+    it.each([
+      ['subscriptions are turned off', { Advanced: { multi_user_mode: false }, Subscriptions: { allow_subscriptions: false } }, true, true],
+      ['nobody is logged in', { Advanced: { multi_user_mode: true }, Subscriptions: { allow_subscriptions: true } }, false, true],
+      ['the account has no subscriptions', { Advanced: { multi_user_mode: true }, Subscriptions: { allow_subscriptions: true } }, true, false]
+    ])('are not asked for while %s', (unused, config, logged_in, permitted) => {
+      Object.assign(posts_service_mock, { config, isLoggedIn: logged_in, hasPermission: (permission: string) => permission !== 'subscriptions' || permitted });
+      component.ngOnInit();
+      vi.advanceTimersByTime(20000);
+      expect(posts_service_mock.getSubscriptionChecks).not.toHaveBeenCalled();
+    });
+
+    it('say what each is doing, and stop from their row', () => {
+      expect(component.checkProgress(check('One'))).toBe('Checking for new uploads');
+      expect(component.checkProgress(check('One', 'collecting', { discovered_count: 12 }))).toBe('12 found so far');
+      expect(component.checkProgress(check('One', 'queueing', { discovered_count: 12 }))).toBe('Queueing new downloads');
+
+      const event = { stopPropagation: vi.fn() } as any;
+      component.subscriptionActions.cancelCheck = vi.fn().mockResolvedValue(true);
+      const sub = check('One');
+      component.stopChecking(sub, event);
+      expect(event.stopPropagation).toHaveBeenCalledOnce();
+      expect(component.subscriptionActions.cancelCheck).toHaveBeenCalledWith(sub);
+    });
+  });
+
   describe('download polling lifecycle', () => {
     beforeEach(() => {
       vi.useFakeTimers();
@@ -626,7 +756,7 @@ describe('AppComponent notification bell', () => {
   beforeEach(() => {
     const posts_service_mock: any = {
       config_reloaded: of(false),
-      files_changed: new Subject<boolean>(),
+      files_changed: new Subject<boolean>(), subscription_checks_changed: new Subject<void>(),
       open_create_default_admin_dialog: of(false),
       service_initialized: of(true),
       initialized: true,
@@ -684,7 +814,7 @@ describe('AppComponent themes', () => {
     body_style = {};
     posts_service_mock = {
       config_reloaded: of(false),
-      files_changed: new Subject<boolean>(),
+      files_changed: new Subject<boolean>(), subscription_checks_changed: new Subject<void>(),
       open_create_default_admin_dialog: of(false),
       service_initialized: new Subject<boolean>(),
       initialized: false,
@@ -882,7 +1012,7 @@ describe('AppComponent navigation', () => {
     dialog_mock = { open: vi.fn().mockReturnValue({ afterClosed: () => of(false) }), openDialogs: [] };
     posts_service_mock = {
       config_reloaded: of(false),
-      files_changed: new Subject<boolean>(),
+      files_changed: new Subject<boolean>(), subscription_checks_changed: new Subject<void>(),
       open_create_default_admin_dialog: of(false),
       service_initialized: new Subject<boolean>(),
       initialized: false,
@@ -973,7 +1103,7 @@ describe('AppComponent while browsing someone else\'s library', () => {
   beforeEach(() => {
     posts_service_mock = {
       config_reloaded: of(false),
-      files_changed: new Subject<boolean>(),
+      files_changed: new Subject<boolean>(), subscription_checks_changed: new Subject<void>(),
       open_create_default_admin_dialog: of(false),
       service_initialized: of(true),
       initialized: true,
@@ -1031,7 +1161,7 @@ describe('AppComponent shell', () => {
     reloaded = new Subject<boolean>();
     posts_service_mock = {
       config_reloaded: reloaded,
-      files_changed: new Subject<boolean>(),
+      files_changed: new Subject<boolean>(), subscription_checks_changed: new Subject<void>(),
       open_create_default_admin_dialog: of(false),
       service_initialized: new Subject<boolean>(),
       initialized: false,

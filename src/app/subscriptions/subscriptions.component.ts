@@ -229,6 +229,8 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
       return $localize`Couldn't read this link`;
     case 'paused':
       return $localize`Paused`;
+    case 'waiting':
+      return $localize`Waiting to check`;
     case 'checking':
       return $localize`Checking for new uploads`;
     case 'downloading': {

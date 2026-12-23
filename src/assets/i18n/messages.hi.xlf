@@ -460,6 +460,10 @@
         <target state="translated">मल्टी-यूज़र मोड</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">जाँच की प्रतीक्षा में</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html" xml:space="preserve">
         <source>Playlist successfully removed.</source>
         <target state="translated">प्लेलिस्ट सफलतापूर्वक हटा दी गई।</target>
@@ -1224,6 +1228,11 @@
         <target state="translated">आपके डाउनलोड की गति निर्दिष्ट मान तक सीमित करता है। जैसे: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3039383571884742514" datatype="html">
+        <source>Up next</source>
+        <target state="translated">अगला</target>
+        <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
+      </trans-unit>
       <trans-unit id="3040208286127766460" datatype="html">
         <source>The link opens at the second you give.</source>
         <target state="translated">लिंक आपके दिए गए सेकंड पर खुलता है।</target>
@@ -1477,6 +1486,11 @@
         <source>Search playlists</source>
         <target state="translated">प्लेलिस्ट खोजें</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">एक साथ कितनी सदस्यताएँ जाँची जाती हैं, ऐप शुरू होते समय भी। बाकी अपनी बारी की प्रतीक्षा करती हैं। कोई सीमा न रखने के लिए -1 रखें।</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -2968,6 +2982,11 @@
         <source>Summary</source>
         <target state="translated">सारांश</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">एक साथ अधिकतम सदस्यता जाँच</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html" xml:space="preserve">
         <source>Share files</source>
         <target state="translated">फ़ाइलें शेयर करें</target>
@@ -2995,6 +3014,11 @@
         <source>Remove</source>
         <target state="translated">हटाएँ</target>
         <note priority="1" from="description">Remove selected archive items</note>
+      </trans-unit>
+      <trans-unit id="4814712641409717295" datatype="html">
+        <source>Checking subscriptions: <x id="count" equiv-text="this.check_count"/></source>
+        <target state="translated">सदस्यताएँ जाँची जा रही हैं: <x id="count" equiv-text="this.check_count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many subscriptions are being checked or waiting to be</note>
       </trans-unit>
       <trans-unit id="4816892144019167604" datatype="html">
         <source>These act at once, and are not part of what Save writes.</source>
@@ -3928,6 +3952,11 @@
         <target state="translated">एक्सप्लोर फ़ीड</target>
         <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
+      <trans-unit id="4060198562756690726" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> checking</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> की जाँच जारी</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are being checked right now</note>
+      </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
         <target state="translated">फ़ाइल नए टैब में खोलें</target>
@@ -4010,6 +4039,10 @@
       <trans-unit id="4145496584631696119" datatype="html">
         <source>Role</source>
         <target state="translated">भूमिका</target>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">अन्य सदस्यताएँ जाँची जा रही हैं। बारी आते ही इसकी जाँच शुरू होगी।</target>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>
@@ -5177,6 +5210,11 @@
         <source>Enable AI integration</source>
         <target state="translated">एआई इंटीग्रेशन चालू करें</target>
       </trans-unit>
+      <trans-unit id="2716767140410668771" datatype="html">
+        <source>Subscription checks</source>
+        <target state="translated">सदस्यता जाँच</target>
+        <note priority="1" from="description">Downloads menu heading over the subscriptions being checked</note>
+      </trans-unit>
       <trans-unit id="2720327817780634026" datatype="html" xml:space="preserve">
         <source>Failed to enable sharing.</source>
         <target state="translated">शेयरिंग सक्षम करने में विफल।</target>
@@ -5802,6 +5840,11 @@
         <target state="translated">YouTube API का उपयोग करें</target>
         <note priority="1" from="description">Use YouTube API setting</note>
       </trans-unit>
+      <trans-unit id="9221702661485074920" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> waiting</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> प्रतीक्षा में</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are waiting to be checked</note>
+      </trans-unit>
       <trans-unit id="928838138686087140" datatype="html">
         <source>Weekly</source>
         <target state="translated">साप्ताहिक</target>
@@ -6155,6 +6198,10 @@
         <source>Details about this file in a library shared with you. You can look, but not change anything.</source>
         <target state="translated">आपके साथ साझा की गई लाइब्रेरी में इस फ़ाइल का विवरण। आप देख सकते हैं, पर कुछ बदल नहीं सकते।</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
+      </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">सदस्यताएँ और प्लेलिस्ट</target>
       </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>

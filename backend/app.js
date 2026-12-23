@@ -2614,6 +2614,14 @@ app.post('/api/getSubscriptions', optionalJwt, requirePermission('subscriptions'
     });
 });
 
+app.post('/api/getSubscriptionChecks', optionalJwt, requirePermission('subscriptions'), async (req, res) => {
+    const user_uid = req.isAuthenticated() ? req.user.uid : null;
+
+    res.send({
+        subscriptions: await subscriptions_api.getSubscriptionChecks(user_uid)
+    });
+});
+
 app.post('/api/createPlaylist', optionalJwt, requireAuthenticated, async (req, res) => {
     let playlistName = req.body.playlistName;
     let uids = req.body.uids;
@@ -3915,7 +3923,9 @@ async function withSyncDetails(tasks) {
 }
 
 app.post('/api/getTasks', optionalJwt, requirePermission('tasks_manager'), async (req, res) => {
-    const tasks = await db_api.getRecords('tasks');
+    // In a set order: without one, PostgreSQL returns whichever was written to last at the end,
+    // so running a task moved it, and every task after it, on the page.
+    const tasks = await db_api.getRecords('tasks', null, false, {by: 'key', order: 1});
     res.send({tasks: await withSyncDetails(tasks.filter(task => isTaskAvailable(task.key)).map(taskWithNextRun))});
 });
 

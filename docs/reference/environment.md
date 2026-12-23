@@ -45,6 +45,7 @@ See [databases](../deployment/databases.md) and [migration](../deployment/migrat
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `ytdl_max_concurrent_downloads` | `5` | Simultaneous download limit |
+| `ytdl_max_concurrent_subscription_checks` | `2` | Subscriptions checked at the same time, `-1` for no limit; see [check and schedule](../usage/subscriptions.md#check-and-schedule) |
 | `ytdl_min_sleep_between_downloads` | `0` | Seconds before the next queued step |
 | `ytdl_playlist_chunk_size` | `20` | Automatic batch size, minimum 1 |
 | `ytdl_warn_on_duplicate` | `false` | Duplicate warning and playlist reuse behavior |

@@ -23,118 +23,124 @@
       }
     </section>
   } @else {
-    <ul class="task-grid">
-      @for (task of tasks; track task.key) {
-        <li class="task-card" [attr.data-state]="state(task)" [class.card-open]="open_settings_key === task.key">
-          <div class="task-head">
-            <span class="task-icon" aria-hidden="true">
-              @if (task.running || task.confirming) {
-                <mat-spinner [diameter]="20" [strokeWidth]="2"></mat-spinner>
-              } @else {
-                <mat-icon>{{icon(task)}}</mat-icon>
+    @for (group of groups; track group.id) {
+      <section class="task-group" [attr.aria-labelledby]="'task-group-' + group.id">
+        <h2 class="task-group-title" [id]="'task-group-' + group.id">{{group.title}}</h2>
+        <ul class="task-grid">
+          @for (task of group.tasks; track task.key) {
+            <li class="task-card" [attr.data-state]="state(task)" [class.card-open]="open_settings_key === task.key">
+              <div class="task-head">
+                <span class="task-icon" aria-hidden="true">
+                  @if (task.running || task.confirming) {
+                    <mat-spinner [diameter]="20" [strokeWidth]="2"></mat-spinner>
+                  } @else {
+                    <mat-icon>{{icon(task)}}</mat-icon>
+                  }
+                </span>
+                <div class="task-head-text">
+                  <h3 class="task-title">{{task.title}}</h3>
+                  <p class="task-description">{{description(task)}}</p>
+                </div>
+              </div>
+
+              <div class="task-meta">
+                <span class="task-status">{{statusText(task)}}</span>
+                <span aria-hidden="true">·</span>
+                <span [matTooltip]="nextRunAt(task) ? (nextRunAt(task) | appDate: 'medium') : ''">{{nextRunText(task)}}</span>
+                @if (isRepeating(task)) {
+                  <mat-icon class="task-repeat" aria-hidden="true">repeat</mat-icon>
+                }
+              </div>
+
+              @if (task.key === 'auto_transcribe' && task.result) {
+                <p class="task-description" i18n>{{task.result.transcribed}} transcribed · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
               }
-            </span>
-            <div class="task-head-text">
-              <h2 class="task-title">{{task.title}}</h2>
-              <p class="task-description">{{description(task)}}</p>
-            </div>
-          </div>
 
-          <div class="task-meta">
-            <span class="task-status">{{statusText(task)}}</span>
-            <span aria-hidden="true">·</span>
-            <span [matTooltip]="nextRunAt(task) ? (nextRunAt(task) | appDate: 'medium') : ''">{{nextRunText(task)}}</span>
-            @if (isRepeating(task)) {
-              <mat-icon class="task-repeat" aria-hidden="true">repeat</mat-icon>
+              @if (task.key === 'retrieve_comments' && task.result) {
+                @if (task.result.deleted !== undefined) {
+                  <p class="task-description" i18n="Retrieve comments deletion result">Deleted the comments of {{task.result.deleted}} files · {{task.result.failed}} failed</p>
+                } @else {
+                  <p class="task-description" i18n="Retrieve comments result">{{task.result.retrieved}} retrieved · {{task.result.updated}} updated · {{task.result.empty}} without comments · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
+                }
+              }
+
+              @if (isSpotify(task) && task.result) {
+                <p class="task-description" i18n="Result of a Spotify playlist sync">{{task.result.tracks}} of {{task.result.listed}} tracks in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.not_found}} not found · {{task.result.failed}} failed</p>
+                @if (task.result.complete === false) {
+                  <p class="task-description" i18n="Note on a Spotify playlist sync that read only part of the playlist">Spotify listed only part of the playlist, so nothing was removed.</p>
+                }
+              }
+
+              @if (isYouTubeSync(task) && task.result) {
+                <p class="task-description" i18n="Result of a YouTube playlist sync">{{task.result.tracks}} of {{task.result.listed}} videos in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.unavailable ?? 0}} private or deleted · {{task.result.failed}} failed</p>
+                @if (task.result.complete === false) {
+                  <p class="task-description" i18n="Note on a YouTube playlist sync that read only part of the playlist">YouTube listed only part of the playlist, so nothing was removed.</p>
+                }
+              }
+
+              @if (task.error) {
+                <div class="task-error-row">
+                  <button type="button" class="task-error kit-one-line" (click)="showError(task)" [matTooltip]="errorSummary(task)">
+                    {{errorSummary(task)}}
+                  </button>
+                  <button type="button" class="kit-icon-button task-error-dismiss" (click)="dismissError(task)"
+                    [disabled]="task.running || task.confirming" [attr.aria-label]="dismissErrorLabel" [matTooltip]="dismissErrorLabel">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              }
+
+              @if (hasPendingWork(task)) {
+                <div class="task-pending">
+                  <mat-icon aria-hidden="true">pending_actions</mat-icon>
+                  <button type="button" class="kit-chip kit-primary" (click)="confirmTask(task.key)" [disabled]="task.running || task.confirming">
+                    {{confirmLabel(task)}}
+                  </button>
+                </div>
+              }
+
+              <div class="kit-rail task-actions">
+                <button type="button" class="kit-chip" (click)="runTask(task.key)" [disabled]="task.running || task.confirming">
+                  <mat-icon>play_arrow</mat-icon>
+                  <span i18n="Run task button">Run now</span>
+                </button>
+                <button type="button" class="kit-chip" [attr.aria-pressed]="open_settings_key === task.key"
+                  [attr.aria-expanded]="open_settings_key === task.key" [attr.aria-controls]="'task-settings-' + task.key"
+                  (click)="toggleSettings(task)">
+                  <mat-icon>tune</mat-icon>
+                  <span i18n="Task schedule and options button">Schedule &amp; options</span>
+                </button>
+                @if (isSpotify(task) && task.spotify?.url) {
+                  <a class="kit-chip" [href]="task.spotify.url" target="_blank" rel="noopener noreferrer">
+                    <mat-icon>open_in_new</mat-icon>
+                    <span i18n="Link from a Spotify playlist's task to the playlist">Open in Spotify</span>
+                  </a>
+                }
+                @if (isYouTubeSync(task) && task.youtube?.url) {
+                  <a class="kit-chip" [href]="task.youtube.url" target="_blank" rel="noopener noreferrer">
+                    <mat-icon>open_in_new</mat-icon>
+                    <span i18n="Link from a YouTube playlist's task to the playlist">Open on YouTube</span>
+                  </a>
+                }
+                @if (isSyncTask(task)) {
+                  <button type="button" class="kit-chip chip-warn" (click)="stopSyncing(task)" [disabled]="task.confirming">
+                    <mat-icon>sync_disabled</mat-icon>
+                    <span i18n="Button that stops syncing a Spotify playlist">Stop syncing</span>
+                  </button>
+                }
+              </div>
+            </li>
+            <!-- Under the row its card is in, so that opening it moves no card sideways. -->
+            @if (open_settings_key === task.key) {
+              <li class="task-settings-panel" [id]="'task-settings-' + task.key">
+                <h3 class="task-settings-title"><mat-icon aria-hidden="true">{{icon(task)}}</mat-icon>{{task.title}}</h3>
+                <app-task-settings [task]="task" (closed)="closeSettings()"></app-task-settings>
+              </li>
             }
-          </div>
-
-          @if (task.key === 'auto_transcribe' && task.result) {
-            <p class="task-description" i18n>{{task.result.transcribed}} transcribed · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
           }
-
-          @if (task.key === 'retrieve_comments' && task.result) {
-            @if (task.result.deleted !== undefined) {
-              <p class="task-description" i18n="Retrieve comments deletion result">Deleted the comments of {{task.result.deleted}} files · {{task.result.failed}} failed</p>
-            } @else {
-              <p class="task-description" i18n="Retrieve comments result">{{task.result.retrieved}} retrieved · {{task.result.updated}} updated · {{task.result.empty}} without comments · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
-            }
-          }
-
-          @if (isSpotify(task) && task.result) {
-            <p class="task-description" i18n="Result of a Spotify playlist sync">{{task.result.tracks}} of {{task.result.listed}} tracks in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.not_found}} not found · {{task.result.failed}} failed</p>
-            @if (task.result.complete === false) {
-              <p class="task-description" i18n="Note on a Spotify playlist sync that read only part of the playlist">Spotify listed only part of the playlist, so nothing was removed.</p>
-            }
-          }
-
-          @if (isYouTubeSync(task) && task.result) {
-            <p class="task-description" i18n="Result of a YouTube playlist sync">{{task.result.tracks}} of {{task.result.listed}} videos in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.unavailable ?? 0}} private or deleted · {{task.result.failed}} failed</p>
-            @if (task.result.complete === false) {
-              <p class="task-description" i18n="Note on a YouTube playlist sync that read only part of the playlist">YouTube listed only part of the playlist, so nothing was removed.</p>
-            }
-          }
-
-          @if (task.error) {
-            <div class="task-error-row">
-              <button type="button" class="task-error kit-one-line" (click)="showError(task)" [matTooltip]="errorSummary(task)">
-                {{errorSummary(task)}}
-              </button>
-              <button type="button" class="kit-icon-button task-error-dismiss" (click)="dismissError(task)"
-                [disabled]="task.running || task.confirming" [attr.aria-label]="dismissErrorLabel" [matTooltip]="dismissErrorLabel">
-                <mat-icon>close</mat-icon>
-              </button>
-            </div>
-          }
-
-          @if (hasPendingWork(task)) {
-            <div class="task-pending">
-              <mat-icon aria-hidden="true">pending_actions</mat-icon>
-              <button type="button" class="kit-chip kit-primary" (click)="confirmTask(task.key)" [disabled]="task.running || task.confirming">
-                {{confirmLabel(task)}}
-              </button>
-            </div>
-          }
-
-          <div class="kit-rail task-actions">
-            <button type="button" class="kit-chip" (click)="runTask(task.key)" [disabled]="task.running || task.confirming">
-              <mat-icon>play_arrow</mat-icon>
-              <span i18n="Run task button">Run now</span>
-            </button>
-            <button type="button" class="kit-chip" [attr.aria-pressed]="open_settings_key === task.key"
-              [attr.aria-expanded]="open_settings_key === task.key" [attr.aria-controls]="'task-settings-' + task.key"
-              (click)="toggleSettings(task)">
-              <mat-icon>tune</mat-icon>
-              <span i18n="Task schedule and options button">Schedule &amp; options</span>
-            </button>
-            @if (isSpotify(task) && task.spotify?.url) {
-              <a class="kit-chip" [href]="task.spotify.url" target="_blank" rel="noopener noreferrer">
-                <mat-icon>open_in_new</mat-icon>
-                <span i18n="Link from a Spotify playlist's task to the playlist">Open in Spotify</span>
-              </a>
-            }
-            @if (isYouTubeSync(task) && task.youtube?.url) {
-              <a class="kit-chip" [href]="task.youtube.url" target="_blank" rel="noopener noreferrer">
-                <mat-icon>open_in_new</mat-icon>
-                <span i18n="Link from a YouTube playlist's task to the playlist">Open on YouTube</span>
-              </a>
-            }
-            @if (isSyncTask(task)) {
-              <button type="button" class="kit-chip chip-warn" (click)="stopSyncing(task)" [disabled]="task.confirming">
-                <mat-icon>sync_disabled</mat-icon>
-                <span i18n="Button that stops syncing a Spotify playlist">Stop syncing</span>
-              </button>
-            }
-          </div>
-
-          @if (open_settings_key === task.key) {
-            <div class="task-settings-panel" [id]="'task-settings-' + task.key">
-              <app-task-settings [task]="task" (closed)="closeSettings()"></app-task-settings>
-            </div>
-          }
-        </li>
-      }
-    </ul>
+        </ul>
+      </section>
+    }
 
     <div class="kit-rail kit-rail-wrap page-actions">
       <button type="button" class="kit-chip" (click)="openRestoreDBBackupDialog()">

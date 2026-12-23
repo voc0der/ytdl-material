@@ -126,16 +126,17 @@ export function timerangeChoice(timerange: string | null): string | null {
   return TIMERANGE_OPTIONS.some(option => option.value === timerange) ? timerange : CUSTOM_TIMERANGE;
 }
 
-export type SubscriptionState = 'unavailable' | 'paused' | 'checking' | 'downloading' | 'failed' | 'idle';
+export type SubscriptionState = 'unavailable' | 'paused' | 'waiting' | 'checking' | 'downloading' | 'failed' | 'idle';
 
 /**
- * Where a subscription is, most pressing first: a link that could not be read, paused, a
- * check under way, downloads still waiting or running, a last check that failed, or nothing
+ * Where a subscription is, most pressing first: a link that could not be read, a check waiting
+ * its turn, paused, a check under way, downloads still waiting or running, a last check that failed, or nothing
  * going on.
  */
 export function subscriptionState(sub: Subscription): SubscriptionState {
   const status = sub.refresh_status;
   if (!sub.name) return sub.downloading ? 'checking' : 'unavailable';
+  if (status?.phase === 'waiting') return 'waiting';
   if (sub.paused) return 'paused';
   if (status?.active || status?.phase === 'collecting' || status?.phase === 'queueing') return 'checking';
   if ((status?.running_download_count ?? 0) > 0 || (status?.pending_download_count ?? 0) > 0) return 'downloading';
@@ -144,7 +145,7 @@ export function subscriptionState(sub: Subscription): SubscriptionState {
   return 'idle';
 }
 
-/** Whether a check is under way, which can be stopped, whatever else is true of it. */
+/** Whether a check is under way or waiting its turn, and so can be stopped, whatever else is true of it. */
 export function isSubscriptionChecking(sub: Subscription): boolean {
   const phase = sub.refresh_status?.phase;
   return !!(sub.downloading || sub.refresh_status?.active || phase === 'collecting' || phase === 'queueing');
@@ -153,7 +154,15 @@ export function isSubscriptionChecking(sub: Subscription): boolean {
 /** A subscription whose state is still changing, which the pages keep polling for. */
 export function isSubscriptionBusy(sub: Subscription): boolean {
   const state = subscriptionState(sub);
-  return state === 'checking' || state === 'downloading';
+  return state === 'waiting' || state === 'checking' || state === 'downloading';
+}
+
+/** What a check under way is doing, in a line. There is no telling how much of it is left. */
+export function checkProgressText(sub: Subscription): string {
+  const refresh_status = sub.refresh_status;
+  if (refresh_status?.phase === 'queueing') return $localize`Queueing new downloads`;
+  if (refresh_status?.discovered_count > 0) return $localize`${refresh_status.discovered_count}:discovered count: found so far`;
+  return $localize`Checking for new uploads`;
 }
 
 export function lastCheckedAt(sub: Subscription): number | null {

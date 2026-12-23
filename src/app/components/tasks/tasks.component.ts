@@ -12,7 +12,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { formatRelativeTime } from 'app/utils/relative-time';
-import { TaskState, confirmLabel, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, taskDescription, taskIcon,
+import { TaskGroup, TaskState, confirmLabel, groupTasks, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, taskDescription, taskIcon,
   taskState } from './task-info';
 import { AppDatePipe } from 'app/pipes/app-date.pipe';
 
@@ -30,6 +30,8 @@ const IDLE_POLL_INTERVAL_MS = 15000;
 export class TasksComponent implements OnInit, OnDestroy {
 
   tasks: Task[] = null;
+  // The same tasks as the page lays them out.
+  groups: TaskGroup[] = [];
   tasks_retrieved = false;
   load_failed = false;
   open_settings_key: TaskKey = null;
@@ -90,6 +92,7 @@ export class TasksComponent implements OnInit, OnDestroy {
     this.tasks_request = this.postsService.getTasks().subscribe({
       next: res => {
         this.tasks = (res['tasks'] ?? []).map(task => this.withDownloaderName(task));
+        this.groups = groupTasks(this.tasks);
         this.load_failed = false;
         this.tasks_retrieved = true;
         this.scheduleNextPoll();
@@ -206,6 +209,10 @@ export class TasksComponent implements OnInit, OnDestroy {
 
   toggleSettings(task: Task): void {
     this.open_settings_key = this.open_settings_key === task.key ? null : task.key;
+    if (this.open_settings_key === null) return;
+    // Under the last row on screen, the settings would otherwise open out of sight.
+    const behavior = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    window.setTimeout(() => document.getElementById(`task-settings-${task.key}`)?.scrollIntoView?.({ block: 'nearest', behavior }));
   }
 
   closeSettings(): void {

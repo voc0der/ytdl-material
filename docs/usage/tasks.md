@@ -4,6 +4,8 @@ Open **Tasks** for maintenance and recurring work. Each task shows its current s
 
 ## Available tasks
 
+Tasks are grouped under **Subscriptions and playlists**, **Library**, **Clean up** and **Maintenance**, and listed alphabetically in each. A task keeps its place whatever it is doing: running one, or a run that finishes or leaves something to review, changes the card but does not move it. **Schedule & options** opens a panel under the task's row, and the cards around it stay where they are.
+
 | Task | What it does |
 | --- | --- |
 | Backup DB | Writes a snapshot of the active database to `appdata/db_backup` |

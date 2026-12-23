@@ -16,7 +16,8 @@ import { NotificationsComponent } from './components/notifications/notifications
 import { ArchiveViewerComponent } from './components/archive-viewer/archive-viewer.component';
 import { SharedLinksComponent } from './components/shared-links/shared-links.component';
 import { PlaylistDownloadProgressDialogComponent } from './dialogs/playlist-download-progress-dialog/playlist-download-progress-dialog.component';
-import { Download } from 'api-types';
+import { Download, Subscription } from 'api-types';
+import { Subscription as RxSubscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { PLAYER_NAVIGATOR_STORAGE_KEY } from './media-library-navigation-state.service';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -31,6 +32,7 @@ import { AvatarComponent } from 'ngx-avatars';
 import { SubscriptionActionsService } from './subscriptions/subscription-actions.service';
 import { autoTheaterSupported } from './player/auto-theater';
 import { isWaitingToRetry } from './utils/download-retry';
+import { checkProgressText } from './components/subscription-settings/subscription-settings';
 
 @Component({
     selector: 'app-root',
@@ -95,6 +97,10 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   failed_downloads: Download[] = [];
   show_completion = false;
   active_downloads_menu_open = false;
+  // Checking a subscription is the other work that goes on in the background, and what fills the
+  // queue, so it shares the ring and its menu. The next in line comes first in waiting_checks.
+  running_checks: Subscription[] = [];
+  waiting_checks: Subscription[] = [];
   readonly ACTIVE_DOWNLOAD_STEP_LABELS: {[key: number]: string} = {
     0: $localize`Creating download`,
     1: $localize`Getting info`,
@@ -106,6 +112,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   readonly cancelLabel = $localize`:Cancel active download:Cancel`;
   readonly playlistProgressLabel = $localize`:View playlist download progress:Playlist progress`;
   readonly restartLabel = $localize`Restart`;
+  readonly stopCheckingLabel = $localize`:Stop checking subscription menu item:Stop checking`;
 
   private readonly ACTIVE_DOWNLOADS_POLL_INTERVAL_MS = 1000;
   private readonly IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS = 10000;
@@ -115,6 +122,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly NOTIFICATIONS_SETTLE_MS = 5000;
   private readonly MAX_FAILED_DOWNLOADS_SHOWN = 10;
   private active_downloads_poll_timeout_id: number = null;
+  private subscription_checks_poll_timeout_id: number = null;
+  private subscription_checks_request: RxSubscription = null;
   private active_downloads_completion_timeout_id: number = null;
   private notifications_refresh_timeout_id: number = null;
   private previous_download_states = new Map<string, {finished: boolean, errored: boolean, is_playlist: boolean}>();
@@ -156,6 +165,9 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
+    // Straight away rather than at the next idle poll, by when a short check is over.
+    this.postsService.subscription_checks_changed.subscribe(() => this.refreshSubscriptionChecks());
+
   }
   ngOnInit(): void {
     const storedTheme = this.getStoredTheme();
@@ -180,11 +192,11 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     if (this.postsService.initialized) {
-      this.startActiveDownloadsPolling();
+      this.startPolling();
     } else {
       this.postsService.service_initialized
         .pipe(filter(Boolean), take(1))
-        .subscribe(() => this.startActiveDownloadsPolling());
+        .subscribe(() => this.startPolling());
     }
   }
 
@@ -194,6 +206,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.clearActiveDownloadsPollTimer();
+    this.stopPollingSubscriptionChecks();
     this.clearCompletionTimer();
     this.clearNotificationsRefreshTimer();
     if (this.playlist_progress_dialog_ref) {
@@ -463,6 +476,28 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     }, failed);
   }
 
+  stopChecking(sub: Subscription, event: MouseEvent): void {
+    event.stopPropagation();
+    void this.subscriptionActions.cancelCheck(sub);
+  }
+
+  checkProgress(sub: Subscription): string {
+    return checkProgressText(sub);
+  }
+
+  get check_count(): number {
+    return this.running_checks.length + this.waiting_checks.length;
+  }
+
+  get waitingCheckNames(): string {
+    return this.waiting_checks.map(sub => sub.name || sub.url).join(', ');
+  }
+
+  // With nothing to say about downloads, the menu is only about the checks.
+  get showsDownloadsInMenu(): boolean {
+    return this.check_count === 0 || this.active_download_count > 0 || this.finished_download_count > 0 || this.failed_downloads.length > 0;
+  }
+
   canOpenDownloadsPage(): boolean {
     return this.enableDownloadsManager && this.postsService.hasPermission('downloads_manager') && !this.postsService.viewed_library;
   }
@@ -472,6 +507,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       || this.pending_outcome_lookups > 0
       || this.failed_downloads.length > 0
       || this.show_completion
+      || this.check_count > 0
       || this.active_downloads_menu_open;
   }
 
@@ -493,11 +529,24 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
   get downloadRingState(): DownloadRingState {
     if (this.active_download_count > 0 || this.pending_outcome_lookups > 0) return 'active';
     if (this.failed_downloads.length > 0) return 'failed';
+    // Finished downloads get their moment, then the ring goes back to the checks still going.
+    if (this.check_count > 0 && !this.show_completion) return 'checking';
     if (this.finished_download_count > 0) return 'complete';
     return 'idle';
   }
 
+  get downloadRingCount(): number {
+    return this.downloadRingState === 'checking' ? this.check_count : this.active_download_count;
+  }
+
+  // Everything going on behind the ring, which itself has room for one of the two.
   get downloadsIndicatorLabel(): string {
+    const checks_label = $localize`:Toolbar downloads ring, how many subscriptions are being checked or waiting to be:Checking subscriptions: ${this.check_count}:count:`;
+    if (this.downloadRingState === 'checking') return checks_label;
+    return this.check_count > 0 ? `${this.downloadsLabel}. ${checks_label}` : this.downloadsLabel;
+  }
+
+  private get downloadsLabel(): string {
     const failed_label = $localize`:Toolbar downloads ring, how many downloads failed:Failed downloads: ${this.failed_downloads.length}:count:`;
     switch (this.downloadRingState) {
       case 'failed':
@@ -582,6 +631,60 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.ACTIVE_DOWNLOAD_STEP_LABELS[step_index] || $localize`Downloading file`;
   }
 
+  private startPolling(): void {
+    this.startActiveDownloadsPolling();
+    this.refreshSubscriptionChecks();
+  }
+
+  // The same test as for listing downloads, with the permission checks take.
+  private canListSubscriptionChecks(): boolean {
+    const config = this.postsService.config;
+    if (!config?.Subscriptions?.allow_subscriptions) return false;
+    if (!config.Advanced?.multi_user_mode) return true;
+    return this.postsService.isLoggedIn && this.postsService.hasPermission('subscriptions');
+  }
+
+  private refreshSubscriptionChecks(): void {
+    this.stopPollingSubscriptionChecks();
+    if (!this.canListSubscriptionChecks()) {
+      this.setSubscriptionChecks([]);
+      this.scheduleNextSubscriptionChecksPoll();
+      return;
+    }
+
+    this.subscription_checks_request = this.postsService.getSubscriptionChecks().subscribe(res => {
+      this.setSubscriptionChecks(res?.subscriptions ?? []);
+      this.scheduleNextSubscriptionChecksPoll();
+    }, () => {
+      this.setSubscriptionChecks([]);
+      this.scheduleNextSubscriptionChecksPoll();
+    });
+  }
+
+  private setSubscriptionChecks(checks: Subscription[]): void {
+    const were_idle = this.check_count === 0;
+    this.waiting_checks = checks.filter(sub => sub.refresh_status?.phase === 'waiting');
+    this.running_checks = checks.filter(sub => sub.refresh_status?.phase !== 'waiting');
+    // What a check finds is queued as it goes, so the queue is watched as closely while one runs.
+    if (were_idle && this.check_count > 0) this.startActiveDownloadsPolling();
+    this.resetDownloadBatchIfIdle();
+  }
+
+  private scheduleNextSubscriptionChecksPoll(): void {
+    this.subscription_checks_poll_timeout_id = window.setTimeout(() => {
+      this.subscription_checks_poll_timeout_id = null;
+      this.refreshSubscriptionChecks();
+    }, this.check_count > 0 ? this.ACTIVE_DOWNLOADS_POLL_INTERVAL_MS : this.IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS);
+  }
+
+  // An answer still on its way is dropped too, or it could land on top of a newer one.
+  private stopPollingSubscriptionChecks(): void {
+    this.subscription_checks_request?.unsubscribe();
+    this.subscription_checks_request = null;
+    clearTimeout(this.subscription_checks_poll_timeout_id);
+    this.subscription_checks_poll_timeout_id = null;
+  }
+
   private startActiveDownloadsPolling(): void {
     this.clearActiveDownloadsPollTimer();
     this.refreshActiveDownloads();
@@ -620,7 +723,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
       // before letting the ring go, so it waits for the answer.
       this.lookUpEndedDownloads(ended.uids);
       this.resetDownloadBatchIfIdle();
-      const next_poll_delay = active_downloads.length > 0
+      const next_poll_delay = active_downloads.length > 0 || this.check_count > 0
         ? this.ACTIVE_DOWNLOADS_POLL_INTERVAL_MS
         : this.IDLE_ACTIVE_DOWNLOADS_POLL_INTERVAL_MS;
       this.scheduleNextActiveDownloadsPoll(next_poll_delay);

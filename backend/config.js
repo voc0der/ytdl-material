@@ -354,6 +354,7 @@ const DEFAULT_CONFIG = {
         "include_thumbnail": true,
         "include_metadata": true,
         "max_concurrent_downloads": 5,
+        "max_concurrent_subscription_checks": 2,
         "min_sleep_between_downloads": 0,
         "playlist_chunk_size": 20,
         "download_rate_limit": "",

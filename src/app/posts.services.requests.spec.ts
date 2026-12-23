@@ -108,6 +108,7 @@ const REQUESTS: ExpectedRequest[] = [
   {call: 'deleteSubscriptionFile', send: s => s.deleteSubscriptionFile('file-1', true), method: 'POST', url: 'deleteSubscriptionFile', body: {file_uid: 'file-1', deleteForever: true}},
   {call: 'getSubscription', send: s => s.getSubscription('sub-1', null, false), method: 'POST', url: 'getSubscription', body: {id: 'sub-1', name: null, include_videos: false}},
   {call: 'getAllSubscriptions', send: s => s.getAllSubscriptions(), method: 'POST', url: 'getSubscriptions', body: {}},
+  {call: 'getSubscriptionChecks', send: s => s.getSubscriptionChecks(), method: 'POST', url: 'getSubscriptionChecks', body: {}},
 
   // The downloads page
   {call: 'getCurrentDownloads', send: s => s.getCurrentDownloads(), method: 'POST', url: 'downloads', body: {uids: null, only_unfinished: false}},

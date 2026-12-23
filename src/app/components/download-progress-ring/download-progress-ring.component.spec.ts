@@ -58,6 +58,16 @@ describe('DownloadProgressRingComponent', () => {
     expect(centre()).toBe('0%');
   });
 
+  it('spins around a symbol for subscription checks, which have no percentage', () => {
+    render({ percent: 40, state: 'checking', count: 3 });
+
+    expect(host().getAttribute('data-state')).toBe('checking');
+    expect(host().classList).toContain('is-indeterminate');
+    expect(drawn()).toBe(25);
+    expect(centre()).toBe('subscriptions');
+    expect(host().querySelector('.ring-count').textContent.trim()).toBe('3');
+  });
+
   it.each([
     ['complete', 'check'],
     ['failed', 'priority_high'],

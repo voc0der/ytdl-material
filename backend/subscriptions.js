@@ -18,6 +18,8 @@ const downloader_api = require('./downloader');
 
 const SUBSCRIPTION_REFRESH_PHASES = Object.freeze({
     IDLE: 'idle',
+    // In line for its turn, which is only ever reported, never saved.
+    WAITING: 'waiting',
     COLLECTING: 'collecting',
     QUEUEING: 'queueing',
     QUEUED: 'queued',
@@ -89,7 +91,31 @@ const SUBSCRIPTION_BACKEND_OWNED_FIELDS = Object.freeze([
     'source_info_checked_at',
     'channel_playlists'
 ]);
+// What a list of the checks under way needs to name a subscription and show its image.
+const SUBSCRIPTION_CHECK_PROJECTION_FIELDS = Object.freeze([
+    'id',
+    'name',
+    'url',
+    'isPlaylist',
+    'artwork_updated_at'
+]);
 const active_subscription_refresh_trackers = new Map();
+
+/*************************************************
+ * Checks take turns. Each runs yt-dlp, more than
+ * once for some, and the scheduled check, which
+ * also runs as the server starts, used to begin
+ * one for every subscription at the same moment.
+ *
+ * A check over the limit waits here, and starts as
+ * soon as another ends. One somebody asked for
+ * goes ahead of the scheduled ones. The line is
+ * kept in memory alone: the check that runs at
+ * startup makes a new one.
+ ************************************************/
+const DEFAULT_MAX_CONCURRENT_SUBSCRIPTION_CHECKS = 2;
+const waiting_subscription_checks = [];
+let running_subscription_check_count = 0;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The subscription's own image: a channel's avatar, or a playlist's cover. It is a copy of
@@ -1642,6 +1668,9 @@ exports.checkSubscriptions = async () => {
         };
     }
 
+    const check_limit = getMaxConcurrentSubscriptionChecks();
+    logger.verbose(`Checking ${subscription_ids.length} subscription(s), ${Number.isFinite(check_limit) ? `${check_limit} at a time` : 'all at once'}.`);
+
     const checked_sub_ids = [];
     const skipped_sub_ids = [];
     for (const sub_id of subscription_ids) {
@@ -1682,7 +1711,7 @@ async function checkSubscription(sub_id) {
         return false;
     }
 
-    return await exports.getVideosForSub(sub.id);
+    return await exports.getVideosForSub(sub.id, null, {scheduled: true});
 }
 
 async function getValidSubscriptionsToCheck() {
@@ -1698,7 +1727,8 @@ async function getValidSubscriptionsToCheck() {
     return valid_subscription_ids;
 }
 
-exports.getVideosForSub = async (sub_id, user_uid = null) => {
+// Starts a check, or puts it in line when as many as are allowed are already running.
+exports.getVideosForSub = async (sub_id, user_uid = null, {scheduled = false} = {}) => {
     const sub = await exports.getSubscription(sub_id, user_uid);
     // A check only records that it is downloading once it is under way, so two requests close
     // together both found the subscription idle and started one each. Its tracker is registered
@@ -1707,8 +1737,126 @@ exports.getVideosForSub = async (sub_id, user_uid = null) => {
         return false;
     }
 
-    _getVideosForSub(sub);
+    const waiting_check = waiting_subscription_checks.find(check => check.sub_id === sub.id);
+    if (waiting_check) {
+        if (scheduled) return false;
+        // Asked for while it waited for its scheduled turn, so it moves up.
+        if (waiting_check.scheduled && !waiting_check.starting) {
+            takeSubscriptionCheckOutOfLine(sub.id);
+            putSubscriptionCheckInLine(sub.id, false);
+        }
+        return true;
+    }
+
+    if (running_subscription_check_count < getMaxConcurrentSubscriptionChecks()) {
+        runSubscriptionCheck(() => _getVideosForSub(sub));
+    } else {
+        putSubscriptionCheckInLine(sub.id, scheduled);
+    }
     return true;
+}
+
+// Negative means no limit, as it does for downloads. Zero does not mean none: every check would
+// wait for a turn that never came, so it counts as one.
+function getMaxConcurrentSubscriptionChecks() {
+    const configured_limit = config_api.getConfigItem('ytdl_max_concurrent_subscription_checks');
+    const limit = parseFloat(configured_limit);
+    if (!Number.isFinite(limit)) return DEFAULT_MAX_CONCURRENT_SUBSCRIPTION_CHECKS;
+    return limit < 0 ? Infinity : Math.max(1, Math.floor(limit));
+}
+
+function putSubscriptionCheckInLine(sub_id, scheduled) {
+    const first_scheduled = scheduled ? -1 : waiting_subscription_checks.findIndex(check => check.scheduled && !check.starting);
+    const index = first_scheduled === -1 ? waiting_subscription_checks.length : first_scheduled;
+    waiting_subscription_checks.splice(index, 0, {sub_id, scheduled, starting: false});
+}
+
+// Whether there was one to take out.
+function takeSubscriptionCheckOutOfLine(sub_id) {
+    const index = waiting_subscription_checks.findIndex(check => check.sub_id === sub_id);
+    if (index === -1) return false;
+    waiting_subscription_checks.splice(index, 1);
+    return true;
+}
+
+// Holds one of the places until the check ends, however it ends, then gives it to the next.
+function runSubscriptionCheck(run_check) {
+    running_subscription_check_count += 1;
+    run_check().catch(e => {
+        logger.error('A subscription check ended unexpectedly.');
+        logger.error(e);
+    }).finally(() => {
+        running_subscription_check_count -= 1;
+        startWaitingSubscriptionChecks();
+    });
+}
+
+function startWaitingSubscriptionChecks() {
+    const limit = getMaxConcurrentSubscriptionChecks();
+    while (running_subscription_check_count < limit) {
+        const next_check = waiting_subscription_checks.find(check => !check.starting);
+        if (!next_check) return;
+        // It stays in line while its subscription is read, where a second request, or a request
+        // to stop it, will find it.
+        next_check.starting = true;
+        runSubscriptionCheck(() => startWaitingSubscriptionCheck(next_check));
+    }
+}
+
+async function startWaitingSubscriptionCheck(check) {
+    let sub;
+    let still_wanted;
+    try {
+        // Read again, as it may have been changed or removed while it waited.
+        sub = await exports.getSubscription(check.sub_id);
+    } finally {
+        still_wanted = takeSubscriptionCheckOutOfLine(check.sub_id);
+    }
+    // Its own downloads may have started since, which is no reason to pass it over: they could
+    // have done so just after the check began, had it not had to wait.
+    if (!still_wanted || !sub || active_subscription_refresh_trackers.has(sub.id)) return;
+    await _getVideosForSub(sub);
+}
+
+// A higher limit lets more of those waiting start at once, rather than as the next one ends.
+config_api.config_updated.subscribe(change => {
+    if (change && change['key'] === 'ytdl_max_concurrent_subscription_checks') startWaitingSubscriptionChecks();
+});
+
+// The status of a subscription whose check is still in line. When it was last checked stays; the
+// rest of what that check found is not what this one will find.
+function withWaitingSubscriptionCheck(sub_id, refresh_status) {
+    if (!waiting_subscription_checks.some(check => check.sub_id === sub_id)) return refresh_status;
+    return normalizeSubscriptionRefreshStatus({
+        active: true,
+        phase: SUBSCRIPTION_REFRESH_PHASES.WAITING,
+        updated_at: refresh_status.updated_at,
+        completed_at: refresh_status.completed_at
+    });
+}
+
+/*************************************************
+ * The subscriptions being checked, longest running
+ * first, then those in line, next first. The
+ * toolbar asks for this every second while there
+ * are any, so it carries only what a row needs and
+ * reads nothing while there are none.
+ ************************************************/
+exports.getSubscriptionChecks = async (user_uid = null) => {
+    const refresh_statuses = new Map();
+    for (const [sub_id, tracker] of active_subscription_refresh_trackers) refresh_statuses.set(sub_id, tracker.refresh_status);
+    for (const {sub_id} of waiting_subscription_checks) {
+        if (!refresh_statuses.has(sub_id)) refresh_statuses.set(sub_id, withWaitingSubscriptionCheck(sub_id, normalizeSubscriptionRefreshStatus()));
+    }
+    if (refresh_statuses.size === 0) return [];
+
+    const filter_obj = {id: {$in: [...refresh_statuses.keys()]}};
+    if (config_api.getConfigItem('ytdl_multi_user_mode')) filter_obj['user_uid'] = user_uid;
+    const subs = await db_api.getRecords('subscriptions', filter_obj, false, null, null, SUBSCRIPTION_CHECK_PROJECTION_FIELDS);
+    const subs_by_id = new Map(subs.map(sub => [sub.id, sub]));
+    return [...refresh_statuses]
+        .filter(([sub_id]) => subs_by_id.has(sub_id))
+        .map(([sub_id, refresh_status]) => ({...subs_by_id.get(sub_id), refresh_status}));
 }
 
 async function _getVideosForSub(sub) {
@@ -2532,7 +2680,10 @@ exports.cancelCheckSubscription = async (sub_id, user_uid = null) => {
         logger.error('Failed to cancel subscription check, subscription not found.');
         return false;
     }
+    // One still in line has done nothing yet, so taking it out leaves no trace of it.
+    const was_waiting = takeSubscriptionCheckOutOfLine(sub.id);
     if (!sub['downloading'] && !sub['child_process']) {
+        if (was_waiting) return true;
         logger.error('Failed to cancel subscription check, verify that it is still running!');
         return false;
     }
@@ -2543,7 +2694,7 @@ exports.cancelCheckSubscription = async (sub_id, user_uid = null) => {
     const refresh_tracker = active_subscription_refresh_trackers.get(sub_id);
     if (refresh_tracker) {
         await finalizeSubscriptionRefreshAsCancelled(sub_id, refresh_tracker);
-    } else {
+    } else if (!was_waiting) {
         const refresh_status = normalizeSubscriptionRefreshStatus(sub['refresh_status']);
         if (refresh_status.active || refresh_status.phase === SUBSCRIPTION_REFRESH_PHASES.COLLECTING || refresh_status.phase === SUBSCRIPTION_REFRESH_PHASES.QUEUEING) {
             await persistSubscriptionRefreshStatus(sub_id, {
@@ -2614,7 +2765,7 @@ exports.getSubscriptionSummaries = async (user_uid = null) => {
         summary.file_count = file_count;
         summary.thumbnail_file_uid = thumbnail_file_uid;
         summary.refresh_status = {
-            ...normalizeSubscriptionRefreshStatus(sub.refresh_status),
+            ...withWaitingSubscriptionCheck(sub.id, normalizeSubscriptionRefreshStatus(sub.refresh_status)),
             pending_download_count: pending_download_count,
             running_download_count: running_download_count
         };
@@ -2677,7 +2828,7 @@ exports.getSubscription = async (subID, user_uid = null) => {
     await persistSubscriptionRefreshStatusIfChanged(subID, original_refresh_status, refresh_status);
 
     sub['refresh_status'] = {
-        ...refresh_status,
+        ...withWaitingSubscriptionCheck(sub.id, refresh_status),
         pending_download_count: pending_download_count,
         running_download_count: running_download_count
     };
@@ -2982,6 +3133,10 @@ exports.updateSubscription = async (sub_update, user_uid = null) => {
 
     const updated = await db_api.updateRecord('subscriptions', filter_obj, updated_fields);
     if (!updated) return false;
+    // Paused while it waited for its scheduled turn, it no longer has one.
+    if (sub['paused'] && waiting_subscription_checks.some(check => check.sub_id === sub.id && check.scheduled)) {
+        takeSubscriptionCheckOutOfLine(sub.id);
+    }
     if (sub['auto_create_playlist'] === true || sub['retrieve_channel_playlists'] === true) {
         await files_api.syncSubscriptionPlaylist(sub.id, user_uid);
     }

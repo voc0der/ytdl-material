@@ -70,6 +70,10 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_min_sleep_between_downloads',
         'path': 'YtdlMaterial.Downloader.min_sleep_between_downloads'
     },
+    'ytdl_max_concurrent_subscription_checks': {
+        'key': 'ytdl_max_concurrent_subscription_checks',
+        'path': 'YtdlMaterial.Downloader.max_concurrent_subscription_checks'
+    },
     'ytdl_playlist_chunk_size': {
         'key': 'ytdl_playlist_chunk_size',
         'path': 'YtdlMaterial.Downloader.playlist_chunk_size'

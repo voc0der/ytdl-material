@@ -1031,6 +1031,10 @@
         <target state="translated">Многопользовательский режим</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">Ожидает проверки</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html" xml:space="preserve">
         <source>Playlist successfully removed.</source>
         <target state="translated">Плейлист успешно удалён.</target>
@@ -1309,6 +1313,11 @@
         <source>Rate limits your downloads to the specified amount. Ex: 200K</source>
         <target state="translated">Ограничивает скорость скачивания указанным значением. Пример: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
+      </trans-unit>
+      <trans-unit id="3039383571884742514" datatype="html">
+        <source>Up next</source>
+        <target state="translated">Далее</target>
+        <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
       </trans-unit>
       <trans-unit id="3040208286127766460" datatype="html">
         <source>The link opens at the second you give.</source>
@@ -1774,6 +1783,11 @@
         <target state="translated">Источники обзора</target>
         <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
+      <trans-unit id="4060198562756690726" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> checking</source>
+        <target state="translated">Проверяется: <x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/></target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are being checked right now</note>
+      </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
         <target state="translated">Открыть файл в новой вкладке</target>
@@ -1856,6 +1870,10 @@
       <trans-unit id="4145496584631696119" datatype="html">
         <source>Role</source>
         <target state="translated">Роль</target>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">Сейчас проверяются другие подписки. Эта начнётся, как только подойдёт её очередь.</target>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>
@@ -2127,6 +2145,11 @@
         <source>Use YouTube API</source>
         <target state="translated">Использовать YouTube API</target>
         <note priority="1" from="description">Use YouTube API setting</note>
+      </trans-unit>
+      <trans-unit id="9221702661485074920" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> waiting</source>
+        <target state="translated">Ожидает: <x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/></target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are waiting to be checked</note>
       </trans-unit>
       <trans-unit id="928838138686087140" datatype="html">
         <source>Weekly</source>
@@ -2491,6 +2514,11 @@
         <source>Search playlists</source>
         <target state="translated">Поиск плейлистов</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">Сколько подписок проверяется одновременно, в том числе при запуске приложения. Остальные ждут своей очереди. -1 — без ограничений.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -5352,6 +5380,11 @@
         <source>Summary</source>
         <target state="translated">Краткое содержание</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">Максимум одновременных проверок подписок</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html" xml:space="preserve">
         <source>Share files</source>
         <target state="translated">Поделиться файлами</target>
@@ -5379,6 +5412,11 @@
         <source>Remove</source>
         <target state="translated">Удалить</target>
         <note priority="1" from="description">Remove selected archive items</note>
+      </trans-unit>
+      <trans-unit id="4814712641409717295" datatype="html">
+        <source>Checking subscriptions: <x id="count" equiv-text="this.check_count"/></source>
+        <target state="translated">Проверка подписок: <x id="count" equiv-text="this.check_count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many subscriptions are being checked or waiting to be</note>
       </trans-unit>
       <trans-unit id="4816892144019167604" datatype="html">
         <source>These act at once, and are not part of what Save writes.</source>
@@ -5711,6 +5749,10 @@
         <target state="translated">Сведения о файле в библиотеке, к которой вам открыли доступ. Смотреть можно, менять нельзя.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Подписки и плейлисты</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Подключитесь, чтобы увидеть модели этого сервера. При этом сохраняются его URL и ключ.</target>
@@ -5899,6 +5941,11 @@
       <trans-unit id="2714953633188512356" datatype="html">
         <source>Enable AI integration</source>
         <target state="translated">Включить интеграцию с ИИ</target>
+      </trans-unit>
+      <trans-unit id="2716767140410668771" datatype="html">
+        <source>Subscription checks</source>
+        <target state="translated">Проверки подписок</target>
+        <note priority="1" from="description">Downloads menu heading over the subscriptions being checked</note>
       </trans-unit>
       <trans-unit id="2720327817780634026" datatype="html" xml:space="preserve">
         <source>Failed to enable sharing.</source>

@@ -1,6 +1,17 @@
+.task-group-title {
+  margin: 0 0 12px;
+  padding: 0 4px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+// Dense, so the cards after an open one still fill the row it is in, and its settings, which
+// take a row of their own, come under all of them.
 .task-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-auto-flow: row dense;
   gap: 16px;
   margin: 0;
   padding: 0;
@@ -17,9 +28,10 @@
   background: var(--kit-surface);
 }
 
-// The open card holds a form, so it takes the whole row rather than a column of it.
+// Which card the settings below it belong to.
 .task-card.card-open {
-  grid-column: 1 / -1;
+  outline: 2px solid var(--kit-accent);
+  outline-offset: -2px;
 }
 
 .task-head {
@@ -167,9 +179,29 @@
 }
 
 .task-settings-panel {
-  padding: 4px 16px 8px;
-  border-radius: 16px;
-  background: var(--kit-surface-hover);
+  grid-column: 1 / -1;
+  padding: 14px 18px 10px;
+  border-radius: 20px;
+  background: var(--kit-surface);
+  outline: 2px solid var(--kit-accent);
+  outline-offset: -2px;
+}
+
+.task-settings-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.task-settings-title .mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--kit-on-surface-variant);
 }
 
 .page-actions {

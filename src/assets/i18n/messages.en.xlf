@@ -173,6 +173,9 @@
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/duplicates/duplicates.component.html</context>
         </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
+        </context-group>
       </trans-unit>
       <trans-unit id="6681271449737593076" datatype="html">
         <source>Leaves every other file alone. What it deletes is never downloaded again.</source>
@@ -262,6 +265,9 @@
       <trans-unit id="3465942650835858981" datatype="html">
         <source>Maintenance</source>
         <note priority="1" from="description">Settings maintenance section</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
@@ -729,6 +735,15 @@
         <note priority="1" from="description">Multi user mode setting</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="820184305380634591" datatype="html">
@@ -2027,6 +2042,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3039383571884742514" datatype="html">
+        <source>Up next</source>
+        <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3040208286127766460" datatype="html">
         <source>The link opens at the second you give.</source>
         <note priority="1" from="description">Use timestamp hint</note>
@@ -2417,6 +2439,13 @@
         <note priority="1" from="description">Search playlists</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
@@ -3536,6 +3565,9 @@
       <trans-unit id="2595308979206979855" datatype="html">
         <source>Queueing new downloads</source>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
         </context-group>
       </trans-unit>
@@ -3548,6 +3580,9 @@
       </trans-unit>
       <trans-unit id="2596399904417581741" datatype="html">
         <source><x id="discovered count" equiv-text="refresh_status.discovered_count"/> found so far</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
         </context-group>
@@ -4842,6 +4877,13 @@
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/settings/settings.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html">
         <source>Share files</source>
         <context-group purpose="location">
@@ -4892,6 +4934,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/notifications-list/notifications-list.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4814712641409717295" datatype="html">
+        <source>Checking subscriptions: <x id="count" equiv-text="this.check_count"/></source>
+        <note priority="1" from="description">Toolbar downloads ring, how many subscriptions are being checked or waiting to be</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4816892144019167604" datatype="html">
@@ -5293,6 +5342,9 @@
       <trans-unit id="4279458008581448660" datatype="html">
         <source>Stop checking</source>
         <note priority="1" from="description">Stop checking subscription menu item</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.html</context>
         </context-group>
@@ -6344,6 +6396,13 @@
           <context context-type="sourcefile">src/app/components/discover/discover.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4060198562756690726" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> checking</source>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are being checked right now</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
         <note priority="1" from="description">Open file in new tab</note>
@@ -6461,6 +6520,12 @@
         <source>Role</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
@@ -8246,6 +8311,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="2716767140410668771" datatype="html">
+        <source>Subscription checks</source>
+        <note priority="1" from="description">Downloads menu heading over the subscriptions being checked</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="2720327817780634026" datatype="html">
         <source>Failed to enable sharing.</source>
         <context-group purpose="location">
@@ -9203,6 +9275,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="9221702661485074920" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> waiting</source>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are waiting to be checked</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="928838138686087140" datatype="html">
         <source>Weekly</source>
         <context-group purpose="location">
@@ -9589,6 +9668,9 @@
           <context context-type="sourcefile">src/app/components/modify-users/modify-users.component.ts</context>
         </context-group>
         <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
+        </context-group>
+        <context-group purpose="location">
           <context context-type="sourcefile">src/app/create-playlist/create-playlist.component.html</context>
         </context-group>
         <context-group purpose="location">
@@ -9752,6 +9834,12 @@
           <context context-type="sourcefile">src/app/dialogs/video-info-dialog/video-info-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/tasks/task-info.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <context-group purpose="location">
@@ -9773,6 +9861,9 @@
       </trans-unit>
       <trans-unit id="4638673219787658221" datatype="html">
         <source>Checking for new uploads</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/subscription-settings/subscription-settings.ts</context>
+        </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
         </context-group>

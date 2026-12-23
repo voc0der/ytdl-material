@@ -11,6 +11,9 @@
     @case ('failed') {
       <mat-icon>priority_high</mat-icon>
     }
+    @case ('checking') {
+      <mat-icon>subscriptions</mat-icon>
+    }
     @case ('idle') {
       <mat-icon>download</mat-icon>
     }
@@ -19,7 +22,7 @@
     }
   }
 </span>
-@if (state() === 'active' && count() > 1) {
+@if ((state() === 'active' || state() === 'checking') && count() > 1) {
   <span class="ring-count">{{countLabel()}}</span>
 }
 @if (state() === 'active' && failed()) {

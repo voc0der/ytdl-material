@@ -4,7 +4,7 @@
 
 export type SubscriptionRefreshStatus = {
     active?: boolean;
-    phase?: 'idle' | 'collecting' | 'queueing' | 'queued' | 'complete' | 'cancelled' | 'error';
+    phase?: 'idle' | 'waiting' | 'collecting' | 'queueing' | 'queued' | 'complete' | 'cancelled' | 'error';
     discovered_count?: number;
     total_count?: number | null;
     new_items_count?: number | null;
