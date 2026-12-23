@@ -297,6 +297,9 @@ export class PostsService {
     playlists_changed = new Subject<boolean>();
     categories_changed = new Subject<boolean>();
     notifications_changed = new Subject<void>();
+    // Something that starts or stops a subscription check was asked for, so what the toolbar says
+    // about them may be old.
+    subscription_checks_changed = new Subject<void>();
     // A link taken off the Shared list, which the player may still show its file as having.
     shared_link_deleted = new Subject<SharedLink>();
 
@@ -994,7 +997,8 @@ export class PostsService {
             audioOnly: audioOnly, customArgs: customArgs, customFileOutput: customFileOutput, useSubfolder: useSubfolder,
             autoCreatePlaylist: autoCreatePlaylist, retrieveChannelPlaylists: retrieveChannelPlaylists,
             titleInclude: titleInclude, titleExclude: titleExclude};
-        return this.http.post<SubscribeResponse>(this.path + 'subscribe', body, this.httpOptions);
+        return this.http.post<SubscribeResponse>(this.path + 'subscribe', body, this.httpOptions)
+            .pipe(tap(() => this.subscription_checks_changed.next()));
     }
     
     addFileToPlaylist(playlist_id, file_uid) {
@@ -1046,17 +1050,20 @@ export class PostsService {
 
     checkSubscription(sub_id: string) {
         const body: CheckSubscriptionRequest = {sub_id: sub_id};
-        return this.http.post<SuccessObject>(this.path + 'checkSubscription', body, this.httpOptions);
+        return this.http.post<SuccessObject>(this.path + 'checkSubscription', body, this.httpOptions)
+            .pipe(tap(() => this.subscription_checks_changed.next()));
     }
 
     redownloadSubscription(sub_id: string) {
         const body: CheckSubscriptionRequest = {sub_id: sub_id};
-        return this.http.post<SuccessObject>(this.path + 'redownloadSubscription', body, this.httpOptions);
+        return this.http.post<SuccessObject>(this.path + 'redownloadSubscription', body, this.httpOptions)
+            .pipe(tap(() => this.subscription_checks_changed.next()));
     }
 
     cancelCheckSubscription(sub_id: string) {
         const body: CheckSubscriptionRequest = {sub_id: sub_id};
-        return this.http.post<SuccessObject>(this.path + 'cancelCheckSubscription', body, this.httpOptions);
+        return this.http.post<SuccessObject>(this.path + 'cancelCheckSubscription', body, this.httpOptions)
+            .pipe(tap(() => this.subscription_checks_changed.next()));
     }
 
     unsubscribe(sub_id: string, deleteMode = false) {
@@ -1076,6 +1083,11 @@ export class PostsService {
 
     getAllSubscriptions() {
         return this.http.post<GetAllSubscriptionsResponse>(this.path + 'getSubscriptions', {}, this.httpOptions);
+    }
+
+    // The subscriptions being checked, then those waiting their turn, each with only what lists it.
+    getSubscriptionChecks() {
+        return this.http.post<GetAllSubscriptionsResponse>(this.path + 'getSubscriptionChecks', {}, this.httpOptions);
     }
 
     getCurrentDownloads(uids: Array<string> = null, only_unfinished = false, page?: number, page_size?: number) {
@@ -1147,7 +1159,8 @@ export class PostsService {
 
     runTask(task_key: TaskKey) {
         const body: GetTaskRequest = {task_key: task_key};
-        return this.http.post<SuccessObject>(this.path + 'runTask', body, this.httpOptions);
+        return this.http.post<SuccessObject>(this.path + 'runTask', body, this.httpOptions)
+            .pipe(tap(() => this.subscription_checks_changed.next()));
     }
 
     confirmTask(task_key: TaskKey) {

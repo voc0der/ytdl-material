@@ -90,6 +90,14 @@
   animation: ring-pop 260ms cubic-bezier(0.2, 0, 0, 1.4);
 }
 
+// Wider than the other symbols, so a size down to sit clear of the ring.
+:host([data-state='checking']) .ring-center .mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 16px;
+}
+
 :host([data-state='idle']) .ring-center .mat-icon {
   color: var(--kit-on-surface-variant);
   animation: none;

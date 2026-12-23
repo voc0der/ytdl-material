@@ -859,6 +859,11 @@
         <target state="translated">Fuentes de Descubrir</target>
         <note priority="1" from="description">Discover feeds label</note>
       </trans-unit>
+      <trans-unit id="4060198562756690726" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> checking</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> en comprobación</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are being checked right now</note>
+      </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
         <target state="translated">Abrir archivo en una pestaña nueva</target>
@@ -1310,6 +1315,11 @@
       <trans-unit id="2714953633188512356" datatype="html">
         <source>Enable AI integration</source>
         <target state="translated">Activar la integración de IA</target>
+      </trans-unit>
+      <trans-unit id="2716767140410668771" datatype="html">
+        <source>Subscription checks</source>
+        <target state="translated">Comprobaciones de suscripciones</target>
+        <note priority="1" from="description">Downloads menu heading over the subscriptions being checked</note>
       </trans-unit>
       <trans-unit id="2720327817780634026" datatype="html">
         <source>Failed to enable sharing.</source>
@@ -3297,6 +3307,11 @@
         <target state="translated">Usar la API de YouTube</target>
         <note priority="1" from="description">Use YouTube API setting</note>
       </trans-unit>
+      <trans-unit id="9221702661485074920" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> waiting</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> en espera</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are waiting to be checked</note>
+      </trans-unit>
       <trans-unit id="928838138686087140" datatype="html">
         <source>Weekly</source>
         <target state="translated">Semanal</target>
@@ -3399,6 +3414,11 @@
         <source>Rate limits your downloads to the specified amount. Ex: 200K</source>
         <target state="translated">Limita la velocidad de tus descargas a la cantidad indicada. Ej.: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
+      </trans-unit>
+      <trans-unit id="3039383571884742514" datatype="html">
+        <source>Up next</source>
+        <target state="translated">A continuación</target>
+        <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
       </trans-unit>
       <trans-unit id="3040208286127766460" datatype="html">
         <source>The link opens at the second you give.</source>
@@ -4033,6 +4053,11 @@
         <source>Remove</source>
         <target state="translated">Quitar</target>
         <note priority="1" from="description">Remove selected archive items</note>
+      </trans-unit>
+      <trans-unit id="4814712641409717295" datatype="html">
+        <source>Checking subscriptions: <x id="count" equiv-text="this.check_count"/></source>
+        <target state="translated">Comprobando suscripciones: <x id="count" equiv-text="this.check_count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many subscriptions are being checked or waiting to be</note>
       </trans-unit>
       <trans-unit id="4816892144019167604" datatype="html">
         <source>These act at once, and are not part of what Save writes.</source>

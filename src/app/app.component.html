@@ -18,27 +18,29 @@
             @if (shouldShowActiveDownloadsIndicator()) {
               <button class="downloads-ring-button" [matMenuTriggerFor]="activeDownloadsMenu" (menuOpened)="activeDownloadsMenuOpened()"
                 (menuClosed)="activeDownloadsMenuClosed()" mat-icon-button [attr.aria-label]="downloadsIndicatorLabel" [matTooltip]="downloadsIndicatorLabel">
-                <app-download-progress-ring [percent]="downloadRingPercent" [state]="downloadRingState" [count]="active_download_count"
+                <app-download-progress-ring [percent]="downloadRingPercent" [state]="downloadRingState" [count]="downloadRingCount"
                   [failed]="failed_downloads.length > 0"></app-download-progress-ring>
               </button>
               <mat-menu class="active-downloads-menu kit-menu" xPosition="before" #activeDownloadsMenu="matMenu">
                 <div class="downloads-panel" (click)="$event.stopPropagation()">
-                  <div class="downloads-panel-header">
-                    <span class="downloads-panel-title" i18n="Navigation menu Downloads Page title">Downloads</span>
-                    <span class="downloads-panel-summary">
-                      @if (active_download_count > 0) {
-                        <span i18n="Downloads menu summary: how many downloads are under way">{{active_download_count}} downloading</span>
-                      }
-                      @if (finished_download_count > 0) {
-                        <span class="is-finished"><mat-icon aria-hidden="true">check_circle</mat-icon><ng-container i18n="Downloads menu summary: how many downloads finished since the menu was last empty">{{finished_download_count}} finished</ng-container></span>
-                      }
-                      @if (failed_downloads.length > 0) {
-                        <span class="is-failed"><mat-icon aria-hidden="true">error</mat-icon><ng-container i18n="Downloads menu summary: how many downloads failed">{{failed_downloads.length}} failed</ng-container></span>
-                      }
-                    </span>
-                  </div>
+                  @if (showsDownloadsInMenu) {
+                    <div class="downloads-panel-header">
+                      <span class="downloads-panel-title" i18n="Navigation menu Downloads Page title">Downloads</span>
+                      <span class="downloads-panel-summary">
+                        @if (active_download_count > 0) {
+                          <span i18n="Downloads menu summary: how many downloads are under way">{{active_download_count}} downloading</span>
+                        }
+                        @if (finished_download_count > 0) {
+                          <span class="is-finished"><mat-icon aria-hidden="true">check_circle</mat-icon><ng-container i18n="Downloads menu summary: how many downloads finished since the menu was last empty">{{finished_download_count}} finished</ng-container></span>
+                        }
+                        @if (failed_downloads.length > 0) {
+                          <span class="is-failed"><mat-icon aria-hidden="true">error</mat-icon><ng-container i18n="Downloads menu summary: how many downloads failed">{{failed_downloads.length}} failed</ng-container></span>
+                        }
+                      </span>
+                    </div>
+                  }
 
-                  @if (active_downloads.length === 0 && failed_downloads.length === 0) {
+                  @if (active_downloads.length === 0 && failed_downloads.length === 0 && check_count === 0) {
                     <div class="downloads-panel-empty">
                       <mat-icon aria-hidden="true">{{finished_download_count > 0 ? 'download_done' : 'download'}}</mat-icon>
                       <span i18n="No active downloads available">No active downloads</span>
@@ -46,7 +48,7 @@
                   }
 
                   @if (active_downloads.length > 0 || failed_downloads.length > 0) {
-                    <div class="downloads-panel-list">
+                    <div class="downloads-panel-list" [class.is-shared]="check_count > 0">
                       @for (download of failed_downloads; track download.uid) {
                         <div class="download-row is-failed">
                           <span class="download-symbol" aria-hidden="true"><mat-icon>error_outline</mat-icon></span>
@@ -89,6 +91,56 @@
                         </div>
                       }
                     </div>
+                  }
+
+                  @if (check_count > 0) {
+                    <section class="checks-panel" [class.is-second]="showsDownloadsInMenu" aria-labelledby="checks-panel-title">
+                      <div class="downloads-panel-header">
+                        <span class="downloads-panel-title" id="checks-panel-title" i18n="Downloads menu heading over the subscriptions being checked">Subscription checks</span>
+                        <span class="downloads-panel-summary">
+                          @if (running_checks.length > 0) {
+                            <span i18n="Downloads menu summary: how many subscriptions are being checked right now">{{running_checks.length}} checking</span>
+                          }
+                          @if (waiting_checks.length > 0) {
+                            <span i18n="Downloads menu summary: how many subscriptions are waiting to be checked">{{waiting_checks.length}} waiting</span>
+                          }
+                        </span>
+                      </div>
+                      <div class="downloads-panel-list is-shared">
+                        @for (sub of running_checks; track sub.id) {
+                          <div class="download-row is-check">
+                            <!-- No bar: there is no telling how far along a check is, only that it is going. -->
+                            <span class="download-symbol check-symbol" aria-hidden="true">
+                              @if (subscriptionActions.artworkURL(sub); as artwork) {
+                                <img [src]="artwork" alt="">
+                              } @else {
+                                <mat-icon>{{sub.isPlaylist ? 'playlist_play' : 'account_box'}}</mat-icon>
+                              }
+                            </span>
+                            <div class="download-text">
+                              <span class="download-title" [matTooltip]="sub.name || sub.url">{{sub.name || sub.url}}</span>
+                              <span class="download-detail">{{checkProgress(sub)}}</span>
+                            </div>
+                            @if (!postsService.isShadowReadOnly) {
+                              <div class="download-actions">
+                                <button type="button" class="kit-icon-button" (click)="stopChecking(sub, $event)" [matTooltip]="stopCheckingLabel" [attr.aria-label]="stopCheckingLabel">
+                                  <mat-icon>close</mat-icon>
+                                </button>
+                              </div>
+                            }
+                          </div>
+                        }
+                        @if (waiting_checks.length > 0) {
+                          <div class="download-row is-check is-waiting">
+                            <span class="download-symbol" aria-hidden="true"><mat-icon>schedule</mat-icon></span>
+                            <div class="download-text">
+                              <span class="download-title" i18n="Downloads menu row naming the subscriptions checked next">Up next</span>
+                              <span class="download-detail" [matTooltip]="waitingCheckNames">{{waitingCheckNames}}</span>
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </section>
                   }
                 </div>
                 @if (canOpenDownloadsPage()) {

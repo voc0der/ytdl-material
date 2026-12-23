@@ -157,6 +157,14 @@ export function isSubscriptionBusy(sub: Subscription): boolean {
   return state === 'waiting' || state === 'checking' || state === 'downloading';
 }
 
+/** What a check under way is doing, in a line. There is no telling how much of it is left. */
+export function checkProgressText(sub: Subscription): string {
+  const refresh_status = sub.refresh_status;
+  if (refresh_status?.phase === 'queueing') return $localize`Queueing new downloads`;
+  if (refresh_status?.discovered_count > 0) return $localize`${refresh_status.discovered_count}:discovered count: found so far`;
+  return $localize`Checking for new uploads`;
+}
+
 export function lastCheckedAt(sub: Subscription): number | null {
   return sub.refresh_status?.completed_at ?? null;
 }

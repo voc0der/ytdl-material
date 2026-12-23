@@ -255,6 +255,17 @@
     overflow-y: auto;
 }
 
+/* Two lists in one menu, so neither pushes the other out of sight. */
+.downloads-panel-list.is-shared {
+    max-height: 32vh;
+}
+
+.checks-panel.is-second {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--kit-divider);
+}
+
 .download-row {
     display: flex;
     align-items: flex-start;
@@ -288,6 +299,52 @@
 .download-row.is-failed .download-symbol {
     background: var(--kit-danger-tonal);
     color: var(--kit-on-danger-tonal);
+}
+
+.download-row.is-check {
+    align-items: center;
+}
+
+/* The subscription's own image inside a ring that turns for as long as it is being checked. */
+.check-symbol {
+    position: relative;
+    background: transparent;
+}
+
+.check-symbol::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--kit-tonal);
+    border-top-color: var(--kit-accent);
+    border-radius: 50%;
+    animation: check-spin 1.1s linear infinite;
+}
+
+.check-symbol img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.download-row.is-waiting .download-symbol {
+    background: var(--kit-surface-hover);
+    color: var(--kit-on-surface-variant);
+}
+
+@keyframes check-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Standing still, it is a whole ring rather than a quarter of one. */
+@media (prefers-reduced-motion: reduce) {
+    .check-symbol::before {
+        border-color: var(--kit-accent);
+        animation: none;
+    }
 }
 
 .download-text {

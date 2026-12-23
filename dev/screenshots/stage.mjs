@@ -96,7 +96,8 @@ export async function isListening(base) {
     }
 }
 
-export async function startBackend(runDir, port, settings = {}) {
+// `entry` is for a run that has to change something in the server before it starts.
+export async function startBackend(runDir, port, settings = {}, entry = 'app.js') {
     const base = `http://localhost:${port}`;
     // Settings from the caller's shell would otherwise leak into the run.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^ytdl_/i.test(key)));
@@ -112,7 +113,7 @@ export async function startBackend(runDir, port, settings = {}) {
     const log = await open(logPath, 'w');
     // Detached into its own process group, writing to a file rather than a pipe, so that
     // --keep can leave it running after the harness exits.
-    const child = spawn(process.execPath, ['app.js'], {
+    const child = spawn(process.execPath, [entry], {
         cwd: runDir,
         env,
         detached: true,

@@ -1228,6 +1228,11 @@
         <target state="translated">A megadott értékre korlátozza a letöltési sebességet. Pl.: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3039383571884742514" datatype="html">
+        <source>Up next</source>
+        <target state="translated">Következik</target>
+        <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
+      </trans-unit>
       <trans-unit id="3040208286127766460" datatype="html">
         <source>The link opens at the second you give.</source>
         <target state="translated">A hivatkozás a megadott másodpercnél nyílik meg.</target>
@@ -3010,6 +3015,11 @@
         <target state="translated">Eltávolítás</target>
         <note priority="1" from="description">Remove selected archive items</note>
       </trans-unit>
+      <trans-unit id="4814712641409717295" datatype="html">
+        <source>Checking subscriptions: <x id="count" equiv-text="this.check_count"/></source>
+        <target state="translated">Feliratkozások ellenőrzése: <x id="count" equiv-text="this.check_count"/></target>
+        <note priority="1" from="description">Toolbar downloads ring, how many subscriptions are being checked or waiting to be</note>
+      </trans-unit>
       <trans-unit id="4816892144019167604" datatype="html">
         <source>These act at once, and are not part of what Save writes.</source>
         <target state="translated">Ezek azonnal hatnak, és nem részei annak, amit a Mentés kiír.</target>
@@ -3941,6 +3951,11 @@
         <source>Discover feeds</source>
         <target state="translated">Felfedezés forrásai</target>
         <note priority="1" from="description">Discover feeds label</note>
+      </trans-unit>
+      <trans-unit id="4060198562756690726" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> checking</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{running_checks.length}}"/> ellenőrzés alatt</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are being checked right now</note>
       </trans-unit>
       <trans-unit id="4076653141869059729" datatype="html">
         <source>Open file in new tab</source>
@@ -5195,6 +5210,11 @@
         <source>Enable AI integration</source>
         <target state="translated">MI-integráció bekapcsolása</target>
       </trans-unit>
+      <trans-unit id="2716767140410668771" datatype="html">
+        <source>Subscription checks</source>
+        <target state="translated">Feliratkozások ellenőrzése</target>
+        <note priority="1" from="description">Downloads menu heading over the subscriptions being checked</note>
+      </trans-unit>
       <trans-unit id="2720327817780634026" datatype="html">
         <source>Failed to enable sharing.</source>
         <target state="translated">Nem sikerült bekapcsolni a megosztást.</target>
@@ -5819,6 +5839,11 @@
         <source>Use YouTube API</source>
         <target state="translated">YouTube API használata</target>
         <note priority="1" from="description">Use YouTube API setting</note>
+      </trans-unit>
+      <trans-unit id="9221702661485074920" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> waiting</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{waiting_checks.length}}"/> várakozik</target>
+        <note priority="1" from="description">Downloads menu summary: how many subscriptions are waiting to be checked</note>
       </trans-unit>
       <trans-unit id="928838138686087140" datatype="html">
         <source>Weekly</source>

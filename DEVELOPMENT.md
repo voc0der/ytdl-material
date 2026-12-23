@@ -346,6 +346,37 @@ Like the subscriptions harness it is not part of CI, because it downloads from t
 - **A download that cannot start still gets a row.** Failures are rows with a one-line
   summary, not silence; the full error is behind the summary.
 
+# Exercising the subscription checks
+
+Only a few subscriptions are checked at once, and the moment that shows, a restart with more of
+them due than that, is over in seconds on a real server. `dev/screenshots/checks.sh` holds it
+still: it boots the app with eight subscriptions and a stand-in for yt-dlp that goes on listing
+a channel until the run tells it to finish.
+
+```bash
+dev/screenshots/checks.sh               # build, boot, run, stop
+dev/screenshots/checks.sh --skip-build  # reuse the last frontend build
+dev/screenshots/checks.sh --keep        # leave the backend running on :17462 afterwards
+```
+
+It checks that a boot starts two and queues six, and that the toolbar's ring, its menu and the
+Subscriptions page all say so. Then it works through the line: one that finishes, or is stopped
+from the menu, lets the next in; one taken out of the line and asked for again goes ahead of the
+scheduled ones; and raising the limit in Settings starts more at once. Last it lets the one
+channel with new uploads finish, and checks that the downloads take the ring over while the menu
+shows both. Screenshots are left in the `shots` folder it prints. After the build a run takes
+under half a minute, and it uses no network.
+
+## Things worth knowing
+
+- **The stand-in is `fixtures/stand-in-yt-dlp.js`, copied over the downloader.** Startup would
+  fetch the real one over it, so the run boots a small file of its own that turns that off and
+  then starts `app.js`.
+- **Nothing is downloaded.** `max_concurrent_downloads` is held at 0, so what a check finds
+  stays in the queue for the menu to show.
+- **The limit counts checks, not processes.** A check that also lists a channel's playlists
+  starts more than one listing after another within its one place.
+
 # Exercising the settings page
 
 Settings is the page where a broken control is invisible until someone's server stops doing
