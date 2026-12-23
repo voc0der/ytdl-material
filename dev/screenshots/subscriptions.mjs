@@ -117,11 +117,15 @@ async function open(page, route) {
 }
 
 async function shoot(page, name) {
-    // Covers load lazily; give the ones on screen the chance to decode.
-    await page.evaluate(() => Promise.all([...document.images].filter(image => !image.complete).map(image => new Promise(resolve => {
-        image.addEventListener('load', resolve, { once: true });
-        image.addEventListener('error', resolve, { once: true });
-    }))));
+    // Covers load lazily; give the ones on screen the chance to decode. One that is not on
+    // screen, such as in the closed side menu on a phone, may never load, so it is not waited for.
+    await page.evaluate(() => Promise.race([
+        new Promise(resolve => setTimeout(resolve, 5000)),
+        Promise.all([...document.images].filter(image => !image.complete).map(image => new Promise(resolve => {
+            image.addEventListener('load', resolve, { once: true });
+            image.addEventListener('error', resolve, { once: true });
+        })))
+    ]));
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const path = join(SHOTS_DIR, `${name}.png`);
@@ -260,7 +264,8 @@ async function unsubscribeFromPage(page, sub, folder) {
     say('Unsubscribing from its page');
     await open(page, `subscription;id=${sub.id}`);
     await page.getByRole('heading', { name: sub.name }).waitFor();
-    await page.getByRole('button', { name: 'More actions' }).click();
+    // Each video's card has a button of the same name.
+    await page.locator('.sub-actions').getByRole('button', { name: 'More actions' }).click();
     await page.getByRole('menuitem', { name: 'Unsubscribe' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.waitFor();
