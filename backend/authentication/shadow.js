@@ -14,7 +14,7 @@ const POLICIES = Object.freeze({
 const READ_ROUTES = new Set([
     'GET /api/getmp3s', 'GET /api/getmp4s', 'GET /api/stream', 'GET /api/streamsubtitle', 'GET /api/rss',
     ...['getFile', 'getAllFiles', 'getDuplicateSummary', 'getDuplicates', 'getFullTwitchChat',
-        'getAllCategories', 'getSubscription', 'getSubscriptions', 'getPlaylist', 'getPlaylists',
+        'getAllCategories', 'getSubscription', 'getSubscriptions', 'getSubscriptionChecks', 'getPlaylist', 'getPlaylists',
         'getSnipStatus', 'getArchives', 'downloadArchive', 'downloadFileFromServer', 'downloads',
         'download', 'getFileFormats', 'searchVideos', 'getSharedLibraries', 'getNotifications',
         'getComments', 'getCommentRetrievalStatus', 'getDiscoverOptions', 'discover', 'getSpotifyPlaylist', 'getYouTubePlaylist']

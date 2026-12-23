@@ -107,6 +107,14 @@ describe('subscription settings', () => {
       expect(subscriptionState({ id: 'sub-1', name: null, downloading: true } as any)).toBe('checking');
     });
 
+    it('calls one in line for a check waiting, which can be called off like a check', () => {
+      const sub = { id: 'sub-1', name: 'Test', refresh_status: { phase: 'waiting', active: true } } as any;
+
+      expect(subscriptionState(sub)).toBe('waiting');
+      expect(isSubscriptionBusy(sub)).toBe(true);
+      expect(isSubscriptionChecking(sub)).toBe(true);
+    });
+
     it('puts paused ahead of a last check that failed', () => {
       expect(subscriptionState({ id: 'sub-1', name: 'Test', paused: true, refresh_status: { phase: 'error' } } as any)).toBe('paused');
     });

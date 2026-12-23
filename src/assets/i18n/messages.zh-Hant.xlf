@@ -460,6 +460,10 @@
         <target state="translated">多使用者模式</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">等待檢查</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html" xml:space="preserve">
         <source>Playlist successfully removed.</source>
         <target state="translated">已成功刪除播放清單。</target>
@@ -1477,6 +1481,11 @@
         <source>Search playlists</source>
         <target state="translated">搜尋播放清單</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">同時檢查的訂閱數量，應用程式啟動時也適用。其餘的會依序等候。設為 -1 表示不限制。</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -2968,6 +2977,11 @@
         <source>Summary</source>
         <target state="translated">摘要</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">同時檢查訂閱數上限</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html" xml:space="preserve">
         <source>Share files</source>
         <target state="translated">分享文件</target>
@@ -4010,6 +4024,10 @@
       <trans-unit id="4145496584631696119" datatype="html">
         <source>Role</source>
         <target state="translated">角色</target>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">正在檢查其他訂閱。輪到這個訂閱時會立即開始。</target>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>

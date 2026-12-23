@@ -2614,6 +2614,14 @@ app.post('/api/getSubscriptions', optionalJwt, requirePermission('subscriptions'
     });
 });
 
+app.post('/api/getSubscriptionChecks', optionalJwt, requirePermission('subscriptions'), async (req, res) => {
+    const user_uid = req.isAuthenticated() ? req.user.uid : null;
+
+    res.send({
+        subscriptions: await subscriptions_api.getSubscriptionChecks(user_uid)
+    });
+});
+
 app.post('/api/createPlaylist', optionalJwt, requireAuthenticated, async (req, res) => {
     let playlistName = req.body.playlistName;
     let uids = req.body.uids;

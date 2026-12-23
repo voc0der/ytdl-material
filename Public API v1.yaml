@@ -1210,7 +1210,10 @@ paths:
       tags:
         - subscriptions
       summary: Run a check for videos for a subscription
-      description: Runs a subscription check
+      description: >-
+        Runs a subscription check. With as many running as
+        `ytdl_max_concurrent_subscription_checks` allows, it waits its turn ahead of
+        the scheduled ones, and its `refresh_status` says `waiting` until it starts.
       operationId: post-api-checksubscription
       requestBody:
         content:
@@ -1254,7 +1257,7 @@ paths:
       tags:
         - subscriptions
       summary: Cancels check for videos for a subscription
-      description: Cancels subscription check
+      description: Cancels a subscription check, whether it is running or still waiting its turn
       operationId: post-api-checksubscription
       requestBody:
         content:
@@ -1345,6 +1348,32 @@ paths:
         - subscriptions
       summary: Get all subscriptions
       operationId: post-api-getSubscriptions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAllSubscriptionsResponse'
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+  /api/getSubscriptionChecks:
+    post:
+      tags:
+        - subscriptions
+      summary: Get the subscription checks under way
+      description: >-
+        Lists the subscriptions being checked, longest running first, then those
+        waiting for their turn, next first. Each carries only its id, name, url,
+        type, artwork version and `refresh_status`. How many are checked at once
+        is set by `ytdl_max_concurrent_subscription_checks`.
+      operationId: post-api-getSubscriptionChecks
       requestBody:
         content:
           application/json:
@@ -5488,6 +5517,7 @@ components:
           type: string
           enum:
             - idle
+            - waiting
             - collecting
             - queueing
             - queued

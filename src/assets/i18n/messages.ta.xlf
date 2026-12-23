@@ -460,6 +460,10 @@
         <target state="translated">பல பயனர் பயன்முறை</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">சரிபார்ப்புக்காகக் காத்திருக்கிறது</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html" xml:space="preserve">
         <source>Playlist successfully removed.</source>
         <target state="translated">பிளேலிச்ட் வெற்றிகரமாக அகற்றப்பட்டது.</target>
@@ -1477,6 +1481,11 @@
         <source>Search playlists</source>
         <target state="translated">பிளேலிஸ்ட்களைத் தேடு</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">ஒரே நேரத்தில் எத்தனை சந்தாக்கள் சரிபார்க்கப்படும் என்பது, செயலி தொடங்கும்போதும் இது பொருந்தும். மற்றவை தங்கள் முறைக்காகக் காத்திருக்கும். வரம்பின்றி இருக்க -1 பயன்படுத்தவும்.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -2968,6 +2977,11 @@
         <source>Summary</source>
         <target state="translated">சுருக்கம்</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">ஒரே நேர அதிகபட்சச் சந்தா சரிபார்ப்புகள்</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html" xml:space="preserve">
         <source>Share files</source>
         <target state="translated">கோப்புகளைப் பகிரவும்</target>
@@ -4010,6 +4024,10 @@
       <trans-unit id="4145496584631696119" datatype="html">
         <source>Role</source>
         <target state="translated">பங்கு</target>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">மற்ற சந்தாக்கள் சரிபார்க்கப்படுகின்றன. இதன் முறை வந்ததும் இது தொடங்கும்.</target>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>

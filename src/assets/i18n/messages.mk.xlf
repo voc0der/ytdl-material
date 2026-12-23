@@ -968,6 +968,10 @@
         <source>Role</source>
         <target state="translated">Улога</target>
       </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">Се проверуваат други претплати. Оваа започнува штом ќе дојде на ред.</target>
+      </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>
         <target state="translated">Филтри</target>
@@ -1226,6 +1230,10 @@
         <source>Multi-user mode</source>
         <target state="translated">Режим за повеќе корисници</target>
         <note priority="1" from="description">Multi user mode setting</note>
+      </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">Чека проверка</target>
       </trans-unit>
       <trans-unit id="820184305380634591" datatype="html">
         <source>Playlist successfully removed.</source>
@@ -3470,6 +3478,11 @@
         <source>Summary</source>
         <target state="translated">Резиме</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">Максимум истовремени проверки на претплати</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html">
         <source>Share files</source>
         <target state="translated">Споделувај датотеки</target>
@@ -4756,6 +4769,11 @@
         <source>Search playlists</source>
         <target state="translated">Пребарај плејлисти</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">Колку претплати се проверуваат истовремено, и при стартување на апликацијата. Останатите го чекаат својот ред. Користете -1 за без ограничување.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>

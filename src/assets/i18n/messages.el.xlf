@@ -205,6 +205,10 @@
         <target state="translated">Λειτουργία πολλών χρηστών</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">Σε αναμονή για έλεγχο</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html">
         <source>Playlist successfully removed.</source>
         <target state="translated">Η λίστα αναπαραγωγής καταργήθηκε.</target>
@@ -791,6 +795,11 @@
         <source>Search playlists</source>
         <target state="translated">Αναζήτηση λιστών αναπαραγωγής</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">Πόσες συνδρομές ελέγχονται ταυτόχρονα, και κατά την εκκίνηση της εφαρμογής. Οι υπόλοιπες περιμένουν τη σειρά τους. Χρησιμοποιήστε -1 για χωρίς όριο.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -3079,6 +3088,11 @@
         <source>Summary</source>
         <target state="translated">Περίληψη</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">Μέγιστοι ταυτόχρονοι έλεγχοι συνδρομών</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html">
         <source>Share files</source>
         <target state="translated">Κοινή χρήση αρχείων</target>
@@ -3564,6 +3578,10 @@
       <trans-unit id="4145496584631696119" datatype="html">
         <source>Role</source>
         <target state="translated">Ρόλος</target>
+      </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">Ελέγχονται άλλες συνδρομές. Αυτή ξεκινά μόλις έρθει η σειρά της.</target>
       </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>

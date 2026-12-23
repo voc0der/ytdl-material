@@ -240,6 +240,8 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
       return $localize`Couldn't read this link`;
     case 'paused':
       return $localize`Paused`;
+    case 'waiting':
+      return $localize`Waiting to check`;
     case 'checking':
       return $localize`Checking for new uploads`;
     case 'downloading':
@@ -402,6 +404,8 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
 
     const is_playlist = !!this.subscription?.isPlaylist;
     switch (refresh_status?.phase) {
+    case 'waiting':
+      return $localize`Waiting to check`;
     case 'collecting':
       return is_playlist ? $localize`Checking playlist metadata` : $localize`Checking channel metadata`;
     case 'queueing':
@@ -432,6 +436,8 @@ export class SubscriptionComponent implements OnInit, OnDestroy {
     }
 
     switch (refresh_status?.phase) {
+    case 'waiting':
+      return $localize`Other subscriptions are being checked. This one starts as soon as it is its turn.`;
     case 'collecting':
       return (this.subscription?.isPlaylist
         ? $localize`The app is scanning this playlist before it creates download jobs. Files will appear here after queued downloads finish.`

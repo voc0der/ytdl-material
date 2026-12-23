@@ -1031,6 +1031,10 @@
         <target state="translated">Многопользовательский режим</target>
         <note priority="1" from="description">Multi user mode setting</note>
       </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">Ожидает проверки</target>
+      </trans-unit>
       <trans-unit id="820184305380634591" datatype="html" xml:space="preserve">
         <source>Playlist successfully removed.</source>
         <target state="translated">Плейлист успешно удалён.</target>
@@ -1857,6 +1861,10 @@
         <source>Role</source>
         <target state="translated">Роль</target>
       </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">Сейчас проверяются другие подписки. Эта начнётся, как только подойдёт её очередь.</target>
+      </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>
         <target state="translated">Фильтры</target>
@@ -2491,6 +2499,11 @@
         <source>Search playlists</source>
         <target state="translated">Поиск плейлистов</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">Сколько подписок проверяется одновременно, в том числе при запуске приложения. Остальные ждут своей очереди. -1 — без ограничений.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -5351,6 +5364,11 @@
       <trans-unit id="4739818603756173797" datatype="html">
         <source>Summary</source>
         <target state="translated">Краткое содержание</target>
+      </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">Максимум одновременных проверок подписок</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
       </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html" xml:space="preserve">
         <source>Share files</source>

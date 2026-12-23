@@ -2632,6 +2632,10 @@
         <source>Role</source>
         <target state="translated">Rooli</target>
       </trans-unit>
+      <trans-unit id="4159595315255000392" datatype="html">
+        <source>Other subscriptions are being checked. This one starts as soon as it is its turn.</source>
+        <target state="translated">Muita tilauksia tarkistetaan. Tämä alkaa heti, kun sen vuoro tulee.</target>
+      </trans-unit>
       <trans-unit id="4163272119298020373" datatype="html">
         <source>Filters</source>
         <target state="translated">Suodattimet</target>
@@ -3082,6 +3086,11 @@
         <source>Summary</source>
         <target state="translated">Tiivistelmä</target>
       </trans-unit>
+      <trans-unit id="4742922366622395687" datatype="html">
+        <source>Max concurrent subscription checks</source>
+        <target state="translated">Samanaikaisten tilaustarkistusten enimmäismäärä</target>
+        <note priority="1" from="description">Max concurrent subscription checks</note>
+      </trans-unit>
       <trans-unit id="4744991787069301975" datatype="html">
         <source>Share files</source>
         <target state="translated">Jaa tiedostoja</target>
@@ -3447,6 +3456,11 @@
         <source>Search playlists</source>
         <target state="translated">Hae soittolistoja</target>
         <note priority="1" from="description">Search playlists</note>
+      </trans-unit>
+      <trans-unit id="5204199592441757523" datatype="html">
+        <source>How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</source>
+        <target state="translated">Kuinka monta tilausta tarkistetaan samanaikaisesti, myös sovelluksen käynnistyessä. Loput odottavat vuoroaan. -1 tarkoittaa rajatonta.</target>
+        <note priority="1" from="description">Max concurrent subscription checks input hint</note>
       </trans-unit>
       <trans-unit id="5207032226060919437" datatype="html">
         <source>Picture-in-picture</source>
@@ -5756,6 +5770,10 @@
         <source>Multi-user mode</source>
         <target state="translated">Monen käyttäjän tila</target>
         <note priority="1" from="description">Multi user mode setting</note>
+      </trans-unit>
+      <trans-unit id="8190536894177648958" datatype="html">
+        <source>Waiting to check</source>
+        <target state="translated">Odottaa tarkistusta</target>
       </trans-unit>
       <trans-unit id="820184305380634591" datatype="html">
         <source>Playlist successfully removed.</source>

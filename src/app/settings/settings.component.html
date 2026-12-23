@@ -416,6 +416,13 @@
                 </label>
                 <label class="settings-row settings-field-row">
                   <span class="settings-row-text">
+                    <span class="settings-row-title" i18n="Max concurrent subscription checks">Max concurrent subscription checks</span>
+                    <span class="settings-row-hint" i18n="Max concurrent subscription checks input hint">How many subscriptions are checked at the same time, including when the app starts. The rest wait their turn. Use -1 for no limit.</span>
+                  </span>
+                  <span class="kit-field number-field"><input type="number" [(ngModel)]="new_config['Downloader']['max_concurrent_subscription_checks']"></span>
+                </label>
+                <label class="settings-row settings-field-row">
+                  <span class="settings-row-text">
                     <span class="settings-row-title" i18n="Minimum sleep between downloads">Minimum sleep between downloads (seconds)</span>
                     <span class="settings-row-hint" i18n="Minimum sleep between downloads input hint">Waits before starting the next queued download step. Use 0 to disable.</span>
                   </span>

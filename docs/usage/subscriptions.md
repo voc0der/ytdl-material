@@ -31,6 +31,8 @@ Use a subscription's check action for an immediate refresh. For automatic checks
 
 There is no current subscription-check-interval environment setting. Change the task schedule instead.
 
+Two subscriptions are checked at a time. The rest wait their turn, and each one that finishes makes room for the next, both on the schedule and after a restart, when every subscription due a check would otherwise start at once. A check you ask for goes ahead of the scheduled ones still waiting. Change the number in **Settings → Downloader → Limits → Max concurrent subscription checks**, or with `ytdl_max_concurrent_subscription_checks`; `-1` removes the limit. A new number applies at once: raising it starts more checks, and lowering it lets those under way finish.
+
 The subscription page distinguishes checking the source from downloading the queued files. It also shows paused, unfinished, and unavailable states and the last completed check, with the check's counts and any error under **Details**. A successful check may queue nothing because every matching item is already present or archived.
 
 A check that cannot read one upload, such as a live event that has not started, still counts as complete when the source itself was listed. A check that stops early shows the downloader's last error, and the next check starts over.

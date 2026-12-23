@@ -845,6 +845,16 @@ describe('SubscriptionComponent', () => {
       expect(component.shouldShowRefreshStatus()).toBe(true);
     });
 
+    it('says a check is waiting its turn, and why', () => {
+      component.subscription = { id: 'sub-1', name: 'Test', refresh_status: { phase: 'waiting', active: true } } as any;
+
+      expect(component.isChecking).toBe(true);
+      expect(component.statusText()).toBe('Waiting to check');
+      expect(component.shouldShowRefreshStatus()).toBe(true);
+      expect(component.getRefreshHeadline()).toBe('Waiting to check');
+      expect(component.getRefreshDescription()).toContain('starts as soon as it is its turn');
+    });
+
     it('keeps a check that did not finish to one quiet line, with the details folded away', () => {
       component.subscription = {
         id: 'sub-1', name: 'Test', refresh_status: { phase: 'error', error: '[site] abc: This live event will begin in a few moments.' }
