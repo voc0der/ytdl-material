@@ -304,13 +304,34 @@ async function tasksPage(page) {
 
     const described = await page.locator('.task-description').evaluateAll(nodes => nodes.filter(node => node.textContent.trim().length > 0).length);
     check('every card says what its task is for', described === tasks.length, `${described} of ${tasks.length}`);
+
+    const groups = await page.locator('.task-group').evaluateAll(sections => sections.map(section => ({
+        title: section.querySelector('.task-group-title').textContent.trim(),
+        tasks: [...section.querySelectorAll('.task-title')].map(title => title.textContent.trim())
+    })));
+    check('the tasks are under headings that say what they are for', groups.length === 4 && groups.every(group => group.title),
+        groups.map(group => `${group.title}: ${group.tasks.length}`).join(', '));
+    check('and are alphabetical under each', groups.every(group =>
+        group.tasks.join() === [...group.tasks].sort((a, b) => a.localeCompare(b)).join()));
     await shoot(page, 'tasks-desktop');
 
     return tasks;
 }
 
+// Where each card is, as a person sees it: its column, how far down the page, and its width.
+function cardPlaces(page) {
+    return page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.task-card')].map(card => {
+        const { left, top, width } = card.getBoundingClientRect();
+        const scrolled = document.querySelector('mat-sidenav-content')?.scrollTop ?? 0;
+        return [card.querySelector('.task-title').textContent.trim(), [left, top + scrolled, width].map(Math.round)];
+    })));
+}
+
+const moved = (before, after, sides = [0, 1, 2]) => Object.keys(before).filter(title => sides.some(side => before[title][side] !== after[title]?.[side]));
+
 async function runATaskThatFindsSomething(page) {
     say('Making a file go missing, then finding it from the page');
+    const before_order = Object.keys(await cardPlaces(page)).join();
     const { files } = await api('getAllFiles');
     const file = files?.[0];
     if (!file) throw new Error('no downloaded file to work with');
@@ -329,6 +350,7 @@ async function runATaskThatFindsSomething(page) {
     await confirm.waitFor({ timeout: 15_000 });
     check('the card offers to act on what the run found', true, (await confirm.innerText()).trim());
     check('the card says when it last ran', (await card.locator('.task-status').innerText()).trim().startsWith('Ran'));
+    check('running a task leaves every card in its place', Object.keys(await cardPlaces(page)).join() === before_order);
     await shoot(page, 'tasks-pending-desktop');
 
     const before = (await api('getAllFiles')).files.length;
@@ -344,10 +366,17 @@ async function scheduleATask(page) {
     const card = page.locator('.task-card', { hasText: 'Backup DB' });
     check('an unscheduled task says so', (await card.innerText()).includes('Runs only when you run it'));
 
+    const before = await cardPlaces(page);
     await card.getByRole('button', { name: 'Schedule & options' }).click();
-    const panel = card.locator('.task-settings-panel');
+    const panel = page.locator('.task-settings-panel');
     await panel.waitFor();
     check('Save waits for a change', await panel.getByRole('button', { name: 'Save' }).isDisabled());
+    const after = await cardPlaces(page);
+    const sideways = moved(before, after, [0, 2]);
+    check('opening the panel moves no card sideways and resizes none', sideways.length === 0, sideways.join(', '));
+    const [, card_top] = after['Backup DB'];
+    const row = Object.keys(after).filter(title => after[title][1] === card_top);
+    check('and leaves the row it opens under together', moved(before, after).every(title => !row.includes(title)), `${row.length} in the row`);
 
     await panel.getByRole('button', { name: /^Repeat/ }).click();
     await page.getByRole('menuitemradio', { name: 'Weekly' }).click();

@@ -1,6 +1,6 @@
 import { Task, TaskType } from 'api-types';
 
-import { confirmLabel, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, syncOf, taskDescription, taskIcon,
+import { confirmLabel, groupTasks, hasPendingWork, isSpotifyTask, isSyncTask, isYouTubeSyncTask, pendingCount, syncOf, taskDescription, taskIcon,
   taskState } from './task-info';
 
 describe('task info', () => {
@@ -29,6 +29,45 @@ describe('task info', () => {
 
     expect(taskIcon(unknown)).toBe('settings_suggest');
     expect(taskDescription(unknown)).toBe('');
+  });
+
+  describe('grouping', () => {
+    const every_task = Object.values(TaskType).map(key => task({ key, title: `Title of ${key}` }));
+    const layout = (tasks: Task[]) => groupTasks(tasks).map(group => [group.title, group.tasks.map(entry => entry.key)]);
+
+    it('puts every task the backend has under one heading, alphabetically', () => {
+      const groups = groupTasks(every_task);
+
+      expect(groups.map(group => group.title)).toEqual(['Subscriptions and playlists', 'Library', 'Clean up', 'Maintenance']);
+      expect(groups.flatMap(group => group.tasks)).toHaveLength(every_task.length);
+      for (const group of groups) {
+        const titles = group.tasks.map(entry => entry.title);
+        expect(titles, group.title).toEqual([...titles].sort((a, b) => a.localeCompare(b)));
+      }
+      // Only what nobody has placed yet falls under the last heading by default.
+      expect(groups.at(-1).tasks.map(entry => entry.key).sort()).toEqual([TaskType.BACKUP_LOCAL_DB, TaskType.IMPORT_LEGACY_ARCHIVES,
+        TaskType.REBUILD_DATABASE, TaskType.YOUTUBEDL_UPDATE_CHECK].sort());
+    });
+
+    it('keeps each where it was, whatever order the server lists them in and whatever they are doing', () => {
+      const busy = [...every_task].reverse().map((entry, index) => ({
+        ...entry, running: index % 3 === 0, error: index % 3 === 1 ? 'Failed' : null, data: index % 3 === 2 ? { uids: ['a'] } : null, last_ran: index
+      }));
+      expect(layout(busy)).toEqual(layout(every_task));
+    });
+
+    it('puts synced playlists beside the subscriptions, and one it has not heard of last', () => {
+      expect(layout([
+        task({ key: 'something_new' as TaskType, title: 'Something new' }),
+        task({ key: 'youtube_playlist_1' as any, title: 'YouTube: Favorites' }),
+        task({ key: 'spotify_playlist_1' as any, title: 'Spotify: Mix 10' }),
+        task({ key: 'spotify_playlist_2' as any, title: 'Spotify: Mix 9' }),
+        task({ key: TaskType.SUBSCRIPTIONS_CHECK, title: 'Check subscriptions' })
+      ])).toEqual([
+        ['Subscriptions and playlists', ['subscriptions_check', 'spotify_playlist_2', 'spotify_playlist_1', 'youtube_playlist_1']],
+        ['Maintenance', ['something_new']]
+      ]);
+    });
   });
 
   it('counts findings whether they are files or records', () => {

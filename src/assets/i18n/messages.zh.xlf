@@ -4597,6 +4597,10 @@
         <target state="translated">此文件在与你共享的媒体库中的详情。你可以查看，但不能更改。</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">订阅和播放列表</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">连接后即可列出此服务器的模型。这会保存其 URL 和密钥。</target>

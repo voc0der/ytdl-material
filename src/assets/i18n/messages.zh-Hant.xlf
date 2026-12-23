@@ -6199,6 +6199,10 @@
         <target state="translated">此檔案在與你共用之媒體庫中的詳細資料。你可以查看，但不能變更任何內容。</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">訂閱與播放清單</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">連線後即可列出這台伺服器的模型。這會儲存其 URL 與金鑰。</target>

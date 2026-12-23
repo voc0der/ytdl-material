@@ -3464,6 +3464,10 @@
         <target state="translated">Information om den här filen i ett bibliotek som delas med dig. Du kan titta, men inte ändra något.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Prenumerationer och spellistor</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Anslut för att se serverns modeller. Det sparar dess URL och nyckel.</target>

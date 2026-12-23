@@ -6199,6 +6199,10 @@
         <target state="translated">Upplýsingar um þessa skrá í safni sem er deilt með þér. Þú getur skoðað en ekki breytt neinu.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Áskriftir og spilunarlistar</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Tengstu til að sjá líkön þjónsins. Það vistar vefslóð hans og lykil.</target>

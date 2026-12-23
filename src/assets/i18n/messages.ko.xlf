@@ -1849,6 +1849,10 @@
         <target state="translated">나와 공유된 라이브러리에 있는 이 파일의 세부 정보입니다. 볼 수는 있지만 바꿀 수는 없습니다.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">구독 및 재생목록</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">연결하면 이 서버의 모델 목록이 표시됩니다. 서버 URL과 키도 저장됩니다.</target>

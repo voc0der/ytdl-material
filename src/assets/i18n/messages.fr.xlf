@@ -4007,6 +4007,10 @@
         <target state="translated">Détails de ce fichier dans une bibliothèque partagée avec vous. Vous pouvez regarder, mais rien modifier.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Souscriptions et playlists</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Connectez-vous pour lister les modèles de ce serveur. Cela enregistre son URL et sa clé.</target>

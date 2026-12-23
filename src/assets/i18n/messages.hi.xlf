@@ -6199,6 +6199,10 @@
         <target state="translated">आपके साथ साझा की गई लाइब्रेरी में इस फ़ाइल का विवरण। आप देख सकते हैं, पर कुछ बदल नहीं सकते।</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">सदस्यताएँ और प्लेलिस्ट</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">इस सर्वर के मॉडल देखने के लिए कनेक्ट करें। इससे उसका URL और कुंजी सहेज ली जाती है।</target>

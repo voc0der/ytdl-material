@@ -4323,6 +4323,10 @@
         <target state="translated">Details over dit bestand in een bibliotheek die met je is gedeeld. Je kunt kijken, maar niets wijzigen.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Abonnementen en afspeellijsten</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Maak verbinding om de modellen van deze server te zien. Dat slaat de URL en sleutel op.</target>

@@ -76,6 +76,52 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
   [TaskType.DELETE_EXPIRED_LINKS]: $localize`Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.`
 };
 
+/** A heading on the Tasks page and the tasks under it. */
+export interface TaskGroup {
+  id: string;
+  title: string;
+  tasks: Task[];
+}
+
+// What each task is about, which is what the page is laid out by. The headings are in the order
+// of how often anyone comes for what is under them. A task named under none goes under the last.
+const TASK_GROUPS: { id: string, title: string, keys: TaskType[] }[] = [
+  { id: 'subscriptions', title: $localize`Subscriptions and playlists`, keys: [TaskType.SUBSCRIPTIONS_CHECK] },
+  {
+    id: 'library', title: $localize`Library`, keys: [
+      TaskType.MISSING_DB_RECORDS, TaskType.GENERATE_MISSING_THUMBNAILS, TaskType.APPLY_CATEGORIES, TaskType.RETRIEVE_COMMENTS,
+      TaskType.AUTO_TRANSCRIBE, TaskType.CODEC_DISCOVERY, TaskType.RESYNC_CUT_AUDIO
+    ]
+  },
+  {
+    id: 'cleanup', title: $localize`Clean up`, keys: [
+      TaskType.MISSING_FILES_CHECK, TaskType.DUPLICATE_FILES_CHECK, TaskType.DELETE_OLD_FILES, TaskType.DELETE_OLD_TRANSCODES,
+      TaskType.DELETE_EXPIRED_LINKS
+    ]
+  },
+  {
+    id: 'maintenance', title: $localize`:Settings maintenance section:Maintenance`, keys: [
+      TaskType.BACKUP_LOCAL_DB, TaskType.REBUILD_DATABASE, TaskType.IMPORT_LEGACY_ARCHIVES, TaskType.YOUTUBEDL_UPDATE_CHECK
+    ]
+  }
+];
+
+/**
+ * The tasks under their headings, alphabetical under each. Neither depends on what a task is
+ * doing or in what order the server listed them, so a card is always where it was last time.
+ */
+export function groupTasks(tasks: Task[]): TaskGroup[] {
+  const groups = TASK_GROUPS.map(({ id, title }) => ({ id, title, tasks: [] as Task[] }));
+  for (const task of tasks) {
+    const index = isSyncTask(task) ? 0 : TASK_GROUPS.findIndex(group => group.keys.includes(task.key as TaskType));
+    groups.at(index).tasks.push(task);
+  }
+  for (const group of groups) {
+    group.tasks.sort((a, b) => (a.title ?? '').localeCompare(b.title ?? '', undefined, { sensitivity: 'base', numeric: true }) || a.key.localeCompare(b.key));
+  }
+  return groups.filter(group => group.tasks.length > 0);
+}
+
 export function taskIcon(task: Task): string {
   if (isSpotifyTask(task)) return 'queue_music';
   if (isYouTubeSyncTask(task)) return 'playlist_play';

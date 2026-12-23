@@ -6041,6 +6041,10 @@
         <target state="translated">Oplysninger om denne fil i et bibliotek, der er delt med dig. Du kan kigge, men ikke ændre noget.</target>
         <note priority="1" from="description">Media information subtitle for a file in someone else&apos;s library</note>
       </trans-unit>
+      <trans-unit id="4610838783013774569" datatype="html">
+        <source>Subscriptions and playlists</source>
+        <target state="translated">Abonnementer og playlister</target>
+      </trans-unit>
       <trans-unit id="46243493191214447" datatype="html">
         <source>Connect to list this server&apos;s models. That saves its URL and key.</source>
         <target state="translated">Forbind for at se serverens modeller. Det gemmer dens URL og nøgle.</target>

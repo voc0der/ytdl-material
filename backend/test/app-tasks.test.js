@@ -39,6 +39,19 @@ describe('Tasks on the server as it runs', function() {
         if (app) await app.stop();
     });
 
+    // PostgreSQL returns rows nobody asked an order of as they were last written, so there a
+    // task that ran went to the end of the page and every one after it moved up.
+    it('lists the tasks in an order that running one does not change', async function() {
+        const listed = async () => (await app.api.post('/api/getTasks').send({}).expect(200)).body.tasks.map(task => task.key);
+
+        const before = await listed();
+        assert(before.length > 5, `only ${before.length} tasks`);
+        assert.deepStrictEqual(before, [...before].sort());
+        await app.api.post('/api/runTask').send({task_key: 'delete_expired_links'}).expect(200);
+        // The server may still be adding the last of them, so only those already there count.
+        assert.deepStrictEqual((await listed()).filter(key => before.includes(key)), before);
+    });
+
     it('stays up when a task set to act on its own finds nothing to act on', async function() {
         // No age to delete files older than, so the run finds nothing. The confirm that
         // followed it threw, after the response had gone, and the server exited.

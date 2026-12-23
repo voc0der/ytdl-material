@@ -326,13 +326,14 @@ queued to be paused. It then works the page -- pause all, resume one row, resume
 failure in full, retry the failures, page back and forth at ten per page, and clear only the
 failures -- checking the backend after each one.
 
-For tasks it checks that every task has a card that says what it is for, deletes a
-downloaded file from disk and runs Missing files check from its card, which must then offer
-to remove exactly what it found and stop offering once that is done. Finally it gives a task
-a weekly schedule from the panel on its card, asserts the panel closes on save, that the
-backend has the schedule, that the card says when it runs next, that reopening reads it
-back, and that turning it off removes it again. Screenshots of both pages, desktop and
-phone, light and dark, are left in the `shots` folder it prints.
+For tasks it checks that every task has a card that says what it is for, under one of the
+four headings and in alphabetical order there. It deletes a downloaded file from disk and runs
+Missing files check from its card, which must then offer to remove exactly what it found, stop
+offering once that is done, and leave every card in its place. Finally it gives a task a weekly
+schedule from the panel under its card, asserts that opening the panel moves no card sideways,
+that it closes on save, that the backend has the schedule, that the card says when it runs
+next, that reopening reads it back, and that turning it off removes it again. Screenshots of
+both pages, desktop and phone, light and dark, are left in the `shots` folder it prints.
 
 Like the subscriptions harness it is not part of CI, because it downloads from the site.
 

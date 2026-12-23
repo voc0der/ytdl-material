@@ -75,4 +75,23 @@ describe('TasksComponent cards of synced playlists', () => {
     render({...youtube, result: {...youtube.result, complete: false}});
     expect(text(card('YouTube: Favorites'))).toContain('YouTube listed only part of the playlist, so nothing was removed.');
   });
+
+  it('opens a task\'s settings under its row, and leaves every card as it was', () => {
+    render(task({key: 'missing_files_check', title: 'Missing files check'}), task({}), youtube, spotify);
+    const cards = () => [...fixture.nativeElement.querySelectorAll('.task-card')].map((element: HTMLElement) => element.querySelector('.task-title').textContent);
+    const order = ['Spotify: Mix', 'YouTube: Favorites', 'Missing files check', 'Backup DB'];
+    expect([...fixture.nativeElement.querySelectorAll('.task-group-title')].map((element: HTMLElement) => element.textContent))
+      .toEqual(['Subscriptions and playlists', 'Clean up', 'Maintenance']);
+    expect(cards()).toEqual(order);
+
+    fixture.componentInstance.toggleSettings(fixture.componentInstance.tasks.find(entry => entry.key === 'spotify_playlist_1'));
+    fixture.detectChanges();
+
+    expect(cards()).toEqual(order);
+    const panel: HTMLElement = fixture.nativeElement.querySelector('.task-settings-panel');
+    expect(panel.id).toBe('task-settings-spotify_playlist_1');
+    expect(panel.previousElementSibling).toBe(card('Spotify: Mix'));
+    expect(text(panel)).toContain('Spotify: Mix');
+    expect(card('Spotify: Mix').querySelector('[aria-controls]').getAttribute('aria-controls')).toBe(panel.id);
+  });
 });
