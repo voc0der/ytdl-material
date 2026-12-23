@@ -141,7 +141,8 @@
     align-items: center;
     justify-content: center;
     padding: 8px;
-    vertical-align: middle;
+    /* Level with the bell. On the line's middle or its baseline the two sit apart. */
+    vertical-align: top;
 }
 
 /* The bell's count is a nudge, in the accent's quiet tone. Red is kept for a failure, when
