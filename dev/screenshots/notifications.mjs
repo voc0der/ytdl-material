@@ -143,7 +143,7 @@ async function shoot(page, name) {
     return path;
 }
 
-const bell = page => page.locator('mat-toolbar button:has(mat-icon:text-matches("^notifications"))').first();
+const bell = page => page.locator('mat-toolbar button:has(.notification-bell)');
 const panel = page => page.locator('.notifications-panel');
 
 async function openBell(page) {
@@ -235,9 +235,10 @@ async function actingOnOne(page, seeded) {
     await openBell(page);
     const complete_row = page.locator('.notification-row', { hasText: 'Finished downloading' }).first();
     await complete_row.getByRole('button', { name: 'Play' }).click();
-    await page.waitForTimeout(600);
+    const player = page.locator('app-player');
+    await player.waitFor({ timeout: 10_000 }).catch(() => {});
     check('and a finished download opens the player',
-        page.url().includes('/player') && page.url().includes(seeded.files[0].uid), page.url().split('#')[1] ?? '');
+        await player.count() === 1 && (await player.innerText()).includes(seeded.files[0].title), new URL(page.url()).search);
     await closeBell(page);
 }
 
