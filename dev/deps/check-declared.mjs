@@ -13,8 +13,8 @@
 //
 // There is deliberately no check for the mirror case -- declared but unused. It cannot be
 // told apart from legitimate use without a lot of special-casing: @angular/compiler is
-// needed by the build without any file naming it, openapi-typescript-codegen is invoked
-// as the `openapi` binary, @types/* are ambient. A pass over this tree flagged eleven
+// needed by the build without any file naming it, ng-openapi-gen is run by its path in
+// node_modules, @types/* are ambient. A pass over this tree flagged eleven
 // frontend packages of which most were load-bearing, which is worse than no check at all
 // -- somebody eventually trusts it and deletes the compiler. Finding genuinely dead
 // dependencies is `git log -S "require('name')"` work, done by hand.

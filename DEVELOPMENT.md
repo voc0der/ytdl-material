@@ -147,8 +147,8 @@ better trade.
 
 There is deliberately no check for the opposite case — declared but unused. That cannot be
 told apart from legitimate use without a lot of special-casing (`@angular/compiler` is
-needed by the build without any file naming it, `openapi-typescript-codegen` is invoked as
-the `openapi` binary, `@types/*` are ambient), and a version that tried flagged eleven
+needed by the build without any file naming it, `ng-openapi-gen` is run by its path in
+`node_modules`, `@types/*` are ambient), and a version that tried flagged eleven
 frontend packages of which most were load-bearing. Finding genuinely dead dependencies is
 `git log -S "require('name')"` work, done by hand.
 

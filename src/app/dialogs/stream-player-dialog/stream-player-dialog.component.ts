@@ -128,7 +128,7 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
       next: res => {
         this.stream = res.stream;
         // A remuxed stream is made as it is sent, so the player asks for it again to seek.
-        this.timeline = res.stream.mode === RemoteStream.mode.REMUX
+        this.timeline = res.stream.mode === 'remux'
           ? {offset: 0, duration: res.stream.duration ?? 0, seek: time => this.load(time)}
           : null;
         this.state = 'playing';

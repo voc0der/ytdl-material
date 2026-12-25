@@ -2,7 +2,7 @@ import { Component, ElementRef, HostListener, Input, NgZone, OnDestroy, OnInit, 
 import { PostsService } from 'app/posts.services';
 import { NARROW_SCREEN_QUERY } from 'app/utils/narrow-screen';
 import { Router } from '@angular/router';
-import { Category, DatabaseFile, DeletePlaylistResponse, FileType, FileTypeFilter, Playlist, Sort } from 'api-types';
+import { Category, DatabaseFile, DeletePlaylistResponse, FileType, FileTypeFilter, GetAllFilesResponse, Playlist, Sort } from 'api-types';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, filter, take, takeUntil } from 'rxjs/operators';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -1001,14 +1001,14 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
    * arrived or while it waited for a press to finish, so the check is made here rather than at
    * the call site -- by the time this runs the answer may have changed.
    */
-  private applyFileResponse(request_id: number, res: Record<string, unknown>, append: boolean): void {
+  private applyFileResponse(request_id: number, res: GetAllFilesResponse, append: boolean): void {
     if (request_id !== this.latestFileRequestId) {
       return;
     }
 
     const previous_loaded_count = this.paged_data?.length ?? 0;
-    this.file_count = res['file_count'] as number;
-    const files = this.normalizeFiles((res['files'] ?? []) as DatabaseFile[]);
+    this.file_count = res.file_count;
+    const files = this.normalizeFiles(res.files ?? []);
     this.paged_data = append ? this.mergeFiles(this.paged_data ?? [], files) : files;
     if (append && (this.paged_data?.length ?? 0) <= previous_loaded_count) {
       // Stop auto-prefetch if the backend response did not advance the loaded range.

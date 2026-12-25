@@ -1868,7 +1868,7 @@ export class MainComponent implements OnInit {
 
         if (this.current_download['finished'] && !this.current_download['error']) {
           const completed_download = this.current_download;
-          const container = completed_download['container'];
+          const container = completed_download.container as DatabaseFile | Playlist;
           const file_uids = Array.isArray(completed_download['file_uids']) ? completed_download['file_uids'] : [];
           const is_playlist = file_uids.length > 1;
           const type = completed_download['type'];

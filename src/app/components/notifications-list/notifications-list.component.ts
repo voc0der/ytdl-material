@@ -1,7 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { Notification } from 'api-types';
-import { NotificationAction } from 'api-types/models/NotificationAction';
-import { NotificationType } from 'api-types/models/NotificationType';
+import { Notification, NotificationAction, NotificationType } from 'api-types';
 import { CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf } from '@angular/cdk/scrolling';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIcon } from '@angular/material/icon';

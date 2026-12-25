@@ -300,7 +300,7 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   private load(more = false): void {
     const source = this.source;
     const key = this.state.sourceKey(source);
-    const request: DiscoverRequest = {feed: source.feed as DiscoverRequest.feed, cursor: more ? this.state.nextCursor : null};
+    const request: DiscoverRequest = {feed: source.feed as DiscoverRequest['feed'], cursor: more ? this.state.nextCursor : null};
     if (source.feed === 'search') request.query = source.query;
     if (source.feed === 'channel') request.channel = source.channel;
 
