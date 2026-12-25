@@ -637,21 +637,17 @@ async function downloadReleaseFiles(tag) {
             if (!is_dir && fileName.includes('ytdl-material/public/')) {
                 // get public folder files
                 const actualFileName = fileName.replace('ytdl-material/public/', '');
-                if (actualFileName.length !== 0 && actualFileName.substring(actualFileName.length-1, actualFileName.length) !== '/') {
-                    const publicBasePath = path.join(__dirname, 'public');
-                    const targetPublicPath = path.resolve(publicBasePath, actualFileName);
-                    const relativePublicPath = path.relative(publicBasePath, targetPublicPath);
-                    if (relativePublicPath.startsWith('..') || path.isAbsolute(relativePublicPath)) {
-                        logger.warn(`Skipping unsafe public file path during update extraction: ${actualFileName}`);
-                        entry.autodrain();
-                        return;
-                    }
-
-                    fs.ensureDirSync(path.dirname(targetPublicPath));
-                    entry.pipe(fs.createWriteStream(targetPublicPath)).on('error', reject);
-                } else {
+                const publicBasePath = path.join(__dirname, 'public');
+                const targetPublicPath = path.resolve(publicBasePath, actualFileName);
+                const relativePublicPath = path.relative(publicBasePath, targetPublicPath);
+                if (relativePublicPath.startsWith('..') || path.isAbsolute(relativePublicPath)) {
+                    logger.warn(`Skipping unsafe public file path during update extraction: ${actualFileName}`);
                     entry.autodrain();
+                    return;
                 }
+
+                fs.ensureDirSync(path.dirname(targetPublicPath));
+                entry.pipe(fs.createWriteStream(targetPublicPath)).on('error', reject);
             } else if (!is_dir && !replace_ignore_list.includes(fileName)) {
                 // get package.json
                 const actualFileName = fileName.replace('ytdl-material/', '');

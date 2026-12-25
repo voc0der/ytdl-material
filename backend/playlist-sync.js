@@ -96,15 +96,6 @@ exports.registerSource = (source) => {
 
 exports.getSources = () => [...sources.values()];
 
-// The source a task belongs to, with its sync's uid, or null for any other task.
-exports.sourceForTaskKey = (task_key) => {
-    for (const source of sources.values()) {
-        const sync_uid = exports.syncUidFromTaskKey(source, task_key);
-        if (sync_uid) return {source, sync_uid};
-    }
-    return null;
-}
-
 exports.isValidType = (type) => TYPES.includes(type);
 
 // The sync's records

@@ -506,9 +506,6 @@ function getOrCreateOutputProgressState(download_uid, total_items = 1) {
     const existing_state = output_progress_by_download.get(download_uid);
     if (existing_state) {
         existing_state.total_items = Math.max(1, asFiniteNumber(existing_state.total_items, 1), asFiniteNumber(total_items, 1));
-        if (!Number.isFinite(existing_state.current_item_index) || existing_state.current_item_index <= 0) {
-            existing_state.current_item_index = 1;
-        }
         return existing_state;
     }
 
