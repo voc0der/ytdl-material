@@ -303,6 +303,24 @@ describe('MediaControlsComponent', () => {
       expect(media.currentTime).toBe(30);
     });
 
+    it('keeps the time beside the pointer inside the scrubber', () => {
+      media.duration = 200;
+      media.dispatchEvent(new Event('durationchange'));
+      fixture.detectChanges();
+      const scrubber = host().querySelector<HTMLElement>('.scrubber');
+      const segment = (component as any).segmentElements()[0] as HTMLElement;
+      vi.spyOn(segment, 'getBoundingClientRect').mockReturnValue({left: 0, right: 200, width: 200} as DOMRect);
+      Object.defineProperty(segment, 'offsetWidth', {value: 200});
+      Object.defineProperty(scrubber, 'clientWidth', {value: 200});
+      Object.defineProperty(host().querySelector('.scrub-tooltip'), 'offsetWidth', {value: 60});
+
+      const left = [5, 100, 198].map(clientX => {
+        scrubber.dispatchEvent(new PointerEvent('pointermove', {clientX, bubbles: true}));
+        return component.hover_left;
+      });
+      expect(left).toEqual([30, 100, 170]);
+    });
+
     it('seeks where the scrubber is pressed', () => {
       const segment = host().querySelector<HTMLElement>('.segment');
       vi.spyOn(segment, 'getBoundingClientRect').mockReturnValue({left: 0, right: 200, width: 200} as DOMRect);
@@ -1090,6 +1108,37 @@ describe('MediaControlsComponent', () => {
       devices(true);
       source('unavailable');
       expect(castButton()).toBeNull();
+    });
+
+    it('cancels a watch for devices that starts only after the video has gone', async () => {
+      const slow = new FakeRemote();
+      let started: (id: number) => void;
+      slow.watchAvailability.mockReturnValue(new Promise<number>(resolve => started = resolve));
+      (component as any).stopCastProbe();
+      (component as any).createCastProbe.mockReturnValue({remote: slow, removeAttribute: vi.fn(), load: vi.fn()});
+      (component as any).startCastProbe();
+      component.ngOnDestroy();
+      expect(slow.cancelWatchAvailability).not.toHaveBeenCalled();
+
+      started(9);
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(slow.cancelWatchAvailability).toHaveBeenCalledExactlyOnceWith(9);
+    });
+
+    it('still offers a cast the file itself can make when the clip cannot be watched for one', async () => {
+      const refused = new FakeRemote();
+      refused.watchAvailability.mockRejectedValue(new DOMException('Not supported.', 'NotSupportedError'));
+      (component as any).stopCastProbe();
+      (component as any).createCastProbe.mockReturnValue({remote: refused, removeAttribute: vi.fn(), load: vi.fn()});
+      (component as any).startCastProbe();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      remote.setAvailable(true);
+      fixture.detectChanges();
+      expect(refused.watchAvailability).toHaveBeenCalledTimes(1);
+      expect(castButton()).not.toBeNull();
     });
 
     it('stops watching when the video goes', () => {

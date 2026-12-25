@@ -210,6 +210,24 @@ describe('Player edges', () => {
       expect(show).toHaveBeenCalledTimes(1);
     });
 
+    it('leaves the next file alone when the reload for the last one\'s subtitles finishes late', async () => {
+      let loaded: () => void;
+      Object.assign(media, { readyState: 2, paused: false, ended: false, currentTime: 42, addEventListener: (_name: string, listener: () => void) => loaded = listener });
+      component.currentSubtitleTracks = [{ label: 'English', language: 'en', default: true, src: '/en' }];
+      const show = vi.spyOn(component, 'showDefaultSubtitleTrack').mockImplementation(() => {});
+      component.refreshMediaSubtitleTracks();
+      await Promise.resolve();
+      expect(media.load).toHaveBeenCalled();
+
+      component.currentItem = item('next');
+      media.currentTime = 0;
+      loaded();
+
+      expect(media.currentTime).toBe(0);
+      expect(media.play).not.toHaveBeenCalled();
+      expect(show).not.toHaveBeenCalled();
+    });
+
     it('does nothing more with the tracks once the player is gone', async () => {
       const attach = vi.spyOn(component, 'attachSubtitleTrackListener');
       component.refreshMediaSubtitleTracks();

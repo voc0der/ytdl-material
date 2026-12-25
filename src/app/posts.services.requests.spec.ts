@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import { FileType, UserPermission, YesNo } from '../api-types';
+import { environment } from '../environments/environment';
 import { PostsService } from './posts.services';
 
 const API = 'http://localhost/api/';
@@ -96,6 +97,31 @@ const REQUESTS: ExpectedRequest[] = [
   {call: 'updateCategory', send: s => s.updateCategory({uid: 'category-1'}), method: 'POST', url: 'updateCategory', body: {category: {uid: 'category-1'}}},
   {call: 'updateCategories', send: s => s.updateCategories([]), method: 'POST', url: 'updateCategories', body: {categories: []}},
 
+  // Synced playlists
+  {call: 'getSpotifyPlaylist', send: s => s.getSpotifyPlaylist('https://example.com/list'), method: 'POST', url: 'getSpotifyPlaylist', body: {url: 'https://example.com/list'}},
+  {call: 'syncSpotifyPlaylist', send: s => s.syncSpotifyPlaylist('https://example.com/list', FileType.AUDIO), method: 'POST', url: 'syncSpotifyPlaylist',
+    body: {url: 'https://example.com/list', type: 'audio'}},
+  {call: 'removeSpotifySync', send: s => s.removeSpotifySync('spotify_playlist_1'), method: 'POST', url: 'removeSpotifySync', body: {task_key: 'spotify_playlist_1'}},
+  {call: 'getYouTubePlaylist', send: s => s.getYouTubePlaylist('https://example.com/list'), method: 'POST', url: 'getYouTubePlaylist', body: {url: 'https://example.com/list'}},
+  {call: 'syncYouTubePlaylist', send: s => s.syncYouTubePlaylist('https://example.com/list', FileType.VIDEO), method: 'POST', url: 'syncYouTubePlaylist',
+    body: {url: 'https://example.com/list', type: 'video'}},
+  {call: 'removeYouTubeSync', send: s => s.removeYouTubeSync('youtube_playlist_1'), method: 'POST', url: 'removeYouTubeSync', body: {task_key: 'youtube_playlist_1'}},
+
+  // Transcripts and comments
+  {call: 'transcribeFile', send: s => s.transcribeFile('file-1'), method: 'POST', url: 'transcribeFile', body: {uid: 'file-1'}},
+  {call: 'getTranscriptionStatus', send: s => s.getTranscriptionStatus('file-1'), method: 'POST', url: 'getTranscriptionStatus', body: {uid: 'file-1'}},
+  {call: 'getComments of a shared playlist', send: s => s.getComments('file-1', 'alice', 'playlist-1'), method: 'POST', url: 'getComments',
+    body: {uid: 'file-1', uuid: 'alice', playlist_id: 'playlist-1'}},
+  // A playlist only matters to a share link, which names its owner.
+  {call: 'getComments', send: s => s.getComments('file-1', null, 'playlist-1'), method: 'POST', url: 'getComments', body: {uid: 'file-1'}},
+  {call: 'retrieveComments', send: s => s.retrieveComments('file-1'), method: 'POST', url: 'retrieveComments', body: {uid: 'file-1', page: 1}},
+  {call: 'getCommentRetrievalStatus', send: s => s.getCommentRetrievalStatus('file-1', 3), method: 'POST', url: 'getCommentRetrievalStatus', body: {uid: 'file-1', page: 3}},
+
+  // Streaming and Discover
+  {call: 'createStream', send: s => s.createStream('https://example.com/a'), method: 'POST', url: 'createStream', body: {url: 'https://example.com/a', type: 'video', maxHeight: null}},
+  {call: 'getDiscoverOptions', send: s => s.getDiscoverOptions(), method: 'POST', url: 'getDiscoverOptions', body: {}},
+  {call: 'discover', send: s => s.discover({feed: 'search', query: 'music', cursor: null} as any), method: 'POST', url: 'discover', body: {feed: 'search', query: 'music', cursor: null}},
+
   // Subscriptions
   {call: 'createSubscription', send: s => s.createSubscription('https://example.com/c', 'Channel', 'now-7days', '720', true, '--x', '%(title)s', false, true, true, 'interview', 'trailer'),
     method: 'POST', url: 'subscribe', body: {url: 'https://example.com/c', name: 'Channel', timerange: 'now-7days', maxQuality: '720', audioOnly: true,
@@ -145,6 +171,9 @@ const REQUESTS: ExpectedRequest[] = [
   {call: 'restoreDBBackup', send: s => s.restoreDBBackup('local_db.json.1.2.bak'), method: 'POST', url: 'restoreDBBackup', body: {file_name: 'local_db.json.1.2.bak'}},
   {call: 'getLogs', send: s => s.getLogs(), method: 'POST', url: 'logs', body: {lines: 50}},
   {call: 'clearAllLogs', send: s => s.clearAllLogs(), method: 'POST', url: 'clearAllLogs', body: {}},
+  {call: 'setAIServer', send: s => s.setAIServer('http://ai.test', 'placeholder'), method: 'POST', url: 'setAIServer', body: {base_url: 'http://ai.test', api_key: 'placeholder'}},
+  {call: 'getAIModels', send: s => s.getAIModels(), method: 'POST', url: 'getAIModels', body: {}},
+  {call: 'getWhisperInfo', send: s => s.getWhisperInfo(), method: 'POST', url: 'getWhisperInfo', body: {}},
   {call: 'testCookies', send: s => s.testCookies('https://example.com/a'), method: 'POST', url: 'testCookies', body: {url: 'https://example.com/a'}},
   {call: 'getArchives', send: s => s.getArchives(FileType.VIDEO), method: 'POST', url: 'getArchives', body: {type: 'video', sub_id: null}},
   {call: 'importArchive', send: s => s.importArchive('data:text/plain;base64,eA==', FileType.VIDEO), method: 'POST', url: 'importArchive',
@@ -444,6 +473,26 @@ describe('PostsService requests', () => {
     await expect(check).rejects.toMatchObject({status: 503});
   });
 
+  it('puts where a stream starts, and the session it is fetched with, in its address', () => {
+    start();
+    expect(service.streamRemoteURL('a/b')).toBe(API + 'streamRemote/a%2Fb');
+    // To the millisecond, and nothing at the very beginning.
+    expect(service.streamRemoteURL('abc', 12.34567)).toBe(API + 'streamRemote/abc?start=12.346');
+
+    service.token = 'session-token';
+    expect(service.streamRemoteURL('abc')).toBe(API + 'streamRemote/abc');
+    service.isLoggedIn = true;
+    expect(service.streamRemoteURL('abc', 5)).toBe(API + 'streamRemote/abc?jwt=session-token&start=5');
+  });
+
+  it('starts the app over from its own address when the account changes', () => {
+    start();
+    const assign = vi.fn();
+    vi.stubGlobal('location', {assign});
+    service.reloadAccount();
+    expect(assign).toHaveBeenCalledExactlyOnceWith('/');
+  });
+
   it('builds the OIDC login link with the page to return to', () => {
     start();
     expect(service.getOIDCLoginURL('/?v=FileLink123')).toBe(API + 'auth/oidc/login?returnTo=%2F%3Fv%3DFileLink123');
@@ -470,5 +519,47 @@ describe('PostsService requests', () => {
     const asset = firstValueFrom(service.loadAsset('default.json'));
     http.expectOne('./assets/default.json').flush({});
     await asset;
+  });
+});
+
+// ng serve has no backend of its own: the config is the bundled one, and the API is on another port.
+describe('PostsService in development', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    vi.stubGlobal('ngDevMode', true);
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        PostsService, provideHttpClient(), provideHttpClientTesting(),
+        {provide: Router, useValue: {url: '/', navigate: vi.fn(), navigateByUrl: vi.fn()}},
+        {provide: MatSnackBar, useValue: {open: vi.fn()}},
+        {provide: Title, useValue: {setTitle: vi.fn()}}
+      ]
+    });
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    environment.codespaces = false;
+    localStorage.clear();
+    vi.unstubAllGlobals();
+  });
+
+  it('reads the bundled config and talks to the backend\'s own port', () => {
+    const service = TestBed.inject(PostsService);
+    http.expectOne('./assets/default.json').flush({YtdlMaterial: {Advanced: {multi_user_mode: false}, Extra: {title_top: 'From the bundled config'}}});
+
+    expect(service.debugMode).toBe(true);
+    expect(service.path).toBe('http://localhost:17442/api/');
+    expect(service.config['Extra']['title_top']).toBe('From the bundled config');
+    http.verify();
+  });
+
+  it('finds the backend beside the page in a codespace, where each port has a host of its own', () => {
+    environment.codespaces = true;
+    vi.stubGlobal('location', {origin: 'https://name-4200.app.github.dev'});
+    expect(TestBed.inject(PostsService).path).toBe('https://name-17442.app.github.dev/api/');
+    http.expectOne('./assets/default.json');
   });
 });

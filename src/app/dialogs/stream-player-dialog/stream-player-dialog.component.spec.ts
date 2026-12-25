@@ -124,6 +124,26 @@ describe('StreamPlayerDialogComponent', () => {
     expect(TestBed.inject(StreamDownloadsService).state('https://www.youtube.com/watch?v=abc')).toBe('queued');
   });
 
+  it('says while a download is being queued, and offers it again when that fails', async () => {
+    await render();
+    created.next({stream: stream()});
+    const queued = new Subject<any>();
+    posts.downloadFile.mockReturnValue(queued);
+    fixture.detectChanges();
+    const button = () => host().querySelector<HTMLButtonElement>('.stream-download');
+
+    button().click();
+    fixture.detectChanges();
+    expect(button().textContent).toContain('Queuing…');
+    expect(button().querySelector('mat-icon').textContent).toBe('hourglass_top');
+
+    queued.error(new Error('offline'));
+    fixture.detectChanges();
+    expect(button().textContent).toContain('Try download again');
+    expect(button().querySelector('mat-icon').textContent).toBe('refresh');
+    expect(button().disabled).toBe(false);
+  });
+
   it('lets the source page go when it is closed', async () => {
     await render();
     created.next({stream: stream()});

@@ -441,6 +441,25 @@ describe('VideoInfoDialogComponent', () => {
       expect(component.starting_transcription).toBe(false);
     });
 
+    it('can be asked again when a request about a transcription fails', () => {
+      vi.useFakeTimers();
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      postsServiceStub.transcribeFile.mockReturnValueOnce(throwError(() => new Error('offline')));
+      component.transcribe();
+      expect(postsServiceStub.openSnackBar).toHaveBeenCalledExactlyOnceWith('Could not transcribe this file.');
+      expect(component.starting_transcription).toBe(false);
+
+      postsServiceStub.getTranscriptionStatus.mockReturnValue(throwError(() => new Error('offline')));
+      component.transcribe();
+      expect(component.transcribing_percent).toBe(0);
+      vi.advanceTimersByTime(3000);
+      expect(component.transcribing_percent).toBeNull();
+      expect(error).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(30000);
+      expect(postsServiceStub.getTranscriptionStatus).toHaveBeenCalledTimes(1);
+      error.mockRestore();
+    });
+
     it('picks up a transcription already under way when opened, and stops asking once closed', () => {
       vi.useFakeTimers();
       postsServiceStub.getTranscriptionStatus.mockReturnValue(of({success: true, status: 'failed', error: 'Old news.'}));

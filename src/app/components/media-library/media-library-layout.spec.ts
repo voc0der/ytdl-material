@@ -238,6 +238,20 @@ describe('Media library layout', () => {
     });
   });
 
+  it('stops listening for scrolls once there is no page to scroll', () => {
+    const container = element({ top: 0 });
+    const stop = vi.spyOn(container, 'removeEventListener');
+    (library as any).scrollListenerTarget = container;
+    vi.stubGlobal('window', undefined);
+    try {
+      (library as any).refreshScrollListener();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(stop).toHaveBeenCalledWith('scroll', expect.any(Function));
+    expect((library as any).scrollListenerTarget).toBeNull();
+  });
+
   it('sizes cards and columns for each card size', () => {
     library.setNarrowScreen(false);
     library.setNarrowScreen(false);

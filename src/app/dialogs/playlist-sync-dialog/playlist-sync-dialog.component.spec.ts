@@ -109,6 +109,23 @@ describe('PlaylistSyncDialogComponent', () => {
     expect(button('Audio').disabled).toBe(false);
   });
 
+  it('can be tried again when the request to start the sync fails', () => {
+    open(of({success: true, playlist: playlist(), sync: null}));
+    postsService.syncSpotifyPlaylist.mockReturnValueOnce(throwError(() => ({error: {}})))
+      .mockReturnValueOnce(throwError(() => ({error: {error: 'You may not sync playlists.'}})));
+
+    button('Audio').click();
+    fixture.detectChanges();
+    expect(text()).toContain('Couldn\'t start syncing the playlist.');
+
+    button('Audio').click();
+    fixture.detectChanges();
+    expect(text()).toContain('You may not sync playlists.');
+    expect(text()).not.toContain('Couldn\'t start syncing the playlist.');
+    expect(button('Audio').disabled).toBe(false);
+    expect(dialogRef.close).not.toHaveBeenCalled();
+  });
+
   describe('for a YouTube playlist', () => {
     const YT_URL = 'https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI';
     const youtubePlaylist = (overrides: Partial<YouTubePlaylist> = {}): YouTubePlaylist => ({
