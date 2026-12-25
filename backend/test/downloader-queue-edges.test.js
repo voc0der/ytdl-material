@@ -3,6 +3,7 @@ const { assert, path, fs, db_api, config_api, downloader_api, youtubedl_api, fil
     useTemporaryMediaRoots } = require('./test-shared');
 const notifications = require('../notifications');
 const hooks = require('../hooks');
+const { requireFresh } = require('./helpers/require-fresh');
 
 // The download queue's quieter branches: what it refuses, what a step does when it finds nothing
 // to do, and how a finished batch settles on what to show for itself.
@@ -111,6 +112,31 @@ describe('Download queue edges', function() {
                 { channelSearchPlaylist: true }, null, null, null, null, true);
             assert.strictEqual(downloads.length, 1);
             assert.strictEqual(downloads[0].title, 'Talks: keynote');
+        });
+    });
+
+    describe('as a server starts', function() {
+        let intervals;
+        // A copy of the module, loaded with the database already open.
+        const start = async () => {
+            stub(db_api, 'database_initialized', true);
+            stub(global, 'setInterval', (...args) => { intervals.push(args); });
+            const started = requireFresh('downloader');
+            assert(await waitFor(() => intervals.length > 0));
+            return started;
+        };
+        beforeEach(function() {
+            intervals = [];
+        });
+
+        it('pauses what was running and starts watching the queue, when the database is ready first', async function() {
+            const interrupted = await insert(queued({ running: true, finished_step: false, step_index: 2 }));
+
+            const started = await start();
+
+            assert.deepStrictEqual(intervals, [[started.checkDownloads, 1000]]);
+            const record = await stored(interrupted.uid);
+            assert.deepStrictEqual([record.paused, record.running, record.finished_step, record.step_index], [true, false, true, 1]);
         });
     });
 

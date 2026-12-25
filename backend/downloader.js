@@ -1548,14 +1548,6 @@ function getEffectivePlaylistChunkSize(entry_count = 0, configured_chunk_size = 
 }
 exports.getEffectivePlaylistChunkSize = getEffectivePlaylistChunkSize;
 
-if (db_api.database_initialized) {
-    exports.setupDownloads();
-} else {
-    db_api.database_initialized_bs.subscribe(init => {
-        if (init) exports.setupDownloads();
-    });
-}
-
 /*
 
 This file handles all the downloading functionality.
@@ -2049,6 +2041,15 @@ function runDownloadQueueStep(download_uid, step_description, step_runner, error
 exports.setupDownloads = async () => {
     await fixDownloadState();
     setInterval(checkDownloads, 1000);
+}
+
+// Below setupDownloads, which has to exist by now if the database is ready already.
+if (db_api.database_initialized) {
+    exports.setupDownloads();
+} else {
+    db_api.database_initialized_bs.subscribe(init => {
+        if (init) exports.setupDownloads();
+    });
 }
 
 async function fixDownloadState() {
