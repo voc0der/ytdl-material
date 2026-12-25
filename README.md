@@ -6,7 +6,7 @@
 [![Since](https://img.shields.io/badge/since-03%2F07%2F2026-2563EB?style=flat-square&logo=github&logoColor=white)](https://github.com/voc0der/ytdl-material)
 [![Docker Pulls](https://img.shields.io/docker/pulls/voc0der/ytdl-material?label=pulls&style=flat-square&logo=docker)](https://hub.docker.com/r/voc0der/ytdl-material)
 [![Image Size](https://img.shields.io/docker/image-size/voc0der/ytdl-material?sort=date&label=size&style=flat-square&logo=docker)](https://hub.docker.com/r/voc0der/ytdl-material)
-[![Coverage](https://img.shields.io/badge/coverage-99.3%25-brightgreen?style=flat-square&logo=javascript)](https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md#coverage)
+[![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square&logo=javascript)](https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md#coverage)
 [![Issues](https://img.shields.io/github/issues/voc0der/ytdl-material?style=flat-square&logo=github)](https://github.com/voc0der/ytdl-material/issues)
 [![License](https://img.shields.io/github/license/voc0der/ytdl-material?label=&style=flat-square&logo=opensourceinitiative)](https://github.com/voc0der/ytdl-material/blob/main/LICENSE.md)
 [![Version](https://img.shields.io/github/v/release/voc0der/ytdl-material?display_name=tag&label=&style=flat-square&logo=github)](https://github.com/voc0der/ytdl-material/releases/latest)
