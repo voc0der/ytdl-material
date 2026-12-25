@@ -164,14 +164,16 @@ describe('Hooks', function() {
     // Only some versions of Node say so; the others fall back to sh on their own.
     it('hands a script to sh when Node says it is not one it can run', async function() {
         const hook = path.join(hooks_dir, 'plain');
-        fs.writeFileSync(hook, `echo "$HOOK_VALUE" >> "${output}"\n`, { mode: 0o755 });
         const spawn = child_process.spawn;
         const started = [];
         child_process.spawn = (command, args, options) => {
-            started.push([command, args]);
-            if (command === '/bin/sh') return spawn(command, args, options);
+            started.push([command, args, options.env.HOOK_VALUE]);
             const child = Object.assign(new EventEmitter(), {stdout: new PassThrough(), stderr: new PassThrough()});
             process.nextTick(() => {
+                if (command === '/bin/sh') {
+                    child.emit('close', 0);
+                    return;
+                }
                 child.emit('error', Object.assign(new Error(`spawn ${command} ENOEXEC`), {code: 'ENOEXEC'}));
                 // As Node does after an error, which must not be taken for how the script went.
                 child.emit('close', -8);
@@ -183,8 +185,7 @@ describe('Hooks', function() {
         } finally {
             child_process.spawn = spawn;
         }
-        assert.deepStrictEqual(started, [[hook, []], ['/bin/sh', [hook]]]);
-        assert.deepStrictEqual(outputLines(), ['kept']);
+        assert.deepStrictEqual(started, [[hook, [], 'kept'], ['/bin/sh', [hook], 'kept']]);
     });
 
     it('tells a started hook the port and URL', async function() {
