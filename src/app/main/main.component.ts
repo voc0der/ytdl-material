@@ -1625,16 +1625,9 @@ export class MainComponent implements OnInit {
             video_formats[key]['video_only_format_id'] = format.format_id;
           }
 
+          // Picks the same object as video_formats[key], so its video-only stream is already set.
           if (this.shouldReplaceVideoFormat(video_formats_by_key[key]['default'], format_obj)) {
             video_formats_by_key[key]['default'] = format_obj;
-          }
-
-          if (existingVideoOnlyFormatIdByKey && !video_formats_by_key[key]['default']?.['video_only_format_id']) {
-            video_formats_by_key[key]['default']['video_only_format_id'] = existingVideoOnlyFormatIdByKey;
-          }
-
-          if (format.acodec === 'none' && !video_formats_by_key[key]['default']?.['video_only_format_id']) {
-            video_formats_by_key[key]['default']['video_only_format_id'] = format.format_id;
           }
 
           if (language && this.shouldReplaceVideoFormat(video_formats_by_key[key]['by_language'][language], format_obj)) {

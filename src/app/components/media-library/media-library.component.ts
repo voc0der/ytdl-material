@@ -533,13 +533,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
 
     const rows = this.videoRows.length > 0
       ? this.videoRows
-      : this.buildMediaRows(this.paged_data ?? [], this.getAutoPageColumns());
-    if (rows.length === 0) {
-      return {
-        anchorUid: null,
-        anchorOffset: 0
-      };
-    }
+      : this.buildMediaRows(this.paged_data, this.getAutoPageColumns());
 
     const row_height = this.getAutoCardRowHeight();
     const container_top = this.getVideoGridDocumentTop();

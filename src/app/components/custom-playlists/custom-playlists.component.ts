@@ -57,22 +57,15 @@ export class CustomPlaylistsComponent implements OnInit {
 
   goToPlaylist(info_obj: { file: Playlist; }): void {
     const playlist = info_obj.file;
-    const playlistID = playlist.id;
 
-    if (playlist) {
-      if (this.postsService.config['Extra']['download_only_mode']) {
-        this.downloadPlaylist(playlist.id, playlist.name);
-      } else {
-        sessionStorage.setItem(PLAYER_NAVIGATOR_STORAGE_KEY, this.router.url);
-        const routeParams = {};
-        if (playlist.auto) { routeParams['auto'] =  playlist.auto; }
-        const link = playerLink(playlist, true, routeParams);
-        this.router.navigate(link.commands, {queryParams: link.queryParams});
-      }
+    if (this.postsService.config['Extra']['download_only_mode']) {
+      this.downloadPlaylist(playlist.id, playlist.name);
     } else {
-      // playlist not found
-      // TODO: Make translatable
-      console.error(`Playlist with ID ${playlistID} not found!`);
+      sessionStorage.setItem(PLAYER_NAVIGATOR_STORAGE_KEY, this.router.url);
+      const routeParams = {};
+      if (playlist.auto) { routeParams['auto'] =  playlist.auto; }
+      const link = playerLink(playlist, true, routeParams);
+      this.router.navigate(link.commands, {queryParams: link.queryParams});
     }
   }
 
