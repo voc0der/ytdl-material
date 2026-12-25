@@ -12,8 +12,8 @@ const ldap_strategy = require('../authentication/ldap');
 const logger = require('../logger');
 
 // These run against the throwaway OpenLDAP server from dev/ldap/ldap-server.sh, and
-// skip themselves when nothing is listening -- CI has no directory to talk to, and a
-// contributor who has not started one should not see a wall of red.
+// skip themselves when nothing is listening: a contributor who has not started one should
+// not see a wall of red. CI starts one, because the coverage it requires needs these to run.
 //
 //   dev/ldap/ldap-server.sh start
 //   npm test

@@ -54,9 +54,21 @@ jobs:
       - name: Install Dependencies
         run: npm install
         working-directory: ./backend
-      - name: Run All Node.js Tests
-        run: npm run test
-        working-directory: ./backend
+      # The LDAP tests skip themselves without a server, which leaves authentication/ldap.js
+      # uncovered. The script builds OpenLDAP from source, so keep the build. Not run/: that
+      # is the live directory and its pid file.
+      - name: Cache the OpenLDAP build
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/ytdl-material/openldap/*
+            !~/.cache/ytdl-material/openldap/run
+          key: openldap-${{ runner.os }}-${{ hashFiles('dev/ldap/ldap-server.sh') }}
+      - name: Start the LDAP server
+        run: dev/ldap/ldap-server.sh start
+      # Every backend test, failing below 100% line coverage.
+      - name: Run All Node.js Tests with coverage
+        run: dev/coverage/coverage.sh backend
 
   frontend:
     name: 'Frontend - vitest'
@@ -79,5 +91,6 @@ jobs:
       - name: Test browser extension
         run: npm run test:extension
       # Vitest runs in jsdom, so unlike the old karma suite this needs no browser.
-      - name: Run Frontend Tests
-        run: npm run test:headless
+      # Fails below 100% line coverage.
+      - name: Run Frontend Tests with coverage
+        run: dev/coverage/coverage.sh frontend
