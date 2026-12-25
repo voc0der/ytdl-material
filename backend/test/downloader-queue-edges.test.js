@@ -3,6 +3,9 @@ const { assert, path, fs, db_api, config_api, downloader_api, youtubedl_api, fil
     useTemporaryMediaRoots } = require('./test-shared');
 const notifications = require('../notifications');
 const hooks = require('../hooks');
+const logger = require('../logger');
+const cut_audio = require('../cut-audio');
+const playlist_sync = require('../playlist-sync');
 const { requireFresh } = require('./helpers/require-fresh');
 
 // The download queue's quieter branches: what it refuses, what a step does when it finds nothing
@@ -19,6 +22,11 @@ describe('Download queue edges', function() {
     });
     const insert = async record => { await db_api.insertRecordIntoTable('download_queue', record); return record; };
     const stored = uid => db_api.getRecord('download_queue', {uid});
+    const cookies = path.join(__dirname, '..', 'appdata', 'cookies.txt');
+    const uploadedCookies = exist => {
+        const real_path_exists = fs.pathExists;
+        stub(fs, 'pathExists', async file => file === cookies ? exist : real_path_exists(file));
+    };
     const waitFor = async (predicate, timeout_ms = 2000) => {
         const start = Date.now();
         while (Date.now() - start < timeout_ms) {
@@ -116,7 +124,9 @@ describe('Download queue edges', function() {
     });
 
     describe('as a server starts', function() {
+        const env_name = 'ytdl_max_playlist_chunks';
         let intervals;
+        let original_env;
         // A copy of the module, loaded with the database already open.
         const start = async () => {
             stub(db_api, 'database_initialized', true);
@@ -127,6 +137,11 @@ describe('Download queue edges', function() {
         };
         beforeEach(function() {
             intervals = [];
+            original_env = process.env[env_name];
+        });
+        afterEach(function() {
+            if (original_env === undefined) delete process.env[env_name];
+            else process.env[env_name] = original_env;
         });
 
         it('pauses what was running and starts watching the queue, when the database is ready first', async function() {
@@ -138,6 +153,34 @@ describe('Download queue edges', function() {
             const record = await stored(interrupted.uid);
             assert.deepStrictEqual([record.paused, record.running, record.finished_step, record.step_index], [true, false, true, 1]);
         });
+
+        it('queues a long playlist whole when only one chunk is allowed', async function() {
+            process.env[env_name] = '1';
+            const started = await start();
+            stub(youtubedl_api, 'runYoutubeDL', async () => ({ callback: Promise.resolve({
+                parsed_output: [{ title: 'Uploads', entries: Array.from({ length: 45 }, () => ({})) }] }) }));
+
+            const downloads = await started.createDownloads('https://example.test/?list=PL1', 'video', {}, null, null, null, null, true);
+
+            assert.strictEqual(downloads.length, 1);
+            assert.strictEqual(downloads[0].options.playlistChunkRange, undefined);
+            assert.strictEqual(downloads[0].options.additionalArgs, undefined);
+        });
+    });
+
+    it('starts no more of a playlist while as many of its parts run as may', async function() {
+        config_api.setConfigItem('ytdl_max_concurrent_downloads', 1);
+        const options = { playlistExclusive: true, playlistBatchId: 'batch-full' };
+        const running = await downloader_api.createDownload('https://example.test/?list=PL1', 'video', options);
+        const waiting = await downloader_api.createDownload('https://example.test/?list=PL1', 'video', options);
+        const started = [];
+        stub(downloader_api, 'collectInfo', async uid => { started.push(uid); });
+        await db_api.updateRecord('download_queue', { uid: running.uid }, { running: true, finished_step: false, step_index: 1 });
+
+        await downloader_api.checkDownloads();
+
+        assert.deepStrictEqual(started, []);
+        assert.strictEqual((await stored(waiting.uid)).step_index, 0);
     });
 
     describe('settling a finished batch', function() {
@@ -173,6 +216,16 @@ describe('Download queue edges', function() {
             // The record keeps a reference, not the whole file.
             assert.deepStrictEqual((await stored(part.uid)).container, { uid: 'file-a' });
             assert.deepStrictEqual(made, []);
+        });
+
+        it('keeps a container that points at nothing as it is', async function() {
+            const part = await insert(queued({ finished: true, file_uids: ['file-a'], container: { name: 'From long ago' },
+                options: batch_options() }));
+
+            assert.deepStrictEqual(await downloader_api.finalizePlaylistBatchContainer(part.uid), { name: 'From long ago' });
+
+            const record = await stored(part.uid);
+            assert.deepStrictEqual([record.container, record.playlist_batch_container_id], [{ name: 'From long ago' }, null]);
         });
 
         it('makes a playlist of the one part that came through, named without its part number', async function() {
@@ -336,6 +389,49 @@ describe('Download queue edges', function() {
             assert.strictEqual(record.duplicate_skip_only, true);
             assert.deepStrictEqual(playlists, [['Mix', ['have-clip', 'have-other']]]);
             assert.deepStrictEqual(record.container, { id: 'mix', name: 'Mix', uids: ['have-clip', 'have-other'] });
+        });
+
+        it('asks for the items the library is missing, in place of the ones the arguments picked', async function() {
+            config_api.setConfigItem('ytdl_warn_on_duplicate', true);
+            const download = await insert(queued({ options: { additionalArgs: '--playlist-items,,1-6,,--embed-subs' } }));
+            answers.push([1, 2, 3, 4, 5, 6].map(index => item({ _filename: path.join(media.video, `Clip ${index}.mp4`), id: `${index}`,
+                playlist_index: index, playlist_title: 'Mix' })));
+            stub(files_api, 'findExistingDuplicateByInfo', async info => ['2', '5'].includes(info.id) ? { uid: `have-${info.id}` } : null);
+
+            await downloader_api.collectInfo(download.uid);
+
+            const { args } = await stored(download.uid);
+            assert.strictEqual(args.filter(arg => arg === '--playlist-items').length, 1);
+            assert.deepStrictEqual(args.slice(-2), ['--playlist-items', '1,3-4,6']);
+            assert(args.includes('--embed-subs') && !args.includes('1-6'));
+        });
+
+        it('counts an item whose size cannot be worked out as nothing towards the progress', async function() {
+            const download = await insert(queued());
+            answers.push([item({ title: 'Odd' }), item({ title: 'Known', _filename: path.join(media.video, 'Known.mp4') })]);
+            stub(utils, 'getExpectedFileSize', info => {
+                if (info.title === 'Odd') throw new Error('no size in this');
+                return 1000;
+            });
+
+            await downloader_api.collectInfo(download.uid);
+
+            const { playlist_item_progress } = await stored(download.uid);
+            assert.deepStrictEqual(playlist_item_progress.map(progress => [progress.title, progress.expected_file_size]), [['Odd', 0], ['Known', 1000]]);
+        });
+
+        it('names only the items with a file when a category\'s second lookup lists one without', async function() {
+            const download = await insert(queued({ options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+            downloader_api.getVideoInfoByURL = async () => answers.shift();
+            categories_api.categorize = async () => ({ name: 'Talks', uid: 'talks', custom_output: 'talks/%(title)s' });
+            answers.push([item()], [item(), { id: 'listing', title: 'Listing without a file' }]);
+
+            await downloader_api.collectInfo(download.uid);
+
+            const record = await stored(download.uid);
+            assert.strictEqual(record.finished_step, true);
+            assert.deepStrictEqual(record.files_to_check_for_progress, [path.join(media.video, 'Clip [clip 00.10-00.25]')]);
+            assert.deepStrictEqual(record.playlist_item_progress.map(progress => progress.id), ['clip', 'listing']);
         });
 
         describe('naming its file', function() {
@@ -566,6 +662,79 @@ describe('Download queue edges', function() {
             assert.deepStrictEqual(archived.map(args => args.slice(0, 3)), [['generic', 'clip', 'video']]);
         });
 
+        it('goes on when the audio cannot be put back in sync, or a clip not marked as one', async function() {
+            const file = path.join(media.video, 'Clip [clip 00.10-00.25].mp4');
+            fs.writeFileSync(file, 'video');
+            const warnings = [];
+            stub(logger, 'warn', message => warnings.push(message));
+            stub(cut_audio, 'resync', async () => { throw new Error('unreadable audio'); });
+            stub(utils, 'cropFile', async () => true);
+            stub(files_api, 'writeClipInfoJson', async () => { throw new Error('read-only folder'); });
+            const download = await insert(queued({ step_index: 1, args: ['--sponsorblock-remove', 'sponsor'],
+                options: { cropFileSettings: { cropFileStart: 10, cropFileEnd: 25 } } }));
+            // An entry yt-dlp could not read comes out as nothing at all.
+            output([{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic', duration: 212 }, null]);
+
+            assert.deepStrictEqual(await downloader_api.downloadQueuedFile(download.uid), ['file-1']);
+
+            assert.deepStrictEqual(registered, [[file, { cropFileStart: 10, cropFileEnd: 25 }]]);
+            assert.deepStrictEqual(warnings, [
+                `Could not put the audio of '${file}' back in sync after cutting it: unreadable audio`,
+                `Could not mark '${file}' as a clip in its info JSON: read-only folder`
+            ]);
+        });
+
+        it('hands crop settings that make no range to the crop as they are', async function() {
+            const file = path.join(media.video, 'Clip.mp4');
+            fs.writeFileSync(file, 'video');
+            const cropped = [];
+            stub(utils, 'cropFile', async (...args) => { cropped.push(args); return true; });
+            const download = await insert(queued({ step_index: 1, args: [], options: { cropFileSettings: { cropFileStart: 0, cropFileEnd: 0 } } }));
+            output([{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic' }]);
+
+            assert.deepStrictEqual(await downloader_api.downloadQueuedFile(download.uid), ['file-1']);
+
+            assert.deepStrictEqual(cropped, [[file, 0, 0, '.mp4']]);
+        });
+
+        it('says when a synced playlist could not be given its file', async function() {
+            const file = path.join(media.video, 'Clip.mp4');
+            fs.writeFileSync(file, 'video');
+            const errors = [];
+            stub(logger, 'error', message => errors.push(message));
+            stub(playlist_sync, 'downloadFinished', async () => { throw 'the playlist is gone'; });
+            const download = await insert(queued({ step_index: 1, args: [], options: { playlistSync: { source: 'youtube', sync_uid: 'sync' } } }));
+            output([{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic' }]);
+
+            assert.deepStrictEqual(await downloader_api.downloadQueuedFile(download.uid), ['file-1']);
+
+            assert(await waitFor(() => errors.length > 0));
+            assert.deepStrictEqual(errors, [`Could not give finished download ${download.uid} to its synced playlist: the playlist is gone`]);
+            assert.strictEqual((await stored(download.uid)).finished, true);
+        });
+
+        it('goes on when the folder it saves into cannot be listed for its progress', async function() {
+            const file = path.join(media.video, 'Clip.mp4');
+            fs.writeFileSync(file, 'video');
+            const download = await insert(queued({ step_index: 1, args: [], expected_file_size: 1000,
+                files_to_check_for_progress: [path.join(media.video, 'Clip')] }));
+            let listed = 0;
+            const real_readdir = fs.readdir;
+            stub(fs, 'readdir', async (directory, ...rest) => {
+                if (directory !== path.dirname(file)) return await real_readdir(directory, ...rest);
+                listed++;
+                throw new Error('permission denied');
+            });
+            let finish = null;
+            stub(youtubedl_api, 'runYoutubeDL', async () => ({ child_process: null, callback: new Promise(resolve => { finish = resolve; }) }));
+
+            const downloading = downloader_api.downloadQueuedFile(download.uid);
+            assert(await waitFor(() => finish && listed > 0));
+            finish({ parsed_output: [{ _filename: file, title: 'Clip', id: 'clip', extractor: 'generic' }], err: null });
+
+            assert.deepStrictEqual(await downloading, ['file-1']);
+        });
+
         it('goes on with the file as it is when the stray extension cannot be taken off', async function() {
             const file = path.join(media.video, 'Clip.mp4');
             fs.writeFileSync(`${file}.webm`, 'video');
@@ -594,12 +763,25 @@ describe('Download queue edges', function() {
             assert.deepStrictEqual(seen[0].slice(0, 6), ['-f', 'best', '-o', 'out.%(ext)s', '--ignore-errors', '--dump-json']);
         });
 
+        it('sends the uploaded cookies with every kind of lookup', async function() {
+            const seen = [];
+            uploadedCookies(true);
+            stub(youtubedl_api, 'runYoutubeDL', async (url, args) => {
+                seen.push(args.slice(args.indexOf('--cookies'), args.indexOf('--cookies') + 2));
+                return { callback: Promise.resolve({ parsed_output: [{ title: 'Uploads', entries: [{}] }] }) };
+            });
+
+            await downloader_api.getVideoInfoByURL('https://example.test/clip');
+            await downloader_api.readFlatPlaylist('https://example.test/?list=PL1');
+            await downloader_api.createDownloads('https://example.test/?list=PL1', 'video', {}, null, null, null, null, true);
+
+            const sent = ['--cookies', path.join('appdata', 'cookies.txt')];
+            assert.deepStrictEqual(seen, [sent, sent, sent]);
+        });
+
         it('warns rather than passing a cookies file that is not there', async function() {
-            const cookies = path.join(__dirname, '..', 'appdata', 'cookies.txt');
-            const real_path_exists = fs.pathExists;
-            stub(fs, 'pathExists', async file => file === cookies ? false : real_path_exists(file));
+            uploadedCookies(false);
             config_api.setConfigItem('ytdl_use_cookies', true);
-            const logger = require('../logger');
             const warnings = [];
             stub(logger, 'warn', message => warnings.push(String(message)));
 

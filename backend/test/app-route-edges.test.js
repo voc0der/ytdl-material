@@ -1,4 +1,5 @@
 const assert = require('assert');
+const path = require('path');
 const { createRouteHarness } = require('./helpers/app-routes');
 const plain = value => JSON.parse(JSON.stringify(value));
 
@@ -172,6 +173,103 @@ describe('Server route edges', function() {
         });
     });
 
+    describe('a synced playlist\'s task', function() {
+        let asked;
+        beforeEach(function() {
+            asked = [];
+            harness = createRouteHarness({ dependencies: {
+                './db': { initialize() {}, updateRecord: async (...args) => { asked.push(['record', ...args]); return true; } },
+                './tasks': {
+                    isSyncTask: task_key => task_key.startsWith('spotify_playlist_'),
+                    updateSyncTaskOptions: async (...args) => { asked.push(['sync', ...args]); return args[1].type === 'audio'; },
+                    removeSyncTask: async task_key => { asked.push(['removed', task_key]); return true; }
+                }
+            }});
+        });
+
+        it('has its options checked by the sync, unlike any other task\'s', async function() {
+            const update = async (task_key, new_options) =>
+                plain((await harness.request('post', '/api/updateTaskOptions', { body: { task_key, new_options } })).res.body);
+
+            assert.deepStrictEqual(await update('spotify_playlist_sync-1', { type: 'audio' }), { success: true });
+            assert.deepStrictEqual(await update('spotify_playlist_sync-1', { type: 'flac' }), { success: false });
+            assert.deepStrictEqual(await update('backup_local_db', { auto_confirm: true }), { success: true });
+
+            assert.deepStrictEqual(plain(asked), [
+                ['sync', 'spotify_playlist_sync-1', { type: 'audio' }],
+                ['sync', 'spotify_playlist_sync-1', { type: 'flac' }],
+                ['record', 'tasks', { key: 'backup_local_db' }, { options: { auto_confirm: true } }]
+            ]);
+        });
+
+        it('is removed through its source\'s own route', async function() {
+            const { res } = await harness.request('post', '/api/removeSpotifySync', { body: { task_key: 'spotify_playlist_sync-1' } });
+            assert.deepStrictEqual(plain(res.body), { success: true });
+            assert.deepStrictEqual(asked, [['removed', 'spotify_playlist_sync-1']]);
+        });
+    });
+
+    describe('starting a stream of a link', function() {
+        const { StreamError } = require('../remote-stream');
+        let started;
+        let failure;
+        beforeEach(function() {
+            started = [];
+            failure = null;
+            harness = createRouteHarness({ dependencies: { './remote-stream': { StreamError, serve() {},
+                create: async (...args) => { started.push(args); if (failure) throw failure; return { id: 'stream-1' }; } } } });
+        });
+        const start = async (body, user = null) => {
+            const { res } = await harness.request('post', '/api/createStream', { body, user });
+            return [res.statusCode, plain(res.body)];
+        };
+
+        it('answers with the stream, as video unless audio is asked for', async function() {
+            const url = 'https://example.test/clip';
+            assert.deepStrictEqual(await start({ url, maxHeight: 720 }, { uid: 'alice' }), [200, { stream: { id: 'stream-1' } }]);
+            assert.deepStrictEqual(await start({ url, type: 'audio' }), [200, { stream: { id: 'stream-1' } }]);
+            assert.deepStrictEqual(plain(started), [[url, { type: 'video', max_height: 720 }, 'alice'], [url, { type: 'audio' }, null]]);
+        });
+
+        it('passes on why a link cannot be streamed, and keeps any other failure to the log', async function() {
+            failure = new StreamError('Nothing in this link can be streamed.', 422);
+            assert.deepStrictEqual(await start({}), [422, { error: 'Nothing in this link can be streamed.' }]);
+            assert.deepStrictEqual(logged('error'), []);
+
+            failure = new Error('spawn yt-dlp ENOENT');
+            assert.deepStrictEqual(await start({}), [500, { error: 'Could not start the stream.' }]);
+            assert.deepStrictEqual(logged('error'), ['Could not start a stream: spawn yt-dlp ENOENT']);
+        });
+    });
+
+    it('answers a server error when the cookies just uploaded are not where they were put', async function() {
+        const moved = [];
+        harness = createRouteHarness({ dependencies: { 'fs-extra': { existsSync: () => false,
+            pathExists: async () => moved.length === 0, rename: async (from, to) => { moved.push([from, to]); } } } });
+        const appdata = path.join(harness.root, 'appdata');
+
+        const { res } = await harness.request('post', '/api/uploadCookies', { file: { path: path.join(appdata, 'upload') } });
+
+        assert.strictEqual(res.statusCode, 500);
+        assert.deepStrictEqual(moved, [[path.join(appdata, 'upload'), path.join(appdata, 'cookies.txt')]]);
+    });
+
+    it('refuses a password sign-in while single sign-on is on', async function() {
+        let enabled = true;
+        harness = createRouteHarness({ dependencies: {
+            './authentication/oidc': { ...require('../authentication/oidc'), isEnabled: () => enabled },
+            './authentication/header-auth': { ...require('../authentication/header-auth'), isEnabled: () => false }
+        }});
+        const sign_in = () => harness.request('post', '/api/auth/login', { step: 0 });
+
+        const refused = await sign_in();
+        assert.deepStrictEqual([refused.res.statusCode, refused.res.body, refused.passed_on], [403, 'Password login is disabled when OIDC is enabled.', 0]);
+
+        enabled = false;
+        const allowed = await sign_in();
+        assert.deepStrictEqual([allowed.res.statusCode, allowed.passed_on], [200, 1]);
+    });
+
     describe('logs', function() {
         it('says where it looked when there is no log file', async function() {
             harness = createRouteHarness({ dependencies: { 'fs-extra': { existsSync: () => false, pathExists: async () => false } } });
@@ -187,6 +285,22 @@ describe('Server route edges', function() {
             assert.deepStrictEqual(plain(res.body), { success: false });
             assert.deepStrictEqual(logged('error'), ['Error: read-only file system']);
         });
+    });
+
+    it('changes no password while it cannot count the attempts', async function() {
+        const auth_api = require('../authentication/auth');
+        const asked = [];
+        harness = createRouteHarness({ config: { ytdl_multi_user_mode: true }, dependencies: { './authentication/auth': { ...auth_api, initialize() {},
+            verifyUserPassword: async () => { asked.push('verified'); return true; },
+            changeUserPassword: async () => { asked.push('changed'); return true; } } } });
+        harness.read('reauthenticationRateLimitStore').increment = async () => { throw new Error('Redis is not there'); };
+
+        const { res } = await harness.request('post', '/api/auth/changePassword', { user: { uid: 'alice', role: 'user' },
+            body: { new_password: 'secret', current_password: 'old secret' } });
+
+        assert.deepStrictEqual([res.statusCode, plain(res.body)], [500, { success: false, error: 'Could not check the current password' }]);
+        assert.deepStrictEqual(asked, []);
+        assert.deepStrictEqual(logged('error'), ['Could not count the attempts to change the password of "alice": Redis is not there']);
     });
 
     it('asks for a sign-in before changing a password when accounts are on', async function() {

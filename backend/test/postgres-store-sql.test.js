@@ -26,6 +26,13 @@ describe('PostgreSQL store SQL', function() {
         assert.deepEqual(pool.calls[0].params, ['first']);
     });
 
+    it('looks for a key among values of more than one type, each compared as what it is', async function() {
+        const pool = recordingPool();
+        await store.getRecords(pool, TABLES, 'files', {uid: {$in: ['first', 2]}});
+        assert.match(pool.calls[0].sql, /\(doc_key = \$1::text OR to_jsonb\(doc_key\) = \$2::jsonb\)/);
+        assert.deepEqual(pool.calls[0].params, ['first', '2']);
+    });
+
     it('filters grouped results in SQL by missing, equal, unequal and plain values', async function() {
         const pool = recordingPool(() => ({rows: [{_id: 'one', count: 2}]}));
         const groups = await store.aggregateRecords(pool, TABLES, 'files', [

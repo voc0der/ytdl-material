@@ -112,3 +112,40 @@ describe('Server admin API key', function() {
         assert.deepEqual(passwordChange.body, {success: true});
     });
 });
+
+describe('Saving the server admin API key', function() {
+    const db_api = require('../db');
+    const admin_api_key = require('../authentication/admin-api-key');
+    const env_keys = ['ytdl_admin_api_key', 'YTDL_ADMIN_API_KEY'];
+    const env = {};
+    let users_db;
+
+    beforeEach(function() {
+        users_db = db_api.users_db;
+        for (const key of env_keys) {
+            env[key] = process.env[key];
+            delete process.env[key];
+        }
+    });
+
+    afterEach(function() {
+        db_api.users_db = users_db;
+        for (const key of env_keys) if (env[key] !== undefined) process.env[key] = env[key];
+    });
+
+    it('goes back to what is on disk when a key cannot be written, so it never answers to one nobody has', function() {
+        const on_disk = {};
+        let state = {...on_disk};
+        db_api.users_db = {
+            get: key => ({value: () => state[key]}),
+            set: (key, value) => {
+                state[key] = value;
+                return {write() { throw new Error('ENOSPC: no space left on device'); }};
+            },
+            read: () => { state = {...on_disk}; }
+        };
+
+        assert.throws(() => admin_api_key.generate(), /ENOSPC/);
+        assert.deepEqual(admin_api_key.status(), {source: 'unset'});
+    });
+});

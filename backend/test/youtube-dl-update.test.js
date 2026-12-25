@@ -1,5 +1,6 @@
 const assert = require('assert');
 const fs = require('fs');
+const fs_extra = require('fs-extra');
 const os = require('os');
 const path = require('path');
 const Module = require('module');
@@ -9,18 +10,20 @@ const { createRequire } = require('module');
 // over the real binary.
 describe('Updating yt-dlp', function() {
     let errors;
+    let warnings;
     let answer;
     let api;
 
     beforeEach(function() {
         errors = [];
+        warnings = [];
         answer = async () => { throw new Error('no network in tests'); };
         const filename = path.resolve(__dirname, '../youtube-dl.js');
         const instance = new Module(filename, module);
         instance.filename = filename;
         instance.paths = module.paths;
         const stubs = {
-            './logger': {debug() {}, warn() {}, info() {}, error: message => errors.push(message instanceof Error ? message.message : message)},
+            './logger': {debug() {}, warn: message => warnings.push(message), info() {}, error: message => errors.push(message instanceof Error ? message.message : message)},
             './config.js': {
                 isYtDlpImpersonationDependencyEnvEnabled: () => false,
                 getConfigItem: key => ({ytdl_default_downloader: 'yt-dlp'})[key]
@@ -151,6 +154,20 @@ describe('Updating yt-dlp', function() {
 
             // The release lookup has no network, so neither check replaced the binary.
             assert.strictEqual(fs.readFileSync(binary, 'utf8'), 'old binary');
+        });
+
+        it('says so, and carries on, when a world-writable binary is not its own to narrow', async function() {
+            fs.writeFileSync(binary, 'old binary');
+            fs.chmodSync(binary, 0o777);
+            const chmod = fs_extra.chmod;
+            fs_extra.chmod = async () => { throw Object.assign(new Error('EPERM: operation not permitted'), {code: 'EPERM'}); };
+            try {
+                await api.checkForYoutubeDLUpdate('yt-dlp');
+            } finally {
+                fs_extra.chmod = chmod;
+            }
+            assert.strictEqual(mode(binary), 0o777);
+            assert(warnings.some(message => /Could not narrow the permissions of '.*yt-dlp': EPERM/.test(message)), warnings.join('\n'));
         });
     });
 });

@@ -1,6 +1,7 @@
 const { assert, fs, os, path, db_api, config_api, downloader_api, youtubedl_api, useTemporaryMediaRoots } = require('./test-shared');
 const { execFileSync } = require('child_process');
 const codec_discovery = require('../codec-discovery');
+const logger = require('../logger');
 const transcoding = require('../transcoding');
 
 const SAMPLE = path.join(__dirname, 'sample_mp4.mp4');
@@ -449,6 +450,186 @@ describe('Codec discovery', function() {
 
         assert(fs.existsSync(final_path));
         assert(fs.existsSync(file.path));
+    });
+
+    it('settles a conversion whose file has gone since, leaving the record for the missing files check', async function() {
+        const file = await addFile(path.join(fixtures, 'vp9.webm'), {vcodec: 'vp9', size: 1234});
+        fs.removeSync(file.path);
+        const final_path = file.path.replace(/\.webm$/, '.mp4');
+        fs.ensureDirSync(work_dir);
+        fs.writeJSONSync(path.join(work_dir, 'job.json'), {
+            uid: file.uid, codec: 'hevc', source_path: file.path, final_path,
+            part_path: `${final_path}${codec_discovery.PART_SUFFIX}`, started_at: Date.now() - 5000
+        });
+
+        await codec_discovery.recoverInterruptedWork();
+
+        assert(!fs.existsSync(path.join(work_dir, 'job.json')));
+        const kept = await record(file.uid);
+        assert.deepStrictEqual([kept.path, kept.vcodec, kept.size], [file.path, 'vp9', 1234]);
+    });
+
+    describe('converting, step by step', function() {
+        // The sample as a video with sound, which is what most files are.
+        const spoken = () => path.join(fixtures, 'spoken.mp4');
+        const hevc_only = {format_id: 'hevc-480', vcodec: 'hvc1.1.6.L93.90', acodec: 'none', height: 480};
+        let original_attempts, original_stat;
+
+        before(function() {
+            ffmpeg(['-f', 'lavfi', '-i', 'color=black:size=64x64:rate=10:duration=1', '-f', 'lavfi', '-i', 'sine=duration=1',
+                '-c:v', 'libx264', '-c:a', 'aac', spoken()]);
+        });
+
+        beforeEach(function() {
+            config_api.setConfigItem('ytdl_preferred_codec', 'hevc');
+            original_attempts = transcoding.getCodecEncodeAttempts;
+            original_stat = fs.stat;
+        });
+
+        afterEach(function() {
+            transcoding.getCodecEncodeAttempts = original_attempts;
+            fs.stat = original_stat;
+        });
+
+        const reason = async file => (await record(file.uid)).codec_conversion_error?.reason;
+
+        it('stops the whole run when the disk has no room for a copy', async function() {
+            const first = await addFile();
+            const second = await addFile();
+            fs.stat = async file_path => file_path === first.path ? {size: Number.MAX_SAFE_INTEGER} : await original_stat(file_path);
+
+            const summary = await codec_discovery.run();
+
+            assert.match(summary.stopped, new RegExp(`^Codec discovery stopped converting: only \\d+ MiB are free beside '${first.path}', which needs about \\d+ MiB\\.$`));
+            assert.deepStrictEqual([summary.converted, summary.failed, summary.remaining], [0, 0, 2]);
+            for (const file of [first, second]) assert.strictEqual(videoCodec(file.path), 'h264');
+            assert.strictEqual((await db_api.getRecord('tasks', {key: codec_discovery.TASK_KEY})).error, summary.stopped);
+        });
+
+        it('converts all the same when it cannot tell how much room there is', async function() {
+            const file = await addFile();
+            let asked = 0;
+            fs.stat = async file_path => {
+                if (file_path === file.path && asked++ === 0) throw new Error('EIO');
+                return await original_stat(file_path);
+            };
+
+            assert.strictEqual((await codec_discovery.run()).transcoded, 1);
+            assert.strictEqual(videoCodec(file.path), 'hevc');
+        });
+
+        it('asks for the audio the file was made with, and any other when that is not known', async function() {
+            const known = await addFile(spoken(), {url: 'https://example.com/watch?v=known'});
+            fs.writeJSONSync(known.path.replace(/\.mp4$/, '.info.json'), {id: 'known', requested_formats: [
+                {format_id: 'h264-480', vcodec: 'avc1.64001e', acodec: 'none'},
+                {format_id: 'original-audio', vcodec: 'none', acodec: 'mp4a.40.2'}
+            ]});
+            await addFile(spoken(), {url: 'https://example.com/watch?v=unknown'});
+            downloader_api.getVideoInfoByURL = async () => [{duration: 1, formats: [hevc_only]}];
+            const asked = [];
+            youtubedl_api.runYoutubeDL = async (url, args) => {
+                asked.push(args[args.indexOf('-f') + 1]);
+                return {callback: Promise.resolve({parsed_output: null, err: new Error('no such format')})};
+            };
+
+            const summary = await codec_discovery.run();
+
+            assert.deepStrictEqual(asked, ['hevc-480+original-audio/hevc-480+bestaudio', 'hevc-480+bestaudio']);
+            assert.strictEqual(summary.transcoded, 2, 'a download that fails is transcoded instead');
+        });
+
+        it('logs why a file was not downloaded again, in the words yt-dlp used for it', async function() {
+            const logged = [];
+            const original_verbose = logger.verbose;
+            logger.verbose = message => logged.push(message);
+            try {
+                downloader_api.getVideoInfoByURL = async () => [{duration: 1, formats: [hevc_only]}];
+                const answers = [
+                    async () => { throw new Error('spawn yt-dlp ENOENT'); },
+                    async () => ({callback: Promise.resolve({err: Object.assign(new Error('exit code 1'), {stderr: 'WARNING: slow\nERROR: This video is private \n'})})}),
+                    async () => ({callback: Promise.resolve({err: new Error('killed')})})
+                ];
+                for (const respond of answers) {
+                    youtubedl_api.runYoutubeDL = respond;
+                    await addFile(SAMPLE, {url: 'https://example.com/watch?v=3'});
+                    await codec_discovery.run();
+                }
+            } finally {
+                logger.verbose = original_verbose;
+            }
+            assert.deepStrictEqual(logged.filter(message => message.startsWith('Transcoding')).map(message => message.split('again: ')[1]), [
+                'yt-dlp could not be started (spawn yt-dlp ENOENT).',
+                'the download failed: ERROR: This video is private.',
+                'the download failed: killed.'
+            ]);
+        });
+
+        it('turns down a copy that came out shorter than the original', async function() {
+            const file = await addFile(path.join(fixtures, 'hevc.mp4'), {vcodec: 'h264'});
+            const long = path.join(media.base, 'long.mp4');
+            ffmpeg(['-f', 'lavfi', '-i', 'color=black:size=64x64:rate=1:duration=30', '-c:v', 'libx264', long]);
+            fs.copyFileSync(long, file.path);
+            transcoding.runFfmpeg = async args => {
+                fs.copyFileSync(path.join(fixtures, 'hevc.mp4'), args.at(-1));
+                return {success: true, error: null};
+            };
+
+            assert.strictEqual((await codec_discovery.run()).failed, 1);
+
+            assert.strictEqual(await reason(file), 'the transcoded copy runs 1s where the original runs 30s');
+            assert.strictEqual(videoCodec(file.path), 'h264');
+        });
+
+        it('says how far a long transcode has got, once a minute', async function() {
+            await addFile(spoken());
+            const logged = [];
+            const original_info = logger.info;
+            const original_now = Date.now;
+            const run_ffmpeg = transcoding.runFfmpeg;
+            transcoding.runFfmpeg = async (args, {on_progress_seconds}) => {
+                const started = original_now();
+                on_progress_seconds(0.1);
+                Date.now = () => started + 61000;
+                on_progress_seconds(0.5);
+                on_progress_seconds(0.6);
+                Date.now = () => started + 122000;
+                on_progress_seconds(600);
+                Date.now = original_now;
+                return await run_ffmpeg(args);
+            };
+            logger.info = message => logged.push(message);
+            try {
+                assert.strictEqual((await codec_discovery.run()).transcoded, 1);
+            } finally {
+                logger.info = original_info;
+                Date.now = original_now;
+            }
+            const progress = logged.map(message => /: (\d+)%$/.exec(message)?.[1]).filter(Boolean).map(Number);
+            assert.strictEqual(progress.length, 2);
+            assert(progress[0] >= 45 && progress[0] <= 50, `${progress[0]}% of the way through`);
+            assert.strictEqual(progress[1], 99, 'never all of it while ffmpeg is still going');
+        });
+
+        it('falls back from a hardware encoder that fails to the next one', async function() {
+            const file = await addFile();
+            const warned = [];
+            const original_warn = logger.warn;
+            const run_ffmpeg = transcoding.runFfmpeg;
+            transcoding.getCodecEncodeAttempts = async () => [
+                {mode: 'vaapi', label: 'VA-API', input_options: [], video_encoder: 'hevc_vaapi', video_filters: [], quality_options: [], hardware_decode: false}, null
+            ];
+            transcoding.runFfmpeg = async (args, options) => args.includes('hevc_vaapi')
+                ? {success: false, error: 'No device'} : await run_ffmpeg(args, options);
+            logger.warn = message => warned.push(message);
+            try {
+                assert.strictEqual((await codec_discovery.run()).transcoded, 1);
+            } finally {
+                logger.warn = original_warn;
+            }
+            assert.strictEqual(videoCodec(file.path), 'hevc');
+            assert.strictEqual(warned.length, 1);
+            assert.match(warned[0], /failed: No device\. Retrying with software encoding \(libx265\)/);
+        });
     });
 
     it('builds conversion arguments that keep everything but the video codec', function() {

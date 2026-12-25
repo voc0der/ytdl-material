@@ -116,6 +116,13 @@ describe('Comments on a running server', function() {
         await assign(null);
     });
 
+    it('finds nothing for a request that does not name a file, or whose it is', async function() {
+        const not_found = {success: false, error: 'File could not be found'};
+        assert.deepStrictEqual(await read('alice', {}), not_found);
+        assert.deepStrictEqual(await read('alice', {uid: {$ne: null}}), not_found);
+        assert.deepStrictEqual(await read('alice', {uid: 'no-such-file'}), not_found);
+    });
+
     it('hides everything to do with them while they are off', async function() {
         const keys = async () => (await as('admin', '/api/getTasks').send({}).expect(200)).body.tasks.map(task => task.key);
         assert((await keys()).includes('retrieve_comments'));

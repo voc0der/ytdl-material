@@ -149,6 +149,33 @@ describe('File library edges', function() {
         assert(logged.some(line => line.startsWith(`error: Could not stat ${missing}:`)), logged.join('\n'));
     });
 
+    it('imports a file ffprobe can read nothing from under its own name', async function() {
+        const file_path = path.join(media.video, 'Unreadable.mp4');
+        fs.writeFileSync(file_path, 'not a video');
+        const registered = await files_api.registerFileDB(file_path, 'video', null, null, null, null, null, true);
+        try {
+            assert.deepStrictEqual([registered.title, registered.duration, registered.url, registered.imported_without_metadata], ['Unreadable', 0, '', true]);
+        } finally {
+            await db_api.removeRecord('files', { uid: registered.uid });
+        }
+    });
+
+    it('makes no snip once every name for it is taken', async function() {
+        const source = path.join(media.video, 'Long.mp4');
+        fs.writeFileSync(source, 'media');
+        stub(files_api, 'getVideo', async () => ({ uid: 'long', path: source, isAudio: false, duration: 60, title: 'Long', id: 'long' }));
+        const tried = new Set();
+        stub(fs, 'openSync', file => {
+            tried.add(path.basename(file));
+            throw Object.assign(new Error('file already exists'), { code: 'EEXIST' });
+        });
+
+        assert.deepStrictEqual(await files_api.snipFile('long', 5, 10), { success: false, error: 'Could not find a free filename for the snip' });
+
+        assert.strictEqual(tried.size, 999);
+        assert(tried.has('Long [snip 00.05-00.10].mp4') && tried.has('Long [snip 00.05-00.10] (999).mp4'));
+    });
+
     it('drops a snip it cannot register, after going on past a thumbnail it could not copy', async function() {
         const source = path.join(media.video, 'Long.mp4');
         fs.writeFileSync(source, 'media');
@@ -175,6 +202,35 @@ describe('File library edges', function() {
 
         assert(logged.includes(`error: Failed to import ${path.join(media.video, 'Refused.mp4')} automatically.`), logged.join('\n'));
         assert(logged.includes(`error: Unexpected error importing ${path.join(media.video, 'Broken.mp4')}: bad header`), logged.join('\n'));
+    });
+
+    it('reads what a file says about itself when nothing beside it does', async function() {
+        const video = path.join(media.video, 'Loose.mp4');
+        const audio = path.join(media.audio, 'Loose.mp3');
+        for (const file of [video, audio]) fs.writeFileSync(file, 'media');
+        const streams = [{ codec_type: 'video', codec_name: 'h264', height: 1080 }, { codec_type: 'audio', codec_name: 'aac' }];
+        stub(transcoding, 'probeMedia', async file => file === video
+            ? { streams, format: { duration: '61.5' }, tags: { title: ' A talk ', artist: ' Some channel ', description: 'About it', date: '20210305',
+                purl: 'https://www.youtube.com/watch?v=abcDEF12345' } }
+            // Cover art is a video stream too, with a height that says nothing about the song.
+            : { streams: [{ codec_type: 'video', codec_name: 'mjpeg', height: 500 }], format: {}, tags: { title: '  ', comment: 'not a link' } });
+
+        const imported = await files_api.importUnregisteredFiles();
+        try {
+            assert.strictEqual(imported.length, 2);
+            const [from_video, from_audio] = await Promise.all([video, audio].map(file => db_api.getRecord('files', { path: file })));
+            const read = record => [record.title, record.uploader, record.description, record.url, record.upload_date, record.duration, record.height,
+                record.source_extractor, record.source_id, record.imported_without_metadata];
+
+            assert.deepStrictEqual(read(from_video), ['A talk', 'Some channel', 'About it', 'https://www.youtube.com/watch?v=abcDEF12345', '2021-03-05',
+                61.5, 1080, 'youtube', 'abcDEF12345', false]);
+            assert.deepStrictEqual([from_video.vcodec, from_video.acodec], ['h264', 'aac']);
+            // Nothing usable in it, so it goes by its own name and date.
+            assert.deepStrictEqual([from_audio.title, from_audio.uploader, from_audio.url, from_audio.duration, from_audio.height, from_audio.imported_without_metadata],
+                ['Loose', '', '', 0, null, true]);
+        } finally {
+            await db_api.removeAllRecords('files', { uid: { $in: imported } });
+        }
     });
 
     it('fills in a metadata field from the files on disk, or says why it could not', async function() {
@@ -263,6 +319,12 @@ describe('File library edges', function() {
         stub(fs, 'remove', async () => { throw new Error('read-only file system'); });
 
         assert.deepStrictEqual(await files_api.deleteOrphanFiles(), { deleted_count: 0, failed_count: 2 });
+    });
+
+    it('does not take a file that is no sidecar of its own for an orphan', async function() {
+        for (const name of ['notes.json', 'karaoke.vtt']) fs.writeFileSync(path.join(media.video, name), 'mine');
+        assert.deepStrictEqual(await files_api.deleteOrphanFiles(), { deleted_count: 0, failed_count: 0 });
+        assert.deepStrictEqual(fs.readdirSync(media.video).sort(), ['karaoke.vtt', 'notes.json']);
     });
 
     it('searches titles through the text index on MongoDB', async function() {

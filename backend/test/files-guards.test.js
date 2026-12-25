@@ -78,6 +78,23 @@ describe('File guards', function() {
         assert(logged.includes('error: Refusing to update playlist mix: uids must be a list.'));
     });
 
+    it('works out how long a playlist runs again from the files it has when only its name changes', async function() {
+        stub(db_api, 'getRecord', async () => ({ id: 'mix', name: 'Mix', uids: ['a', 'b'], user_uid: 'alice' }));
+        const asked = [];
+        stub(files_api, 'getVideosByUIDs', async (...args) => { asked.push(args); return [{ duration: 60 }, { duration: '1:05' }]; });
+        const updates = [];
+        stub(db_api, 'updateRecord', async (...args) => { updates.push(args); return true; });
+
+        assert.strictEqual(await files_api.updatePlaylist({ id: 'mix', name: 'Renamed' }), true);
+
+        assert.deepStrictEqual(asked, [[['a', 'b'], 'alice']]);
+        assert.deepStrictEqual(updates, [['playlists', { id: 'mix' }, { name: 'Renamed', duration: 125 }]]);
+
+        // One with no list of files at all has nothing to add up.
+        files_api.getVideosByUIDs = async uids => { assert.deepStrictEqual(uids, []); return []; };
+        assert.strictEqual(await files_api.calculatePlaylistDuration({ id: 'old' }), 0);
+    });
+
     it('deletes nothing in batches when there is nothing to delete', async function() {
         stub(files_api, 'getVideosByUIDs', async () => []);
         for (const uids of [[], null, [null, undefined], ['gone']]) {

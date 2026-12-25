@@ -104,6 +104,9 @@ describe('Local AI', function() {
             await new Promise(resolve => closed.close(resolve));
             settings({base_url: `http://127.0.0.1:${port}`});
             await assert.rejects(ai.listModels(), /Nothing is listening at 127\.0\.0\.1:\d+/);
+            handler = req => req.socket.destroy();
+            settings({base_url: base});
+            await assert.rejects(ai.listModels(), /Could not reach the AI server at 127\.0\.0\.1:\d+: socket hang up/);
         });
 
         it('blocks public IPs, redirects, credentials in URLs, and public DNS answers', async function() {
@@ -128,6 +131,15 @@ describe('Local AI', function() {
             dns.lookup = (host, options, callback) => callback(null, [{address: '127.0.0.1', family: 4}]);
             settings({base_url: base.replace('127.0.0.1', 'ai.internal')});
             assert.deepStrictEqual(await ai.listModels(), ['local-model']);
+
+            // Node asks for a single address when it is told not to try each family in turn.
+            const auto_select = net.getDefaultAutoSelectFamily();
+            net.setDefaultAutoSelectFamily(false);
+            try {
+                assert.deepStrictEqual(await ai.listModels(), ['local-model']);
+            } finally {
+                net.setDefaultAutoSelectFamily(auto_select);
+            }
         });
 
         it('checks a server address and key on their own, as they are saved before the server is asked', function() {
@@ -244,6 +256,13 @@ describe('Local AI', function() {
         assert.deepStrictEqual([transcript.audio_style, transcript.vision_style], [null, 'brief']);
     });
 
+    it('passes over a file with neither sound nor frames to send', async function() {
+        const file = await addVideo('silent', {sound: false});
+        assert.deepStrictEqual(await transcription.run(), {transcribed: 0, skipped: 1, failed: 0});
+        assert.strictEqual(calls.length, 0);
+        assert(!await fs.pathExists(sidecar(file)));
+    });
+
     it('writes it up again when the model or a style changes', async function() {
         await addFile();
         await transcription.run();
@@ -283,6 +302,16 @@ describe('Local AI', function() {
         assert.doesNotMatch(promptOf(calls[0]), /text so far/);
         assert.match(promptOf(calls[2]), /The text so far ends: "Part 1 Part 2"/);
         assert(calls.every(call => call.body.length < 16 * 1024 * 1024));
+    });
+
+    it('carries only the end of a long text into the next stretch, from the start of a word', async function() {
+        await addFile('wordy', 31);
+        const words = Array.from({length: 200}, (_, i) => `stretch${i}`);
+        handler = (req, res) => reply(res, words.join(' '));
+        await transcription.run();
+        const carried = /The text so far ends: "([^"]+)"/.exec(promptOf(calls[1]))[1];
+        assert(carried.length <= 400 && carried.length > 380, `${carried.length} characters`);
+        assert.deepStrictEqual(carried.split(' '), words.slice(-carried.split(' ').length));
     });
 
     it('leaves no transcript when a later stretch fails', async function() {

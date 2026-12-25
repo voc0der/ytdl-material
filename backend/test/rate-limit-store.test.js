@@ -44,6 +44,22 @@ describe('Delegating rate-limit store', function() {
         assert(messages.some(entry => entry.level === 'info' && entry.message.includes('is active again.')));
     });
 
+    it('shuts down both stores it has, and none it does not', async function() {
+        const down = [];
+        const store = new DelegatingRateLimitStore('ytdl:test:', {
+            logger: createLogger([]),
+            memoryStoreFactory: () => ({localKeys: true, init: () => {}, shutdown: () => down.push('memory')}),
+            redisHelper: {createRateLimitStore: () => ({localKeys: false, init: () => {}, shutdown: () => down.push('redis')})}
+        });
+        store.init({ windowMs: 60000 });
+
+        store.shutdown();
+        assert.deepStrictEqual(down, ['memory']);
+        await store.useRedisStore({ isReady: true });
+        store.shutdown();
+        assert.deepStrictEqual(down, ['memory', 'memory', 'redis']);
+    });
+
     it('falls back to memory for a Redis command error without detaching Redis permanently', async function() {
         const messages = [];
         let shouldThrow = true;

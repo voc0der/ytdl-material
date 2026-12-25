@@ -174,6 +174,12 @@ describe('OIDC account mapping', function() {
         assert.strictEqual(user.role, 'user');
     });
 
+    it('takes a claim that is one plain value for a list of one', async function() {
+        const user = await auth_api.upsertOIDCUser(claims({groups: ' readers ', level: 7}), {admin_claim: 'level', admin_value: '7'});
+        assert.deepStrictEqual(user.oidc_groups, ['readers']);
+        assert.strictEqual(user.role, 'admin');
+    });
+
     it('fails login when the database refuses to create an account', async function() {
         let attempted = false;
         db_api.insertRecordIntoTable = async (table, user) => {

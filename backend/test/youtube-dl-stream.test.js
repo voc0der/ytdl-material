@@ -11,6 +11,7 @@ describe('Streaming yt-dlp output', function() {
     let warnings;
     let binary_exists;
     let script;
+    let adapt;
 
     function load() {
         const filename = path.resolve(__dirname, '../youtube-dl.js');
@@ -19,7 +20,7 @@ describe('Streaming yt-dlp output', function() {
         instance.paths = module.paths;
         const stubs = {
             'fs-extra': {...require('fs-extra'), existsSync: () => binary_exists},
-            'child_process': {spawn: (_command, _args, options) => spawn(process.execPath, ['-e', script], options)},
+            'child_process': {spawn: (_command, _args, options) => adapt(spawn(process.execPath, ['-e', script], options))},
             './logger': {debug() {}, warn: message => warnings.push(message), error() {}},
             './utils': {redactCommandArgsForLogging: args => args, parseOutputJSON: () => []},
             './consts': {},
@@ -36,6 +37,7 @@ describe('Streaming yt-dlp output', function() {
     beforeEach(function() {
         warnings = [];
         binary_exists = true;
+        adapt = child => child;
     });
 
     it('hands every line to its handler, however it ends, and keeps going when a handler throws', async function() {
@@ -57,6 +59,26 @@ describe('Streaming yt-dlp output', function() {
         assert.deepStrictEqual(stdout_lines, ['one', 'three', 'four']);
         assert.deepStrictEqual(stderr_lines, ['careful']);
         assert.deepStrictEqual(warnings, ['A yt-dlp line handler failed while processing streamed output.']);
+    });
+
+    it('stops listening to a stream that has only the older way to', async function() {
+        script = "process.stdout.write('one\\n')";
+        const removed = [];
+        adapt = child => {
+            const remove = child.stdout.removeListener;
+            Object.assign(child.stdout, {off: undefined, removeListener(event, listener) {
+                removed.push(event);
+                return remove.call(this, event, listener);
+            }});
+            return child;
+        };
+        const lines = [];
+
+        const run = await load().runYoutubeDLLineStream('test', [], {onStdoutLine: line => lines.push(line)});
+        await run.callback;
+
+        assert.deepStrictEqual(lines, ['one']);
+        assert(removed.includes('data') && removed.includes('end'), removed.join(', '));
     });
 
     it('keeps the end of a long output for the error it reports', async function() {

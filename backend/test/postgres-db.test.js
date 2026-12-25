@@ -229,6 +229,30 @@ describe('PostgreSQL backend integration points', function() {
         assert.strictEqual(db_api.isUsingPostgresDB(), true);
     });
 
+    it('tries out another PostgreSQL database without switching to it', async function() {
+        configurePostgresRemote();
+        const pool_in_use = { id: 'in use' };
+        const pool_tried = { id: 'tried' };
+        const opened = [];
+        const closed = [];
+        postgres_store.createConnection = async (connection_string, tables, options) => {
+            opened.push([connection_string, options.testOnly]);
+            return options.testOnly ? pool_tried : pool_in_use;
+        };
+        postgres_store.closeConnection = async pool => { closed.push(pool); };
+        assert.strictEqual(await db_api.connectToDB(0, true), true);
+        closed.length = 0;
+
+        assert.strictEqual(await db_api.connectToDB(0, true, 'postgresql://elsewhere.test:5432/other'), true);
+
+        assert.deepStrictEqual(opened, [
+            ['postgresql://user:pass@db.example:5432/ytdl-material', false],
+            ['postgresql://elsewhere.test:5432/other', true]
+        ]);
+        assert.deepStrictEqual(closed, [pool_tried]);
+        assert.strictEqual(db_api.isUsingPostgresDB(), true);
+    });
+
     it('delegates CRUD and stats calls to the PostgreSQL store', async function() {
         configurePostgresRemote();
 

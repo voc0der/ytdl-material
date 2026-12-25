@@ -1,4 +1,4 @@
-const { assert, path, fs, uuid, db_api, config_api, subscriptions_api, youtubedl_api, files_api, downloader_api,
+const { assert, path, fs, uuid, db_api, config_api, subscriptions_api, youtubedl_api, files_api, downloader_api, utils,
     useTemporaryMediaRoots } = require('./test-shared');
 const logger = require('../logger');
 
@@ -172,6 +172,21 @@ describe('Subscription check edges', function() {
         assert.strictEqual((await db_api.getRecord('subscriptions', { id: sub.id })).refresh_status.discovered_count, 6);
     });
 
+    it('passes on a rate limit the config file gives as a number', async function() {
+        let discovery_args = null;
+        config_api.setConfigItem('ytdl_download_rate_limit', 500000);
+        const sub = subscription();
+        await subscriptions_api.subscribe(sub, null, true);
+        stub(youtubedl_api, 'runYoutubeDLLineStream', async (url, args) => {
+            discovery_args = args;
+            return { child_process: { pid: 4321 }, callback: Promise.resolve({ err: null }) };
+        });
+
+        await checkAndWait(sub.id);
+
+        assert.strictEqual(discovery_args[discovery_args.indexOf('-r') + 1], 500000);
+    });
+
     it('goes ahead with the check when the lookups beside it fail', async function() {
         const sub = subscription({ timerange: 'now-1week', channel_id, retrieve_channel_playlists: true, source_info_checked_at: null });
         await subscriptions_api.subscribe(sub, null, true);
@@ -276,6 +291,24 @@ describe('Subscription check edges', function() {
         assert.deepStrictEqual([refresh_status.phase, refresh_status.error], ['error', 'Error: database is full']);
     });
 
+    it('leaves the end of a listing alone when queueing failed while it was still being read', async function() {
+        const sub = subscription();
+        await subscriptions_api.subscribe(sub, null, true);
+        let queued = 0;
+        stub(downloader_api, 'createDownload', async () => { queued++; throw new Error('database is full'); });
+        stub(youtubedl_api, 'runYoutubeDLLineStream', async (url, args, handlers) => {
+            for (let index = 0; index < 60; index++) handlers.onStdoutLine(JSON.stringify(upload(`upload-${index}`)));
+            // Still running when the first batch has failed.
+            return { child_process: { pid: 4321 }, callback: waitFor(() => queued > 0).then(() => new Promise(resolve => setTimeout(resolve, 20)))
+                .then(() => ({ err: null })) };
+        });
+
+        await checkAndWait(sub.id);
+
+        assert.strictEqual(queued, 1);
+        assert.strictEqual((await db_api.getRecord('subscriptions', { id: sub.id })).refresh_status.error, 'Error: database is full');
+    });
+
     it('drops the rest of a listing once the check is stopped', async function() {
         const sub = subscription();
         await subscriptions_api.subscribe(sub, null, true);
@@ -367,6 +400,100 @@ describe('Subscription check edges', function() {
             assert.strictEqual((await db_api.getRecord('subscriptions', { id: sub.id })).use_subfolder, false);
             assert.strictEqual((await db_api.getRecord('files', { uid: 'flat' })).path, path.join(channels, 'Flat.mp4'));
             assert.deepStrictEqual(logged, ['error: Failed to move files for subscription \'mover\'.', 'error: Error: device busy']);
+        });
+
+        it('moves a video whose folder cannot be listed without its subtitles', async function() {
+            await fs.outputFile(path.join(channels, 'Flat.mp4'), 'data');
+            await fs.outputFile(path.join(channels, 'Flat.player-subtitles.vtt'), 'data');
+            await file('flat', path.join(channels, 'Flat.mp4'));
+            const real_readdir = fs.readdir;
+            stub(fs, 'readdir', async (directory, ...rest) => {
+                if (path.resolve(directory) === path.resolve(channels)) throw new Error('permission denied');
+                return await real_readdir(directory, ...rest);
+            });
+
+            assert.strictEqual(await subscriptions_api.updateSubscription({ id: sub.id, use_subfolder: true }), true);
+
+            assert(fs.existsSync(path.join(channels, 'mover', 'Flat.mp4')));
+            assert(fs.existsSync(path.join(channels, 'Flat.player-subtitles.vtt')));
+        });
+
+        // Every path below comes out of the subscription's own folders, so only a path that is
+        // worked out wrongly gets this far. A file is not to be moved on the strength of one.
+        describe('with a path worked out wrongly', function() {
+            let own;
+            // Answers for one pair of paths, from the given time it is asked about on.
+            const misplace = (from, to, answer, first_asked = 1) => {
+                const real_relative = path.relative;
+                let asked = 0;
+                stub(path, 'relative', (...paths) => {
+                    const matches = paths[0] === path.resolve(from) && paths[1] === path.resolve(to);
+                    return matches && ++asked >= first_asked ? answer : real_relative(...paths);
+                });
+            };
+            const refusesToMove = async expected_log => {
+                assert.strictEqual(await subscriptions_api.updateSubscription({ id: sub.id, use_subfolder: false }), false);
+
+                assert.deepStrictEqual(logged, expected_log);
+                assert(fs.existsSync(path.join(own, 'Flat.mp4')));
+                assert(!fs.existsSync(path.join(channels, 'Flat.mp4')));
+                assert.strictEqual((await db_api.getRecord('files', { uid: 'flat' })).path, path.join(own, 'Flat.mp4'));
+                assert.strictEqual((await db_api.getRecord('subscriptions', { id: sub.id })).use_subfolder, true);
+            };
+            beforeEach(async function() {
+                own = path.join(channels, 'mover');
+                await db_api.updateRecord('subscriptions', { id: sub.id }, { use_subfolder: true });
+                await fs.outputFile(path.join(own, 'Flat.mp4'), 'data');
+                await file('flat', path.join(own, 'Flat.mp4'));
+            });
+
+            const source = () => path.join(own, 'Flat.mp4');
+            const destination = () => path.join(channels, 'Flat.mp4');
+            const outside = path.join('..', 'elsewhere', 'Flat.mp4');
+            // What path.relative answers on Windows for a path on another drive.
+            const absolute = path.resolve('/elsewhere/Flat.mp4');
+            for (const [title, moved_path, answer, reason] of [
+                ['a source outside the old folder', source, outside, 'Source is outside the old subscription folder'],
+                ['a source on another drive', source, absolute, 'Source resolved to an absolute relative path'],
+                ['a destination outside the new folder', destination, outside, 'Destination is outside the new subscription folder'],
+                ['a destination on another drive', destination, absolute, 'Destination resolved to an absolute relative path']
+            ]) {
+                it(`refuses ${title} while planning the move`, async function() {
+                    misplace(channels, moved_path(), answer);
+                    await refusesToMove([`error: Failed to move subscription files. ${reason}: '${path.resolve(moved_path())}'.`]);
+                });
+            }
+
+            for (const [title, moved_path, answer, reason] of [
+                ['a source outside the old folder', source, outside, 'Subscription file move source path failed validation.'],
+                ['a source on another drive', source, absolute, 'Subscription file move source path failed validation.'],
+                ['a destination outside the new folder', destination, outside, 'Subscription file move destination path failed validation.'],
+                ['a destination on another drive', destination, absolute, 'Subscription file move path failed validation.']
+            ]) {
+                it(`refuses ${title} as it moves the file, though the plan was fine`, async function() {
+                    misplace(channels, moved_path(), answer, 2);
+                    await refusesToMove(['error: Failed to move files for subscription \'mover\'.', `error: Error: ${reason}`]);
+                });
+            }
+
+            it('refuses to move two files to the same place', async function() {
+                await fs.outputFile(path.join(own, 'Other.mp4'), 'data');
+                await file('other', path.join(own, 'Other.mp4'));
+                misplace(own, path.join(own, 'Other.mp4'), 'Flat.mp4');
+
+                await refusesToMove([`error: Failed to move subscription files. Multiple files would move to '${path.resolve(destination())}'.`]);
+                assert(fs.existsSync(path.join(own, 'Other.mp4')));
+            });
+
+            it('writes no metadata outside the subscriptions folder', function() {
+                const elsewhere = path.join(media.video, 'elsewhere');
+                stub(utils, 'getSubscriptionMetadataPath', () => elsewhere);
+
+                assert.strictEqual(subscriptions_api.writeSubscriptionMetadata(sub), false);
+
+                assert(!fs.existsSync(elsewhere));
+                assert.deepStrictEqual(logged, ['error: Refusing to write subscription metadata outside subscriptions directory for subscription \'mover\'.']);
+            });
         });
     });
 

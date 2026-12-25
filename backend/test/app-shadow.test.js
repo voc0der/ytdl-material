@@ -199,7 +199,7 @@ describe('Shadow access on a running server', function() {
 });
 
 describe('Shadow resolution', function() {
-    require('./test-shared');
+    const {config_api} = require('./test-shared');
     const shadow = require('../authentication/shadow');
 
     it('fails closed on an assignment whose target no longer exists', async function() {
@@ -208,6 +208,28 @@ describe('Shadow resolution', function() {
         assert.strictEqual(access.user.shadow_session.unavailable, true);
         assert.strictEqual(access.user.shadow_session.can_stop, false);
         assert.deepStrictEqual(access.permissions, []);
+    });
+
+    it('refuses every route but the caller\'s own while the target is gone', async function() {
+        const getConfigItem = config_api.getConfigItem;
+        config_api.getConfigItem = key => key === 'ytdl_multi_user_mode' ? true : getConfigItem(key);
+        try {
+            const ask = async (method, route) => {
+                const answer = {};
+                const res = {status(status) { answer.status = status; return this; }, send(body) { answer.body = body; }};
+                const user = {uid: 'shadow_unit_actor', name: 'Actor', role: 'user', shadow: {target_uid: 'shadow_unit_missing', access: 'full'}};
+                await shadow.apply({method, path: route, user}, res, () => { answer.passed = true; });
+                return answer;
+            };
+            for (const [method, route] of [['GET', '/api/getMp4s'], ['POST', '/api/deleteFile']]) {
+                const {status, body, passed} = await ask(method, route);
+                assert.deepStrictEqual([status, passed], [403, undefined], route);
+                assert.match(body.error, /shadow target is unavailable/);
+            }
+            assert.deepStrictEqual(await ask('POST', '/api/listAPITokens'), {passed: true});
+        } finally {
+            config_api.getConfigItem = getConfigItem;
+        }
     });
 });
 

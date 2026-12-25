@@ -377,6 +377,16 @@ describe('Notification services', function() {
             assert.equal(telegram('sendPhoto').length, 0);
         });
 
+        it('logs the failure itself when Telegram never answered', async function() {
+            await enableTelegram();
+            const failure = new Error('getaddrinfo ENOTFOUND api.telegram.org');
+            axios_response = () => { throw failure; };
+            await notifications.sendTelegramNotification({title: 'Task finished', body: 'Backup DB', url: `${APP_URL}/tasks`, thumbnail: null});
+
+            assert(logged.includes('Telegram API sendMessage failed'), logged.join('\n'));
+            assert(logged.some(message => String(message).includes('getaddrinfo ENOTFOUND')), logged.join('\n'));
+        });
+
         it('sets the bot up again when its token changes, and only then', async function() {
             await enableTelegram();
 

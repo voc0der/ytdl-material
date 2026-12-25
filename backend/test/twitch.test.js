@@ -106,6 +106,23 @@ describe('Twitch chat', function() {
             assert(errors.some(message => message.includes('Unable to find VOD')));
         });
 
+        it('reads nothing from outside appdata, wherever the temporary path should lead', async function() {
+            const relative = path.relative;
+            const read = fs.readJSONSync;
+            stubExecFile(() => {
+                path.relative = () => path.join('..', 'elsewhere', 'abc123.json');
+                return {stdout: '', stderr: ''};
+            });
+            fs.readJSONSync = () => assert.fail('nothing may be read');
+            try {
+                assert.strictEqual(await twitch_api.getCommentsForVOD('abc123'), null);
+            } finally {
+                path.relative = relative;
+                fs.readJSONSync = read;
+            }
+            assert.deepStrictEqual(errors, ['Refusing to access temporary twitch chat file outside appdata for abc123']);
+        });
+
         it('reads the chat the CLI wrote and removes its temporary file', async function() {
             const output_path = path.resolve('appdata', 'ytdltest1.json');
             try {

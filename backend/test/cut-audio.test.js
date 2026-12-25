@@ -195,6 +195,11 @@ describe('Audio after a cut', function() {
             assert(fs.readFileSync(file_path).equals(contents));
             assert(!fs.existsSync(`${file_path}${cut_audio.PART_SUFFIX}`));
         });
+
+        it('says it cannot read the audio when ffprobe cannot even be started', async function() {
+            // Node throws for a NUL in an argument, before there is a process to fail.
+            assert.strictEqual(await cut_audio.probeAudio('cut\0short.mp4'), null);
+        });
     });
 
     describe('the library task', function() {
@@ -239,6 +244,14 @@ describe('Audio after a cut', function() {
             assert(size_after < size_before, 'the dropped packets should no longer take up room');
             assert.strictEqual((await db_api.getRecord('files', {uid: cut.uid})).size, size_after);
             for (const [file_path, inode] of untouched) assert.strictEqual(fs.statSync(file_path).ino, inode, `${file_path} should not be rewritten`);
+        });
+
+        it('leaves alone a video whose info.json cannot be read, as it says nothing of segments', async function() {
+            const file = await addFile('squeezed.mp4');
+            fs.writeFileSync(file.path.replace(/\.mp4$/, '.info.json'), 'not JSON');
+            const {ino} = fs.statSync(file.path);
+            await cut_audio.run();
+            assert.strictEqual(fs.statSync(file.path).ino, ino);
         });
 
         it('fixes the rest when one cannot be read, then says how many failed', async function() {

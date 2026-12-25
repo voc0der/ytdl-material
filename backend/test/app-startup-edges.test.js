@@ -85,6 +85,29 @@ describe('Server startup edges', function() {
             assert(logged('warn').includes('The configured URL \'my server\' is not a web address, so http://example.com is used instead.'));
         });
 
+        it('starts all the same when share links or a conversion cut short cannot be seen to', async function() {
+            const steps = [];
+            const step = (name, result) => async () => { steps.push(name); return result; };
+            harness = createAppHarness({ config: { ytdl_use_local_db: true }, dependencies: {
+                './db': { initialize() {}, database_initialized_bs: { next: () => steps.push('database') } },
+                './transcoding': { ...require('../transcoding'), initialize() {} },
+                './authentication/header-auth': { ...require('../authentication/header-auth'), initialize() {}, isEnabled: () => false },
+                './authentication/oidc': { ...require('../authentication/oidc'), initialize: async () => {}, isEnabled: () => false },
+                './share-links': { ...require('../share-links'), assignMissingShareIds: async () => { throw new Error('the database is locked'); } },
+                './share-manager': { ...require('../share-manager'), applyExpiryLimit: step('share expiry') },
+                './codec-discovery': { ...require('../codec-discovery'), recoverInterruptedWork: async () => { throw new Error('read-only folder'); } }
+            } });
+            Object.assign(harness.context, { loadConfigValues() {}, initializeDocumentationAPI() {}, initializeRateLimiters: async () => {},
+                checkMigrations: step('migrations'), migrateUnassignedVideosToConfiguredUser: async () => {},
+                startYoutubeDL: step('downloader'), startServer: () => steps.push('server') });
+
+            assert.strictEqual(await harness.context.loadConfig(), true);
+
+            assert.deepStrictEqual(steps, ['database', 'migrations', 'share expiry', 'downloader', 'server']);
+            assert.deepStrictEqual(logged('error'), ['Could not give every file and playlist a short share link: the database is locked',
+                'Could not clean up an interrupted codec conversion: read-only folder']);
+        });
+
         it('leaves the API reference off when its description is missing', async function() {
             harness = createRouteHarness({ config: { ytdl_enable_documentation_api: true } });
             harness.context.initializeDocumentationAPI();

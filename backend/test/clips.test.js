@@ -1,4 +1,5 @@
 const { assert, fs, path, exec, db_api, files_api, archive_api, useTemporaryMediaRoots } = require('./test-shared');
+const logger = require('../logger');
 
 // A clip is part of a video: downloaded with Crop file, or snipped from a file in the library. It
 // is never the video, so it must not stop the video being downloaded, nor be removed as a copy of it.
@@ -56,6 +57,26 @@ describe('Clips', function() {
             assert.strictEqual((await files_api.findExistingDuplicateByInfo(clip_info({ start: 10, end: 25 }), 'video')).uid, 'clip');
             assert.strictEqual(await files_api.findExistingDuplicateByInfo(clip_info({ start: 30, end: 45 }), 'video'), null);
         });
+    });
+
+    it('gives a clip with no end the rest of its video, when it is known how long that is', function() {
+        const open = files_api.buildClipInfo(info, 'clip', { start: 200, end: null });
+        assert.deepStrictEqual([open.id, open.duration, open.ytdl_material.clip], [`${VIDEO}-clip-200`, 12, { start: 200, end: null }]);
+        const unknown = files_api.buildClipInfo({ ...info, duration: undefined }, 'clip', { start: 200, end: null });
+        assert.strictEqual(unknown.duration, undefined);
+    });
+
+    it('takes the length it was cropped to when nothing marks the file as a clip', async function() {
+        const register = async (name, crop) => {
+            const file_path = path.join(media.video, `${name}.mp4`);
+            fs.writeFileSync(file_path, 'media');
+            fs.writeJSONSync(path.join(media.video, `${name}.info.json`), { ...info, id: name });
+            const file = await files_api.registerFileDB(file_path, 'video', null, null, null, crop);
+            uids.push(file.uid);
+            return file.duration;
+        };
+        assert.strictEqual(await register('cropped', { cropFileStart: 10, cropFileEnd: 25 }), 15);
+        assert.strictEqual(await register('cropped-to-end', { cropFileStart: 200, cropFileEnd: 0 }), 12);
     });
 
     describe('duplicate groups', function() {
@@ -198,6 +219,71 @@ describe('Clips', function() {
             assert.strictEqual(fs.readFileSync(sidecar('Video [clip 00.02 long]', '.jpg'), 'utf8'), 'someone else\'s cover');
             assert(fs.existsSync(sidecar('Video [clip 00.02 long] (2)', '.mp4')));
             assert.strictEqual((await db_api.getRecord('files', { uid: 'old-clip' })).path, sidecar('Video [clip 00.02 long] (2)', '.mp4'));
+        });
+
+        describe('when it cannot', function() {
+            const EXTENSIONS = ['.mp4', '.info.json', '.jpg', '.nfo'];
+            let warnings;
+
+            beforeEach(function() {
+                warnings = [];
+                stub(logger, 'warn', message => warnings.push(message));
+            });
+
+            const assertLeftAlone = async () => {
+                assert.deepStrictEqual(fs.readdirSync(media.video).sort(), EXTENSIONS.map(extension => `Video${extension}`).sort());
+                const record = await db_api.getRecord('files', { uid: 'old-clip' });
+                assert.deepStrictEqual([record.path, record.title, record.clip], [clip_path, 'Video', undefined]);
+            };
+
+            it('passes over one whose info JSON cannot be read', async function() {
+                fs.writeFileSync(sidecar('Video', '.info.json'), 'not JSON');
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), null);
+                await assertLeftAlone();
+            });
+
+            it('leaves one another record uses', async function() {
+                await addOldClip('same-file', { path: clip_path, title: 'Video', duration: 2 });
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), false);
+                await assertLeftAlone();
+                assert.deepStrictEqual(warnings, [`Left the clip 'old-clip' as it is: another record uses '${clip_path}'.`]);
+            });
+
+            it('leaves one every other name for is taken', async function() {
+                const { pathExists } = fs;
+                stub(fs, 'pathExists', async file => String(file).includes('[clip') ? true : await pathExists(file));
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), false);
+                await assertLeftAlone();
+                assert.deepStrictEqual(warnings, [`Left the clip 'old-clip' as it is: no free name for it beside '${clip_path}'.`]);
+            });
+
+            it('puts back what it moved when a sidecar will not move', async function() {
+                const { move } = fs;
+                stub(fs, 'move', async (from, to, options) => {
+                    if (from === sidecar('Video', '.jpg')) throw new Error('permission denied');
+                    return await move(from, to, options);
+                });
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), false);
+                await assertLeftAlone();
+                assert.deepStrictEqual(warnings, [`Could not move '${sidecar('Video', '.jpg')}' to '${sidecar('Video [clip 00.02 long]', '.jpg')}': permission denied`]);
+            });
+
+            it('puts everything back when its record cannot be updated', async function() {
+                const { updateRecord } = db_api;
+                stub(db_api, 'updateRecord', async (table, ...args) => table === 'files' ? false : await updateRecord(table, ...args));
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), false);
+                await assertLeftAlone();
+                assert.deepStrictEqual(warnings, ['Left the clip \'old-clip\' as it is: its record could not be updated.']);
+            });
+
+            it('keeps the new name when only the info JSON or the archive could not follow', async function() {
+                stub(fs, 'writeJSON', async () => { throw new Error('disk full'); });
+                stub(archive_api, 'getArchiveItem', async () => { throw new Error('database gone'); });
+                assert.strictEqual(await files_api.renameMisnamedClip('old-clip'), true);
+                assert.strictEqual((await db_api.getRecord('files', { uid: 'old-clip' })).path, sidecar('Video [clip 00.02 long]', '.mp4'));
+                assert.deepStrictEqual(warnings, ['Renamed the clip \'old-clip\', but could not mark it as one in its info JSON: disk full',
+                    'Renamed the clip \'old-clip\', but could not check the archive for its video: database gone']);
+            });
         });
     });
 });
