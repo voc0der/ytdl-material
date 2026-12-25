@@ -64,7 +64,7 @@ Useful focused tools include:
 
 ## API models and translations
 
-Update `Public API v1.yaml` when changing the documented API, then run `npm run generate` to regenerate TypeScript models under `src/api-types`. Keep authentication and ownership behavior consistent with the route guards.
+Update `Public API v1.yaml` when changing the documented API, then run `npm run generate` to regenerate TypeScript models under `src/api-types`. Commit both. The folder is replaced whole on every run, so a field the frontend needs has to be in the API file: anything added to the models by hand is lost. Keep authentication and ownership behavior consistent with the route guards.
 
 For UI translation work, preserve Angular i18n markers and `$localize` messages. `npm run i18n-source` extracts the English XLIFF source under `src/assets/i18n` and merges new and removed strings into every language catalog; the build's preprocessing creates the runtime JSON files. Do not treat generated JSON translations as the primary source. The [development guide](https://github.com/voc0der/ytdl-material/blob/main/DEVELOPMENT.md#translating-the-interface) covers filling the catalogs.
 

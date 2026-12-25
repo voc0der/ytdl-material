@@ -325,7 +325,7 @@ export class TaskSettingsComponent implements OnChanges {
       return;
     }
 
-    if (schedule.type === Schedule.type.RECURRING) {
+    if (schedule.type === 'recurring') {
       this.time = toTimeInput(schedule.data?.hour ?? 0, schedule.data?.minute ?? 0);
       this.days_of_week = Array.isArray(schedule.data?.dayOfWeek) ? [...schedule.data.dayOfWeek] : [];
       const every_hours = (Object.keys(EVERY_HOURS) as RepeatChoice[]).find(choice => EVERY_HOURS[choice] === schedule.data?.everyHours);
@@ -347,14 +347,14 @@ export class TaskSettingsComponent implements OnChanges {
     const time_zone = this.timeZone;
 
     if (this.repeat === 'once') {
-      return {type: Schedule.type.TIMESTAMP, data: {timestamp: onceAt(this.date, this.time).getTime(), tz: time_zone}};
+      return {type: 'timestamp', data: {timestamp: onceAt(this.date, this.time).getTime(), tz: time_zone}};
     }
 
     const [hours, minutes] = this.time.split(':').map(part => parseInt(part, 10));
     const data: Schedule['data'] = {hour: hours, minute: minutes, tz: time_zone};
     if (this.everyHours) data.everyHours = this.everyHours;
     if (this.repeat === 'weekly') data.dayOfWeek = [...this.days_of_week];
-    return {type: Schedule.type.RECURRING, data: data};
+    return {type: 'recurring', data: data};
   }
 
   private nextDateAt(time: string): string {

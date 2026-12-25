@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
-import { Schedule, Task, TaskType } from 'api-types';
+import { Task, TaskType } from 'api-types';
 
 import { TaskSettingsComponent } from './task-settings.component';
 import { PostsService } from 'app/posts.services';
@@ -158,7 +158,7 @@ describe('TaskSettingsComponent', () => {
   });
 
   it('reads a daily schedule, padding the time out for the field', () => {
-    openOn(task({ schedule: { type: Schedule.type.RECURRING, data: { hour: 3, minute: 5 } } }));
+    openOn(task({ schedule: { type: 'recurring', data: { hour: 3, minute: 5 } } }));
 
     expect(component.repeat).toBe('daily');
     expect(component.time).toBe('03:05');
@@ -166,7 +166,7 @@ describe('TaskSettingsComponent', () => {
   });
 
   it('reads a weekly schedule as its days', () => {
-    openOn(task({ schedule: { type: Schedule.type.RECURRING, data: { hour: 12, minute: 0, dayOfWeek: [0, 4] } } }));
+    openOn(task({ schedule: { type: 'recurring', data: { hour: 12, minute: 0, dayOfWeek: [0, 4] } } }));
 
     expect(component.repeat).toBe('weekly');
     expect(component.days_of_week).toEqual([0, 4]);
@@ -174,7 +174,7 @@ describe('TaskSettingsComponent', () => {
   });
 
   it('reads a schedule that repeats every few hours as that choice, at the time it lines up with', () => {
-    openOn(task({ schedule: { type: Schedule.type.RECURRING, data: { hour: 13, minute: 30, everyHours: 6 } } }));
+    openOn(task({ schedule: { type: 'recurring', data: { hour: 13, minute: 30, everyHours: 6 } } }));
 
     expect(component.repeat).toBe('every_6_hours');
     expect(component.everyHours).toBe(6);
@@ -192,13 +192,13 @@ describe('TaskSettingsComponent', () => {
     component.save();
 
     expect(postsService.updateTaskSchedule).toHaveBeenCalledWith(TaskType.BACKUP_LOCAL_DB, {
-      type: Schedule.type.RECURRING,
+      type: 'recurring',
       data: { hour: 1, minute: 15, everyHours: 3, tz: component.timeZone }
     });
   });
 
   it('counts a change between hourly and daily as a change to save', () => {
-    openOn(task({ schedule: { type: Schedule.type.RECURRING, data: { hour: 3, minute: 0 } } }));
+    openOn(task({ schedule: { type: 'recurring', data: { hour: 3, minute: 0 } } }));
 
     component.chooseRepeat('hourly');
 
@@ -237,7 +237,7 @@ describe('TaskSettingsComponent', () => {
     expect(postsService.updateTaskSchedule).toHaveBeenCalledTimes(1);
     const [key, schedule] = postsService.updateTaskSchedule.mock.lastCall;
     expect(key).toBe(TaskType.BACKUP_LOCAL_DB);
-    expect(schedule.type).toBe(Schedule.type.RECURRING);
+    expect(schedule.type).toBe('recurring');
     expect(schedule.data.hour).toBe(7);
     expect(schedule.data.minute).toBe(30);
     expect(closed).toHaveBeenCalled();
@@ -290,7 +290,7 @@ describe('TaskSettingsComponent', () => {
       component.save();
 
       expect(postsService.updateTaskSchedule).toHaveBeenCalledWith(TaskType.BACKUP_LOCAL_DB, {
-        type: Schedule.type.TIMESTAMP,
+        type: 'timestamp',
         data: { timestamp: new Date(2026, 9, 3, 11, 0).getTime(), tz: component.timeZone }
       });
     });
@@ -298,7 +298,7 @@ describe('TaskSettingsComponent', () => {
     it('reads a single run back as its date and time', () => {
       at(10);
 
-      openOn(task({ schedule: { type: Schedule.type.TIMESTAMP, data: { timestamp: new Date(2026, 9, 5, 6, 45).getTime() } } }));
+      openOn(task({ schedule: { type: 'timestamp', data: { timestamp: new Date(2026, 9, 5, 6, 45).getTime() } } }));
 
       expect(component.repeat).toBe('once');
       expect(component.date).toBe('2026-10-05');
@@ -308,7 +308,7 @@ describe('TaskSettingsComponent', () => {
   });
 
   it('turns a schedule off by saving none at all', () => {
-    openOn(task({ schedule: { type: Schedule.type.RECURRING, data: { hour: 3, minute: 0 } } }));
+    openOn(task({ schedule: { type: 'recurring', data: { hour: 3, minute: 0 } } }));
 
     component.chooseRepeat('off');
     component.save();

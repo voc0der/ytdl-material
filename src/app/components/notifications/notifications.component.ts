@@ -1,8 +1,7 @@
 import { Component, ElementRef, EventEmitter, OnInit, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { PostsService } from 'app/posts.services';
-import { Notification, NotificationType } from 'api-types';
-import { NotificationAction } from 'api-types/models/NotificationAction';
+import { Notification, NotificationAction, NotificationType } from 'api-types';
 import { filter, take } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { NotificationsListComponent, NOTIFICATION_ROW_HEIGHT } from '../notifications-list/notifications-list.component';

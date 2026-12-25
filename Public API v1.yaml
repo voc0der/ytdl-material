@@ -1512,7 +1512,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/SuccessObject'
+                $ref: '#/components/schemas/DeletePlaylistResponse'
       security:
         - JWT token parameter: []
         - API bearer token: []
@@ -3142,6 +3142,7 @@ components:
       properties:
         YtdlMaterial:
           type: object
+          additionalProperties: true
     DownloadRequest:
       required:
         - url
@@ -3183,6 +3184,12 @@ components:
         selectedAudioLanguage:
           type: string
           description: Preferred audio language code to use when alternate tracks are available.
+        selectedSubtitleLanguage:
+          type: string
+          description: Preferred subtitle language code to use when subtitle tracks are available.
+        selectedSubtitleType:
+          type: string
+          description: Which subtitles to use for the selected language, manual or automatic. Anything else means manual.
         type:
           $ref: '#/components/schemas/FileType'
         cropFileSettings:
@@ -3204,6 +3211,11 @@ components:
       properties:
         download:
           $ref: '#/components/schemas/Download'
+        downloads:
+          type: array
+          description: Every download the link made. The first is also in download.
+          items:
+            $ref: '#/components/schemas/Download'
     BulkDownloadRequest:
       required:
         - urls
@@ -3552,6 +3564,7 @@ components:
           $ref: '#/components/schemas/TaskKey'
         new_data:
           type: object
+          additionalProperties: true
       required:
         - task_key
         - new_data
@@ -3562,6 +3575,7 @@ components:
           $ref: '#/components/schemas/TaskKey'
         new_options:
           type: object
+          additionalProperties: true
       required:
         - task_key
         - new_options
@@ -3653,6 +3667,10 @@ components:
           type: string
           description: Include if you want to filter by subscription
           default: null
+        include_chapters:
+          type: boolean
+          description: Include chapters from sidecar metadata for each file
+          default: false
     Sort:
       type: object
       properties:
@@ -3674,6 +3692,7 @@ components:
     GetAllFilesResponse:
       required:
         - files
+        - file_count
         - playlists
       type: object
       properties:
@@ -3681,6 +3700,9 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/DatabaseFile'
+        file_count:
+          type: number
+          description: How many files match in all, not only those in the requested range
         playlists:
           type: array
           description: All video playlists
@@ -3774,6 +3796,7 @@ components:
           description: Video UID
         change_obj:
           type: object
+          additionalProperties: true
           description: Object with fields to update as keys and their new values
     GenerateThumbnailRequest:
       required:
@@ -4194,6 +4217,7 @@ components:
           type: array
           items:
             type: object
+            additionalProperties: true
     DownloadVideosForSubscriptionRequest:
       required:
         - subID
@@ -4301,6 +4325,23 @@ components:
       properties:
         playlist_id:
           type: string
+        delete_files:
+          type: boolean
+          description: Also delete the playlist's files. Only an exact true does.
+          default: false
+    DeletePlaylistResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessObject'
+        - type: object
+          properties:
+            playlist_removed:
+              type: boolean
+              description: Whether the playlist is gone. It can be while success is false, when some of its files could not be deleted.
+            deleted_file_count:
+              type: number
+            failed_file_count:
+              type: number
+              description: Files that were to be deleted and could not be.
     DownloadFileRequest:
       type: object
       properties:
@@ -4601,6 +4642,7 @@ components:
                 type: array
                 items:
                   type: object
+                  additionalProperties: true
     CreateStreamRequest:
       required:
         - url
@@ -4863,6 +4905,9 @@ components:
         uuid:
           type: string
           description: User UID
+        playlist_id:
+          type: string
+          description: Playlist ID, when the file is being played through a shared playlist
     AddFileToPlaylistRequest:
       required:
         - playlist_id
@@ -5108,6 +5153,48 @@ components:
           type: string
           nullable: true
           description: Audio codec of the file on disk, such as aac, opus or mp3. Null for a file with no audio. Absent until the file has been probed.
+        source_id:
+          type: string
+          nullable: true
+          description: The id the file has at the site it came from.
+        source_extractor:
+          type: string
+          nullable: true
+          description: The yt-dlp extractor for the site the file came from.
+        duplicate_key:
+          type: string
+          nullable: true
+          description: What the Duplicates page matches files by, made of source_extractor, source_id and whether the file is audio or video.
+        chapters:
+          type: array
+          description: Chapter metadata from the sidecar .info.json file, when available
+          items:
+            type: object
+            required: [title, start_time, end_time]
+            properties:
+              title:
+                type: string
+              start_time:
+                type: number
+                description: In seconds
+              end_time:
+                type: number
+                description: In seconds
+        subtitles:
+          type: array
+          description: Subtitle tracks the player can show, read when requesting file details.
+          items:
+            type: object
+            required: [label, language]
+            properties:
+              label:
+                type: string
+              language:
+                type: string
+              kind:
+                type: string
+              default:
+                type: boolean
         favorite:
           type: boolean
     Playlist:
@@ -5258,6 +5345,30 @@ components:
           type: string
         prefetched_info:
           type: object
+          additionalProperties: true
+        playlist_item_progress:
+          type: array
+          nullable: true
+          description: Progress of each video, for a download of a playlist.
+          items:
+            type: object
+            additionalProperties: true
+        file_uids:
+          type: array
+          description: Files the download made or, for one skipped as a duplicate, the files the library already had.
+          items:
+            type: string
+        container:
+          type: object
+          additionalProperties: true
+          nullable: true
+          description: What the download made, with a file's uid or, when it made several files, their playlist's id.
+        duplicate_skip_only:
+          type: boolean
+          description: Whether nothing was downloaded because the library already had it all.
+        duplicate_skip_count:
+          type: number
+          description: How many files were skipped as duplicates.
     Task:
       required:
         - key
@@ -5283,7 +5394,7 @@ components:
         confirming:
           type: boolean
         data:
-          type: object
+          description: What the last run found, waiting to be confirmed. Its shape depends on the task, and it is null when nothing is waiting.
         error:
           type: string
         schedule:
@@ -5343,6 +5454,7 @@ components:
           type: number
         options:
           type: object
+          additionalProperties: true
     TaskKey:
       description: A task's key. A synced playlist's task is spotify_playlist_ or youtube_playlist_ followed by the uid of its sync.
       anyOf:
@@ -5461,6 +5573,7 @@ components:
           type: boolean
         child_process:
           type: object
+          additionalProperties: true
         archive:
           type: string
         timerange:
@@ -5508,6 +5621,7 @@ components:
           type: array
           items:
             type: object
+            additionalProperties: true
     SubscriptionRefreshStatus:
       type: object
       properties:
@@ -5764,6 +5878,7 @@ components:
           type: boolean
         data:
           type: object
+          additionalProperties: true
         timestamp:
           type: number
     NotificationAction:

@@ -4,7 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { openConfirmDialog } from 'app/dialogs/confirm-dialog/confirm-dialog.component';
 import { Clipboard } from '@angular/cdk/clipboard';
-import { Download, GetAllDownloadsResponse, RestartDownloadResponse, SuccessObject } from 'api-types';
+import { DatabaseFile, Download, GetAllDownloadsResponse, Playlist, RestartDownloadResponse, SuccessObject } from 'api-types';
 import { forkJoin, of, Subscription } from 'rxjs';
 import { catchError, filter, take } from 'rxjs/operators';
 import { PlaylistDownloadProgressDialogComponent } from 'app/dialogs/playlist-download-progress-dialog/playlist-download-progress-dialog.component';
@@ -515,7 +515,7 @@ export class DownloadsComponent implements OnInit, OnDestroy {
   }
 
   watchContent(download: Download): void {
-    const container = download && download['container'];
+    const container = download?.container as Playlist | DatabaseFile;
     if (!container) return;
     sessionStorage.setItem(PLAYER_NAVIGATOR_STORAGE_KEY, this.router.url.split(';')[0]);
     const is_playlist = !!container['id'] && !container['uid'];

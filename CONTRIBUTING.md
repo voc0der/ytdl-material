@@ -198,7 +198,7 @@ into the README. Nothing about this runs in CI — see the note at the end.
 | Excluded | Reason |
 | --- | --- |
 | `src/**/*.spec.ts`, `src/testing/**`, `src/test-setup.ts` | The tests and their scaffolding |
-| `src/api-types/**` | Generated from `Public API v1.yaml`; ~137 DTO files that would dominate the frontend figure |
+| `src/api-types/**` | Generated from `Public API v1.yaml`; ~180 DTO files that would dominate the frontend figure |
 | `src/**/*.d.ts` | Type declarations, no runtime code |
 | `backend/test/**` | The tests |
 | `backend/public/**` | The compiled frontend bundles, which would swamp everything else |

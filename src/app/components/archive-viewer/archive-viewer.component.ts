@@ -6,7 +6,7 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NgxFileDropEntry, NgxFileDropModule } from 'ngx-file-drop';
 import { FileType } from 'api-types';
-import { Archive } from 'api-types/models/Archive';
+import { Archive } from 'api-types';
 import { PickerComponent, PickerOption } from 'app/components/picker/picker.component';
 import { openConfirmDialog } from 'app/dialogs/confirm-dialog/confirm-dialog.component';
 import { PostsService } from 'app/posts.services';

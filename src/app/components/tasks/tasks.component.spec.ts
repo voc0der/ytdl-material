@@ -1,6 +1,6 @@
 import { fakeAsync, tick } from '@angular/core/testing';
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { Schedule, Task, TaskType } from 'api-types';
+import { Task, TaskType } from 'api-types';
 
 import { TasksComponent } from './tasks.component';
 import { RestoreDbDialogComponent } from 'app/dialogs/restore-db-dialog/restore-db-dialog.component';
@@ -163,7 +163,7 @@ describe('TasksComponent', () => {
     expect(component.nextRunAt(task())).toBeNull();
 
     const scheduled = task({
-      schedule: { type: Schedule.type.RECURRING, data: { hour: 3, minute: 0 } },
+      schedule: { type: 'recurring', data: { hour: 3, minute: 0 } },
       next_invocation: Date.now() + 3600_000
     });
 
@@ -192,11 +192,11 @@ describe('TasksComponent', () => {
   });
 
   it('confirms before a comment task set to delete them all, and not before one that retrieves', () => {
-    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: false}} as Task];
+    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: false}} as Partial<Task> as Task];
     component.runTask(TaskType.RETRIEVE_COMMENTS);
     expect(dialog.open).not.toHaveBeenCalled();
 
-    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: true}} as Task];
+    component.tasks = [{key: TaskType.RETRIEVE_COMMENTS, options: {delete_all: true}} as Partial<Task> as Task];
     dialog.open.mockReturnValue({ afterClosed: () => of(false) });
     postsService.runTask.mockClear();
     component.runTask(TaskType.RETRIEVE_COMMENTS);
