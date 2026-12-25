@@ -4,6 +4,9 @@
 // badge to mean, and it is the only metric both c8 and vitest's v8 provider report the
 // same way. The combined figure weights by lines rather than averaging the two
 // percentages, so a small tree cannot swing it.
+//
+// Exits non-zero unless every line of the trees named by the argument (frontend, backend, or
+// both, the default) is covered and none of their files is missing from its report.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,6 +43,8 @@ const TREES = [
     }
 ];
 
+const target = process.argv[2] || 'both';
+
 function walk(dir, keep, skip_dirs = []) {
     const found = [];
     for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
@@ -61,14 +66,17 @@ function readLcov(file, base) {
     let found = 0;
     let hit = 0;
     const files = [];
+    const uncovered = [];
     for (const record of text.split('end_of_record')) {
         const sf = record.match(/^SF:(.+)$/m);
         if (!sf) continue;
         files.push(path.resolve(base, sf[1]));
         found += Number((record.match(/^LF:(\d+)$/m) || [, 0])[1]);
         hit += Number((record.match(/^LH:(\d+)$/m) || [, 0])[1]);
+        const lines = [...record.matchAll(/^DA:(\d+),0\b/gm)].map(match => match[1]);
+        if (lines.length) uncovered.push({file: path.resolve(base, sf[1]), lines});
     }
-    return {found, hit, files};
+    return {found, hit, files, uncovered};
 }
 
 const pct = (hit, found) => found === 0 ? 0 : (hit / found) * 100;
@@ -76,13 +84,15 @@ const pct = (hit, found) => found === 0 ? 0 : (hit / found) * 100;
 let total_found = 0;
 let total_hit = 0;
 let missing_any = false;
+const short = [];
 
 console.log('');
 for (const tree of TREES) {
+    const required = target === 'both' || target === tree.name;
     const report = readLcov(path.join(ROOT, tree.lcov), tree.base);
     if (!report) {
         console.log(`  ${tree.name.padEnd(9)} no report at ${tree.lcov} -- run dev/coverage/coverage.sh`);
-        process.exitCode = 1;
+        if (required) process.exitCode = 1;
         continue;
     }
 
@@ -99,6 +109,11 @@ for (const tree of TREES) {
         missing_any = true;
         console.log(`  ${''.padEnd(9)} ${missing.length} file(s) missing from the report:`);
         for (const file of missing) console.log(`  ${''.padEnd(11)}${path.relative(ROOT, file)}`);
+    }
+
+    // Compare the counts: the percentage is rounded, so it can say 100.0% with a line missed.
+    if (required && (report.hit !== report.found || report.found === 0 || missing.length)) {
+        short.push({name: tree.name, uncovered: report.uncovered});
     }
 }
 
@@ -118,4 +133,14 @@ if (missing_any) {
     console.log('  Files missing from a report are excluded from the percentage above, so the');
     console.log('  real figure is slightly lower than what is printed. See CONTRIBUTING.md.');
     console.log('');
+}
+
+if (short.length) {
+    process.exitCode = 1;
+    for (const {name, uncovered} of short) {
+        console.error(`  ${name}: 100% line coverage is required. Not covered:`);
+        for (const {file, lines} of uncovered) console.error(`    ${path.relative(ROOT, file)}: ${lines.join(', ')}`);
+        if (!uncovered.length) console.error('    the files missing from the report, listed above');
+    }
+    console.error('');
 }

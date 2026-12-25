@@ -2,7 +2,7 @@
 #
 # Throwaway OpenLDAP server for exercising the LDAP auth path locally.
 #
-# Nothing in CI uses this, and nothing it touches lives inside the repo: the source
+# The Tests workflow runs this too. Nothing it touches lives inside the repo: the source
 # tarball, the build and the directory data all sit under the cache dir printed by
 # `ldap-server.sh env`. Deleting that directory undoes everything this script does.
 #

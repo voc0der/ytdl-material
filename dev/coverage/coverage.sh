@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 #
-# Measures line coverage across both trees and prints the number the README badge uses.
+# Runs the tests, prints the line coverage the README badge uses, and fails below 100%.
 #
-# Deliberately not part of CI: the number moves slowly enough that a manual refresh when
-# the badge looks stale is the better trade -- see CONTRIBUTING.md.
+# The Tests workflow runs this for each tree in place of the plain test commands, so a pull
+# request that leaves a line uncovered fails -- see CONTRIBUTING.md.
 #
 # A run used to leave the working tree dirty, because the backend suite rewrote appdata/
 # and the sample media in backend/test/. It no longer does, and the check at the end of
@@ -19,6 +19,10 @@ ROOT="$(cd "$HERE/../.." && pwd)"
 
 say() { printf '\033[0;36m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[0;33m==>\033[0m %s\n' "$*" >&2; }
+
+# The end of a failed run's log is enough locally, where the file is at hand. CI keeps no
+# file, so print all of it there.
+show_log() { if [ -n "${CI:-}" ]; then cat "$1" >&2; else tail -30 "$1" >&2; fi; }
 
 # Files that are generated, are type declarations, or exist only to support the tests.
 # None of them are things anyone can write a meaningful test for, and the ~140 generated
@@ -38,7 +42,7 @@ run_frontend() {
     "${FRONTEND_EXCLUDES[@]}" \
     --coverage-reporters lcovonly \
     > "$ROOT/coverage/frontend-run.log" 2>&1 || {
-      tail -30 "$ROOT/coverage/frontend-run.log" >&2
+      show_log "$ROOT/coverage/frontend-run.log"
       warn "frontend run failed (full log: coverage/frontend-run.log)"
       return 1
     }
@@ -58,7 +62,7 @@ run_backend() {
       say "using the local LDAP server at $YTDL_TEST_LDAP_URL"
     fi
   else
-    warn "no local LDAP server running -- authentication/ldap.js will be understated."
+    warn "no local LDAP server running -- authentication/ldap.js will fall short of 100%."
     warn "start one with: dev/ldap/ldap-server.sh start"
   fi
 
@@ -74,7 +78,7 @@ run_backend() {
     --reporter=lcovonly \
     npx mocha test --exit -s 1000 \
     > "$ROOT/backend/coverage-run.log" 2>&1 || {
-      tail -30 "$ROOT/backend/coverage-run.log" >&2
+      show_log "$ROOT/backend/coverage-run.log"
       warn "backend run failed (full log: backend/coverage-run.log)"
       return 1
     }
@@ -89,7 +93,8 @@ case "${1:-both}" in
   *) warn "unknown target: $1 (expected frontend, backend, or nothing)"; exit 1;;
 esac
 
-node "$HERE/summarize.mjs"
+status=0
+node "$HERE/summarize.mjs" "${1:-both}" || status=$?
 
 # The suite is supposed to leave these alone. Warn only if it did not, so this stays a
 # canary rather than a step everyone learns to perform by reflex.
@@ -101,3 +106,5 @@ if [ "${1:-both}" != "frontend" ]; then
     warn "revert them before committing: git checkout -- backend/appdata backend/test"
   fi
 fi
+
+exit "$status"

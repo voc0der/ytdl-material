@@ -177,12 +177,16 @@ cd backend && FUZZ_SEED=<seed> FUZZ_PATH=<path> npx mocha test/fuzz-files.test.j
 The README badge is a **line coverage** figure across both trees, produced by:
 
 ```bash
-dev/ldap/ldap-server.sh start        # optional, see below
+dev/ldap/ldap-server.sh start        # the backend needs it, see below
 dev/coverage/coverage.sh             # or: coverage.sh frontend | coverage.sh backend
 ```
 
 It prints a per-tree breakdown, the combined number, and the exact shields.io URL to paste
-into the README. Nothing about this runs in CI — see the note at the end.
+into the README.
+
+**100% is required.** The script fails, and lists the lines no test ran, when a tree has an
+uncovered line or a file missing from its report. The Tests workflow runs it for each tree on
+every PR, so a change needs tests for every line it adds.
 
 ### How the number is defined
 
@@ -229,11 +233,10 @@ option, V8 reports that code as `evalmachine.<anonymous>`, so the module reads a
 thoroughly the test exercises it. Pass `{filename: path.join(root, 'module.js')}` and c8
 attributes it to the file on disk.
 
-### Expect the last digit to move
+### Do not leave a line to timing
 
-Consecutive runs land within about ±0.1% of each other — parts of the backend suite are
-timing-dependent, so a handful of lines are hit on one run and not the next. Round down when
-the badge lands between two values, and do not chase a tenth of a percent.
+Parts of the backend suite depend on timing. A line that only some runs reach fails CI on the
+others, so give it a test that always reaches it.
 
 ### After running it
 
@@ -243,11 +246,6 @@ It did not always: the backend suite used to rewrite `backend/appdata/default.js
 regenerate the sample media in `backend/test/` with ffmpeg, whose output is not byte-stable.
 `coverage.sh` still checks those paths afterwards, but as a canary -- it now says nothing
 unless something has regressed.
-
-### Why this is not in CI
-
-The number moves slowly enough that a manual refresh when the badge looks stale is a better
-trade than a job on every PR. Update the badge in the same PR as whatever moved it.
 
 ## Notes
 
