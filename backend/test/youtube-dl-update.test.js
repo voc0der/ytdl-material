@@ -42,6 +42,12 @@ describe('Updating yt-dlp', function() {
         api = instance.exports;
     });
 
+    it('finds the version the latest release is tagged with', async function() {
+        answer = async () => ({json: async () => ({tag_name: '2026.01.01'})});
+        assert.strictEqual(await api.getLatestUpdateVersion('yt-dlp'), '2026.01.01');
+        assert.deepStrictEqual(errors, []);
+    });
+
     it('finds no newer version when the release lookup has no tag or fails', async function() {
         answer = async () => ({json: async () => ({message: 'API rate limit exceeded'})});
         assert.strictEqual(await api.getLatestUpdateVersion('yt-dlp'), null);
