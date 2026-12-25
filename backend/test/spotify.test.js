@@ -81,6 +81,7 @@ describe('Spotify playlists', function() {
             const not_found = `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props: {pageProps: {status: 404}}})}</script>`;
             assert.throws(() => spotify_api.parseEmbedPage(not_found, PLAYLIST_ID), /no public playlist/);
             assert.throws(() => spotify_api.parseEmbedPage('<html>nothing here</html>', PLAYLIST_ID), /cannot read/);
+            assert.throws(() => spotify_api.parseEmbedPage(not_found.replace('404', '500'), PLAYLIST_ID), /cannot read/);
             assert.throws(() => spotify_api.parseEmbedPage('<script id="__NEXT_DATA__" type="application/json">{oops</script>', PLAYLIST_ID), /cannot read/);
             assert.throws(() => spotify_api.parseEmbedPage(embedPage('0000000000000000000000'), PLAYLIST_ID), /different playlist/);
         });

@@ -1,5 +1,7 @@
 const assert = require('assert');
+const winston = require('winston');
 const logger = require('../logger');
+const { requireFresh } = require('./helpers/require-fresh');
 
 describe('Logger', function() {
     const env_keys = ['ytdl_log_level', 'YTDL_LOG_LEVEL', 'ytdl_logger_level', 'YTDL_LOGGER_LEVEL'];
@@ -50,5 +52,28 @@ describe('Logger', function() {
         process.env.ytdl_log_level = '';
         process.env.YTDL_LOGGER_LEVEL = 'loud';
         assert.deepStrictEqual(logger.getEnvLogLevelOverride(), {level: 'info', variable: 'YTDL_LOGGER_LEVEL'});
+    });
+
+    it('says so as it starts when the environment asks for a level there is not', function() {
+        const create = winston.createLogger;
+        const warnings = [];
+        let created;
+        winston.createLogger = options => {
+            created = Object.assign(create(options), {warn: message => warnings.push(message)});
+            return created;
+        };
+        try {
+            process.env.ytdl_log_level = 'loud';
+            assert.strictEqual(requireFresh('logger'), created);
+            assert.strictEqual(created.level, 'info');
+            assert.deepStrictEqual(warnings, ['Invalid log level \'loud\' from environment. Falling back to \'info\'.']);
+
+            process.env.ytdl_log_level = 'debug';
+            requireFresh('logger');
+            assert.strictEqual(created.level, 'debug');
+            assert.strictEqual(warnings.length, 1);
+        } finally {
+            winston.createLogger = create;
+        }
     });
 });

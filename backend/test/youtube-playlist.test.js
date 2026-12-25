@@ -408,6 +408,83 @@ describe('YouTube playlists', function() {
             assert.deepStrictEqual((await db_api.getRecord('playlists', {id: stored.playlist_id})).uids, [restarted.file_uids[0], file_2]);
         });
 
+        it('takes a download that finished while the playlist was still being read', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1)]);
+            const url = youtube_playlist_api.watchUrlFor(videoId(1));
+            download_state[url] = {error: 'HTTP Error 403: Forbidden'};
+            await youtube_playlist_api.runSync(sync.uid);
+            const [failed] = queued;
+
+            let release, reading;
+            const being_read = new Promise(resolve => { reading = resolve; });
+            const held = new Promise(resolve => { release = resolve; });
+            youtube_playlist_api.fetchPlaylist = async () => {
+                reading();
+                await held;
+                return scan;
+            };
+            const running = youtube_playlist_api.runSync(sync.uid);
+            await being_read;
+            download_state = {};
+            const restarted = await downloader_api.createDownload(url, 'video', failed.options, null, null, null, null, false, failed.title);
+            assert.strictEqual(await playlist_sync.downloadFinished(restarted.uid), true);
+            queued = [];
+            release();
+
+            assert.strictEqual((await running).tracks, 1);
+            assert.deepStrictEqual(queued, [], 'what the restarted download got is not downloaded again');
+            assert.strictEqual((await getSync(sync.uid)).tracks[0].file_uid, restarted.file_uids[0]);
+        });
+
+        it('gets a video again next time when its download was cleared from the queue', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1)]);
+            download_state[youtube_playlist_api.watchUrlFor(videoId(1))] = {finished: false, paused: true};
+            assert.strictEqual((await youtube_playlist_api.runSync(sync.uid)).waiting, 1);
+            const [{download_uid}] = (await getSync(sync.uid)).tracks;
+            await db_api.removeRecord('download_queue', {uid: download_uid});
+
+            download_state = {};
+            const result = await youtube_playlist_api.runSync(sync.uid);
+            assert.deepStrictEqual([result.tracks, result.waiting, result.failed], [1, 0, 0]);
+            assert.strictEqual(queued.length, 2);
+        });
+
+        it('cancels the download of a video that left, or deletes what it got meanwhile', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1), video(2), video(3)]);
+            for (const n of [1, 2]) download_state[youtube_playlist_api.watchUrlFor(videoId(n))] = {finished: false, paused: true};
+            await youtube_playlist_api.runSync(sync.uid);
+            const [first, second] = (await getSync(sync.uid)).tracks.map(item => item.download_uid);
+            const file = await addFile('Video 2', 'video');
+            await db_api.updateRecord('download_queue', {uid: second}, {finished: true, paused: false, file_uids: [file.uid]});
+
+            const cancel = downloader_api.cancelDownload;
+            const cancelled = [];
+            downloader_api.cancelDownload = async uid => { cancelled.push(uid); };
+            let result;
+            try {
+                scan = scanOf([video(3)]);
+                result = await youtube_playlist_api.runSync(sync.uid);
+            } finally {
+                downloader_api.cancelDownload = cancel;
+            }
+
+            assert.deepStrictEqual(cancelled, [first]);
+            assert.deepStrictEqual([result.removed, result.deleted], [2, 1]);
+            assert(!await fs.pathExists(file.path));
+        });
+
+        it('counts a video as failed when its download could not be queued', async function() {
+            const sync = await makeSync('video');
+            scan = scanOf([video(1)]);
+            downloader_api.createDownload = async () => null;
+            assert.strictEqual((await youtube_playlist_api.runSync(sync.uid)).failed, 1);
+            const [failed] = (await getSync(sync.uid)).tracks;
+            assert.deepStrictEqual([failed.status, failed.error], ['failed', 'The download could not be queued.']);
+        });
+
         it('leaves a download started again of the other type alone, once the sync has switched', async function() {
             const sync = await makeSync('video');
             scan = scanOf([video(1)]);
@@ -468,6 +545,22 @@ describe('YouTube playlists', function() {
             await db_api.removeRecord('youtube_playlists', {uid: other.uid});
             await tasks_api.setupTasks();
             assert.strictEqual(await db_api.getRecord('tasks', {key: youtube_playlist_api.taskKeyFor(other.uid)}) ?? null, null);
+        });
+
+        it('brings its task up to date as the server starts, idle and on the schedule it had', async function() {
+            const sync = await makeSync('video');
+            const task_key = youtube_playlist_api.taskKeyFor(sync.uid);
+            const weekly = {type: 'recurring', data: {dayOfWeek: [1], hour: 5, minute: 0}};
+            await tasks_api.updateTaskSchedule(task_key, weekly);
+            // What a server stopped partway through a run leaves.
+            await db_api.updateRecord('tasks', {key: task_key}, {running: true, confirming: true, title: 'An old name', 'options.type': 'audio'}, true);
+
+            await tasks_api.setupTasks();
+
+            const task = await db_api.getRecord('tasks', {key: task_key});
+            assert.deepStrictEqual([task.running, task.confirming, task.title, task.options.type],
+                [false, false, `YouTube: ${sync.name}`, 'video']);
+            assert.deepStrictEqual(task.schedule, weekly);
         });
 
         it('keeps whether it is a YouTube Music playlist, from the link it was last synced from', async function() {

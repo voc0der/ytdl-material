@@ -382,6 +382,14 @@ describe('TasksComponent', () => {
       expect(postsService.openSnackBar).toHaveBeenCalledWith('Couldn\'t stop syncing the playlist.');
     });
 
+    it('says so when the request to stop syncing fails, and keeps its settings open', () => {
+      postsService.removeSpotifySync.mockReturnValue(throwError(() => new Error('offline')));
+      component.open_settings_key = spotify.key;
+      component.stopSyncing(spotify);
+      expect(postsService.openSnackBar).toHaveBeenCalledExactlyOnceWith('Couldn\'t stop syncing the playlist.');
+      expect(component.open_settings_key).toBe(spotify.key);
+    });
+
     it('runs without asking first', () => {
       component.runTask(spotify.key);
       expect(dialog.open).not.toHaveBeenCalled();

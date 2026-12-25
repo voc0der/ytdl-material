@@ -1927,6 +1927,15 @@ describe('Subscriptions', function() {
         assert.strictEqual(success, false);
         assert.strictEqual(fs.existsSync(metadata_path), false);
     });
+    it('Leaves a subscription still without a name out of the folders to look through', async function() {
+        const unnamed = Object.assign({}, new_sub, {id: uuid(), name: null});
+        await db_api.insertRecordIntoTable('subscriptions', unnamed);
+
+        const directories = await db_api.getFileDirectoriesAndDBs();
+
+        assert(directories.length > 0);
+        assert(!directories.some(directory => directory.sub_id === unnamed.id));
+    });
     it('Skips writing metadata for something that is no subscription, or with nowhere to write it', async function() {
         const logger = require('../logger');
         const original_warn = logger.warn;

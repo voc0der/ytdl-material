@@ -149,6 +149,13 @@ describe('Notification webhooks', function() {
         assert.deepEqual(records, [notification]);
     });
 
+    it('tries a webhook address it cannot make sense of as it was typed, with the usual payload', async function() {
+        settings.ytdl_webhook_url = 'http://[not-an-address';
+        const notification = await senders.download_complete();
+        assert.deepEqual(webhookPayload('http://[not-an-address'), payloads.download_complete);
+        assert.deepEqual(records, [notification]);
+    });
+
     it('replaces only the same task notification and assigns it to the administrator in multi-user mode', async function() {
         settings.ytdl_multi_user_mode = true;
         const old = await senders.task_finished();

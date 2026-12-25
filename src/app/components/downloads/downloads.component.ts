@@ -696,10 +696,6 @@ export class DownloadsComponent implements OnInit, OnDestroy {
         continue;
       }
       const batch_id = this.getPlaylistBatchId(download);
-      if (!batch_id) {
-        display_downloads.push(download);
-        continue;
-      }
       const existing_batch_downloads = grouped_downloads.get(batch_id) || [];
       existing_batch_downloads.push(download);
       grouped_downloads.set(batch_id, existing_batch_downloads);

@@ -1,11 +1,15 @@
 const assert = require('assert');
+const child_process = require('child_process');
+const { EventEmitter } = require('events');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { PassThrough } = require('stream');
 
 const hooks_api = require('../hooks');
 const healthz = require('../healthz');
 const logger = require('../logger');
+const { requireFresh } = require('./helpers/require-fresh');
 
 function writeHook(dir, name, body, mode = 0o755) {
     fs.mkdirSync(dir, { recursive: true });
@@ -145,6 +149,43 @@ describe('Hooks', function() {
         assert.deepStrictEqual(outputLines(), ['next']);
         assert.strictEqual(logs.length, 1, logs.join('\n'));
         assert(logs[0].startsWith('error [hook started.d/1-missing-interpreter] could not start:'), logs.join('\n'));
+    });
+
+    it('says a hook could not start when Node refuses to start it at all, such as for a value with a NUL', async function() {
+        const hook = writeHook(path.join(hooks_dir, 'started.d'), 'hook', `echo ran >> "${output}"`);
+        const logs = await captureLogs(async () => {
+            assert.strictEqual(await hooks_api.runHook('started.d', hook, {YTDL_TITLE: 'cut\0short'}), null);
+        });
+        assert.deepStrictEqual(outputLines(), []);
+        assert.strictEqual(logs.length, 1, logs.join('\n'));
+        assert.match(logs[0], /^error \[hook started\.d\/hook\] could not start: /);
+    });
+
+    // Only some versions of Node say so; the others fall back to sh on their own.
+    it('hands a script to sh when Node says it is not one it can run', async function() {
+        const hook = path.join(hooks_dir, 'plain');
+        const spawn = child_process.spawn;
+        const started = [];
+        child_process.spawn = (command, args, options) => {
+            started.push([command, args, options.env.HOOK_VALUE]);
+            const child = Object.assign(new EventEmitter(), {stdout: new PassThrough(), stderr: new PassThrough()});
+            process.nextTick(() => {
+                if (command === '/bin/sh') {
+                    child.emit('close', 0);
+                    return;
+                }
+                child.emit('error', Object.assign(new Error(`spawn ${command} ENOEXEC`), {code: 'ENOEXEC'}));
+                // As Node does after an error, which must not be taken for how the script went.
+                child.emit('close', -8);
+            });
+            return child;
+        };
+        try {
+            assert.strictEqual(await requireFresh('hooks').runHook('started.d', hook, {HOOK_VALUE: 'kept'}), 0);
+        } finally {
+            child_process.spawn = spawn;
+        }
+        assert.deepStrictEqual(started, [[hook, [], 'kept'], ['/bin/sh', [hook], 'kept']]);
     });
 
     it('tells a started hook the port and URL', async function() {

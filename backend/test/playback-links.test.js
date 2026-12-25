@@ -15,7 +15,7 @@ describe('Playback links', function() {
     });
 
     function fixture() {
-        const state = {now: 1000, multiUser: true, records: [
+        const state = {now: 1000, multiUser: true, errors: [], records: [
             {uid: 'file-1', user_uid: 'alice', source_id: ID, source_extractor: 'youtube',
              isAudio: false, path: 'video.mp4', url: 'https://www.youtube.com/watch?v=' + ID}
         ]};
@@ -53,7 +53,7 @@ describe('Playback links', function() {
             reap(max_age, in_use) {this.reaped.push({max_age, in_use}); return {removed: 0, kept: 0};}};
         const exports = {};
         vm.runInNewContext(fs.readFileSync(path.join(root, 'playback-links.js'), 'utf8'), {
-            exports, URLSearchParams, Date: {now: () => state.now},
+            exports, URLSearchParams, Date: {now: () => state.now}, console: {error: (...args) => state.errors.push(args)},
             require: name => ({'./db': db, './files': files, './config': config, './utils': utils,
                 './playback-transcode': transcode}[name] || require(name))
         }, {filename: path.join(root, 'playback-links.js')});
@@ -178,6 +178,20 @@ describe('Playback links', function() {
         f.state.records[0].user_uid = 'alice'; f.state.now = res.body.expires_at;
         assert.equal((await f.stream(link)).res.statusCode, 401);
         assert.equal((await fixture().stream(link)).res.statusCode, 401);
+    });
+
+    it('a failed lookup is logged and answered with a 500, giving nothing away', async () => {
+        const f = fixture(); const link = (await f.create()).body.stream_path;
+        const broken = new Error('the database went away');
+        f.files.getVideo = async () => { throw broken; };
+
+        const created = await f.create('alice', {uid: 'file-1'});
+        assert.deepEqual([created.statusCode, created.body], [500, undefined]);
+        const streamed = await f.stream(link);
+        assert.deepEqual([streamed.res.statusCode, streamed.passed], [500, false]);
+
+        assert.deepEqual(f.state.errors.map(([message]) => message), ['createPlaybackLink failed:', 'playback authorization failed:']);
+        assert.ok(f.state.errors.every(([, error]) => error === broken));
     });
 
     it('requests without tickets follow the existing auth and shared guard', async () => {

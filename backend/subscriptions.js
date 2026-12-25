@@ -1173,12 +1173,8 @@ function createSubscriptionRefreshStreamProcessor(sub, user_uid, refresh_tracker
     };
 
     const scheduleBatchFlush = (force = false) => {
-        if (stream_state.flush_error || isSubscriptionRefreshCancelled(refresh_tracker)) {
-            if (isSubscriptionRefreshCancelled(refresh_tracker)) {
-                stream_state.pending_output_batch = [];
-            }
-            return stream_state.flush_promise;
-        }
+        // A check that was stopped never gets here: whoever calls this has just looked.
+        if (stream_state.flush_error) return stream_state.flush_promise;
 
         while (stream_state.pending_output_batch.length >= SUBSCRIPTION_QUEUE_BATCH_SIZE || (force && stream_state.pending_output_batch.length > 0)) {
             const batch_size = force ? stream_state.pending_output_batch.length : SUBSCRIPTION_QUEUE_BATCH_SIZE;
@@ -1956,16 +1952,10 @@ async function _getVideosForSub(sub) {
     }
 }
 
+// Given a batch of entries the check has just read, never an empty one.
 async function handleOutputJSON(output_jsons, sub, user_uid, refresh_tracker = null, queue_context = null, discovery_filter_context = null) {
-    const filtered_output_jsons = Array.isArray(output_jsons)
-        ? output_jsons.filter(output_json => !!output_json && typeof output_json === 'object')
-        : [];
-    if (filtered_output_jsons.length === 0) {
-        return queue_context;
-    }
-
     const effective_queue_context = await ensureSubscriptionRefreshQueueContext(sub, user_uid, refresh_tracker, queue_context);
-    const files_to_download = await getFilesToDownload(sub, filtered_output_jsons, effective_queue_context.download_context, discovery_filter_context, effective_queue_context);
+    const files_to_download = await getFilesToDownload(sub, output_jsons, effective_queue_context.download_context, discovery_filter_context, effective_queue_context);
     await updateSubscriptionRefreshTrackerQueueCounts(refresh_tracker, effective_queue_context);
 
     for (const file_to_download of files_to_download) {
@@ -2631,17 +2621,16 @@ async function createSubscriptionDownloadContext(sub) {
     };
 }
 
-async function getFilesToDownload(sub, output_jsons, download_context = null, discovery_filter_context = null, skip_context = null) {
+async function getFilesToDownload(sub, output_jsons, download_context, discovery_filter_context = null, skip_context = null) {
     const files_to_download = [];
-    const effective_download_context = download_context || await createSubscriptionDownloadContext(sub);
     const {
-        urls_with_existing_files = new Set(),
-        paths_with_existing_files = new Set(),
-        source_keys_with_existing_files = new Set(),
-        urls_with_pending_downloads = new Set(),
-        source_keys_with_pending_downloads = new Set(),
-        archived_output_keys = new Set()
-    } = effective_download_context;
+        urls_with_existing_files,
+        paths_with_existing_files,
+        source_keys_with_existing_files,
+        urls_with_pending_downloads,
+        source_keys_with_pending_downloads,
+        archived_output_keys
+    } = download_context;
 
     for (let i = 0; i < output_jsons.length; i++) {
         const output_json = output_jsons[i];

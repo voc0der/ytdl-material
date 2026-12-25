@@ -1,5 +1,6 @@
-const {assert, fs, path, db_api, youtubedl_api, downloader_api, useTemporaryMediaRoots} = require('./test-shared');
+const {assert, fs, path, db_api, config_api, youtubedl_api, downloader_api, useTemporaryMediaRoots} = require('./test-shared');
 const comments_api = require('../comments');
+const logger = require('../logger');
 const media_sidecar = require('../media-sidecar');
 const tasks_api = require('../tasks');
 
@@ -81,6 +82,68 @@ describe('Comments', function() {
 
             assert.deepStrictEqual(args.slice(args.indexOf('--proxy')), ['--proxy', 'socks5://127.0.0.1:9050', '-4', '--socket-timeout=5']);
             assert(!args.includes('--exec') && !args.includes('--embed-subs') && !args.includes('rm'));
+        });
+
+        it('signs in with the cookies file when cookies are on and there is one', async function() {
+            const path_exists = fs.pathExists;
+            let there = true;
+            fs.pathExists = async file => path.basename(file) === 'cookies.txt' ? there : await path_exists(file);
+            try {
+                const cookies = async () => {
+                    const args = await comments_api.buildArgs({limit: 10, include_threads: true});
+                    return args.includes('--cookies') ? args[args.indexOf('--cookies') + 1] : null;
+                };
+                assert.strictEqual(await cookies(), null);
+                settings({ytdl_use_cookies: true});
+                assert.strictEqual(await cookies(), path.join('appdata', 'cookies.txt'));
+                there = false;
+                assert.strictEqual(await cookies(), null);
+            } finally {
+                fs.pathExists = path_exists;
+            }
+        });
+
+        it('stops yt-dlp when it takes too long, and says that is why', async function() {
+            const file = await addFile();
+            const kill = youtubedl_api.killYoutubeDLProcess;
+            const set_timeout = global.setTimeout;
+            const child_process = {pid: 1234};
+            const killed = [];
+            const callback = new Promise(resolve => {
+                youtubedl_api.killYoutubeDLProcess = child => {
+                    killed.push(child);
+                    resolve({parsed_output: null, err: new Error('killed')});
+                };
+            });
+            youtubedl_api.runYoutubeDL = async () => ({child_process, callback});
+            // Ten minutes, over at once.
+            global.setTimeout = (run, ms, ...args) => set_timeout(run, ms === 10 * 60 * 1000 ? 0 : ms, ...args);
+            try {
+                const status = await retrieve(file);
+                assert.deepStrictEqual([status.status, status.error], ['failed', 'The comments took too long to retrieve.']);
+                assert.deepStrictEqual(killed, [child_process]);
+            } finally {
+                global.setTimeout = set_timeout;
+                youtubedl_api.killYoutubeDLProcess = kill;
+            }
+        });
+
+        it('asks for only a few files at once for the player', async function() {
+            let release;
+            const held = new Promise(resolve => { release = resolve; });
+            respond = () => held.then(() => info(many(1)));
+            const files = [];
+            for (const name of ['one', 'two', 'three', 'four']) files.push(await addFile(name));
+
+            const under_way = [];
+            for (const file of files.slice(0, 3)) under_way.push((await comments_api.retrieve(file)).finished);
+            await assert.rejects(comments_api.retrieve(files[3]), /Too many comments are being retrieved at once/);
+            under_way.push((await comments_api.retrieve(files[0])).finished);
+            release();
+            await Promise.all(under_way);
+
+            assert.strictEqual(calls.length, 3, 'asking for a file already under way joins it');
+            assert.strictEqual((await retrieve(files[3])).status, 'complete');
         });
 
         it('uses yt-dlp whichever downloader is the default', async function() {
@@ -193,6 +256,15 @@ describe('Comments', function() {
             assert.strictEqual((await fs.stat(sidecar(file))).mode & 0o777, 0o664);
         });
 
+        it('refuses a sidecar that is not laid out as one, leaving it as it was', async function() {
+            const file = await addFile();
+            for (const contents of ['[]', 'null', '"text"', '{"ytdl_material":[]}', '{"ytdl_material":null}', '{"ytdl_material":"text"}']) {
+                await fs.writeFile(sidecar(file), contents);
+                await assert.rejects(media_sidecar.readMetadata(file), /invalid structure; it was left unchanged/, contents);
+                assert.strictEqual(await fs.readFile(sidecar(file), 'utf8'), contents);
+            }
+        });
+
         it('does not lose one write to another made at the same time', async function() {
             const file = await addFile();
             const add = (key, delay) => media_sidecar.updateMetadata(file, async metadata => {
@@ -204,6 +276,12 @@ describe('Comments', function() {
 
             assert.deepStrictEqual((await fs.readJSON(sidecar(file))).ytdl_material, {first: true, second: true});
         });
+    });
+
+    it('shows the player no comments, rather than an error, for metadata it cannot read', async function() {
+        const file = await addFile();
+        await fs.writeFile(sidecar(file), 'not JSON');
+        assert.deepStrictEqual(await comments_api.describeFile(file), {comments: [], fetched_at: null, supported: true, retrieving: false});
     });
 
     describe('paging past what is saved', function() {
@@ -400,6 +478,41 @@ describe('Comments', function() {
             assert.strictEqual(options.max_comments, 7);
         });
 
+        it('deletes the rest when one file\'s cannot be, then says how many are left', async function() {
+            const unreadable = await addFile('unreadable');
+            await fs.writeFile(sidecar(unreadable), 'not JSON');
+            const file = await addFile('readable');
+            await retrieve(file);
+            await setOptions({delete_all: true});
+
+            await assert.rejects(comments_api.run(), /The comments of 1 file\(s\) could not be deleted/);
+
+            assert.strictEqual((await fs.readJSON(sidecar(file))).ytdl_material, undefined);
+            assert.strictEqual(await fs.readFile(sidecar(unreadable), 'utf8'), 'not JSON');
+            assert.deepStrictEqual((await db_api.getRecord('tasks', {key: 'retrieve_comments'})).result, {deleted: 1, failed: 1});
+        });
+
+        it('lets nothing waiting put comments back after deleting them', async function() {
+            const first = await addFile('first');
+            const second = await addFile('second');
+            let release;
+            const held = new Promise(resolve => { release = resolve; });
+            respond = () => held.then(() => info(many(1)));
+            await setOptions({delete_all: true});
+            comments_api.queueForDownload(first);
+            const queue = comments_api.queueForDownload(second);
+            while (calls.length === 0) await new Promise(resolve => setImmediate(resolve));
+
+            const deleting = comments_api.run();
+            while (comments_api.isRetrieving(second.uid)) await new Promise(resolve => setImmediate(resolve));
+            release();
+            await queue;
+
+            assert.deepStrictEqual(await deleting, {deleted: 1, failed: 0});
+            assert.deepStrictEqual(calls.map(call => call.url), [first.url], 'the one waiting is never asked for');
+            assert.strictEqual((await fs.readJSON(sidecar(first))).ytdl_material, undefined);
+        });
+
         it('fails only when nothing at all could be retrieved', async function() {
             await addFile('one');
             await addFile('two');
@@ -525,6 +638,44 @@ describe('Comments', function() {
                 await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-music'});
                 await db_api.removeAllRecords('youtube_playlists', {uid: 'yt-plain'});
             }
+        });
+
+        it('drops what is waiting when comments are turned off in the meantime', async function() {
+            const first = await addFile('first');
+            const second = await addFile('second');
+            let release;
+            const held = new Promise(resolve => { release = resolve; });
+            respond = () => held.then(() => info(many(1)));
+            comments_api.queueForDownload(first);
+            const queue = comments_api.queueForDownload(second);
+            while (calls.length === 0) await new Promise(resolve => setImmediate(resolve));
+
+            config_api.setConfigItem('ytdl_enable_comments', false);
+            release();
+            await queue;
+
+            assert.deepStrictEqual(calls.map(call => call.url), [first.url]);
+            assert.strictEqual(comments_api.getStatus(second.uid, 1), null);
+        });
+
+        it('says why when the task\'s options cannot be used, and carries on', async function() {
+            const file = await addFile();
+            await setOptions({max_comments: 0});
+            const warnings = [];
+            const warn = logger.warn;
+            logger.warn = message => warnings.push(message);
+            try {
+                await comments_api.queueForDownload(file);
+            } finally {
+                logger.warn = warn;
+            }
+            assert.strictEqual(warnings.length, 1);
+            assert.match(warnings[0], /^Could not retrieve the comments of file clip: .*between 1 and 10000/);
+            assert.strictEqual(comments_api.isRetrieving(file.uid), false);
+
+            await setOptions();
+            await comments_api.queueForDownload(file);
+            assert.strictEqual((await saved(file)).items.length, 3);
         });
 
         it('lets the player jump the queue', async function() {

@@ -345,6 +345,16 @@ describe('PostsService session lifecycle', () => {
       expect(second).not.toBe(first);
       expect(service.takeOIDCHandoff(first)).toBe(false);
     });
+
+    it('signs in without a handoff value, and trusts none that comes back, while the browser refuses storage', () => {
+      startOIDC();
+      const refuse = () => { throw new DOMException('Storage is off.', 'SecurityError'); };
+      vi.spyOn(sessionStorage, 'setItem').mockImplementation(refuse);
+      vi.spyOn(sessionStorage, 'getItem').mockImplementation(refuse);
+
+      expect(service.beginOIDCHandoff()).toBeNull();
+      expect(service.takeOIDCHandoff('any-value')).toBe(false);
+    });
   });
 
   it('carries on with a token the server reissued for this session', () => {
@@ -396,6 +406,27 @@ describe('PostsService session lifecycle', () => {
     expect(service.isLoggedIn).toBe(false);
     expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/login'], { queryParams: { returnTo: '/tasks' } });
     expect(snackBar.open).not.toHaveBeenCalled();
+  });
+
+  it('leaves a shared video playing when the proxy does not sign its viewer in', () => {
+    start({ route: '/?uid=file-1&uuid=owner' }).flush({ config_file: { YtdlMaterial: configuration(true, false, true) } });
+    expectHeaderLogin().flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(service.initialized).toBe(true);
+    expect(service.isLoggedIn).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('tells whoever asked for a proxy sign-in why it was refused, and leaves the page to them', () => {
+    start({ route: '/login' }).flush({ config_file: { YtdlMaterial: configuration(true, false, false) } });
+    http.match(req => req.url === API + 'auth/adminExists');
+    router.navigate.mockClear();
+    const refused = vi.fn();
+    service.headerLogin('/', refused);
+    expectHeaderLogin().flush({ error: 'Your reverse proxy did not sign you in.' }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(refused).toHaveBeenCalledExactlyOnceWith('Your reverse proxy did not sign you in.');
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('removes an expired saved credential before checking for a local administrator', () => {

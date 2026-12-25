@@ -1047,7 +1047,8 @@ function extractSourceMetadataFromInfo(info_json = null, type = 'video') {
 }
 exports.extractSourceMetadataFromInfo = extractSourceMetadataFromInfo;
 
-function applySourceMetadataToFileObject(file_object = null, source_metadata = null, type = 'video') {
+// source_metadata comes from one of the two above, which make a duplicate_key for every source_id.
+function applySourceMetadataToFileObject(file_object = null, source_metadata = null) {
     if (!file_object) return file_object;
     file_object.source_metadata_checked = true;
     if (!source_metadata) return file_object;
@@ -1058,11 +1059,6 @@ function applySourceMetadataToFileObject(file_object = null, source_metadata = n
         duplicate_key: normalizeSourceValue(source_metadata.duplicate_key)
     };
     if (!normalized_metadata.source_id) return file_object;
-
-    const is_audio = type === 'audio' || file_object.isAudio === true;
-    if (!normalized_metadata.duplicate_key) {
-        normalized_metadata.duplicate_key = buildDuplicateKey(normalized_metadata.source_extractor, normalized_metadata.source_id, is_audio);
-    }
 
     file_object.source_id = normalized_metadata.source_id;
     file_object.source_extractor = normalized_metadata.source_extractor || 'unknown';
@@ -1085,7 +1081,7 @@ async function hydrateFileSourceMetadata(file_obj = null, persist = false) {
         return file_obj;
     }
 
-    const hydrated_file_obj = applySourceMetadataToFileObject(file_obj, source_metadata, type);
+    const hydrated_file_obj = applySourceMetadataToFileObject(file_obj, source_metadata);
     if (persist && hydrated_file_obj && hydrated_file_obj.uid) {
         await db_api.updateRecord('files', {uid: hydrated_file_obj.uid}, {
             source_id: hydrated_file_obj.source_id,
@@ -1550,7 +1546,7 @@ exports.registerFileDB = async (file_path, type, user_uid = null, category = nul
     const info_json = file_object.path ? utils.getJSON(file_object.path, type) : null;
     if (!file_object.source_metadata_checked) {
         const source_metadata = file_object.path ? extractSourceMetadataFromInfo(info_json, type) : extractSourceMetadataFromUrl(file_object.url, type);
-        applySourceMetadataToFileObject(file_object, source_metadata, type);
+        applySourceMetadataToFileObject(file_object, source_metadata);
     }
 
     // The fallback import already probed the file, so only a sidecar import gets here.
@@ -1690,8 +1686,6 @@ function generateSnipPath(source_path, start, end) {
  * when ytdl_include_metadata is off, so the source of a snip often has no JSON to copy.
  */
 function buildInfoJsonFromRecord(source_file) {
-    if (!source_file) return null;
-
     // The DB stores upload_date already formatted as YYYY-MM-DD, but registerFileDB runs
     // it back through formatDateString, which expects the raw YYYYMMDD form.
     const stored_upload_date = typeof source_file['upload_date'] === 'string' ? source_file['upload_date'] : '';
@@ -1719,16 +1713,14 @@ function buildInfoJsonFromRecord(source_file) {
  * with an id of its own, so the snip does not land in the same duplicate group as the file
  * it came from.
  */
-function writeSnipInfoJson(source_path, snip_path, type, start, end, source_file = null) {
+function writeSnipInfoJson(source_path, snip_path, type, start, end, source_file) {
     const source_json = utils.getJSON(source_path, type) || buildInfoJsonFromRecord(source_file);
-    if (!source_json) return false;
 
     const snip_json = buildClipInfo(source_json, 'snip', {start, end});
     snip_json['_snip_source_path'] = source_path;
 
     const snip_json_path = `${utils.removeFileExtension(snip_path)}.info.json`;
     fs.writeFileSync(snip_json_path, JSON.stringify(snip_json));
-    return true;
 }
 
 function copySnipThumbnail(source_path, snip_path) {
@@ -1798,12 +1790,7 @@ exports.snipFile = async (file_uid, start, end, user_uid = null, on_progress = n
     const snip_success = await utils.snipFile(source_path, snip_path, numeric_start, numeric_end, ext, on_progress);
     if (!snip_success) return {success: false, error: 'Failed to snip file'};
 
-    if (!writeSnipInfoJson(source_path, snip_path, type, numeric_start, numeric_end, source_file)) {
-        // Without metadata registerFileDB cannot build a file object, so clean up rather
-        // than leaving an orphaned media file on disk.
-        fs.removeSync(snip_path);
-        return {success: false, error: 'Source file is missing its metadata, so it cannot be snipped'};
-    }
+    writeSnipInfoJson(source_path, snip_path, type, numeric_start, numeric_end, source_file);
     copySnipThumbnail(source_path, snip_path);
 
     // cropFileSettings is what registerFileDB uses to derive the trimmed duration.

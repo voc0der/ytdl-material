@@ -254,7 +254,19 @@ describe('UnifiedFileCardComponent', () => {
       expect(fixture.nativeElement.textContent).toContain('1.2M views');
     });
 
+    it('writes counts out in full for a locale the browser does not know', () => {
+      component.locale = {ngID: 'not a locale!'} as any;
+      component.file_obj = {...component.file_obj, view_count: 1234567} as any;
+      expect(component.discoverDetail).toContain('1234567 views');
+    });
+
     it('says when it is queued, and cannot be pressed again until it fails', () => {
+      component.downloadState = 'queuing';
+      fixture.detectChanges();
+      expect(button().disabled).toBe(true);
+      expect(button().textContent.trim()).toBe('hourglass_top');
+      expect(button().getAttribute('aria-label')).toBe('Queuing…');
+
       component.downloadState = 'queued';
       fixture.detectChanges();
       expect(button().disabled).toBe(true);

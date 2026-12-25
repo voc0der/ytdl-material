@@ -328,6 +328,17 @@ describe('Database', async function() {
                     assert.deepStrictEqual(records.map(record => record.uid), ['worded-date-1', 'worded-date-2', 'worded-date-3']);
                 });
 
+                (use_local_db ? it : it.skip)('Sorts upload dates it cannot read by what they say', async function() {
+                    await db_api.insertRecordsIntoTable('test', [
+                        {uid: 'unread-date-1', upload_date: 'someday'},
+                        {uid: 'unread-date-2', upload_date: '2022-01-01'},
+                        {uid: 'unread-date-3', upload_date: 'later'}
+                    ]);
+
+                    const records = await db_api.getRecords('test', null, false, {by: 'upload_date', order: 1});
+                    assert.deepStrictEqual(records.map(record => record.uid), ['unread-date-2', 'unread-date-3', 'unread-date-1']);
+                });
+
                 (use_local_db ? it : it.skip)('Adds more records than one local write takes', async function() {
                     const records = Array.from({length: 30001}, (_, i) => ({uid: `local-batch-${i}`}));
 

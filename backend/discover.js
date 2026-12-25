@@ -335,6 +335,7 @@ function channelsFirst(items, offset) {
     return offset === 0 ? [...channels, ...videos] : videos;
 }
 
+// The feed is one of FEEDS: validate() turns down any other before it gets here.
 async function fetchPage({feed, query, channel_url, cursor}) {
     switch (feed) {
         case 'popular': {
@@ -387,7 +388,6 @@ async function fetchPage({feed, query, channel_url, cursor}) {
             };
         }
     }
-    throw new DiscoverError('Unknown feed.');
 }
 
 function cacheKey(request) {

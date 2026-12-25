@@ -115,6 +115,23 @@ describe('Burn links', function() {
         });
     });
 
+    it('is not given out when it could not be saved', async function() {
+        const insert = db_api.insertRecordIntoTable;
+        db_api.insertRecordIntoTable = async () => false;
+        try {
+            const res = await create().expect(500);
+            assert.deepStrictEqual(res.body, {success: false, error: 'The link could not be saved.'});
+        } finally {
+            db_api.insertRecordIntoTable = insert;
+        }
+    });
+
+    it('is cut off, rather than answered twice, when something already began to answer', function() {
+        const done = [];
+        burn_links.refuse({}, {headersSent: true, destroy: () => done.push('destroy'), writeHead: () => done.push('writeHead'), end: () => done.push('end')});
+        assert.deepStrictEqual(done, ['destroy']);
+    });
+
     describe('before it is opened', function() {
         it('asks first, and is not used up by being looked at', async function() {
             const link = await createLink();

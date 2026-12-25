@@ -4,6 +4,7 @@ const fs = require('fs-extra');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { Readable } = require('stream');
 const unzipper = require('unzipper');
 
 const zip_api = require('../zip');
@@ -180,6 +181,55 @@ describe('Zip files', function() {
     it('says which file could not be read', async function() {
         await assert.rejects(zip_api.zipFiles(path.join(dir, 'missing.zip'), [{path: path.join(dir, 'gone.mp4'), name: 'gone.mp4'}]),
             {code: 'ENOENT'});
+    });
+
+    it('closes the archive when the folder to zip cannot be read, for the caller to remove', async function() {
+        const open = fs.promises.open;
+        const archives = [];
+        fs.promises.open = async (...args) => {
+            archives.push(await open(...args));
+            return archives.at(-1);
+        };
+        try {
+            await assert.rejects(zip_api.zipFolder(path.join(dir, 'missing.zip'), path.join(dir, 'gone')), {code: 'ENOENT'});
+        } finally {
+            fs.promises.open = open;
+        }
+        assert.deepStrictEqual(archives.map(archive => archive.fd), [-1]);
+    });
+
+    it('writes a long list of files as it goes, rather than keeping all of it in memory', async function() {
+        const small = path.join(dir, 'small.txt');
+        await fs.outputFile(small, 'the same every time');
+        // The list at the end of a zip repeats every name, so long names make it a long list.
+        const names = Array.from({length: 40}, (_, i) => `${String(i).padStart(3, '0')}-${'x'.repeat(60000)}`);
+        const zip_path = path.join(dir, 'long.zip');
+
+        await zip_api.zipFiles(zip_path, names.map(name => ({path: small, name})));
+
+        const {files} = await unzipper.Open.file(zip_path);
+        assert.deepStrictEqual(files.map(file => file.path), names);
+        assert.strictEqual((await files.at(-1).buffer()).toString(), 'the same every time');
+    });
+
+    it('refuses a file that grows past 4 GiB while it is read, whose size the archive has no room for', async function() {
+        const open = fs.promises.open;
+        const closed = [];
+        const huge = Buffer.from('the last of it');
+        Object.defineProperty(huge, 'length', {value: 0xFFFFFFFF});
+        fs.promises.open = async file_path => ({
+            stat: async () => ({isFile: () => true, size: 14, mode: 0o644, mtime: new Date()}),
+            createReadStream: () => Readable.from([huge]),
+            write: async (buffer, offset, length) => ({bytesWritten: length}),
+            close: async () => { closed.push(file_path); }
+        });
+        try {
+            await assert.rejects(zip_api.zipFiles('growing.zip', [{path: 'growing.mp4', name: 'growing.mp4'}]),
+                /growing\.mp4 grew past 4 GiB while it was being added/);
+        } finally {
+            fs.promises.open = open;
+        }
+        assert.deepStrictEqual(closed, ['growing.mp4', 'growing.zip']);
     });
 
     /*************************************************

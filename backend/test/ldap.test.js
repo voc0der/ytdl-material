@@ -7,7 +7,9 @@ const {
     db_api
 } = require('./test-shared');
 
+const { Client, InvalidCredentialsError } = require('ldapts');
 const ldap_strategy = require('../authentication/ldap');
+const logger = require('../logger');
 
 // These run against the throwaway OpenLDAP server from dev/ldap/ldap-server.sh, and
 // skip themselves when nothing is listening -- CI has no directory to talk to, and a
@@ -405,5 +407,77 @@ describe('LDAP', function() {
             assert.strictEqual(result.entry.userPassword, undefined,
                 'the service account can read userPassword; it must not travel any further');
         });
+    });
+});
+
+// What the strategy does with a directory that misbehaves, which the server above will not
+// do on request. ldapts itself is stopped short of the network, so these always run.
+describe('LDAP answers', function() {
+    const methods = ['bind', 'search', 'unbind'];
+    const originals = {};
+    let logged;
+    let binds;
+    let entry;
+
+    beforeEach(function() {
+        logged = {warn: [], error: [], debug: []};
+        binds = [];
+        entry = {dn: 'uid=alice,dc=ytdl,dc=test', uid: 'alice', userPassword: 'hash'};
+        for (const method of methods) originals[method] = Client.prototype[method];
+        Client.prototype.bind = async dn => { binds.push(dn); };
+        Client.prototype.search = async () => ({searchEntries: [entry]});
+        Client.prototype.unbind = async () => {};
+        for (const level of Object.keys(logged)) {
+            originals[level] = logger[level];
+            logger[level] = message => logged[level].push(String(message));
+        }
+    });
+
+    afterEach(function() {
+        for (const method of methods) Client.prototype[method] = originals[method];
+        for (const level of Object.keys(logged)) logger[level] = originals[level];
+    });
+
+    const signIn = server => new Promise(resolve => {
+        const strategy = new ldap_strategy((req, callback) => callback(null, {server: {...baseLdapConfig(), ...server}}),
+            (user, done) => done(null, user));
+        strategy.success = user => resolve({outcome: 'success', user});
+        strategy.fail = (challenge, status) => resolve({outcome: 'fail', status});
+        strategy.error = error => resolve({outcome: 'error', error});
+        strategy.authenticate({body: {username: 'alice', password: 'secret'}, query: {}, headers: {}}, {});
+    });
+
+    it('signs in all the same with an option it no longer reads, saying that it does not', async function() {
+        const {outcome, user} = await signIn({groupSearchBase: 'ou=groups,dc=ytdl,dc=test'});
+        assert.strictEqual(outcome, 'success');
+        assert.strictEqual(user.userPassword, undefined);
+        assert.deepStrictEqual(binds, [BIND_DN, entry.dn]);
+        assert(logged.warn.some(message => message.includes('\'groupSearchBase\' is set but is no longer supported')), logged.warn.join('\n'));
+    });
+
+    it('does not let a connection that is already gone change how the sign-in went', async function() {
+        Client.prototype.unbind = async () => { throw new Error('socket closed'); };
+        assert.strictEqual((await signIn()).outcome, 'success');
+        assert.deepStrictEqual(logged.debug, ['Ignoring error while closing LDAP connection: socket closed']);
+    });
+
+    it('refuses an entry without the property it was told to bind with', async function() {
+        assert.deepStrictEqual(await signIn({bindProperty: 'userPrincipalName'}), {outcome: 'fail', status: 401});
+        assert.deepStrictEqual(binds, [BIND_DN]);
+        assert.deepStrictEqual(logged.error, ['LDAP entry for \'alice\' has no usable \'userPrincipalName\' to bind with.']);
+    });
+
+    it('tells a directory that failed while checking the password from a wrong password', async function() {
+        Client.prototype.bind = async dn => {
+            if (dn === entry.dn) throw new Error('the directory is shutting down');
+        };
+        const {outcome, error} = await signIn();
+        assert.strictEqual(outcome, 'error');
+        assert.match(error.message, /shutting down/);
+
+        Client.prototype.bind = async dn => {
+            if (dn === entry.dn) throw new InvalidCredentialsError();
+        };
+        assert.deepStrictEqual(await signIn(), {outcome: 'fail', status: 401});
     });
 });

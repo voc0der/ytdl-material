@@ -20,13 +20,14 @@ function listen(app) {
     });
 }
 
-function get(server, route, headers = {}) {
+function get(server, route, headers = {}, method = 'GET') {
     const {port} = server.address();
     return new Promise((resolve, reject) => {
-        http.get({host: '127.0.0.1', port, path: route, headers}, res => {
+        http.get({host: '127.0.0.1', port, path: route, headers, method}, res => {
             const chunks = [];
             res.on('data', chunk => chunks.push(chunk));
             res.on('end', () => resolve({status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks)}));
+            res.on('error', reject);
         }).on('error', reject);
     });
 }
@@ -114,6 +115,7 @@ describe('Remote streams', function() {
         it('refuses media that is not fetched over HTTP', function() {
             assert.throws(() => remote_stream.describeSource(progressive({url: 'file:///etc/passwd'})), StreamError);
             assert.throws(() => remote_stream.describeSource(split({requested_formats: [{url: 'rtmp://live.example/x'}]})), StreamError);
+            assert.throws(() => remote_stream.describeSource(progressive({url: 'https://['})), StreamError);
         });
 
         it('keeps the headers the source wants, but not cookies or anything that would end a header line', function() {
@@ -375,6 +377,74 @@ describe('Remote streams', function() {
             assert.match(res.body.toString(), /refused the stream/);
         });
 
+        it('passes on that a range is past the end, with the size to ask within', async function() {
+            const stream = await startDirect();
+            const size = fs.statSync(path.join(dir, 'video.mp4')).size;
+            const res = await get(app_server, `/api/streamRemote/${stream.id}`, {'x-user': 'alice', Range: `bytes=${size}-`});
+
+            assert.strictEqual(res.status, 416);
+            assert.strictEqual(res.headers['content-range'], `bytes */${size}`);
+            assert.strictEqual(res.body.length, 0);
+        });
+
+        it('answers HEAD with what a GET would send, and no media', async function() {
+            const direct = await startDirect();
+            const size = fs.statSync(path.join(dir, 'video.mp4')).size;
+            const direct_res = await get(app_server, `/api/streamRemote/${direct.id}`, {'x-user': 'alice'}, 'HEAD');
+            assert.strictEqual(direct_res.status, 200);
+            assert.strictEqual(direct_res.headers['content-length'], String(size));
+            assert.strictEqual(direct_res.body.length, 0);
+
+            answer([split()]);
+            const remuxed = await remote_stream.create('https://example.com/watch', {}, 'alice');
+            const remuxed_res = await get(app_server, `/api/streamRemote/${remuxed.id}`, {'x-user': 'alice'}, 'HEAD');
+            assert.strictEqual(remuxed_res.status, 200);
+            assert.strictEqual(remuxed_res.headers['content-type'], 'video/mp4');
+            assert.strictEqual(remuxed_res.headers['accept-ranges'], 'none');
+            assert.strictEqual(remote_stream._remuxes.size, 0, 'ffmpeg is not started to answer HEAD');
+        });
+
+        it('says when the source cannot be reached', async function() {
+            const closed = await listen(express());
+            const {port} = closed.address();
+            await new Promise(resolve => closed.close(resolve));
+            answer([progressive({url: `http://127.0.0.1:${port}/video.mp4`, protocol: 'http'})]);
+            const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+
+            const res = await get(app_server, `/api/streamRemote/${stream.id}`, {'x-user': 'alice'});
+
+            assert.strictEqual(res.status, 502);
+            assert.strictEqual(res.body.toString(), 'Could not reach the source.');
+            assert.strictEqual(warnings.length, 1);
+            assert.match(warnings[0], new RegExp(`^Stream ${stream.id}: could not reach the source: `));
+        });
+
+        it('cuts the viewer off when the source stops partway, rather than passing off half a video as all of it', async function() {
+            const half = await listen(express().use((req, res) => {
+                res.writeHead(200, {'Content-Length': 1000});
+                res.write(Buffer.alloc(500), () => setTimeout(() => res.destroy(), 20));
+            }));
+            try {
+                answer([progressive({url: `http://127.0.0.1:${half.address().port}/video.mp4`, protocol: 'http'})]);
+                const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+
+                await assert.rejects(get(app_server, `/api/streamRemote/${stream.id}`, {'x-user': 'alice'}));
+
+                assert.strictEqual(warnings.length, 1);
+                assert.match(warnings[0], new RegExp(`^Stream ${stream.id}: the source stopped sending: `));
+            } finally {
+                await new Promise(resolve => half.close(resolve));
+            }
+        });
+
+        it('starts nothing more in a response something else has already begun', async function() {
+            const ended = [];
+            await remote_stream.serve({params: {id: 'nope'}, headers: {}, user: null}, {
+                headersSent: true, end: (...args) => ended.push(args), status() { assert.fail('the status has been sent'); }
+            });
+            assert.deepStrictEqual(ended, [[]]);
+        });
+
         it('remuxes separate video and audio into a fragmented MP4, from where it was asked to start', async function() {
             answer([split({duration: 4, requested_formats: [
                 {url: sourceURL('video.mp4'), protocol: 'http', ext: 'mp4', vcodec: 'mp4v', acodec: 'none'},
@@ -479,6 +549,57 @@ describe('Remote streams', function() {
             assert.deepStrictEqual(children.map(child => child.killed_with), ['SIGKILL', null, null, null]);
             assert.strictEqual(remote_stream._remuxes.size, remote_stream.MAX_REMUXES_PER_OWNER);
             assert.deepStrictEqual(warnings, [], 'a stream stopped to make room did not fail');
+        });
+
+        it('turns a stream away once the whole server is playing as many as it will', async function() {
+            answer([split()]);
+            const refusals = [];
+            let served = 0;
+            for (let i = 0; i < 100 && refusals.length === 0; i++) {
+                const owner = `viewer-${i}`;
+                const stream = await remote_stream.create('https://example.com/watch', {}, owner);
+                const res = Object.assign(response(), {
+                    set(name, value) { refusals.push([name, value]); return this; },
+                    status(status) { refusals.push(status); return this; }
+                });
+                await remote_stream.serve({params: {id: stream.id}, query: {}, headers: {}, method: 'GET', user: {uid: owner}}, res);
+                if (refusals.length === 0) served++;
+            }
+            assert.deepStrictEqual(refusals, [['Retry-After', '10'], 503]);
+            assert(served > remote_stream.MAX_REMUXES_PER_OWNER);
+            assert.strictEqual(children.length, served, 'no ffmpeg is started for the one turned away');
+        });
+
+        it('ends the response when ffmpeg cannot be started, or fails to', async function() {
+            const original_error = logger.error;
+            const errors = [];
+            logger.error = message => errors.push(message);
+            try {
+                answer([split()]);
+                const stream = await remote_stream.create('https://example.com/watch', {}, 'alice');
+                const play = async () => {
+                    const res = response();
+                    await remote_stream.serve({params: {id: stream.id}, query: {}, headers: {}, method: 'GET', user: {uid: 'alice'}}, res);
+                    return res;
+                };
+
+                const failing = await play();
+                assert.strictEqual(remote_stream._remuxes.size, 1);
+                children[0].emit('error', new Error('spawn ffmpeg ENOENT'));
+                assert.strictEqual(failing.writableEnded, true);
+                assert.strictEqual(remote_stream._remuxes.size, 0);
+
+                remote_stream.spawnFfmpeg = () => { throw new Error('spawn E2BIG'); };
+                assert.strictEqual((await play()).writableEnded, true);
+                assert.strictEqual(remote_stream._remuxes.size, 0);
+
+                assert.deepStrictEqual(errors, [
+                    `Stream ${stream.id}: ffmpeg failed: spawn ffmpeg ENOENT`,
+                    `Stream ${stream.id}: could not start ffmpeg: spawn E2BIG`
+                ]);
+            } finally {
+                logger.error = original_error;
+            }
         });
 
         it('stops ffmpeg when the viewer goes away', async function() {

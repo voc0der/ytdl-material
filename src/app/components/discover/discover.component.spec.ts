@@ -321,6 +321,73 @@ describe('DiscoverComponent', () => {
     expect(titles()).toEqual(['Video aaa']);
   });
 
+  it('says why the options could not be read, and asks for them again', async () => {
+    await render();
+    fixture.destroy();
+    const state = TestBed.inject(DiscoverStateService);
+    state.options = null;
+    state.clearResults();
+    posts.getDiscoverOptions.mockReturnValue(throwError(() => new HttpErrorResponse({status: 500, error: {error: 'The server is starting.'}})));
+    create();
+    expect(host().querySelector('[role="alert"]').textContent).toContain('The server is starting.');
+
+    posts.getDiscoverOptions.mockReturnValue(of({recommended: false, popular_source: 'youtube_api'}));
+    pages['popular||'] = page([video('aaa')]);
+    host().querySelector<HTMLButtonElement>('[role="alert"] button').click();
+    update();
+    expect(host().querySelector('[role="alert"]')).toBeNull();
+    expect(titles()).toEqual(['Video aaa']);
+  });
+
+  it('goes back to Popular when the cookies Recommended needs have been removed', async () => {
+    await render({recommended: true, popular_source: 'youtube_api'});
+    pill('recommended').click();
+    fixture.destroy();
+    TestBed.inject(DiscoverStateService).options = null;
+    posts.getDiscoverOptions.mockReturnValue(of({recommended: false, popular_source: 'youtube_api'}));
+
+    create();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: null});
+    expect(pill('popular').getAttribute('aria-pressed')).toBe('true');
+    expect(pill('recommended')).toBeNull();
+  });
+
+  it('keeps a browsed channel a press away until it is removed, and clears the search field without leaving the feed', async () => {
+    const channel_request = {feed: 'channel', channel: channel.url, cursor: null};
+    await render();
+    fixture.componentInstance.browseChannel(channel as any);
+    update();
+    expect(posts.discover).toHaveBeenLastCalledWith(channel_request);
+
+    pill('popular').click();
+    update();
+    expect(pill('channel').getAttribute('aria-pressed')).toBe('false');
+    pill('channel').click();
+    update();
+    expect(posts.discover).toHaveBeenLastCalledWith(channel_request);
+    expect(pill('channel').getAttribute('aria-pressed')).toBe('true');
+
+    fixture.componentInstance.query = 'half typed';
+    fixture.changeDetectorRef.markForCheck();
+    update();
+    host().querySelector<HTMLButtonElement>('.discover-search .kit-icon-button').click();
+    update();
+    expect(host().querySelector<HTMLInputElement>('.discover-search input').value).toBe('');
+    expect(pill('channel').getAttribute('aria-pressed')).toBe('true');
+
+    host().querySelector<HTMLButtonElement>('.discover-pill-channel + .discover-pill-remove').click();
+    update();
+    expect(pill('channel')).toBeNull();
+    expect(posts.discover).toHaveBeenLastCalledWith({feed: 'popular', cursor: null});
+  });
+
+  it('writes a subscriber count out in full where the browser cannot shorten it', async () => {
+    await render();
+    const format = vi.spyOn(Intl, 'NumberFormat').mockImplementation(() => { throw new RangeError('Unsupported notation'); });
+    expect(fixture.componentInstance.followersLabel(16900000)).toBe('16900000 subscribers');
+    format.mockRestore();
+  });
+
   it('ignores an answer for a feed that has since been left', async () => {
     const slow = new Subject<any>();
     pages['popular||'] = slow;

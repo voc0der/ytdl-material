@@ -2572,6 +2572,14 @@ describe('PlayerComponent', () => {
       expect(actions).toEqual(['Play', 'Download the whole playlist as a zip', 'Share', 'Details']);
     });
 
+    it('plays without the other playlists when they cannot be read', () => {
+      postsServiceStub.getPlaylists.mockReturnValue(throwError(() => new Error('offline')));
+      open([track('a'), track('b')]);
+      expect(component.music_layout).toBe(true);
+      expect(component.music_shelf).toEqual([]);
+      expect(query('app-music-player')).not.toBeNull();
+    });
+
     it('plays on to the next track whatever Autoplay is set to', () => {
       open([track('a'), track('b')]);
       component.autoplay_enabled = false;

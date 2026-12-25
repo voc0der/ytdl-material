@@ -88,6 +88,14 @@ describe('Download arguments', function() {
         assert(!limited.includes('-r'));
     });
 
+    it('drops a format the global arguments give in one word when the download picks its own', async function() {
+        settings({ ytdl_custom_args: '--format=worst,,--no-mtime' });
+        const args = await downloader_api.generateArgs(url, 'video', { maxHeight: '720' }, null, true);
+        assert(!args.includes('--format=worst'));
+        assert(args.includes('--no-mtime'));
+        assert(args.some(arg => arg.includes('720')));
+    });
+
     it('downloads into the account\'s own folder', async function() {
         settings();
         const args = await downloader_api.generateArgs(url, 'audio', {}, 'alice', true);

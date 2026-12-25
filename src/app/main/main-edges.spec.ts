@@ -89,6 +89,15 @@ describe('Home page edges', () => {
   describe('sorting formats', () => {
     const parse = (formats: any[]) => (component as any).getAudioAndVideoFormats(formats, {});
 
+    it('keeps the smoothest of a language\'s combined formats at one height', () => {
+      const combined = (format_id: string, fps: number) =>
+        ({ format_id, vcodec: 'avc1', acodec: 'mp4a', language: 'en', height: 1080, fps, ext: 'mp4', filesize: 900 });
+      for (const order of [[30, 60], [60, 30]]) {
+        const parsed = parse(order.map(fps => combined(`fps-${fps}`, fps)));
+        expect(parsed.best_muxed_formats_by_language.en.format_id).toBe('fps-60');
+      }
+    });
+
     it('keeps the first of two formats that tie, but takes an m4a or mp4 over another kind', () => {
       const parsed = parse([
         { format_id: 'm4a', vcodec: 'none', abr: 128, ext: 'm4a', filesize: 100 },

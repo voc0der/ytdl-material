@@ -484,6 +484,22 @@ describe('AppComponent', () => {
     expect((component as any).playlist_progress_dialog_ref).toBe(dialog_ref_mock);
   });
 
+  it('forgets a playlist progress dialog once it closes, unless a newer one took its place', () => {
+    const download = { uid: 'playlist-5', playlist_item_progress: [{ index: 1 }, { index: 2 }] } as any;
+    const closed = [new Subject<void>(), new Subject<void>()];
+    const opened = closed.map(subject => ({ componentInstance: { updateDownload: vi.fn() }, afterClosed: () => subject, close: vi.fn() }));
+    dialog_mock.open = vi.fn().mockReturnValueOnce(opened[0]).mockReturnValueOnce(opened[1]);
+    dialog_mock.openDialogs = [];
+    component.openPlaylistProgress(download, { stopPropagation: vi.fn() } as any);
+    component.openPlaylistProgress(download, { stopPropagation: vi.fn() } as any);
+
+    closed[0].next();
+    expect((component as any).playlist_progress_dialog_ref).toBe(opened[1]);
+    closed[1].next();
+    expect((component as any).playlist_progress_dialog_ref).toBeNull();
+    expect((component as any).playlist_progress_dialog_key).toBeNull();
+  });
+
   it('refreshes opened playlist progress dialog with latest matching download data', () => {
     const update_download_spy = vi.fn().mockName('updateDownload');
     const dialog_ref_mock: any = {

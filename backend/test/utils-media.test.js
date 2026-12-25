@@ -106,6 +106,23 @@ describe('Media utilities', function() {
         sink.destroy();
     });
 
+    it('closes the file rather than leaving it open when a web response cannot be read as a stream', async function() {
+        const sink = new Writable({ write(chunk, encoding, done) { done(); } });
+        stub(Readable, 'fromWeb', undefined);
+        await assert.rejects(utils.writeFetchResponseToFile({ body: new Response('data').body }, sink, 'fixture'), /fromWeb is unavailable/);
+        assert.strictEqual(sink.destroyed, true);
+    });
+
+    it('reports a failed crop or snip even when what it left behind cannot be removed', async function() {
+        stub(transcoding, 'getFfmpegAttempts', () => [null]);
+        stub(transcoding, 'runFfmpeg', async () => ({ success: false, error: 'disk full' }));
+        const source = path.join(media.video, 'clip.mp4');
+        fs.writeFileSync(source, 'original');
+        stub(fs, 'removeSync', () => { throw new Error('EPERM'); });
+        assert.strictEqual(await utils.snipFile(source, path.join(media.video, 'trim.mp4'), 0, 5, '.mp4'), false);
+        assert.strictEqual(fs.readFileSync(source, 'utf8'), 'original');
+    });
+
     it('retries failed hardware cropping in software and clamps progress to the selected range', async function() {
         const hardware = { input_options: ['-hwaccel', 'vaapi'], video_filters: ['scale=128:96'], video_encoder: 'h264_vaapi' };
         stub(transcoding, 'getFfmpegAttempts', () => [hardware, null]);

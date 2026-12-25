@@ -432,6 +432,24 @@ describe('Cover art generation', function() {
             assert.strictEqual(record.thumbnailPath, undefined);
         });
 
+        it('takes a folder it can write in but not tidy, or not set modes in, as it is', async function() {
+            const {remove, chmod} = fs;
+            const refuse = async () => { throw Object.assign(new Error('EPERM: operation not permitted'), {code: 'EPERM'}); };
+            try {
+                fs.chmod = refuse;
+                const file_obj = await addVideo('shared-folder');
+                const result = await thumbnails_api.generateThumbnailForFile(file_obj);
+                assert.strictEqual(result.method, 'frame');
+                assert.strictEqual((await db_api.getRecord('files', {uid: file_obj.uid})).thumbnailPath, webpFor(file_obj));
+
+                fs.remove = refuse;
+                transcoding_api.runFfmpeg = async () => ({success: false, error: 'Invalid data found when processing input'});
+                assert.strictEqual(await thumbnails_api.generateThumbnailForFile(await addVideo('unreadable')), null);
+            } finally {
+                Object.assign(fs, {remove, chmod});
+            }
+        });
+
         it('returns null for a record without a path', async function() {
             assert.strictEqual(await thumbnails_api.generateThumbnailForFile(null), null);
             assert.strictEqual(await thumbnails_api.generateThumbnailForFile({uid: 'no-path'}), null);

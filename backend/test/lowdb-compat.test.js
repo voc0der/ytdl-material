@@ -186,6 +186,10 @@ describe('lowdb-compat', function() {
             db.set('not_an_array', {}).get('not_an_array').push('x');
             assert.deepStrictEqual(db.get('playlists').value(), [{id: 'p1'}]);
             assert.deepStrictEqual(db.get('not_an_array').value(), ['x']);
+
+            // The whole database is a value like any other.
+            db.push('x').write();
+            assert.deepStrictEqual(db.value(), ['x']);
         });
 
         it('pulls values out of an array, and ignores anything else', function() {

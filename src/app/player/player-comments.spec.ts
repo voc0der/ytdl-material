@@ -109,6 +109,41 @@ describe('PlayerComments', () => {
     expect(comments.retrieving).toBe(false);
   });
 
+  it('shows a file as one without comments when they cannot be read', () => {
+    posts.getComments.mockReturnValue(throwError(() => 'offline'));
+    comments.show(source('one'));
+    expect(comments.comments).toEqual([]);
+    expect(comments.offerRetrieve).toBe(false);
+    expect(notify).not.toHaveBeenCalled();
+    expect(console.error).toHaveBeenCalledWith('Failed to get comments', 'offline');
+  });
+
+  it('gives up on a retrieval it can no longer ask about, or whose result it cannot read', () => {
+    posts.getCommentRetrievalStatus.mockReturnValueOnce(throwError(() => 'offline'));
+    comments.show(source('one'));
+    comments.retrieve();
+    expect(notify).toHaveBeenLastCalledWith('Couldn\'t retrieve the comments.');
+    expect(comments.retrieving).toBe(false);
+
+    // The server forgot the retrieval, and what it saved cannot be read either.
+    posts.getCommentRetrievalStatus.mockReturnValue(of({success: true, status: null}));
+    posts.getComments.mockReturnValue(throwError(() => 'offline'));
+    comments.retrieve();
+    expect(comments.retrieving).toBe(false);
+    expect(comments.offerRetrieve).toBe(true);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers a later page again when the server has forgotten retrieving it', () => {
+    posts.getComments.mockReturnValue(saved([comment('a')]));
+    posts.getCommentRetrievalStatus.mockReturnValue(of({success: true, status: null}));
+    comments.show(source('one'));
+    comments.loadMore();
+    expect(comments.comments.map(item => item.id)).toEqual(['a']);
+    expect(comments.error).toBe('Couldn\'t retrieve the comments.');
+    expect(comments.canLoadMore).toBe(true);
+  });
+
   it('waits for a retrieval a download started, and reads what it saved', () => {
     posts.getComments.mockReturnValueOnce(saved([], {retrieving: true})).mockReturnValue(saved([comment('a')]));
     // A retrieval nobody asked about is forgotten as soon as it finishes.

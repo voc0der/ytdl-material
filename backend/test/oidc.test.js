@@ -195,6 +195,13 @@ describe('OIDC authorization', function() {
         assert.strictEqual(tokenRequests().length, 2);
     });
 
+    it('passes on every value of a parameter the provider sent more than once, and none it left out', async function() {
+        await oidc.initialize();
+        const request = await begin('/');
+        Object.assign(request.query, {session_state: ['one', 'two'], scope: undefined});
+        assert.strictEqual((await oidc.consumeAuthorizationCallback(request)).return_to, '/');
+    });
+
     it('defaults external and malformed return paths to the home page', async function() {
         await oidc.initialize();
         for (const returnTo of [undefined, null, '', 42, 'home', '//evil.example', 'https://evil.example',

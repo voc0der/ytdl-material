@@ -1,5 +1,6 @@
 const { assert, fs, os, path, uuid, db_api, utils, files_api, subscriptions_api, generateEmptyVideoFile, useTemporaryMediaRoots, CONSTS } = require('./test-shared');
 const bcrypt = require('bcryptjs');
+const { requireFresh } = require('./helpers/require-fresh');
 
 describe('Tasks', function() {
     const tasks_api = require('../tasks');
@@ -486,6 +487,40 @@ describe('Tasks', function() {
         }
     });
 
+    it('stops running on schedule once its record is gone', async function() {
+        let runs = 0;
+        tasks_api.TASKS['dummy_task'].run = async () => { runs++; };
+        await tasks_api.updateTaskSchedule('dummy_task', {type: 'recurring', data: {hour: 3, minute: 30}});
+        const {job} = tasks_api.TASKS['dummy_task'];
+        await db_api.removeAllRecords('tasks', {key: 'dummy_task'});
+
+        await job.trigger();
+
+        assert.strictEqual(runs, 0);
+        assert.strictEqual(job.isStopped(), true);
+        assert.strictEqual(tasks_api.TASKS['dummy_task']['job'], null);
+    });
+
+    it('sets its tasks up straight away when the database is already there', async function() {
+        await db_api.removeAllRecords('tasks');
+        const initialized = db_api.database_initialized;
+        db_api.database_initialized = true;
+        let fresh;
+        try {
+            fresh = requireFresh('tasks');
+        } finally {
+            db_api.database_initialized = initialized;
+        }
+        try {
+            assert(await waitForCondition(async () => !!(await getTask('backup_local_db'))));
+            // Joins the set-up already under way.
+            await fresh.setupTasks();
+            assert.strictEqual((await db_api.getRecords('tasks')).length, Object.keys(fresh.TASKS).length);
+        } finally {
+            for (const task of Object.values(fresh.TASKS)) task.job?.stop();
+        }
+    });
+
     it('skips a scheduled run while the task is still busy', async function() {
         let runs = 0;
         tasks_api.TASKS['dummy_task'].run = async () => { runs++; };
@@ -512,6 +547,8 @@ describe('Tasks', function() {
 
     it('refuses to run a task that does not exist', async function() {
         assert.strictEqual(await tasks_api.executeTask('not_a_task'), undefined);
+        assert.strictEqual(await tasks_api.executeRun('not_a_task'), undefined);
+        assert(!await getTask('not_a_task'));
         assert.strictEqual(await tasks_api.executeRunOnStartup('not_a_task'), false);
         assert.strictEqual(await tasks_api.updateTaskSchedule('not_a_task', null), false);
     });
@@ -940,6 +977,25 @@ describe('Tasks', function() {
             assert(await waitForCondition(async () => !!(await getTask('dummy_task'))['error']));
             assert.deepStrictEqual(unhandled, []);
             assert.strictEqual((await getTask('dummy_task'))['confirming'], false);
+        });
+
+        it('logs a confirm that failed outside the task itself, and does not end the process either', async function() {
+            tasks_api.TASKS['dummy_task'].run = async () => ({uids: ['found']});
+            const logger = require('../logger');
+            const {error} = logger;
+            const {executeConfirm} = tasks_api;
+            const errors = [];
+            logger.error = message => errors.push(message);
+            tasks_api.executeConfirm = async () => { throw new Error('the database went away'); };
+            try {
+                await tasks_api.executeRun('dummy_task');
+                assert(await waitForCondition(() => errors.length > 0));
+            } finally {
+                tasks_api.executeConfirm = executeConfirm;
+                logger.error = error;
+            }
+            assert.deepStrictEqual(errors, ['Confirming task \'dummy_task\' failed: the database went away']);
+            assert.deepStrictEqual(unhandled, []);
         });
 
         it('does not download yt-dlp a second time after its check updated it', async function() {

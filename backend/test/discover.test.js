@@ -1,4 +1,6 @@
-const { assert, config_api } = require('./test-shared');
+const http = require('http');
+
+const { assert, fs, path, config_api, youtubedl_api } = require('./test-shared');
 const db_api = require('../db');
 const discover = require('../discover');
 const { createRouteHarness } = require('./helpers/app-routes');
@@ -106,7 +108,7 @@ describe('Discover', function() {
                 'https://www.youtube.com/channel/UCXuqSBlHAE6Xw-yeJA0Tunw/videos');
             assert.strictEqual(discover.normalizeChannelURL('https://www.youtube.com/@%E3%83%86%E3%82%B9%E3%83%88'), 'https://www.youtube.com/@%E3%83%86%E3%82%B9%E3%83%88/videos');
             for (const url of ['https://evil.example/@someone', 'https://www.youtube.com/watch?v=abc', 'https://www.youtube.com/playlist?list=PL1',
-                'javascript:alert(1)', 'file:///etc/passwd', ':ytrec', 'https://www.youtube.com/@a%2Fb', 42]) {
+                'javascript:alert(1)', 'file:///etc/passwd', ':ytrec', 'https://www.youtube.com/@a%2Fb', 'https://www.youtube.com/@%E3%83', 42]) {
                 assert.strictEqual(discover.normalizeChannelURL(url), null, String(url));
             }
         });
@@ -194,6 +196,55 @@ describe('Discover', function() {
         });
     });
 
+    describe('asking outside', function() {
+        it('waits for what yt-dlp answers, and says so when it does not start', async function() {
+            const run = youtubedl_api.runYoutubeDL;
+            const asked = [];
+            try {
+                youtubedl_api.runYoutubeDL = async (...args) => {
+                    asked.push(args);
+                    return {child_process: null, callback: Promise.resolve({parsed_output: [{entries: []}], err: null})};
+                };
+                assert.deepStrictEqual(await original.runYtDlp('https://example.com/feed', ['-J']), {parsed_output: [{entries: []}], err: null});
+                assert.deepStrictEqual(asked, [['https://example.com/feed', ['-J'], null, 'yt-dlp']]);
+
+                youtubedl_api.runYoutubeDL = async () => null;
+                const {parsed_output, err} = await original.runYtDlp('https://example.com/feed', []);
+                assert.deepStrictEqual([parsed_output, err.message], [null, 'yt-dlp did not start']);
+            } finally {
+                youtubedl_api.runYoutubeDL = run;
+            }
+        });
+
+        it('reads JSON with its status, and no body from an answer that is not JSON', async function() {
+            const server = http.createServer((req, res) => {
+                res.statusCode = req.url === '/json' ? 200 : 502;
+                res.end(req.url === '/json' ? JSON.stringify({accept: req.headers.accept}) : '<html>Bad gateway</html>');
+            });
+            await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+            try {
+                const base = `http://127.0.0.1:${server.address().port}`;
+                assert.deepStrictEqual(await original.fetchJSON(`${base}/json`), {status: 200, body: {accept: 'application/json'}});
+                assert.deepStrictEqual(await original.fetchJSON(`${base}/html`), {status: 502, body: null});
+            } finally {
+                server.closeAllConnections();
+                await new Promise(resolve => server.close(resolve));
+            }
+        });
+
+        it('looks for the cookies file the downloads use', async function() {
+            const path_exists = fs.pathExists;
+            const looked_for = [];
+            fs.pathExists = async file => { looked_for.push(file); return true; };
+            try {
+                assert.strictEqual(await original.hasCookies(), true);
+            } finally {
+                fs.pathExists = path_exists;
+            }
+            assert.deepStrictEqual(looked_for, [path.join(__dirname, '..', 'appdata', 'cookies.txt')]);
+        });
+    });
+
     describe('popular', function() {
         it('reads the music chart when there is no API key', async function() {
             listings.set(discover.POPULAR_CHART_URL, {entries: ids(24).map(id => video(id))});
@@ -246,6 +297,11 @@ describe('Discover', function() {
             const page = await discover.discover({feed: 'popular'}, null);
             assert.strictEqual(page.source, 'chart');
             assert.strictEqual(page.items[0].id, 'aaaaaaaaaaa');
+
+            // Nor does it matter that the API could not be reached at all.
+            discover.clearCache();
+            discover.fetchJSON = async () => { throw new Error('getaddrinfo ENOTFOUND'); };
+            assert.strictEqual((await discover.discover({feed: 'popular'}, null)).source, 'chart');
         });
     });
 

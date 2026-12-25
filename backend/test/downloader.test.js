@@ -2338,6 +2338,29 @@ describe('Downloader', function() {
             assert.strictEqual((await db_api.getRecords('playlists', {name: 'Retried batch'})).length, 1);
         });
 
+        it('leaves the batch playlist as it was when it cannot be added to', async function() {
+            const batch_id = `playlist-batch-retry-${uuid()}`;
+            const [a, b, c, d, e, f] = await addFiles(6);
+            await chunk(batch_id, 1, [a, b]);
+            const failed = await chunk(batch_id, 2);
+            const last = await chunk(batch_id, 3, [e, f]);
+            const playlist = await downloader_api.finalizePlaylistBatchContainer(last.uid);
+            created.playlists.push(playlist.id);
+            const retried = await restart(failed, batch_id, 2, [c, d]);
+
+            const original_update_playlist = files_api.updatePlaylist;
+            files_api.updatePlaylist = async () => false;
+            let after;
+            try {
+                after = await downloader_api.finalizePlaylistBatchContainer(retried.uid);
+            } finally {
+                files_api.updatePlaylist = original_update_playlist;
+            }
+
+            assert.strictEqual(after.id, playlist.id);
+            assert.deepStrictEqual((await db_api.getRecord('playlists', {id: playlist.id})).uids, [a, b, e, f]);
+        });
+
         it('goes at the end of a playlist reordered by hand, and leaves out nothing taken out on purpose', async function() {
             const batch_id = `playlist-batch-retry-${uuid()}`;
             const [a, b, c, d, e, f] = await addFiles(6);
@@ -2829,6 +2852,11 @@ describe('Downloader', function() {
         const updated_args3 = utils.injectArgs(original_args3, new_args3);
         const expected_args3 =  ['-o', '%(title)s.%(ext)s', '--min-filesize', '1'];
         assert(JSON.stringify(updated_args3) === JSON.stringify(expected_args3));
+    });
+
+    it('Inject args keeps the original args when one of the new ones is not text', function() {
+        const original_args = ['-o', '%(title)s.%(ext)s'];
+        assert.deepStrictEqual(utils.injectArgs(original_args, [null, '--no-mtime']), original_args);
     });
     describe('Twitch', function () {
         const twitch_api = require('../twitch');
