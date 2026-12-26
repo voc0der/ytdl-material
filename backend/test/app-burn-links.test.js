@@ -67,6 +67,13 @@ describe('Burn links and expiring shares on a running server', function() {
         assert.deepStrictEqual((await as('alice', '/api/getSharedLinks').expect(200)).body, {links: []});
     });
 
+    // The order headers are sent in means nothing.
+    function sortHeaders(response) {
+        const [head, ...body] = response.split('\r\n\r\n');
+        const [status, ...headers] = head.split('\r\n');
+        return [[status, ...headers.sort()].join('\r\n'), ...body].join('\r\n\r\n');
+    }
+
     // Everything the server sends, but for the time, until it closes the connection.
     function raw(method, target, {headers = [], body = ''} = {}) {
         return new Promise((resolve, reject) => {
@@ -75,11 +82,11 @@ describe('Burn links and expiring shares on a running server', function() {
             socket.setTimeout(5000, () => socket.destroy(new Error(`${method} ${target} was left open`)));
             socket.on('data', data => received += data);
             socket.on('error', reject);
-            socket.on('close', () => resolve(received.replace(/^Date: .*\r\n/m, '')));
+            socket.on('close', () => resolve(sortHeaders(received.replace(/^Date: .*\r\n/m, ''))));
             socket.write([`${method} ${target} HTTP/1.1`, 'Host: localhost', ...headers, '', body].join('\r\n'));
         });
     }
-    const REFUSED = 'HTTP/1.1 404 Not Found\r\nCache-Control: no-store\r\nContent-Length: 0\r\nConnection: close\r\n\r\n';
+    const REFUSED = 'HTTP/1.1 404 Not Found\r\nCache-Control: no-store\r\nConnection: close\r\nContent-Length: 0\r\n\r\n';
     const NO_SUCH_LINK = `/s/burn/${'A'.repeat(22)}`;
 
     it('has nothing under /s/burn but links that still work', async function() {
