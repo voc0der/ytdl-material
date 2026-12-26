@@ -1,0 +1,509 @@
+[
+ {
+  "name": "Music",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Music"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "VEVO"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "official music video"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "live performance"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "lyric video"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "tags",
+    "comparator": "includes",
+    "value": "music"
+   }
+  ]
+ },
+ {
+  "name": "Technology",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Science & Technology"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "MKBHD"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "Linus Tech Tips"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "tech review"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "phone review"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "laptop review"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "PC build"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "computer setup"
+   }
+  ]
+ },
+ {
+  "name": "Sports",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Sports"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "sports highlights"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "match highlights"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "game recap"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "postgame"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "ESPN"
+   }
+  ]
+ },
+ {
+  "name": "Documentary",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "documentary"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "full documentary"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "explained"
+   }
+  ]
+ },
+ {
+  "name": "Education",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Education"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "tutorial"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "course"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "lecture"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "how to"
+   }
+  ]
+ },
+ {
+  "name": "News",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "News & Politics"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "BBC News"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "PBS NewsHour"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "Reuters"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "breaking news"
+   }
+  ]
+ },
+ {
+  "name": "Gaming",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Gaming"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "gameplay"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "walkthrough"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "lets play"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "let's play"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "IGN"
+   }
+  ]
+ },
+ {
+  "name": "Entertainment",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Entertainment"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "behind the scenes"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "reaction"
+   }
+  ]
+ },
+ {
+  "name": "Film & TV",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Film & Animation"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "movie"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "film"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "tv show"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "trailer"
+   }
+  ]
+ },
+ {
+  "name": "Comedy",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Comedy"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "comedy"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "stand up"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "stand-up"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "sketch"
+   }
+  ]
+ },
+ {
+  "name": "Podcasts & Interviews",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "podcast"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "interview"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "conversation"
+   }
+  ]
+ },
+ {
+  "name": "Cooking",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "recipe"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "cooking"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "bake"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "tags",
+    "comparator": "includes",
+    "value": "cooking"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "uploader",
+    "comparator": "includes",
+    "value": "Bon App"
+   }
+  ]
+ },
+ {
+  "name": "Travel",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "categories",
+    "comparator": "includes",
+    "value": "Travel & Events"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "travel"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "travel vlog"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "city guide"
+   }
+  ]
+ },
+ {
+  "name": "Fitness",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "workout"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "exercise"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "fitness"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "tags",
+    "comparator": "includes",
+    "value": "fitness"
+   }
+  ]
+ },
+ {
+  "name": "DIY",
+  "rules": [
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "diy"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "repair"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "fulltitle",
+    "comparator": "includes",
+    "value": "build"
+   },
+   {
+    "preceding_operator": "or",
+    "property": "tags",
+    "comparator": "includes",
+    "value": "diy"
+   }
+  ]
+ }
+]
