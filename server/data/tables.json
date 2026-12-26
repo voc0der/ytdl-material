@@ -1,0 +1,425 @@
+{
+ "files": {
+  "name": "files",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "registered": "numeric",
+   "upload_date": "text",
+   "user_uid": "text",
+   "sub_id": "text",
+   "isAudio": "boolean",
+   "duplicate_key": "text",
+   "favorite": "boolean",
+   "url": "text",
+   "path": "text",
+   "category.uid": "text",
+   "share_id": "text",
+   "sharingEnabled": "boolean"
+  },
+  "text_search": {
+   "title": "text",
+   "uploader": "text",
+   "uid": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "upload_date": -1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "sub_id": 1,
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "sub_id": 1,
+     "upload_date": -1
+    }
+   },
+   {
+    "keys": {
+     "isAudio": 1,
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "duplicate_key": 1,
+     "registered": 1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "duplicate_key": 1,
+     "registered": 1
+    }
+   },
+   {
+    "keys": {
+     "favorite": 1,
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "url": 1,
+     "sub_id": 1
+    }
+   },
+   {
+    "keys": {
+     "path": 1,
+     "sub_id": 1
+    }
+   },
+   {
+    "keys": {
+     "category.uid": 1
+    }
+   },
+   {
+    "keys": {
+     "share_id": 1
+    }
+   },
+   {
+    "keys": {
+     "sharingEnabled": 1
+    }
+   }
+  ]
+ },
+ "playlists": {
+  "name": "playlists",
+  "primary_key": "id",
+  "field_types": {
+   "id": "text",
+   "user_uid": "text",
+   "source_sub_id": "text",
+   "share_id": "text",
+   "sharingEnabled": "boolean"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "user_uid": 1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "source_sub_id": 1
+    }
+   },
+   {
+    "keys": {
+     "share_id": 1
+    }
+   }
+  ]
+ },
+ "categories": {
+  "name": "categories",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text"
+  }
+ },
+ "subscriptions": {
+  "name": "subscriptions",
+  "primary_key": "id",
+  "field_types": {
+   "id": "text",
+   "user_uid": "text",
+   "paused": "boolean",
+   "streamingOnly": "boolean",
+   "isPlaylist": "boolean",
+   "use_subfolder": "boolean",
+   "auto_create_playlist": "boolean",
+   "name": "text",
+   "url": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "user_uid": 1
+    }
+   },
+   {
+    "keys": {
+     "paused": 1,
+     "streamingOnly": 1
+    }
+   }
+  ]
+ },
+ "downloads": {
+  "name": "downloads",
+  "field_types": {
+   "key": "text"
+  }
+ },
+ "api_tokens": {
+  "name": "api_tokens",
+  "primary_key": "id",
+  "field_types": {
+   "id": "text",
+   "hash": "text",
+   "user_uid": "text",
+   "type": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "hash": 1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1
+    }
+   }
+  ]
+ },
+ "users": {
+  "name": "users",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "name": "text",
+   "oidc_subject": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "name": 1
+    }
+   },
+   {
+    "keys": {
+     "oidc_subject": 1
+    }
+   }
+  ]
+ },
+ "roles": {
+  "name": "roles",
+  "primary_key": "key",
+  "field_types": {
+   "key": "text"
+  }
+ },
+ "download_queue": {
+  "name": "download_queue",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "finished": "boolean",
+   "paused": "boolean",
+   "finished_step": "boolean",
+   "timestamp_start": "numeric",
+   "user_uid": "text",
+   "sub_id": "text",
+   "error": "text",
+   "running": "boolean",
+   "url": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "timestamp_start": -1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "timestamp_start": -1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "finished": 1,
+     "timestamp_start": -1
+    }
+   },
+   {
+    "keys": {
+     "finished": 1,
+     "paused": 1,
+     "finished_step": 1,
+     "timestamp_start": 1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1,
+     "finished": 1,
+     "paused": 1
+    }
+   },
+   {
+    "keys": {
+     "sub_id": 1,
+     "error": 1,
+     "finished": 1
+    }
+   },
+   {
+    "keys": {
+     "sub_id": 1,
+     "url": 1,
+     "error": 1,
+     "finished": 1
+    }
+   },
+   {
+    "keys": {
+     "running": 1,
+     "sub_id": 1
+    }
+   }
+  ]
+ },
+ "tasks": {
+  "name": "tasks",
+  "primary_key": "key",
+  "field_types": {
+   "key": "text",
+   "data.task_key": "text"
+  }
+ },
+ "notifications": {
+  "name": "notifications",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "user_uid": "text",
+   "read": "boolean",
+   "data.task_key": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "user_uid": 1
+    }
+   }
+  ]
+ },
+ "archives": {
+  "name": "archives",
+  "field_types": {
+   "extractor": "text",
+   "id": "text",
+   "type": "text",
+   "sub_id": "text",
+   "user_uid": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "extractor": 1,
+     "id": 1,
+     "type": 1,
+     "sub_id": 1,
+     "user_uid": 1
+    }
+   },
+   {
+    "keys": {
+     "sub_id": 1,
+     "user_uid": 1,
+     "type": 1
+    }
+   }
+  ]
+ },
+ "spotify_playlists": {
+  "name": "spotify_playlists",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "spotify_id": "text",
+   "user_uid": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "user_uid": 1,
+     "spotify_id": 1
+    }
+   }
+  ]
+ },
+ "youtube_playlists": {
+  "name": "youtube_playlists",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "youtube_id": "text",
+   "user_uid": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "user_uid": 1,
+     "youtube_id": 1
+    }
+   }
+  ]
+ },
+ "burn_links": {
+  "name": "burn_links",
+  "primary_key": "uid",
+  "field_types": {
+   "uid": "text",
+   "slug": "text",
+   "viewer": "text",
+   "user_uid": "text"
+  },
+  "indexes": [
+   {
+    "keys": {
+     "slug": 1
+    }
+   },
+   {
+    "keys": {
+     "viewer": 1
+    }
+   },
+   {
+    "keys": {
+     "user_uid": 1
+    }
+   }
+  ]
+ },
+ "test": {
+  "name": "test",
+  "field_types": {
+   "uid": "text",
+   "key": "text",
+   "test": "text",
+   "added_field": "boolean",
+   "test_remove": "text",
+   "test_property": "text"
+  }
+ }
+}

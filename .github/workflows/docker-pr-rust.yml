@@ -1,0 +1,72 @@
+name: docker-pr-rust
+
+# A pull request that changes the Rust server in server/ also builds the test image with it, the
+# Dockerfile's rust target. One labelled pr-release publishes that as pr-<number>-rust, beside
+# docker-pr's pr-<number>. No other image has the Rust server.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled]
+    paths: ['server/**', 'Dockerfile', '.dockerignore', 'docker-utils/**', 'backend/entrypoint.sh', '.github/workflows/docker-pr-rust.yml']
+
+jobs:
+  build-and-push:
+    # Any other label being added is no reason to build again.
+    if: github.event.action != 'labeled' || github.event.label.name == 'pr-release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH: ${{ contains(github.event.pull_request.labels.*.name, 'pr-release') }}
+    steps:
+      - name: checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write version.json
+        run: |
+          printf '{"type": "docker", "tag": "nightly", "commit": "%s", "date": "%s"}\n' \
+            "$(git rev-parse --short HEAD)" "$(date +'%Y-%m-%d')" > backend/version.json
+      # A pull request from a fork has no secrets, so a tag with one in it would not be a tag.
+      - name: Set tags
+        id: build_params
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          OWNER: ${{ github.repository_owner }}
+          TAG: pr-${{ github.event.pull_request.number }}-rust
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            echo "tags=$DOCKERHUB_USERNAME/ytdl-material:$TAG,ghcr.io/$OWNER/ytdl-material:$TAG" >> "$GITHUB_OUTPUT"
+          else
+            echo "tags=ytdl-material:nightly-$TAG" >> "$GITHUB_OUTPUT"
+          fi
+      - name: setup multi-arch docker build
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Login to DockerHub
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Login to GitHub Container Registry
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build & push image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ./Dockerfile
+          target: rust
+          platforms: linux/amd64
+          cache-from: type=gha,scope=docker-pr-rust
+          cache-to: type=gha,mode=max,scope=docker-pr-rust
+          push: ${{ env.PUBLISH }}
+          tags: ${{ steps.build_params.outputs.tags }}

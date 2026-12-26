@@ -1,0 +1,153 @@
+{
+ "YtdlMaterial": {
+  "Host": {
+   "url": "http://example.com",
+   "port": "17442"
+  },
+  "Downloader": {
+   "path-audio": "audio/",
+   "path-video": "video/",
+   "default_file_output": "",
+   "replace_invalid_filename_chars": false,
+   "invalid_filename_chars": "\\/:*?\"<>|",
+   "invalid_filename_replacement": "_",
+   "use_youtubedl_archive": false,
+   "custom_args": "",
+   "include_thumbnail": true,
+   "include_metadata": true,
+   "max_concurrent_downloads": 5,
+   "max_concurrent_subscription_checks": 2,
+   "min_sleep_between_downloads": 0,
+   "playlist_chunk_size": 20,
+   "download_rate_limit": "",
+   "skip_join_only_videos": false,
+   "use_ytdlp_impersonation": false,
+   "js_runtimes": "",
+   "transcoding": false,
+   "preferred_codec": ""
+  },
+  "Extra": {
+   "title_top": "ytdl-material",
+   "file_manager_enabled": true,
+   "allow_quality_select": true,
+   "warn_on_duplicate": false,
+   "download_only_mode": false,
+   "force_autoplay": false,
+   "enable_downloads_manager": true,
+   "allow_playlist_categorization": true,
+   "enable_notifications": true,
+   "enable_all_notifications": true,
+   "allowed_notification_types": [],
+   "enable_rss_feed": false,
+   "enable_comments": false,
+   "allow_interactive_comment_scroll": false,
+   "auto_retrieve_comments": true,
+   "allow_burn_links": false,
+   "share_expiry_days": 0
+  },
+  "API": {
+   "enable_documentation_api": false,
+   "use_youtube_API": false,
+   "youtube_API_key": "",
+   "twitch_auto_download_chat": false,
+   "use_sponsorblock_API": false,
+   "generate_NFO_files": false,
+   "use_ntfy_API": false,
+   "ntfy_topic_URL": "",
+   "use_gotify_API": false,
+   "gotify_server_URL": "",
+   "gotify_app_token": "",
+   "use_telegram_API": false,
+   "telegram_bot_token": "",
+   "telegram_chat_id": "",
+   "telegram_webhook_proxy": "",
+   "telegram_webhook_secret": "",
+   "webhook_URL": "",
+   "use_custom_webhook_template": false,
+   "custom_webhook_title_template": "{{event_name}}",
+   "custom_webhook_body_template": "{{event_body}}",
+   "discord_webhook_URL": "",
+   "slack_webhook_URL": ""
+  },
+  "Themes": {
+   "default_theme": "default",
+   "allow_theme_change": true,
+   "default_language": "en",
+   "default_auto_theater": false,
+   "default_library_page_size": 10
+  },
+  "Discover": {
+   "enabled": false,
+   "region": "",
+   "live": false
+  },
+  "Subscriptions": {
+   "allow_subscriptions": true,
+   "subscriptions_base_path": "subscriptions/"
+  },
+  "Users": {
+   "base_path": "users/",
+   "allow_registration": true,
+   "dedupe_library": false,
+   "auth_method": "internal",
+   "ldap_config": {
+    "url": "ldap://localhost:389",
+    "bindDN": "cn=root",
+    "bindCredentials": "secret",
+    "searchBase": "ou=people,dc=example,dc=com",
+    "searchFilter": "(uid={{username}})"
+   },
+   "oidc": {
+    "enabled": false,
+    "issuer_url": "",
+    "client_id": "",
+    "client_secret": "",
+    "redirect_uri": "",
+    "scope": "openid profile email",
+    "auto_register": true,
+    "admin_claim": "groups",
+    "admin_value": "admin",
+    "group_claim": "groups",
+    "allowed_groups": "",
+    "username_claim": "preferred_username",
+    "display_name_claim": "preferred_username"
+   },
+   "header_auth": {
+    "enabled": false,
+    "trusted_proxies": "",
+    "user_header": "Remote-User",
+    "auto_register": true,
+    "groups_header": "",
+    "admin_group": "admin",
+    "allowed_groups": ""
+   }
+  },
+  "Database": {
+   "use_local_db": true,
+   "remote_db_type": "",
+   "mongodb_connection_string": "mongodb://127.0.0.1:27017/?compressors=zlib",
+   "postgresdb_connection_string": "",
+   "redis_connection_string": "",
+   "db_migrate": ""
+  },
+  "Advanced": {
+   "ai": {
+    "enabled": false,
+    "base_url": "",
+    "model": "",
+    "api_key": "",
+    "vision": false,
+    "audio": false,
+    "whisper_url": ""
+   },
+   "default_downloader": "yt-dlp",
+   "ytdlp_update_channel": "stable",
+   "use_default_downloading_agent": true,
+   "custom_downloading_agent": "",
+   "multi_user_mode": false,
+   "use_cookies": false,
+   "jwt_expiration": 86400,
+   "logger_level": "info"
+  }
+ }
+}

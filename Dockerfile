@@ -15,20 +15,14 @@ RUN sh ./ffmpeg-fetch.sh && \
 RUN sh ./fetch-twitchdownloader.sh
 
 
-# Base runtime image with Node.js 26 (installed via nvm for multi-arch compatibility)
-FROM ubuntu:26.04 AS base
-ARG TARGETPLATFORM
+# The system both servers run on.
+FROM ubuntu:26.04 AS system
 ARG DEBIAN_FRONTEND=noninteractive
 ENV UID=1000
 ENV GID=1000
 ENV USER=youtube
-ENV NO_UPDATE_NOTIFIER=true
-ENV PM2_HOME=/app/pm2
 ENV ALLOW_CONFIG_MUTATIONS=true
-ENV npm_config_cache=/app/.npm
 
-# Use NVM to install Node 26 for the target architecture.
-ENV NODE_VERSION=26
 # The entrypoint runs the app as UID:GID, and the Ubuntu image already has an account at
 # 1000:1000, so one is only created when a base image lacks it. It is never created at other
 # IDs: files owned by IDs the base image does not use can stop rootless podman pulling the
@@ -52,6 +46,17 @@ RUN { getent group "$GID" >/dev/null || groupadd -g "$GID" "$USER"; } && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+
+# Base runtime image with Node.js 26 (installed via nvm for multi-arch compatibility)
+FROM system AS base
+ARG TARGETPLATFORM
+ARG DEBIAN_FRONTEND=noninteractive
+ENV NO_UPDATE_NOTIFIER=true
+ENV PM2_HOME=/app/pm2
+ENV npm_config_cache=/app/.npm
+
+# Use NVM to install Node 26 for the target architecture.
+ENV NODE_VERSION=26
 RUN mkdir /usr/local/nvm
 ENV PATH="/usr/local/nvm/current/bin:${PATH}"
 ENV NVM_DIR=/usr/local/nvm
@@ -80,6 +85,58 @@ COPY [ ".npmrc", "package.json", "package-lock.json", "angular.json", "tsconfig.
 COPY [ "src/", "/build/src/" ]
 RUN npm ci && \
     npm run build
+
+
+# The Rust server. It and the rust stage below are only built for `--target rust`, a test image:
+# without a target, the Node image at the end of this file is built.
+FROM rust:1-slim-trixie AS server
+WORKDIR /build
+COPY [ "server/Cargo.toml", "server/Cargo.lock", "/build/" ]
+# The dependencies on their own, so that they are only built again when they change.
+RUN mkdir src && \
+    echo 'fn main() {}' > src/main.rs && \
+    cargo build --release --locked && \
+    rm -r src
+COPY [ "server/data/", "/build/data/" ]
+COPY [ "server/src/", "/build/src/" ]
+# Cargo goes by a file's date, and a checkout can be older than the placeholder above.
+RUN touch src/main.rs && \
+    cargo build --release --locked
+
+
+# The image with the Rust server, which has neither Node nor npm. See the Node image below for
+# why curl_cffi, Deno and the ffmpeg libraries are here.
+FROM system AS rust
+RUN command -v setpriv >/dev/null && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends gosu tini python3-minimal python-is-python3 python3-pip atomicparsley unzip && \
+    pip install --no-cache-dir --break-system-packages pycryptodomex curl_cffi && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh
+
+WORKDIR /app
+COPY --from=utils [ "/ffmpeg/bin/", "/usr/local/bin/" ]
+COPY --from=utils [ "/ffmpeg/lib/", "/usr/local/lib/" ]
+COPY --chown=$UID:$GID --from=utils [ "/usr/local/bin/TwitchDownloaderCLI", "/usr/local/bin/TwitchDownloaderCLI"]
+# All that this server needs of the Node one's folder. Only CI's builds have a version.json, and
+# the pattern lets the others do without.
+COPY --chown=$UID:$GID [ "Public API v1.yaml", "backend/entrypoint.sh", "backend/version.jso[n]", "/app/" ]
+COPY --chown=$UID:$GID [ "backend/fix-scripts/", "/app/fix-scripts/" ]
+COPY --chown=$UID:$GID [ "backend/appdata/", "/app/appdata/" ]
+COPY --chown=$UID:$GID [ "backend/audio/", "/app/audio/" ]
+COPY --chown=$UID:$GID [ "backend/video/", "/app/video/" ]
+COPY --chown=$UID:$GID [ "backend/subscriptions/", "/app/subscriptions/" ]
+COPY --chown=$UID:$GID --from=frontend [ "/build/backend/public/", "/app/public/" ]
+COPY --chown=$UID:$GID --from=server [ "/build/target/release/ytdl-material", "/app/ytdl-material" ]
+RUN chmod +x /app/fix-scripts/*.sh
+
+# Restart in Settings has to work without a process manager, which the Node image has in pm2.
+ENV YTDL_RESTART_IN_PLACE=true
+EXPOSE 17442
+# tini cleans up after the programs that yt-dlp starts, when they outlive it.
+ENTRYPOINT [ "tini", "--", "/app/entrypoint.sh" ]
+CMD [ "/app/ytdl-material" ]
 
 
 # Install backend deps
