@@ -18,6 +18,7 @@ on:
       - Dependencies
       - Dependency Audit
       - docker-pr
+      - docker-pr-rust
       - Documentation
       - Fuzz
       - Gitleaks
