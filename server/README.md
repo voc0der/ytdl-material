@@ -194,7 +194,8 @@ Transcription, notifications and updates:
 
 - Machines with an ARM processor
 - A library in use for years, and videos larger than small samples, HDR ones included
-- Real downloads and streams, which were made from local pages and stand-ins instead
+- Real sites beyond short downloads, a stream, comments, search, Discover and two small
+  subscriptions. The rest was done with local pages and stand-ins
 - A real graphics card, whose place a stand-in for ffmpeg took
 - Real identity providers, Active Directory, AI and Whisper servers, Telegram and the other
   notification services, all of which were stand-ins too
