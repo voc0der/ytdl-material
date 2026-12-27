@@ -87,10 +87,27 @@ RUN npm ci && \
     npm run build
 
 
-# The Rust server. It and the rust stage below are only built for `--target rust`, a test image:
-# without a target, the Node image at the end of this file is built.
-FROM rust:1-slim-trixie AS server
+# The Rust server. It and the rust stage below are only built for `--target rust`, which the
+# nightly image is: without a target, the Node image at the end of this file is built.
+# It is compiled on the machine that builds the image, for the one the image is for: compiling on
+# an emulated ARM machine is many times slower.
+FROM --platform=${BUILDPLATFORM} rust:1-slim-trixie AS server
+ARG TARGETARCH
 WORKDIR /build
+RUN case "$TARGETARCH" in \
+        amd64) cpu=x86_64 ;; \
+        arm64) cpu=aarch64 ;; \
+        *) echo "Unsupported architecture: $TARGETARCH" && exit 1 ;; \
+    esac && \
+    apt-get update && \
+    apt-get install -y "gcc-$(echo "$cpu" | tr _ -)-linux-gnu" && \
+    rm -rf /var/lib/apt/lists/* && \
+    rustup target add "$cpu-unknown-linux-gnu" && \
+    printf '%s\n' \
+        '[build]' "target = \"$cpu-unknown-linux-gnu\"" 'target-dir = "/target"' \
+        "[target.$cpu-unknown-linux-gnu]" "linker = \"$cpu-linux-gnu-gcc\"" \
+        '[env]' "CC_${cpu}_unknown_linux_gnu = \"$cpu-linux-gnu-gcc\"" \
+        > "$CARGO_HOME/config.toml"
 COPY [ "server/Cargo.toml", "server/Cargo.lock", "/build/" ]
 # The dependencies on their own, so that they are only built again when they change.
 RUN mkdir src && \
@@ -101,7 +118,8 @@ COPY [ "server/data/", "/build/data/" ]
 COPY [ "server/src/", "/build/src/" ]
 # Cargo goes by a file's date, and a checkout can be older than the placeholder above.
 RUN touch src/main.rs && \
-    cargo build --release --locked
+    cargo build --release --locked && \
+    mv /target/*-linux-gnu/release/ytdl-material /ytdl-material
 
 
 # The image with the Rust server, which has neither Node nor npm. See the Node image below for
@@ -128,8 +146,10 @@ COPY --chown=$UID:$GID [ "backend/audio/", "/app/audio/" ]
 COPY --chown=$UID:$GID [ "backend/video/", "/app/video/" ]
 COPY --chown=$UID:$GID [ "backend/subscriptions/", "/app/subscriptions/" ]
 COPY --chown=$UID:$GID --from=frontend [ "/build/backend/public/", "/app/public/" ]
-COPY --chown=$UID:$GID --from=server [ "/build/target/release/ytdl-material", "/app/ytdl-material" ]
-RUN chmod +x /app/fix-scripts/*.sh
+COPY --chown=$UID:$GID --from=server [ "/ytdl-material", "/app/ytdl-material" ]
+# Running the server also proves that it is for this machine and finds its libraries.
+RUN chmod +x /app/fix-scripts/*.sh && \
+    /app/ytdl-material --version
 
 # Restart in Settings has to work without a process manager, which the Node image has in pm2.
 ENV YTDL_RESTART_IN_PLACE=true

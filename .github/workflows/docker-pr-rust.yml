@@ -1,8 +1,8 @@
 name: docker-pr-rust
 
-# A pull request that changes the Rust server in server/ also builds the test image with it, the
-# Dockerfile's rust target. One labelled pr-release publishes that as pr-<number>-rust, beside
-# docker-pr's pr-<number>. No other image has the Rust server.
+# A pull request that changes the Rust server in server/ also builds the image with it, the
+# Dockerfile's rust target, for the same machines and in the same way as nightly (docker.yml).
+# One labelled pr-release publishes that as pr-<number>-rust, beside docker-pr's pr-<number>.
 on:
   pull_request:
     branches: [main]
@@ -41,6 +41,8 @@ jobs:
           else
             echo "tags=ytdl-material:nightly-$TAG" >> "$GITHUB_OUTPUT"
           fi
+      - name: setup platform emulator
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: setup multi-arch docker build
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -65,7 +67,7 @@ jobs:
           context: .
           file: ./Dockerfile
           target: rust
-          platforms: linux/amd64
+          platforms: linux/amd64,linux/arm64/v8
           cache-from: type=gha,scope=docker-pr-rust
           cache-to: type=gha,mode=max,scope=docker-pr-rust
           push: ${{ env.PUBLISH }}

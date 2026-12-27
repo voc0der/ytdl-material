@@ -11,7 +11,8 @@
 #   docker-utils/container-repro.sh [options]
 #
 #   --channel <stable|nightly|master>  yt-dlp update channel to configure (default: stable)
-#   --tag <image-tag>                  ytdl-material image tag (default: nightly)
+#   --tag <image-tag>                  ytdl-material image tag (default: nightly, or latest with
+#                                      --local, as nightly runs the Rust server)
 #   --uid <uid> / --gid <gid>          runtime UID/GID (default: 1026/100, matching common NAS setups)
 #   --local                            mount the working tree's backend/*.js over /app,
 #                                      so uncommitted changes are exercised without a rebuild
@@ -26,7 +27,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CHANNEL="stable"
-IMAGE_TAG="nightly"
+IMAGE_TAG=""
 RUN_UID="1026"
 RUN_GID="100"
 USE_LOCAL=0
@@ -46,10 +47,15 @@ while [ $# -gt 0 ]; do
             if [ $# -ge 2 ] && [ "${2#--}" = "$2" ]; then DOWNLOAD_URL="$2"; shift; fi
             shift ;;
         --keep) KEEP=1; shift ;;
-        --help|-h) sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --help|-h) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
+
+if [ -z "$IMAGE_TAG" ]; then
+    IMAGE_TAG="nightly"
+    [ "$USE_LOCAL" -eq 1 ] && IMAGE_TAG="latest"
+fi
 
 IMAGE="voc0der/ytdl-material:${IMAGE_TAG}"
 NAME="ytdl-repro-$$"
@@ -135,7 +141,8 @@ fi
 run_as_runtime() { docker exec --user "${RUN_UID}:${RUN_GID}" "$NAME" "$@"; }
 
 # --- check: the app runs as the configured user -----------------------------------
-ACTUAL_IDS="$(docker exec "$NAME" sh -c "ps -o uid,gid,args -e | grep '[a]pp.js' | head -1 | awk '{print \$1\":\"\$2}'" 2>/dev/null || true)"
+# app.js on the Node server. The Rust one's own line starts with its path; its init's does not.
+ACTUAL_IDS="$(docker exec "$NAME" sh -c "ps -o uid,gid,args -e | grep -E '[a]pp\\.js|^ *[0-9]+ +[0-9]+ /[a]pp/ytdl-material' | head -1 | awk '{print \$1\":\"\$2}'" 2>/dev/null || true)"
 if [ "$ACTUAL_IDS" = "${RUN_UID}:${RUN_GID}" ]; then
     pass "app process runs as ${RUN_UID}:${RUN_GID}"
 else
