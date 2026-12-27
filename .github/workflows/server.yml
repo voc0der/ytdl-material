@@ -1,0 +1,100 @@
+name: Rust server
+
+# Checks the Rust server in server/, which the nightly image runs, on both kinds of machine the
+# image is for. The backend's tests that start the real server run against it too, so a change to
+# the Node server that has such a test fails here until the Rust one does the same.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths: ['server/**', 'backend/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.machine }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - machine: amd64
+            runner: ubuntu-latest
+            ffmpeg: linux64
+          - machine: arm64
+            runner: ubuntu-24.04-arm
+            ffmpeg: linuxarm64
+    env:
+      # Pinned, as a new Rust brings new lints.
+      # renovate: datasource=github-releases depName=rust-lang/rust
+      RUST_VERSION: 1.101.0
+      CARGO_INCREMENTAL: '0'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Install Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST_VERSION"
+
+      # The same build as the Tests workflow has.
+      - name: Install ffmpeg
+        env:
+          BUILD: ffmpeg-master-latest-${{ matrix.ffmpeg }}-gpl-shared
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ffmpeg.tar.xz" \
+            --connect-timeout 5 \
+            --max-time 300 \
+            --retry 5 \
+            --retry-max-time 120 \
+            --retry-all-errors \
+            "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/$BUILD.tar.xz"
+          mkdir "$RUNNER_TEMP/ffmpeg"
+          tar -xJf "$RUNNER_TEMP/ffmpeg.tar.xz" -C "$RUNNER_TEMP/ffmpeg" --strip-components=1
+          "$RUNNER_TEMP/ffmpeg/bin/ffmpeg" -hide_banner -version
+          echo "$RUNNER_TEMP/ffmpeg/bin" >> "$GITHUB_PATH"
+
+      - name: Install the backend's packages
+        run: npm ci
+        working-directory: backend
+
+      - name: Formatting
+        run: cargo fmt --check
+        working-directory: server
+
+      # server/data is written from the Node backend. Run the tool without --check to update it.
+      - name: Values taken from the Node backend
+        run: node server/tools/export-constants.mjs --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+        working-directory: server
+
+      - name: Unit tests
+        run: cargo test --locked
+        working-directory: server
+
+      - name: Build
+        run: cargo build --locked
+        working-directory: server
+
+      - name: The backend's tests that start the server
+        run: |
+          mapfile -t suites < <(grep -l 'startApp(' test/*.test.js)
+          npx mocha --exit "${suites[@]}"
+        working-directory: backend
+        env:
+          YTDL_TEST_SERVER: ../server/target/debug/ytdl-material

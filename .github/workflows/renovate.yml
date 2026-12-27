@@ -23,6 +23,7 @@ on:
       - Fuzz
       - Gitleaks
       - Lint
+      - Rust server
       - Tests
       - ZAP
       - zizmor
