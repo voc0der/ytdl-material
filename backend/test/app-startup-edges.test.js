@@ -3,7 +3,7 @@ const fs = require('fs-extra');
 const path = require('path');
 const { createAppHarness } = require('./helpers/app-harness');
 const { createRouteHarness } = require('./helpers/app-routes');
-const { startApp } = require('./helpers/app-process');
+const { startApp, needsAppJs } = require('./helpers/app-process');
 
 // Startup as it goes when something is off: migrations that fail, settings that do not add up,
 // and the pieces of the server a default install leaves switched off.
@@ -133,7 +133,7 @@ describe('Server startup edges', function() {
             });
         }
 
-        it('starts on MongoDB when the settings say so, with what the local store held', async function() {
+        needsAppJs(it)('starts on MongoDB when the settings say so, with what the local store held', async function() {
             const app = await startApp({
                 env: { ytdl_use_local_db: 'false', ytdl_remote_db_type: 'mongo', ytdl_mongodb_connection_string: 'mongodb://fake-mongo.test:27017/ytdl_material' },
                 preload: path.join(__dirname, 'helpers', 'fake-mongo-server.js'),

@@ -70,7 +70,7 @@ async function addSampleMedia(dir, {type = 'video', name = null, info = {}, thum
  * With YTDL_TEST_SERVER set, that server is booted
  * in place of app.js, and says which port it got in
  * a file. A `preload` is code for app.js, so a test
- * with one fails there rather than run without it.
+ * with one is wrapped in needsAppJs().
  ************************************************/
 async function startApp({env = {}, prepare = null, preload = null} = {}) {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'ytdl-app-test-'));
@@ -107,7 +107,7 @@ async function startApp({env = {}, prepare = null, preload = null} = {}) {
     const port_file = path.join(root, 'port');
     if (OTHER_SERVER && preload) {
         await fs.remove(root);
-        throw new Error('A test with a preload can only run against app.js.');
+        throw new Error('A test with a preload can only run against app.js: wrap it in needsAppJs().');
     }
     // It looks for a newer yt-dlp as it starts, which boot-app.js leaves out of app.js. A proxy
     // that is not there keeps it, and what it runs, from the network.
@@ -175,4 +175,7 @@ async function startApp({env = {}, prepare = null, preload = null} = {}) {
     };
 }
 
-module.exports = { startApp, addSampleMedia, BACKEND };
+/** `it` or `describe` for what puts its own code in app.js, which another server cannot take. */
+const needsAppJs = test => OTHER_SERVER ? test.skip : test;
+
+module.exports = { startApp, addSampleMedia, needsAppJs, BACKEND };
