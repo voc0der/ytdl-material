@@ -231,7 +231,7 @@ describe('Subscriptions on the server as it runs', function() {
         await checkFinished(res.body.new_sub.id);
         const {subscription} = await getSub(res.body.new_sub.id);
         assert.strictEqual(subscription.refresh_status.phase, 'error');
-        assert.match(subscription.refresh_status.error, /ENAMETOOLONG/);
+        assert.match(subscription.refresh_status.error, /ENAMETOOLONG|name too long/i);
     });
 
     it('has no route that starts a check in the name of stopping one', async function() {

@@ -1,8 +1,8 @@
 const assert = require('assert');
 const path = require('path');
-const {startApp, addSampleMedia} = require('./helpers/app-process');
+const {startApp, addSampleMedia, needsAppJs} = require('./helpers/app-process');
 
-describe('Comments on a running server', function() {
+needsAppJs(describe)('Comments on a running server', function() {
     this.timeout(30000);
     let app;
     const tokens = {};

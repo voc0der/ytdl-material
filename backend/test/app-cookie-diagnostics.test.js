@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('fs-extra');
 const path = require('node:path');
-const {startApp} = require('./helpers/app-process');
+const {startApp, needsAppJs} = require('./helpers/app-process');
 
 const TEST_URL = 'https://example.test/clips/one';
 const SECRET = 'fixture-cookie-value';
@@ -14,7 +14,7 @@ const COOKIES = [
     ''
 ].join('\r\n');
 
-describe('Cookie diagnostics through the server', function() {
+needsAppJs(describe)('Cookie diagnostics through the server', function() {
     this.timeout(30000);
 
     // Each group has its own server and stays within the real ten-request limit.

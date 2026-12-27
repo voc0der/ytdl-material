@@ -213,12 +213,13 @@ describe('The server as it runs', function() {
     });
 
     describe('Cookie uploads', function() {
-        const cookies_path = path.join(BACKEND, 'appdata', 'cookies.txt');
+        let cookies_path;
         let strays_before;
         let cookies_before;
 
         before(function() {
             strays_before = strayUploads();
+            cookies_path = app.cookies_path;
             cookies_before = fs.existsSync(cookies_path) ? fs.readFileSync(cookies_path) : null;
         });
 

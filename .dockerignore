@@ -5,6 +5,8 @@ docs
 .cache
 .venv-docs
 backend/test
+server/target
+server/README.md
 docker-utils/container-repro.sh
 
 # Bind-mount directories created next to docker-compose.yml.

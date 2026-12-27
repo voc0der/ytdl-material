@@ -2,7 +2,7 @@ const assert = require('assert');
 const fs = require('fs-extra');
 const path = require('path');
 
-const { startApp } = require('./helpers/app-process');
+const { startApp, needsAppJs } = require('./helpers/app-process');
 
 const MONGO_URL = 'mongodb://fake-mongo.test:27017/ytdl_material';
 
@@ -21,7 +21,7 @@ const FILES = [
  * place of the driver (helpers/fake-mongo-server.js),
  * so nothing outside it is touched.
  ************************************************/
-describe('Moving the database through the server', function() {
+needsAppJs(describe)('Moving the database through the server', function() {
     this.timeout(30000);
 
     let app;

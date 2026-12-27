@@ -1,0 +1,60 @@
+[package]
+name = "ytdl-material"
+version = "1.4.5"
+edition = "2024"
+license = "MIT"
+description = "Server for ytdl-material"
+publish = false
+
+[[bin]]
+name = "ytdl-material"
+path = "src/main.rs"
+
+[dependencies]
+async-compression = { version = "0.4.55", features = ["tokio", "brotli", "gzip"] }
+base64 = "0.23.1"
+bcrypt = "0.19.3"
+bytes = "1.12.2"
+chrono = { version = "0.4.46", features = ["clock"] }
+chrono-tz = { version = "0.10.4", features = ["case-insensitive"] }
+crc32fast = "1.5.6"
+croner = "5.1.2"
+deadpool-postgres = "0.15.0"
+futures-util = "0.3.34"
+hmac = "0.13.0"
+http = "1.6.0"
+http-body-util = "0.1.5"
+httpdate = "1.0.4"
+hyper = { version = "1.13.1", features = ["server", "http1"] }
+hyper-util = { version = "0.1.22", features = ["tokio"] }
+ipnet = "2.12.3"
+ldap3 = { version = "0.12.1", default-features = false, features = ["rustls-provider", "tls-rustls"] }
+libc = "0.2.192"
+mongodb = { version = "3.11.0", default-features = false, features = ["compat-3-3-0", "bson-3", "rustls-tls", "dns-resolver", "zlib-compression"] }
+multer = "3.1.0"
+percent-encoding = "2.3.2"
+rand = "0.10.5"
+redis = { version = "1.8.5", default-features = false, features = ["tokio-comp", "script"] }
+regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "stream", "json"] }
+rustls = { version = "0.23.49", default-features = false, features = ["aws_lc_rs", "logging", "prefer-post-quantum", "std", "tls12"] }
+rustls-pemfile = "2.2.0"
+ryu-js = "1.0.4"
+serde = "1.0.230"
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+subtle = "2.6.1"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "net", "fs", "io-util", "process", "signal", "sync", "time"] }
+tokio-postgres = "0.7.19"
+tokio-postgres-rustls = "0.14.0"
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs", "tls12"] }
+tokio-util = { version = "0.7.20", features = ["io"] }
+url = "2.5.9"
+uuid = { version = "1.30.0", features = ["v4"] }
+webpki-roots = "1.0.12"
+zip = { version = "9.10.1", default-features = false, features = ["chrono", "deflate-flate2-zlib-rs"] }
+
+[profile.release]
+lto = "thin"
+strip = true

@@ -18,10 +18,12 @@ on:
       - Dependencies
       - Dependency Audit
       - docker-pr
+      - docker-pr-rust
       - Documentation
       - Fuzz
       - Gitleaks
       - Lint
+      - Rust server
       - Tests
       - ZAP
       - zizmor

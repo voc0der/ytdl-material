@@ -22,6 +22,7 @@ For setup and local run instructions, see [DEVELOPMENT.md](./DEVELOPMENT.md).
 - Run `npm run package:extension` and `npm run test:extension` when browser extension files change
 - Run `npx ng build --configuration production`
 - If backend JavaScript changed, run `node --check` on each touched backend file
+- If the backend or `server/` changed, make the same change to the other server, and run the [Rust server's checks](server/README.md#testing). `nightly` runs the Rust server and releases the Node one
 
 ## Security scans
 

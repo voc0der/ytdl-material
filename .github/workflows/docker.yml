@@ -1,5 +1,7 @@
 name: docker
 
+# Nightly runs the Rust server in server/, the Dockerfile's rust target. Releases, and with them
+# latest, still run the Node server in backend/ (docker-release.yml).
 on:
   # Nightly is built once a night, and only when main has moved since the last build, so
   # automated merges during the day never ship an image on their own. 07:00 UTC is 3am US
@@ -107,6 +109,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          target: rust
           platforms: linux/amd64,linux/arm64/v8
           # The first build each day fetches Ubuntu's updates, Node, npm, ffmpeg and the rest
           # again (see REFRESH_DATE in the Dockerfile); later builds that day reuse them.
@@ -123,6 +126,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
+          target: rust
           platforms: linux/amd64,linux/arm64/v8
           no-cache: true
           # So later builds that day can reuse this one's layers.
