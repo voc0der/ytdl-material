@@ -61,7 +61,10 @@ runs as the configured UID/GID, that the channel was applied, and that the insta
 matches that channel's latest upstream tag. `--download` additionally attempts a real
 download and distinguishes an HTTP 403 from other failures.
 
-`--local` mounts the working tree's `backend/*.js` over `/app` in the published image, so
+The image is `nightly`, which runs the Rust server in [server/](server/README.md). `--tag latest`
+tests the Node server that is released.
+
+`--local` mounts the working tree's `backend/*.js` over `/app` in the published `latest` image, so
 backend changes can be exercised without rebuilding. The entrypoint logs `chown: ...
 Read-only file system` warnings for those mounts; that is expected.
 

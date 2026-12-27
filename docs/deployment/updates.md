@@ -16,6 +16,16 @@ Verify sign-in, a library item, and subscription/task state after startup. The a
 
 Use a published version tag or recorded image digest when you need to reproduce a particular build. Keep the previous image reference with your backup for recovery. A rollback of the container is not necessarily a rollback of database or configuration changes.
 
+### The nightly image
+
+The `nightly` tag has what is on the `main` branch, ahead of the next release. It runs a new server, written in Rust, while `latest` and the version tags still run the Node one. Both use the same settings, volumes and databases.
+
+- Back up `appdata` first, and never run both on the same `appdata` at once.
+- It stops when PostgreSQL or MongoDB cannot be reached, where `latest` goes on with the local database. Keep a restart policy such as `restart: always`, so that it tries again.
+- To go back, change the tag to `latest` and recreate the container.
+
+The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-on-purpose). Report what does not work as it did in an [issue](https://github.com/voc0der/ytdl-material/issues), and say that you run `nightly`.
+
 Do not unintentionally upgrade PostgreSQL or MongoDB by pulling every service with floating tags. Upgrade database majors separately using their supported process.
 
 ## Update yt-dlp

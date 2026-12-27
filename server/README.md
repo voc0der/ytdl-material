@@ -1,8 +1,9 @@
 # The Rust server
 
 A replacement for the Node server in `backend/`. It answers the same API, reads the same config
-file and databases, and serves the same frontend build. The Node server is still the one that is
-released, and the one in every Docker image but the test image below.
+file and databases, and serves the same frontend build. The `nightly` Docker image runs it. The
+Node server is still the one in the releases and the `latest` image, so a change to one has to be
+made to the other as well.
 
 **Never run both on the same `appdata` at once.** Each keeps the local database in memory and
 writes all of it, so one would undo what the other did. Stop one, then start the other. Back up
@@ -36,18 +37,20 @@ variables are only for this server:
 | `YTDL_PORT_FILE` | A file to write the port to, for tests that ask for port 0 |
 | `YTDL_RESTART_IN_PLACE` | `true` to have a restart from the settings start the server again in the same process. Without it the server ends with code 1, for a process manager to start again |
 
-### The test image
+### The Docker image
 
 The `rust` target of the [Dockerfile](../Dockerfile) is the image with this server instead of the
-Node one. It has no Node, npm or pm2, and takes the same volumes and variables:
+Node one, and what `nightly` is built from. It has no Node, npm or pm2, and takes the same volumes
+and variables:
 
 ```bash
 docker buildx build --load --target rust -t ytdl-material:rust .
 docker run -p 17442:17442 -v ./appdata-copy:/app/appdata ytdl-material:rust
 ```
 
-A pull request that changes this folder builds it, and one labelled `pr-release` publishes it as
-`pr-<number>-rust`.
+It is built for amd64 and arm64. The server is compiled on the machine that builds the image in
+both cases, not on an emulated one. A pull request that changes this folder builds the image too,
+and one labelled `pr-release` publishes it as `pr-<number>-rust`.
 
 ## Testing
 
@@ -70,7 +73,9 @@ cd backend
 YTDL_TEST_SERVER=../server/target/debug/ytdl-material npx mocha --exit test/app-library.test.js
 ```
 
-Tests that load a module into the Node process first (`preload`) fail.
+Tests that load a module into the Node process first (`preload`) are skipped: they are wrapped in
+`needsAppJs()`. The [Rust server workflow](../.github/workflows/server.yml) runs all of this on
+amd64 and arm64, for every pull request that changes this folder or `backend/`.
 
 `cargo test` tries the databases on a server only when it is told of some. Each has to be empty,
 and is emptied again:
@@ -192,7 +197,7 @@ Transcription, notifications and updates:
 
 ## What it was not tried with
 
-- Machines with an ARM processor
+- An ARM machine outside of CI, where the tests run on one
 - A library in use for years, and videos larger than small samples, HDR ones included
 - Real sites beyond short downloads, a stream, comments, search, Discover and two small
   subscriptions. The rest was done with local pages and stand-ins
