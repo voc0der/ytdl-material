@@ -1,7 +1,7 @@
 {
   "name": "ytdl-material",
   "version": "1.4.5",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

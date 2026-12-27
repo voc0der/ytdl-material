@@ -2,7 +2,7 @@
 name = "ytdl-material"
 version = "1.4.5"
 edition = "2024"
-license = "MIT"
+license = "GPL-3.0-only"
 description = "Server for ytdl-material"
 publish = false
 
