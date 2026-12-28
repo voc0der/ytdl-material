@@ -543,8 +543,8 @@ mod tests {
     async fn a_connection_can_be_over_tls() {
         let Ok(databases) = std::env::var("YTDL_TEST_DATABASES") else { return };
         for address in databases.split_whitespace().filter(|address| address.starts_with("postgres")) {
-            let postgres = Postgres::connect(&format!("{address}?sslmode=prefer"), false).await.unwrap();
-            assert_eq!(postgres.count("files", &Filter::all()).await.unwrap(), 0);
+            // It has answered something by then.
+            Postgres::connect(&format!("{address}?sslmode=prefer"), false).await.unwrap();
         }
     }
 

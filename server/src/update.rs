@@ -484,18 +484,18 @@ mod tests {
     #[test]
     fn a_backup_that_fails_leaves_nothing() {
         let dir = TempDir::new();
-        let run = |command: &str| {
-            let done = std::process::Command::new("sh").args(["-c", command]).current_dir(dir.path()).status();
-            assert!(done.unwrap().success(), "{command}");
-        };
         write(dir.path().join("appdata/db.json"), "{}");
         // It is neither a file nor a folder, and reading it would never end.
-        run("mkfifo appdata/pipe");
+        let pipe = std::process::Command::new("mkfifo").arg(dir.path().join("appdata/pipe")).status();
+        assert!(pipe.unwrap().success());
         back_up(dir.path(), &[]).unwrap();
         assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
-        // A path that is too long to be opened.
-        let name = "a".repeat(250);
-        run(&format!("mkdir -p {}", vec![name; 17].join("/")));
+        // A path that is too long to be opened, which has to be put together from two that are not.
+        let half = vec!["a".repeat(250); 9].join("/");
+        for name in ["one", "other"] {
+            fs::create_dir_all(dir.path().join(name).join(&half)).unwrap();
+        }
+        fs::rename(dir.path().join("other"), dir.path().join("one").join(&half).join("other")).unwrap();
         let error = back_up(dir.path(), &[]).unwrap_err();
         assert!(error.message.starts_with("the backup could not be made: "), "{error}");
         assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
