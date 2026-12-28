@@ -15,21 +15,9 @@ permissions:
 
 jobs:
   baseline:
-    name: Baseline scan (${{ matrix.server }})
+    name: Baseline scan
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The image of a release: the Dockerfile without a target.
-          - server: Node
-            target: ''
-            pr_cache: docker-pr
-          # The nightly image.
-          - server: Rust
-            target: rust
-            pr_cache: docker-pr-rust
     env:
       # renovate: datasource=docker depName=ghcr.io/zaproxy/zaproxy
       ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
@@ -45,11 +33,10 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
-          target: ${{ matrix.target }}
           load: true
           tags: ytdl-material:zap
           cache-from: |
-            type=gha,scope=${{ matrix.pr_cache }}
+            type=gha,scope=docker-pr
             type=gha,scope=docker-main
 
       # Reviewed rules are recorded in dev/zap/rules.tsv; any other warning fails.
@@ -62,6 +49,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: zap-report-${{ matrix.server }}
+          name: zap-report
           path: ${{ runner.temp }}/zap/
           retention-days: 7

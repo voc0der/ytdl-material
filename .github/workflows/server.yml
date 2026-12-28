@@ -1,8 +1,7 @@
 name: Rust server
 
-# Checks the Rust server in server/, which the nightly image runs, on both kinds of machine the
-# image is for. The backend's tests that start the real server run against it too, so a change to
-# the Node server that has such a test fails here until the Rust one does the same.
+# Checks the server in server/ on both kinds of machine the image is for. The backend's tests that
+# start the real server run against it too.
 on:
   push:
     branches: [main]
