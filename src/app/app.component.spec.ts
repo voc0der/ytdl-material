@@ -8,6 +8,9 @@ import { UserProfileDialogComponent } from './dialogs/user-profile-dialog/user-p
 import { ArchiveViewerComponent } from './components/archive-viewer/archive-viewer.component';
 import { SharedLinksComponent } from './components/shared-links/shared-links.component';
 
+// The Watch later link has tests of its own in app.component.menu.spec.ts.
+const watch_later_stub = {refresh: () => undefined, count: () => 0};
+
 describe('AppComponent', () => {
   let component: AppComponent;
   let posts_service_mock: any;
@@ -59,7 +62,7 @@ describe('AppComponent', () => {
     const overlay_container_mock: any = { getContainerElement: () => ({ classList: { remove: () => { }, add: () => { } } }) };
     const element_ref_mock: any = { nativeElement: { ownerDocument: { body: { style: {} } } } };
 
-    component = new AppComponent(posts_service_mock, snack_bar_mock, dialog_mock, router_mock, overlay_container_mock, element_ref_mock, { artworkURL: () => null } as any);
+    component = new AppComponent(posts_service_mock, snack_bar_mock, dialog_mock, router_mock, overlay_container_mock, element_ref_mock, { artworkURL: () => null } as any, watch_later_stub as any);
   });
 
   it('should create component instance', () => {
@@ -781,7 +784,7 @@ describe('AppComponent notification bell', () => {
     };
     const router_mock: any = { events: of(), navigate: () => { }, url: '/' };
     const element_ref_mock: any = { nativeElement: { ownerDocument: { body: { style: {} } } } };
-    component = new AppComponent(posts_service_mock, {} as any, { openDialogs: [] } as any, router_mock, {} as any, element_ref_mock, { artworkURL: () => null } as any);
+    component = new AppComponent(posts_service_mock, {} as any, { openDialogs: [] } as any, router_mock, {} as any, element_ref_mock, { artworkURL: () => null } as any, watch_later_stub as any);
   });
 
   it('counts up to ninety-nine and then stops growing', () => {
@@ -843,7 +846,7 @@ describe('AppComponent themes', () => {
     };
     component = new AppComponent(posts_service_mock, {} as any, { openDialogs: [] } as any,
       { events: of(), navigate: vi.fn(), url: '/' } as any, { getContainerElement: () => overlay } as any,
-      { nativeElement: { ownerDocument: { body: { style: body_style } } } } as any, { artworkURL: () => null } as any);
+      { nativeElement: { ownerDocument: { body: { style: body_style } } } } as any, { artworkURL: () => null } as any, watch_later_stub as any);
   });
 
   afterEach(() => {
@@ -1035,7 +1038,7 @@ describe('AppComponent navigation', () => {
       config: { Advanced: { multi_user_mode: false } }
     };
     component = new AppComponent(posts_service_mock, {} as any, dialog_mock, router_mock, {} as any,
-      { nativeElement: { ownerDocument: { body: { style: {} } } } } as any, { artworkURL: () => null } as any);
+      { nativeElement: { ownerDocument: { body: { style: {} } } } } as any, { artworkURL: () => null } as any, watch_later_stub as any);
   });
 
   afterEach(() => {
@@ -1130,7 +1133,7 @@ describe('AppComponent while browsing someone else\'s library', () => {
     };
     router_mock = { events: of(), navigate: vi.fn(), url: '/?uid=file-1' };
     const element_ref_mock: any = { nativeElement: { ownerDocument: { body: { style: {} } } } };
-    component = new AppComponent(posts_service_mock, {} as any, { openDialogs: [] } as any, router_mock, {} as any, element_ref_mock, { artworkURL: () => null } as any);
+    component = new AppComponent(posts_service_mock, {} as any, { openDialogs: [] } as any, router_mock, {} as any, element_ref_mock, { artworkURL: () => null } as any, watch_later_stub as any);
   });
 
   it('says whose library it is, and that the button leaves it', () => {
@@ -1170,7 +1173,7 @@ describe('AppComponent shell', () => {
   function create(): void {
     component = new AppComponent(posts_service_mock, {} as any, dialog_mock,
       { events: of(), navigate: vi.fn(), url: '/' } as any, { getContainerElement: () => document.createElement('div') } as any,
-      { nativeElement: { ownerDocument: { body: { style: {} } } } } as any, { artworkURL: () => null } as any);
+      { nativeElement: { ownerDocument: { body: { style: {} } } } } as any, { artworkURL: () => null } as any, watch_later_stub as any);
   }
 
   beforeEach(() => {

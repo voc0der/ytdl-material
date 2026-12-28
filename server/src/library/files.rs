@@ -53,6 +53,7 @@ pub struct Listing {
     pub search: Option<String>,
     pub kind: Option<String>,
     pub favorites: bool,
+    pub watch_later: bool,
     pub subscription: Option<String>,
     pub categories: Vec<String>,
 }
@@ -118,6 +119,9 @@ pub async fn list(app: &App, listing: &Listing, owner: Option<&str>) -> Result<(
     }
     if listing.favorites {
         filter = filter.and("favorite", true);
+    }
+    if listing.watch_later {
+        filter = filter.and("watch_later", true);
     }
     if !listing.categories.is_empty() {
         filter = filter.any_of("category.uid", listing.categories.iter().map(String::as_str));

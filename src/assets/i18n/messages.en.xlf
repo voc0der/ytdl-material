@@ -2042,6 +2042,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <note priority="1" from="description">Empty Watch later title</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <note priority="1" from="description">Downloads menu row naming the subscriptions checked next</note>
@@ -3031,6 +3038,12 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/subscription/subscription/subscription.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/media-library/media-library.component.ts</context>
         </context-group>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
@@ -5257,6 +5270,19 @@
           <context context-type="sourcefile">src/app/player/music-player/music-player.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/app.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <context-group purpose="location">
@@ -7108,6 +7134,13 @@
         <note priority="1" from="description">Max comments per video invalid hint</note>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/components/task-settings/task-settings.component.html</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <note priority="1" from="description">Empty Watch later text</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/media-library/media-library.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
@@ -9093,6 +9126,13 @@
         <source>Failed to get file information from the server.</source>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/player/player.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/components/unified-file-card/unified-file-card.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">

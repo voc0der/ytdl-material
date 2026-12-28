@@ -152,6 +152,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   queue_sort_order = -1;
   queue_file_type_filter: FileTypeFilter = null;
   queue_favorite_filter = false;
+  queue_watch_later_filter = false;
   queue_category_filter_uids: string[] = [];
   queue_search = null;
   queue_sub_id = null;
@@ -281,6 +282,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     this.queue_sort_order = this.parseSortOrder(this.queue_params.queue_sort_order);
     this.queue_file_type_filter = this.parseFileTypeFilter(this.queue_params.queue_file_type_filter);
     this.queue_favorite_filter = this.queue_params.queue_favorite_filter === 'true';
+    this.queue_watch_later_filter = this.queue_params.queue_watch_later_filter === 'true';
     this.queue_category_filter_uids = this.parseCategoryFilterUids(this.queue_params.queue_category_filter_uids);
     this.queue_search = this.queue_params.queue_search ?? null;
     this.queue_sub_id = this.queue_params.queue_sub_id ?? null;
@@ -1629,7 +1631,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     const textSearch = this.queue_search?.trim() ? this.queue_search.trim() : null;
     const queueSubID = this.queue_sub_id || null;
 
-    this.postsService.getAllFiles(sort, null, textSearch, fileTypeFilter, this.queue_favorite_filter, queueSubID, false, this.queue_category_filter_uids, this.library).subscribe(res => {
+    this.postsService.getAllFiles(sort, null, textSearch, fileTypeFilter, this.queue_favorite_filter, queueSubID, false, this.queue_category_filter_uids, this.library, this.queue_watch_later_filter).subscribe(res => {
       if (!this.autoplay_enabled) {
         this.autoplay_queue_loading = false;
         this.pending_autoplay_advance = false;

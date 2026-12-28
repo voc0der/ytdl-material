@@ -231,6 +231,12 @@
               <span matListItemTitle i18n="Navigation menu Login Page title">Login</span>
             </a>
           }
+          @if (watchLater.count() > 0 && !postsService.viewed_library) {
+            <a mat-list-item class="navigation-link" routerLinkActive="navigation-active" [routerLinkActiveOptions]="navigationMatchOptions" ariaCurrentWhenActive="page" (click)="postsService.sidepanel_mode === 'over' ? sidenav.close() : null" routerLink='/watch-later'>
+              <mat-icon matListItemIcon class="navigation-icon">watch_later</mat-icon>
+              <span matListItemTitle i18n="Watch later menu item, page title and navigation link">Watch later</span>
+            </a>
+          }
           @if (postsService.config && allowSubscriptions && postsService.hasPermission('subscriptions') && !postsService.viewed_library) {
             <a mat-list-item class="navigation-link" routerLinkActive="navigation-active" [routerLinkActiveOptions]="navigationMatchOptions" ariaCurrentWhenActive="page" (click)="postsService.sidepanel_mode === 'over' ? sidenav.close() : null" routerLink='/subscriptions'>
               <mat-icon matListItemIcon class="navigation-icon">subscriptions</mat-icon>

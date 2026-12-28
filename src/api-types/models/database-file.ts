@@ -144,4 +144,9 @@ export interface DatabaseFile {
    */
   vcodec?: string | null;
   view_count?: number;
+
+  /**
+   * Whether the file is marked to watch later. Left out until it is marked for the first time.
+   */
+  watch_later?: boolean;
 }

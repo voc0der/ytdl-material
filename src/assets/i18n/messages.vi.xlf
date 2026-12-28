@@ -1228,6 +1228,11 @@
         <target state="translated">Giới hạn tốc độ tải xuống ở mức đã chỉ định. Ví dụ: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">Không có gì để xem sau</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">Tiếp theo</target>
@@ -1863,6 +1868,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Đã quét xong siêu dữ liệu. Ứng dụng đang chuẩn bị các tác vụ tải xuống.</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">Không thể cập nhật Xem sau. Vui lòng thử lại.</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
@@ -3223,6 +3232,11 @@
         <target state="translated">Tua</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">Xem sau</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">Sắp xếp</target>
@@ -4422,6 +4436,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">Phải là số nguyên từ 1 đến 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">Để giữ một tệp ở đây, hãy mở menu của tệp trong thư viện và chọn Xem sau.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>
@@ -5721,6 +5740,11 @@
       <trans-unit id="2734512985872312443" datatype="html">
         <source>Failed to get file information from the server.</source>
         <target state="translated">Không thể lấy thông tin tệp từ máy chủ.</target>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">Xóa khỏi Xem sau</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>

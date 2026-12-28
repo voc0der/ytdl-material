@@ -171,6 +171,7 @@ pub fn listing(asked: &Value) -> files::Listing {
         search: asked.field("text_search").filter(|text| js::truthy(text)).map(js::to_text),
         kind: asked.text("file_type_filter").map(String::from),
         favorites: asked.is_truthy("favorite_filter"),
+        watch_later: asked.is_truthy("watch_later_filter"),
         subscription: asked.text("sub_id").map(String::from),
         categories: categories.filter(|uid| !uid.is_empty()).map(String::from).collect(),
     }
@@ -191,7 +192,7 @@ async fn library_hash(app: &'static App, _: Request) -> Result<Response> {
 
 /// What the dialog about a video can change. The record also says whose it is and where, which
 /// no client has any business rewriting: a path would point it at somebody else's media.
-const EDITABLE: [&str; 15] = [
+const EDITABLE: [&str; 16] = [
     "title",
     "uploader",
     "url",
@@ -204,6 +205,7 @@ const EDITABLE: [&str; 15] = [
     "size",
     "isAudio",
     "favorite",
+    "watch_later",
     "category",
     "thumbnailURL",
     "thumbnailPath",

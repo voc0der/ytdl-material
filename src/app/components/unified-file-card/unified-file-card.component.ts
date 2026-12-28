@@ -88,6 +88,7 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
   @Input() availablePlaylists = null;
   @Output() goToFile = new EventEmitter<any>();
   @Output() toggleFavorite = new EventEmitter<DatabaseFile>();
+  @Output() toggleWatchLater = new EventEmitter<DatabaseFile>();
   @Output() goToSubscription = new EventEmitter<any>();
   @Output() deleteFile = new EventEmitter<any>();
   @Output() addFileToPlaylist = new EventEmitter<any>();
@@ -384,6 +385,10 @@ export class UnifiedFileCardComponent implements OnInit, OnChanges, OnDestroy {
 
   emitToggleFavorite() {
     this.toggleFavorite.emit(this.file_obj);
+  }
+
+  emitToggleWatchLater() {
+    this.toggleWatchLater.emit(this.file_obj);
   }
 
   emitDownload(event: Event) {

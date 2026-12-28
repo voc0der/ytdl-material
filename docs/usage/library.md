@@ -10,6 +10,12 @@ When an administrator has turned it on, **Discover** sits beside **Videos** and 
 
 Use the pagination footer to change pages and page size. Your browser remembers the page size; until you pick one, it uses the default an administrator set under **Settings > Main > Appearance**. Open a card to play the item, or use its menu for details, favorites, playlists, downloading, sharing, or removal. Available actions depend on your permissions and whether the entry represents a file or a playlist.
 
+## Watch later
+
+To set a file aside, open its **⋮** menu and select **Watch later**, above **Add to playlist**. While there is at least one such file, **Watch later** is in the side menu under **Home** and lists them all, whichever subscription they came from. You can search, sort and filter that page as you can the library, and **Autoplay** goes on through it when you open a file from there.
+
+A file stays until you select **Remove from Watch later** in the same menu, or delete it; watching it does not remove it. In multi-user mode the list is your own. Marking files needs the file manager permission, as favorites do.
+
 ## Create and edit playlists
 
 1. Choose **New playlist** from the library controls.

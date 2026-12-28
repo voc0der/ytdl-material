@@ -1840,12 +1840,13 @@ app.post('/api/getAllFiles', optionalJwt, requireAuthenticated, resolveLibraryOw
     const text_search = req.body.text_search;
     const file_type_filter = req.body.file_type_filter;
     const favorite_filter = req.body.favorite_filter;
+    const watch_later_filter = req.body.watch_later_filter;
     const category_filter_uids = req.body.category_filter_uids;
     const sub_id = req.body.sub_id;
     const include_chapters = req.body.include_chapters === true;
     const uuid = libraryOwnerUid(req);
 
-    const {files, file_count} = await files_api.getAllFiles(sort, range, text_search, file_type_filter, favorite_filter, sub_id, uuid, category_filter_uids);
+    const {files, file_count} = await files_api.getAllFiles(sort, range, text_search, file_type_filter, favorite_filter, sub_id, uuid, category_filter_uids, watch_later_filter);
     const parsed_files = include_chapters ? files_api.attachFileChaptersCollection(files) : files;
 
     res.send({
@@ -1894,7 +1895,7 @@ app.post('/api/removeDuplicates', optionalJwt, requirePermission('filemanager'),
 // has no business letting a client rewrite those.
 const EDITABLE_FILE_FIELDS = [
     'title', 'uploader', 'url', 'upload_date', 'description', 'view_count',
-    'local_view_count', 'height', 'abr', 'size', 'isAudio', 'favorite',
+    'local_view_count', 'height', 'abr', 'size', 'isAudio', 'favorite', 'watch_later',
     'category', 'thumbnailURL', 'thumbnailPath'
 ];
 
@@ -4836,7 +4837,7 @@ app.get('/api/rss', optionalJwt, requireAuthenticated, async function (req, res)
 // Page requests load the SPA, which restores the session and preserves the full return URL.
 app.use(function(req, res, next) {
     const page_path = (req.path.replace(/\/$/, '').split(';')[0] || '/');
-    const pages = ['/', '/downloads', '/subscriptions', '/subscription', '/live', '/settings', '/login', '/duplicates', '/tasks'];
+    const pages = ['/', '/downloads', '/watch-later', '/subscriptions', '/subscription', '/live', '/settings', '/login', '/duplicates', '/tasks'];
     if (!pages.includes(page_path)) return next();
     // A relative base href must resolve beside the page, not inside a trailing-slash folder.
     if (req.path !== '/' && req.path.endsWith('/')) {

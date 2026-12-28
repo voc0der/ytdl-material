@@ -1690,6 +1690,11 @@
         <target state="translated">将下载速度限制为指定值。例如：200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">没有稍后观看的内容</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">接下来</target>
@@ -4082,6 +4087,10 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">元数据扫描已完成。应用正在准备下载任务。</target>
       </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">无法更新“稍后观看”。请重试。</target>
+      </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
         <target state="translated">重命名片段</target>
@@ -4316,6 +4325,11 @@
         <target state="translated">跳转</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">稍后观看</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">排序</target>
@@ -4425,6 +4439,11 @@
       <trans-unit id="2734512985872312443" datatype="html">
         <source>Failed to get file information from the server.</source>
         <target state="translated">无法从服务器获取文件信息。</target>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">从“稍后观看”中移除</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>
@@ -6153,6 +6172,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">必须是 1 到 10000 之间的整数。</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">要将文件保留在这里，请在媒体库中打开它的菜单，然后选择“稍后观看”。</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>

@@ -142,6 +142,26 @@ describe('The library through the server', function() {
             assert.deepStrictEqual((await allFiles({favorite_filter: true})).files.map(file => file.uid), [files.second.uid]);
         });
 
+        it('marks a file to watch later, and lists and counts what is marked', async function() {
+            const marked = async () => {
+                const {files, file_count} = await allFiles({watch_later_filter: true, range: [0, 1]});
+                return [file_count, files.map(file => file.uid)];
+            };
+            const mark = (uid, watch_later) => app.api.post('/api/updateFile').send({uid, change_obj: {watch_later}}).expect(200, {success: true});
+            assert.strictEqual((await getFile(files.song.uid)).watch_later, undefined);
+            assert.deepStrictEqual(await marked(), [0, []]);
+
+            await mark(files.song.uid, true);
+            assert.strictEqual((await getFile(files.song.uid)).watch_later, true);
+            assert.deepStrictEqual(await marked(), [1, [files.song.uid]]);
+            // It goes with the other filters, and does nothing when it is off.
+            assert.strictEqual((await allFiles({watch_later_filter: true, file_type_filter: 'video_only'})).file_count, 0);
+            assert.strictEqual((await allFiles({watch_later_filter: false})).file_count, 4);
+
+            await mark(files.song.uid, false);
+            assert.deepStrictEqual(await marked(), [0, []]);
+        });
+
         it('drops fields it does not edit, and refuses when nothing is left', async function() {
             const res = await app.api.post('/api/updateFile').send({
                 uid: files.second.uid,

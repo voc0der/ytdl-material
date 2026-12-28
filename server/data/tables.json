@@ -11,6 +11,7 @@
    "isAudio": "boolean",
    "duplicate_key": "text",
    "favorite": "boolean",
+   "watch_later": "boolean",
    "url": "text",
    "path": "text",
    "category.uid": "text",
@@ -73,6 +74,12 @@
    {
     "keys": {
      "favorite": 1,
+     "registered": -1
+    }
+   },
+   {
+    "keys": {
+     "watch_later": 1,
      "registered": -1
     }
    },

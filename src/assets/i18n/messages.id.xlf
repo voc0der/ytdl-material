@@ -311,6 +311,10 @@
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Pemindaian metadata selesai. Aplikasi sedang menyiapkan tugas unduhan.</target>
       </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">Tidak dapat memperbarui Tonton nanti. Coba lagi.</target>
+      </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
         <target state="translated">Ganti nama klip</target>
@@ -661,6 +665,11 @@
         <source>Rate limits your downloads to the specified amount. Ex: 200K</source>
         <target state="translated">Membatasi kecepatan unduhan Anda sesuai jumlah yang ditentukan. Contoh: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
+      </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">Tidak ada yang ditonton nanti</target>
+        <note priority="1" from="description">Empty Watch later title</note>
       </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
@@ -2873,6 +2882,11 @@
         <source>Failed to get file information from the server.</source>
         <target state="translated">gagal mendapatkan informasi file dari server.</target>
       </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">Hapus dari Tonton nanti</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
+      </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>
         <target state="translated">Bayangan (akses penuh) · <x id="PH" equiv-text="target"/></target>
@@ -4427,6 +4441,11 @@
         <target state="translated">Geser posisi</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">Tonton nanti</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">Urutkan</target>
@@ -5894,6 +5913,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">Harus berupa bilangan bulat dari 1 sampai 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">Untuk menyimpan file di sini, buka menunya di pustaka Anda dan pilih Tonton nanti.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>

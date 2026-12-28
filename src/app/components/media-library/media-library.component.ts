@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, Input, NgZone, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { PostsService } from 'app/posts.services';
+import { WatchLaterService } from 'app/watch-later.service';
 import { NARROW_SCREEN_QUERY } from 'app/utils/narrow-screen';
 import { Router } from '@angular/router';
 import { Category, DatabaseFile, DeletePlaylistResponse, FileType, FileTypeFilter, GetAllFilesResponse, Playlist, Sort } from 'api-types';
@@ -66,6 +67,8 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   readonly pageSizeTitle = $localize`:Page size picker title:Items per page`;
 
   @Input() sub_id = null;
+  // The Watch later page: only the files marked for it, whichever subscription they are from.
+  @Input() watchLater = false;
 
   pageSize = 10;
   paged_data: DatabaseFile[] = null;
@@ -172,7 +175,8 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     private ngZone: NgZone,
     private mediaLibraryNavigationState: MediaLibraryNavigationStateService,
     private bottomSheet: MatBottomSheet,
-    public readonly paginatorIntl: MatPaginatorIntl
+    public readonly paginatorIntl: MatPaginatorIntl,
+    private watchLaterService: WatchLaterService
   ) {
     // Before anything sizes the loading placeholders below, which depend on the layout.
     this.bindNarrowScreenQuery();
@@ -231,9 +235,11 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
       // subscriptions can't download both audio and video (for now), so don't let users filter for these
       delete this.fileFilters['audio_only'];
       delete this.fileFilters['video_only'];
-      // The remembered tab is the home library's. A subscription opens on what it downloaded.
-      this.activeLibraryTab = 0;
     }
+
+    // The remembered tab is the home library's. A subscription opens on what it downloaded, and
+    // Watch later has no tabs.
+    if (this.sub_id || this.watchLater) this.activeLibraryTab = 0;
 
     this.pendingNavigationRestoreState = this.mediaLibraryNavigationState.consumePendingRestoreState(this.getCurrentRouteKey(), this.sub_id);
     if (this.pendingNavigationRestoreState) {
@@ -294,7 +300,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     this.postsService.library_changed
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        if (this.sub_id) return;
+        if (this.sub_id || this.watchLater) return;
         // Nothing on screen belongs to the library being switched to, so it is loaded from
         // scratch rather than refreshed in place.
         this.manualPageIndex = 0;
@@ -658,9 +664,9 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   }
 
   // Whose library this is showing when it is not the viewer's own. A subscription's files are
-  // always the viewer's, so only the home page's library can be someone else's.
+  // always the viewer's, as is Watch later, so only the home page's library can be someone else's.
   get libraryUid(): string | null {
-    return this.sub_id ? null : this.postsService.viewedLibraryUid;
+    return this.sub_id || this.watchLater ? null : this.postsService.viewedLibraryUid;
   }
 
   get libraryOwnerName(): string | null {
@@ -963,7 +969,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     const fileTypeFilter = this.getFileTypeFilter();
     const favoriteFilter = this.getFavoriteFilter();
     const categoryFilterUids = this.getCategoryFilterUids();
-    this.postsService.getAllFiles(sort, range, this.search_mode ? this.search_text : null, fileTypeFilter as FileTypeFilter, favoriteFilter, this.sub_id, false, categoryFilterUids, this.libraryUid).subscribe(res => {
+    this.postsService.getAllFiles(sort, range, this.search_mode ? this.search_text : null, fileTypeFilter as FileTypeFilter, favoriteFilter, this.sub_id, false, categoryFilterUids, this.libraryUid, this.watchLater).subscribe(res => {
       // Deferring the request is not enough on its own: a refresh asked for just before a card
       // was pressed lands during it, and it is applying the response that rebuilds the grid.
       // The in-progress flags below belong solely to this request and are cleared either way,
@@ -1091,6 +1097,9 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     if (this.sub_id) {
       routeParams.queue_sub_id = this.sub_id;
     }
+    if (this.watchLater) {
+      routeParams.queue_watch_later_filter = 'true';
+    }
     return routeParams;
   }
 
@@ -1173,6 +1182,7 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
     // A page change or refresh may have already removed this card while deletion was pending.
     if (index !== -1) this.paged_data.splice(index, 1);
     this.getAllFiles(true);
+    if (file_to_remove.watch_later) this.watchLaterService.refresh();
   }
 
   // TODO: Add translation support for these snackbars
@@ -1846,6 +1856,19 @@ export class MediaLibraryComponent implements OnInit, OnDestroy {
   toggleFavorite(file_obj): void {
     file_obj.favorite = !file_obj.favorite;
     this.postsService.updateFile(file_obj.uid, {favorite: file_obj.favorite}).subscribe(res => {});
+  }
+
+  toggleWatchLater(file: DatabaseFile): void {
+    const watch_later = !file.watch_later;
+    file.watch_later = watch_later;
+    this.watchLaterService.set(file.uid, watch_later).subscribe(saved => {
+      if (!saved) {
+        file.watch_later = !watch_later;
+        this.postsService.openSnackBar($localize`Could not update Watch later. Please try again.`);
+      } else if (this.watchLater && !watch_later) {
+        this.removeFileCard(file);
+      }
+    });
   }
 
   // The dialog reports what it saved on playlists_changed, which is what refreshes the lists.

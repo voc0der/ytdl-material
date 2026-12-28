@@ -195,7 +195,7 @@ describe('PlayerComponent', () => {
       window.history.replaceState({playerQueue: {
         queue_sort_by: 'title', queue_sort_order: '1', queue_file_type_filter: 'both',
         queue_favorite_filter: 'true', queue_category_filter_uids: 'cat-1,cat-2',
-        queue_search: 'space', queue_sub_id: 'sub-1'
+        queue_search: 'space', queue_sub_id: 'sub-1', queue_watch_later_filter: 'true'
       }}, '');
       component.ngOnInit();
       expect(postsServiceStub.resolvePlayerLink).toHaveBeenCalledWith('FileLink123', null);
@@ -204,6 +204,7 @@ describe('PlayerComponent', () => {
       expect(component.queue_sort_by).toBe('title');
       expect(component.queue_sort_order).toBe(1);
       expect(component.queue_favorite_filter).toBe(true);
+      expect(component.queue_watch_later_filter).toBe(true);
       expect(component.queue_category_filter_uids).toEqual(['cat-1', 'cat-2']);
       expect(component.queue_search).toBe('space');
       expect(component.queue_sub_id).toBe('sub-1');

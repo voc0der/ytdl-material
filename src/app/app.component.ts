@@ -30,6 +30,7 @@ import { DownloadProgressRingComponent, DownloadRingState } from './components/d
 import { MatNavList, MatListItem, MatListItemIcon, MatListItemTitle, MatDivider } from '@angular/material/list';
 import { AvatarComponent } from 'ngx-avatars';
 import { SubscriptionActionsService } from './subscriptions/subscription-actions.service';
+import { WatchLaterService } from './watch-later.service';
 import { autoTheaterSupported } from './player/auto-theater';
 import { isWaitingToRetry } from './utils/download-retry';
 import { checkProgressText } from './components/subscription-settings/subscription-settings';
@@ -138,7 +139,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
 
   constructor(public postsService: PostsService, public snackBar: MatSnackBar, private dialog: MatDialog,
     public router: Router, public overlayContainer: OverlayContainer, private elementRef: ElementRef,
-    public subscriptionActions: SubscriptionActionsService,
+    public subscriptionActions: SubscriptionActionsService, public watchLater: WatchLaterService,
   ) {
 
     this.navigator = this.getStoredPlayerNavigator();
@@ -162,6 +163,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.postsService.files_changed.subscribe(changed => {
       if (changed) {
         this.refreshDuplicateSummary();
+        this.watchLater.refresh();
       }
     });
 
@@ -230,6 +232,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     this.canViewDuplicates = !!this.postsService.config['Extra']['file_manager_enabled']
       && this.postsService.hasPermission('filemanager');
     this.refreshDuplicateSummary();
+    this.watchLater.refresh();
 
     // This browser's own pick wins while the menu offers one. Turning the switch off shows
     // everyone the server's theme, and keeps what they picked for when it comes back.

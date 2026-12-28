@@ -235,7 +235,7 @@ export interface HeaderAuthStatus {
 }
 
 // Pages that only ever show your own things, never a library someone shared with you.
-export const OWN_LIBRARY_PAGES = ['subscriptions', 'subscription', 'live', 'downloads', 'duplicates'];
+export const OWN_LIBRARY_PAGES = ['watch-later', 'subscriptions', 'subscription', 'live', 'downloads', 'duplicates'];
 
 // Where a tab keeps the handoff value of the OIDC sign-in it started (see beginOIDCHandoff).
 const OIDC_HANDOFF_STORAGE_KEY = 'oidc_handoff';
@@ -641,13 +641,14 @@ export class PostsService {
         return this.http.post<GetFileResponse>(this.path + 'getFile', body, this.libraryOptions(library));
     }
 
-    getAllFiles(sort: Sort = null, range: number[] = null, text_search: string = null, file_type_filter: FileTypeFilter = FileTypeFilter.BOTH, favorite_filter = false, sub_id: string = null, include_chapters = false, category_filter_uids: string[] = null, library: string = null) {
+    getAllFiles(sort: Sort = null, range: number[] = null, text_search: string = null, file_type_filter: FileTypeFilter = FileTypeFilter.BOTH, favorite_filter = false, sub_id: string = null, include_chapters = false, category_filter_uids: string[] = null, library: string = null, watch_later_filter = false) {
         const body: GetAllFilesRequest = {
             sort: sort,
             range: range,
             text_search: text_search,
             file_type_filter: file_type_filter,
             favorite_filter: favorite_filter,
+            watch_later_filter: watch_later_filter,
             sub_id: sub_id,
             include_chapters: include_chapters,
             category_filter_uids: category_filter_uids

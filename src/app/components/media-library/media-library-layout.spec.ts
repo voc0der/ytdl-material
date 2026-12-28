@@ -30,7 +30,7 @@ describe('Media library layout', () => {
     };
     const zone = { run: fn => fn(), runOutsideAngular: fn => fn() } as unknown as NgZone;
     library = new MediaLibraryComponent(posts, {} as any, {} as any, zone, new MediaLibraryNavigationStateService(posts),
-      {} as any, new MatPaginatorIntl());
+      {} as any, new MatPaginatorIntl(), {refresh: () => undefined} as any);
   });
 
   afterEach(() => vi.restoreAllMocks());
