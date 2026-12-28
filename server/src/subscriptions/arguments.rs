@@ -145,9 +145,6 @@ fn for_listing(arguments: Vec<String>, with_shape: bool) -> Vec<String> {
     let mut kept = Vec::new();
     let mut rest = arguments.into_iter();
     while let Some(argument) = rest.next() {
-        if argument.is_empty() {
-            continue;
-        }
         let shapes = match argument.as_str() {
             "-o" | "-f" | "-S" | "--audio-format" | "--audio-quality" | "--merge-output-format" => Some(1),
             "--replace-in-metadata" => Some(3),

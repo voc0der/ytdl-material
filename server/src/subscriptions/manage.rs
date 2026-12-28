@@ -74,9 +74,8 @@ pub async fn subscribe(app: &'static App, mut subscription: Value) -> Result<std
         app.db.insert(TABLE, subscription.clone()).await?;
     }
     let answered = match source::refresh(app, &mut subscription, &Stoppable::default(), true).await {
-        Ok(answered) => answered,
         Err(super::Halt::Failed(error)) => return Err(error),
-        Err(super::Halt::Stopped) => false,
+        result => result.is_ok_and(|answered| answered),
     };
     write_metadata(app, &subscription);
     if !answered {
@@ -177,9 +176,8 @@ pub async fn unsubscribe(app: &App, id: &str, with_files: bool, owner: Option<&s
             remove_folder(&places.downloads).await?;
         } else if !folders::has_own_folder(&subscription) && !others.contains(&comparable(&places.metadata)) {
             remove_folder(&places.metadata).await?;
-            if let Some(above) = Path::new(&places.metadata).parent() {
-                moving::remove_empty(&above.to_string_lossy(), &places.kind);
-            }
+            let above = Path::new(&places.metadata).parent().unwrap_or(Path::new("/"));
+            moving::remove_empty(&above.to_string_lossy(), &places.kind);
         }
     }
     Ok(None)
@@ -211,11 +209,13 @@ pub async fn redownload(app: &'static App, id: &str, owner: Option<&str>) -> Res
         "failed_count": failed,
         "refresh_started": started,
     });
-    if failed > 0 {
-        let files = if failed == 1 { "file" } else { "files" };
-        answer["error"] = format!("Failed to delete {failed} subscription {files} before redownload.").into();
-    } else if !started {
-        answer["error"] = "Failed to start subscription refresh.".into();
+    let problem = match failed {
+        0 => "Failed to start subscription refresh.".into(),
+        1 => "Failed to delete 1 subscription file before redownload.".into(),
+        _ => format!("Failed to delete {failed} subscription files before redownload."),
+    };
+    if !started {
+        answer["error"] = problem.into();
     }
     Ok(answer)
 }

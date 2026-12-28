@@ -172,6 +172,11 @@ impl Stoppable {
         *self.stopped.borrow()
     }
 
+    /// Fails once it is stopped.
+    pub fn go_on(&self) -> std::result::Result<(), Stopped> {
+        if self.is_stopped() { Err(Stopped) } else { Ok(()) }
+    }
+
     /// Stops it, and gives the process that may still have to end.
     pub fn stop(&self) -> Option<Arc<Process>> {
         self.stopped.send_replace(true);
@@ -186,21 +191,17 @@ impl Stoppable {
         urls: &[&str],
         listener: Listener,
     ) -> std::result::Result<Run, Stopped> {
-        if self.is_stopped() {
-            return Err(Stopped);
-        }
+        self.go_on()?;
         let running = start(app, fork, arguments, urls, listener).await;
         let process = running.process.clone();
         *self.process.lock().unwrap_or_else(PoisonError::into_inner) = process.clone();
         // Stopped before there was a process to stop.
-        if self.is_stopped()
-            && let Some(process) = process
-        {
+        if let (Err(Stopped), Some(process)) = (self.go_on(), process) {
             process.kill().await;
         }
         let run = running.wait().await;
         self.process.lock().unwrap_or_else(PoisonError::into_inner).take();
-        if self.is_stopped() { Err(Stopped) } else { Ok(run) }
+        self.go_on().map(|()| run)
     }
 
     /// Waits for something else than yt-dlp, but no longer than until it is stopped.
