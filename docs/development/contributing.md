@@ -14,16 +14,16 @@ npm run build
 cargo build --release --manifest-path server/Cargo.toml
 ```
 
-The production build writes the frontend to `backend/public`. Retain the repository's `.npmrc`: it temporarily permits dependencies with older declared peer ranges.
+The production build writes the frontend to `server/public`. Retain the repository's `.npmrc`: it temporarily permits dependencies with older declared peer ranges.
 
 To run the built app directly:
 
 ```bash
-cd backend
-../server/target/release/ytdl-material
+cd server
+target/release/ytdl-material
 ```
 
-Run from the backend directory because configuration and media paths are relative to it. The server serves the built frontend on port 17442 by default.
+Run from the server directory because configuration and media paths are relative to it. The server serves the built frontend on port 17442 by default.
 
 Optional tools include AtomicParsley for thumbnail embedding and TwitchDownloaderCLI for recording chat. The Docker image includes its own dependency preparation; a source install must supply the tools needed by the features you use.
 
@@ -32,11 +32,11 @@ Optional tools include AtomicParsley for thumbnail embedding and TwitchDownloade
 Run `npm start` at the repository root for the Angular development server. In another terminal, run:
 
 ```bash
-cd backend
-YTDL_MODE=debug cargo run --manifest-path ../server/Cargo.toml
+cd server
+YTDL_MODE=debug cargo run
 ```
 
-Debug mode uses `src/assets/default.json` and the local frontend URL. The backend creates missing configuration defaults. Rebuild with `npm run build` whenever you want the backend-served production frontend to reflect your changes.
+Debug mode uses `src/assets/default.json` and the local frontend URL. The server creates missing configuration defaults. Rebuild with `npm run build` whenever you want the production frontend it serves to reflect your changes.
 
 ## Verify a change
 
@@ -45,11 +45,12 @@ Run checks appropriate to the affected code:
 ```bash
 npm run lint
 npm run test:headless
-npm test --prefix backend
 npm run build
+cargo test --manifest-path server/Cargo.toml
+cargo clippy --manifest-path server/Cargo.toml --all-targets -- -D warnings
 ```
 
-Frontend tests use Vitest. The backend suite uses a temporary configuration path so it does not rewrite the running app's saved configuration. Some integration tests require external services; review the repository's [development guide](https://github.com/voc0der/ytdl-material/blob/main/DEVELOPMENT.md) and [contributor guide](https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md) for their setup and coverage workflow.
+Frontend tests use Vitest. The server's tests start it in a temporary folder, so they do not touch the running app's saved configuration. Some of them need external services; review the repository's [development guide](https://github.com/voc0der/ytdl-material/blob/main/DEVELOPMENT.md) and [contributor guide](https://github.com/voc0der/ytdl-material/blob/main/CONTRIBUTING.md) for their setup and coverage workflow.
 
 Useful focused tools include:
 

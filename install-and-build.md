@@ -71,11 +71,11 @@ npm run build
 cargo build --release --manifest-path server/Cargo.toml
 ```
 
-This writes the web interface to `backend/public` and the server to `server/target/release/ytdl-material`. Start it from the `backend` folder, which has the default settings:
+This writes the web interface to `server/public` and the server to `server/target/release/ytdl-material`. Start it from the `server` folder, which has the default settings:
 
 ```bash
-cd backend
-../server/target/release/ytdl-material
+cd server
+target/release/ytdl-material
 ```
 
 `npm start` in the repo root starts the Angular dev server (`ng serve`).

@@ -26,7 +26,7 @@ Since 1.5.0 the app runs on a new server, written in Rust. It uses the same sett
 - `NODE_TLS_REJECT_UNAUTHORIZED` has no effect. Name a private certificate authority in `NODE_EXTRA_CA_CERTS`.
 - To go back, change the tag to `v1.4.5` and recreate the container.
 
-The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-on-purpose).
+The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-from-145-and-earlier).
 
 ### The nightly image
 

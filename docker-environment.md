@@ -1,6 +1,6 @@
 # Docker Environment Variables
 
-The documentation site has the [current environment reference](https://voc0der.github.io/ytdl-material/reference/environment/) and a [complete table generated from backend defaults](https://voc0der.github.io/ytdl-material/reference/configuration/).
+The documentation site has the [current environment reference](https://voc0der.github.io/ytdl-material/reference/environment/) and a [complete table generated from the server's defaults](https://voc0der.github.io/ytdl-material/reference/configuration/).
 
 The default [docker-compose.yml](./docker-compose.yml) now ships with PostgreSQL as the default remote database.
 

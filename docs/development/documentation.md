@@ -36,7 +36,7 @@ python3 dev/docs/check-site.py
 
 The build fails on warnings. The link check inspects generated pages, anchors, and assets, including paths under `/ytdl-material/`. It does not check external websites or validate live database, identity-provider, or GPU deployments.
 
-The complete configuration table is generated from backend source constants, without reading local configuration or running the app. After changing the registry or defaults, regenerate it and commit the result:
+The complete configuration table is generated from the files in `server/data`, without reading local configuration or running the app. After changing the registry or defaults, regenerate it and commit the result:
 
 ```bash
 node dev/docs/config-reference.mjs
@@ -63,10 +63,10 @@ dev/screenshots/capture.sh   # docs/images/readme-home.png
 dev/screenshots/gallery.sh   # docs/images/gallery/
 ```
 
-Both need the frontend and backend dependencies installed; the gallery also needs ffmpeg. The [development guide](https://github.com/voc0der/ytdl-material/blob/main/DEVELOPMENT.md#regenerating-the-gallery) describes what each one stages.
+Both need the frontend's dependencies and a Rust toolchain installed; the gallery also needs ffmpeg. The [development guide](https://github.com/voc0der/ytdl-material/blob/main/DEVELOPMENT.md#regenerating-the-gallery) describes what each one stages.
 
 ## Keep guidance current
 
-Document observable behavior and the actual UI labels. Check backend behavior when a setting's label or an older guide is ambiguous. Add new pages to navigation, use relative Markdown links for other guides, and give code examples realistic placeholders.
+Document observable behavior and the actual UI labels. Check the server's behavior when a setting's label or an older guide is ambiguous. Add new pages to navigation, use relative Markdown links for other guides, and give code examples realistic placeholders.
 
 Keep the [audit](audit.md) updated when resolving an explicitly recorded limitation. For app features added after the current documentation baseline, update the appropriate guide along with the code rather than waiting for a separate wiki cleanup.

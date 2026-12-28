@@ -12,9 +12,10 @@ Checkout the repository and navigate to the `ytdl-material` directory.
 ```bash
 vim ./src/assets/default.json # Local dev config used when YTDL_MODE=debug
 npm ci
-npm ci --prefix backend
-npm run build # Build frontend assets once if you want the backend to serve the UI on :17442
+npm run build # Build frontend assets once if you want the server to serve the UI on :17442
 ```
+The server needs a stable [Rust](https://rustup.rs/) toolchain, a C compiler and ffmpeg. See [its README](./server/README.md).
+
 This step only needs to be repeated when dependencies change.
 
 # Running locally
@@ -23,26 +24,24 @@ Frontend dev server:
 npm start
 ```
 
-Backend in debug/local-config mode:
+Server in debug/local-config mode:
 ```bash
-cd backend
-YTDL_MODE=debug cargo run --manifest-path ../server/Cargo.toml
+cd server
+YTDL_MODE=debug cargo run
 ```
 
-If you prefer to use the backend-served UI instead of `ng serve`, rebuild the frontend from the repo root with `npm run build`.
+If you prefer to use the server's own UI instead of `ng serve`, rebuild the frontend from the repo root with `npm run build`.
 
 # Visual Studio Code
 Open the `ytdl-material` directory in Visual Studio Code.
 
-- Use the `Dev: Debug Backend` launch configuration to start the backend with `YTDL_MODE=debug`.
+- Use the `Dev: Debug Server` launch configuration to start the server with `YTDL_MODE=debug`.
 - Use the `Dev: start frontend` task to run `ng serve`.
-- Use the `Dev: build frontend for backend` task when you need fresh compiled assets in `backend/public`.
+- Use the `Dev: build frontend for the server` task when you need fresh compiled assets in `server/public`.
 
 # Deploy changes
 
-Navigate to the `ytdl-material` directory and run `npm run build`. Restart the backend.
-
-Simply restart the backend.
+Navigate to the `ytdl-material` directory and run `npm run build` when the frontend changed, then restart the server.
 
 # Reproducing a user's container
 
@@ -75,9 +74,6 @@ behavior, so it would fail for reasons unrelated to any given change.
 - **403s are format-dependent.** Stable `2026.07.04` returns 403 for higher-resolution
   formats (e.g. `400+251`) while lower-resolution ones (e.g. `395+251`) still succeed, so
   "it works for me" does not disprove a report. Always reproduce with the reporter's URL.
-- **The backend test suite no longer touches `backend/appdata/default.json`.** It runs
-  against a throwaway copy (`YTDL_CONFIG_PATH`), because every config write rewrites the
-  whole file and a run used to leave whatever a test set last in the tracked one.
 
 # A local LDAP server
 
@@ -88,7 +84,7 @@ seeds it:
 
 ```bash
 dev/ldap/ldap-server.sh start     # builds on first run (~2 min), then listens on :3389
-cd backend && npm test            # backend/test/ldap.test.js now has a directory to talk to
+cd server && cargo test ldap      # server/tests/app/ldap.rs now has a directory to talk to
 dev/ldap/ldap-server.sh stop
 ```
 
@@ -102,21 +98,20 @@ the directory data all live under `~/.cache/ytdl-material/openldap`. It is built
 source rather than installed because it needs no root that way, and pinned by SHA3-512 so a
 substituted tarball fails the build.
 
-`backend/test/ldap.test.js` skips itself when nothing is listening on the configured URL,
-so CI and anyone who has not started the server are unaffected. Point it elsewhere — a real
-directory, or a second instance — with the `YTDL_TEST_LDAP_*` variables that
-`dev/ldap/ldap-server.sh env` prints.
+The tests skip themselves when nothing is listening on the default address, so anyone who has
+not started the server is unaffected; CI starts it. Point them elsewhere — a real directory, or
+a second instance — with the `YTDL_TEST_LDAP_*` variables that `dev/ldap/ldap-server.sh env`
+prints. Once `YTDL_TEST_LDAP_URL` is set, a directory that does not answer fails them.
 
 # Zips over 4 GiB
 
-`backend/zip.js` writes the playlist and subscription downloads and the pre-update backup
-itself, with ZIP64 for any size or offset past 4 GiB. `backend/test/zip.test.js` forces the
-ZIP64 records on small files; one test does it for real, with a 4.25 GiB file and another
-after it, and skips itself unless `YTDL_TEST_ZIP64_DIR` names a folder with 5 GB free:
+`server/src/zip.rs` writes the playlist and subscription downloads itself, with ZIP64 for any
+size or offset past 4 GiB. One test does it for real, with a 4.25 GiB file and another after it,
+and skips itself unless `YTDL_TEST_ZIP64_DIR` names a folder with 5 GB free:
 
 ```bash
-cd backend
-YTDL_TEST_ZIP64_DIR=~/.cache npx mocha test/zip.test.js -g "over 4 GiB"   # seconds on an SSD
+cd server
+YTDL_TEST_ZIP64_DIR=~/.cache cargo test over_4_gib   # about half a minute on an SSD
 ```
 
 The source file is sparse, but the archive is written out in full, so pick a folder on a
@@ -125,15 +120,13 @@ disk rather than a `/tmp` held in memory. The test deletes both when it is done.
 # Checking dependency declarations
 
 `package.json` is a shopping list, not a record of what the code uses, and nothing ever
-checks the list back against the code. A module can therefore be required successfully for
+checks the list back against the code. A module can therefore be imported successfully for
 months while being declared nowhere — it arrives hoisted in as somebody else's transitive
 dependency, and keeps working right up until that somebody drops or bumps it. The failure
-then surfaces in a release that touched something unrelated. `@discordjs/rest` sat like
-that in `backend/notifications.js`, supplied only by `@discordjs/core`.
+then surfaces in a release that touched something unrelated.
 
 ```bash
-node dev/deps/check-declared.mjs            # both trees
-node dev/deps/check-declared.mjs backend    # one of them
+node dev/deps/check-declared.mjs
 ```
 
 It resolves every bare import specifier back to a package name and exits non-zero on any
@@ -148,7 +141,7 @@ There is deliberately no check for the opposite case — declared but unused. Th
 told apart from legitimate use without a lot of special-casing (`@angular/compiler` is
 needed by the build without any file naming it, `ng-openapi-gen` is run by its path in
 `node_modules`, `@types/*` are ambient), and a version that tried flagged eleven
-frontend packages of which most were load-bearing. Finding genuinely dead dependencies is
+packages of which most were load-bearing. Finding genuinely dead dependencies is
 `git log -S "require('name')"` work, done by hand.
 
 # Checking for import cycles
@@ -202,9 +195,9 @@ The build converts the catalogs into the JSON the app loads (`src/postbuild.mjs`
 language picker offers every language with at least one translated string. To add a language,
 list `messages.<lang>.xlf` under `targetFiles` in `angular.json` and run `npm run i18n-source`,
 which creates it, then give it a name in `src/app/dialogs/user-profile-dialog/locales_list.ts` if
-it has none. Add its code to `INTERFACE_LANGUAGES` in `backend/consts.js` and to the table in
-`docs/reference/environment.md` as well, so `ytdl_default_language` accepts it; a backend test
-fails until both match the catalogs.
+it has none. Add its code to `interface_languages` in `server/data/constants.json` and to the
+table in `docs/reference/environment.md` as well, so `ytdl_default_language` accepts it; a test of
+the server fails until both match the catalogs.
 
 None of this runs in CI.
 
@@ -213,7 +206,7 @@ None of this runs in CI.
 Subscriptions are the hardest part of the app to test by hand: a real one has to be created,
 its videos downloaded, checked again for duplicates, edited and removed, and each step takes
 minutes of clicking. `dev/screenshots/subscriptions.sh` does the whole round trip against a
-throwaway backend, driving the pages the way a person would:
+throwaway server, driving the pages the way a person would:
 
 ```bash
 dev/screenshots/subscriptions.sh               # build, boot, run, stop
@@ -223,14 +216,14 @@ dev/screenshots/subscriptions.sh --url URL     # subscribe to another playlist
 ```
 
 It subscribes from the Subscriptions page with a quality and the automatic playlist chosen
-on the page, waits for the downloads, and checks what the backend recorded: that the
+on the page, waits for the downloads, and checks what the server recorded: that the
 subscription was named after the playlist, that the choices made on the page were saved,
 that the files landed in its folder with thumbnails, that they were added to a playlist, and
 that a second check downloads nothing twice. It then saves a setting from the subscription's
 own page, asserts the panel closes and the other settings survive, and unsubscribes, which
 must take the files and the folder with it. Screenshots of every page, desktop and phone,
 light and dark, are left in the `shots` folder it prints. `--keep` stops before
-unsubscribing and leaves the backend up on :17450 to poke at.
+unsubscribing and leaves the server up on :17450 to poke at.
 
 It is not part of CI, for the same reason the container repro is not: it downloads from the
 site, so it fails for reasons unrelated to any change.
@@ -245,10 +238,9 @@ on knowing the title and the video count are skipped.
 ## Things worth knowing
 
 - **`max_concurrent_downloads: 0` means no downloads at all**, not "no limit" -- that is
-  `-1`. A subscription checked under it queues its videos and they sit there forever. The
-  config in `backend/appdata` carried 0 from January until a test run stopped writing to
-  it; a backend started from a checkout reads that file, so this is worth a look whenever
-  downloads queue and never start.
+  `-1`. A subscription checked under it queues its videos and they sit there forever. A server
+  started from a checkout reads `server/appdata/default.json`, so its value is worth a look
+  whenever downloads queue and never start.
 - **A subscription's videos are downloaded through the download queue**, so they appear on
   the subscription page one at a time, well after the check that queued them reports itself
   finished. The refresh card is what explains the gap.
@@ -261,7 +253,7 @@ node dev/subscriptions/date-range-check.mjs --url URL --range now-1month
 node dev/subscriptions/date-range-check.mjs --keep              # leave it running, subscribed
 ```
 
-Boots a throwaway backend with downloads held at zero, subscribes with a date range, and
+Boots a throwaway server with downloads held at zero, subscribes with a date range, and
 prints how long subscribing and the check took, where the check stopped (or, for a playlist,
 how many uploads the dated listing let it skip), what it queued, and whether the artwork was
 stored and served. No frontend build is needed. A healthy run checks in about ten seconds on
@@ -306,13 +298,13 @@ Worth knowing when a check with a date range is slow:
 The Downloads and Tasks pages are the other two that are tedious to check by hand: a real
 download has to be started, paused, failed, retried and cleared, and a task has to find
 something before its confirmation step exists at all.
-`dev/screenshots/downloads.sh` does both against a throwaway backend, driving the pages the
+`dev/screenshots/downloads.sh` does both against a throwaway server, driving the pages the
 way a person would:
 
 ```bash
 dev/screenshots/downloads.sh               # build, boot, run, stop
 dev/screenshots/downloads.sh --skip-build  # reuse the last frontend build
-dev/screenshots/downloads.sh --keep        # leave the backend running on :17451 afterwards
+dev/screenshots/downloads.sh --keep        # leave the server running on :17451 afterwards
 dev/screenshots/downloads.sh --url URL     # download another playlist
 ```
 
@@ -323,14 +315,14 @@ progress and a finished one with per-item progress behind it, the refusals give 
 and because the run holds the queue to one download at a time, the rest are reliably still
 queued to be paused. It then works the page -- pause all, resume one row, resume all, open a
 failure in full, retry the failures, page back and forth at ten per page, and clear only the
-failures -- checking the backend after each one.
+failures -- checking the server after each one.
 
 For tasks it checks that every task has a card that says what it is for, under one of the
 four headings and in alphabetical order there. It deletes a downloaded file from disk and runs
 Missing files check from its card, which must then offer to remove exactly what it found, stop
 offering once that is done, and leave every card in its place. Finally it gives a task a weekly
 schedule from the panel under its card, asserts that opening the panel moves no card sideways,
-that it closes on save, that the backend has the schedule, that the card says when it runs
+that it closes on save, that the server has the schedule, that the card says when it runs
 next, that reopening reads it back, and that turning it off removes it again. Screenshots of
 both pages, desktop and phone, light and dark, are left in the `shots` folder it prints.
 
@@ -356,7 +348,7 @@ a channel until the run tells it to finish.
 ```bash
 dev/screenshots/checks.sh               # build, boot, run, stop
 dev/screenshots/checks.sh --skip-build  # reuse the last frontend build
-dev/screenshots/checks.sh --keep        # leave the backend running on :17462 afterwards
+dev/screenshots/checks.sh --keep        # leave the server running on :17462 afterwards
 ```
 
 It checks that a boot starts two and queues six, and that the toolbar's ring, its menu and the
@@ -370,8 +362,7 @@ under half a minute, and it uses no network.
 ## Things worth knowing
 
 - **The stand-in is `fixtures/stand-in-yt-dlp.js`, copied over the downloader.** Startup would
-  fetch the real one over it, so the run boots a small file of its own that turns that off and
-  then starts `app.js`.
+  fetch the real one over it, so the server is given a proxy that is not there.
 - **Nothing is downloaded.** `max_concurrent_downloads` is held at 0, so what a check finds
   stays in the queue for the menu to show.
 - **The limit counts checks, not processes.** A check that also lists a channel's playlists
@@ -381,18 +372,18 @@ under half a minute, and it uses no network.
 
 Settings is the page where a broken control is invisible until someone's server stops doing
 what they told it to: every row writes into one config object, and one Save writes that object
-to disk. `dev/screenshots/settings.sh` works it against a throwaway backend:
+to disk. `dev/screenshots/settings.sh` works it against a throwaway server:
 
 ```bash
 dev/screenshots/settings.sh               # build, boot, run, stop
 dev/screenshots/settings.sh --skip-build  # reuse the last frontend build
-dev/screenshots/settings.sh --keep        # leave the backend running on :17453 afterwards
+dev/screenshots/settings.sh --keep        # leave the server running on :17453 afterwards
 ```
 
 It opens every tab from the rail and checks each one rendered, that the open tab is in the URL
 and that a link to one opens on it. It then changes a setting of each kind the page has -- a
 toggle, a text field, a picker -- across two tabs, checks the change survives switching between
-them, saves once, and reads the config back off the backend to see that each value was stored.
+them, saves once, and reads the config back off the server to see that each value was stored.
 It checks Cancel puts the page back, that the kinds of notification can only be picked when
 there is a choice to make, and that the Users tab says why it is unavailable without multi-user
 mode. Then the categories list: adding the default set, naming a new one, giving it a rule, and
@@ -400,11 +391,11 @@ removing it through its confirmation. Finally the dialogs the page opens -- args
 and the webhook template -- including that an arg built in the args dialog lands in the field it
 was opened from. It checks the Logs tab opens scrolled to the newest line rather than the
 oldest one it fetched, that Main > Server lists no environment setting that was not set, and
-that Extra > Permissions reports the user, group and umask the backend runs as, with nothing to
-change. Finally it stops the backend and boots it again in multi-user mode for
+that Extra > Permissions reports the user, group and umask the server runs as, with nothing to
+change. Finally it stops the server and boots it again in multi-user mode for
 the single sign-on panel, which only exists with accounts: that it reports whether the provider
 could be reached, says each secret is set without printing any of them, fills in the values the
-backend falls back to, offers nothing to type into, and is gone entirely when OIDC is off. On
+server falls back to, offers nothing to type into, and is gone entirely when OIDC is off. On
 Main, the single sign-on row shows it switched on but locked, its link opens the Users tab, and
 the row is gone with OIDC off too. That boot also sets `ytdl_trust_proxy`, which Main > Server
 shows.
@@ -415,15 +406,15 @@ Like the dialogs harness it downloads nothing, and like all of them it is not pa
 
 ## Things worth knowing
 
-- **`--skip-build` reuses the build in the cache dir**, not `backend/public`. Running
+- **`--skip-build` reuses the build in the cache dir**, not `server/public`. Running
   `npm run build` does not update it, so after changing frontend code, run without that flag
   or the harness tests the previous build. Both of the runs that "pass a change that was never
   built" and the ones that "fail a fix that is already in" come from this.
 - **Enabling multi-user mode from the page opens the create-admin dialog on save**, because
   that is what the app does when the first admin does not exist yet. The harness therefore
   changes other settings instead; anything driving that toggle has to expect the dialog.
-- **OIDC cannot be enabled when the backend boots.** Startup runs discovery against the issuer
-  and calls `process.exit(1)` when it fails, so a fake provider takes the server down with it.
+- **OIDC cannot be enabled when the server boots.** Startup runs discovery against the issuer
+  and stops the server when it fails, so a fake provider takes the server down with it.
   The harness boots with it off and turns it on through `/api/setConfig` afterwards, which is
   also the state the panel has to describe: configured, and not connected.
 - **The page holds the config it was handed at startup.** Moving between routes never asks for
@@ -435,13 +426,13 @@ Like the dialogs harness it downloads nothing, and like all of them it is not pa
 The archive is the one screen that is only reachable as a dialog, and what it does is spread
 over three endpoints: it lists what has already been downloaded, removes items from that list,
 and takes an archive file in or hands one back out. Nothing but running it shows whether those
-still line up. `dev/screenshots/dialogs.sh` does that against a throwaway backend, driving the
+still line up. `dev/screenshots/dialogs.sh` does that against a throwaway server, driving the
 dialog the way a person would:
 
 ```bash
 dev/screenshots/dialogs.sh               # build, boot, run, stop
 dev/screenshots/dialogs.sh --skip-build  # reuse the last frontend build
-dev/screenshots/dialogs.sh --keep        # leave the backend running on :17452 afterwards
+dev/screenshots/dialogs.sh --keep        # leave the server running on :17452 afterwards
 ```
 
 It seeds 28 archive items, opens the dialog from the toolbar menu, and checks the list, its
@@ -464,7 +455,7 @@ frontend build, which is a minute of work for a check that belongs to a UI chang
 - **An extractor name never has a space in it.** An archive file is `<extractor> <id>` per
   line and the import takes the space as the separator, so a line with two of them is
   skipped. A fixture that names a source "a site" imports nothing at all.
-- **"No subscription" is not "all subscriptions".** The backend keeps one archive per
+- **"No subscription" is not "all subscriptions".** The server keeps one archive per
   subscription and filters on `sub_id` exactly, so the unfiltered list is the items that
   belong to no subscription. The picker says so.
 
@@ -474,12 +465,12 @@ A notification is the only part of the app that appears without anybody asking f
 panel behind the toolbar's bell is where the actions attached to one live: play what finished,
 retry what failed, look at the task that ran. None of that is reachable from a page, so nothing
 but running it shows whether it still works. `dev/screenshots/notifications.sh` does that
-against a throwaway backend:
+against a throwaway server:
 
 ```bash
 dev/screenshots/notifications.sh               # build, boot, run, stop
 dev/screenshots/notifications.sh --skip-build  # reuse the last frontend build
-dev/screenshots/notifications.sh --keep        # leave the backend running on :17454 afterwards
+dev/screenshots/notifications.sh --keep        # leave the server running on :17454 afterwards
 ```
 
 It seeds a library and one notification of each kind -- finished, failed, task -- and checks the
@@ -487,7 +478,7 @@ bell counts what has not been read and says so in its label. It opens the panel 
 notification is there, newest first, that the unread ones are marked, and that no row runs wider
 than the panel or carries its actions off the edge of it. Then it filters by kind and back,
 follows the failed download to the Downloads page and the finished one to the player, removes one
-notification and clears the rest, checking the backend after each. It also checks that closing
+notification and clears the rest, checking the server after each. It also checks that closing
 the panel is what marks what was in it read, and the shape of the library cards on the page
 behind it. Screenshots at a desktop and a phone width, light and dark, are left in the `shots`
 folder it prints.
@@ -511,7 +502,7 @@ To check hover preview transfers in a real browser, run `node dev/screenshots/ho
 Playwright/Chromium dependencies and ffmpeg. It stages three cards with a generated video,
 throttles the connection, and checks both grid and list layouts: leaving a card cancels its
 transfer, re-entering plays again, only one file streams at a time even without a mouse-leave
-event, and removing the cards cancels the remaining preview. The backend uses a temporary
+event, and removing the cards cancels the remaining preview. The server uses a temporary
 library and stops when the checks finish.
 
 The playlist editor and the Duplicates page are the library's own tools, and both only show what
@@ -522,15 +513,15 @@ works both:
 ```bash
 dev/screenshots/library.sh               # build, boot, run, stop
 dev/screenshots/library.sh --skip-build  # reuse the last frontend build
-dev/screenshots/library.sh --keep        # leave the backend running on :17455 afterwards
+dev/screenshots/library.sh --keep        # leave the server running on :17455 afterwards
 ```
 
 It stages the README's library with two of its videos downloaded again, one of them twice. It
 opens New playlist from the Playlists tab and checks the editor is there rather than an empty
 dialog, that it is dialog-sized, that only its list scrolls, and that searching narrows the list.
 Then it picks three files, checks the order and the running time, creates the playlist and reads
-it back off the backend. It reopens it with Edit and reorders by dragging and by the arrow keys,
-removes a file, reverses the rest and renames it, then checks the backend has exactly that. For
+it back off the server. It reopens it with Edit and reorders by dragging and by the arrow keys,
+removes a file, reverses the rest and renames it, then checks the server has exactly that. For
 cover art, it stages one playlist whose first file's art does not decode, kept with the `local`
 placeholder as its cover, and checks the card shows that file's art rather than the placeholder.
 Regenerate cover art in its editor then has to take a frame from the video, record the new art
@@ -557,12 +548,12 @@ It downloads nothing, and like the others it is not part of CI.
 # Exercising the login page
 
 The login page only exists with accounts, so it is the one page nothing else here reaches.
-`dev/screenshots/login.sh` boots the backend in multi-user mode and works the page:
+`dev/screenshots/login.sh` boots the server in multi-user mode and works the page:
 
 ```bash
 dev/screenshots/login.sh               # build, boot, run, stop
 dev/screenshots/login.sh --skip-build  # reuse the last frontend build
-dev/screenshots/login.sh --keep        # leave the backend running on :17456 afterwards
+dev/screenshots/login.sh --keep        # leave the server running on :17456 afterwards
 ```
 
 It registers an admin through the API first, then follows a page that needs an account to the
@@ -580,7 +571,7 @@ the `shots` folder it prints.
   multi-user mode has no `admin` account, which is why the harness registers one before it
   opens anything.
 - **`/api/auth` allows 25 requests in 15 minutes per address.** A run makes about ten, and the
-  count lives in the backend process, so each run starts from zero. A `--keep` backend poked at
+  count lives in the server process, so each run starts from zero. A `--keep` server poked at
   by hand does not.
 - **A wrong password used to be a 500.** Login tried LDAP after the local account whatever the
   auth method was, and with no directory there the refused connection became the answer. It is
@@ -595,7 +586,7 @@ library whose files really play, and works the list under the player:
 ```bash
 dev/screenshots/player.sh               # build, boot, run, stop
 dev/screenshots/player.sh --skip-build  # reuse the last frontend build
-dev/screenshots/player.sh --keep        # leave the backend running on :17457 afterwards
+dev/screenshots/player.sh --keep        # leave the server running on :17457 afterwards
 ```
 
 It opens the README's Space Station playlist and checks the list is headed by it and counts its
@@ -630,7 +621,7 @@ Chromium and Firefox against a library whose files really play:
 ```bash
 dev/screenshots/controls.sh               # build, boot, run, stop
 dev/screenshots/controls.sh --skip-build  # reuse the last frontend build
-dev/screenshots/controls.sh --keep        # leave the backend running on :17461 afterwards
+dev/screenshots/controls.sh --keep        # leave the server running on :17461 afterwards
 ```
 
 It plays a minute-long clip cut into four chapters and checks the video has no native controls
@@ -684,18 +675,18 @@ It downloads nothing, and like the others it is not part of CI.
 
 Sharing is the one feature that needs two accounts at once, and what it must not do -- let one
 account change anything in another's library -- cannot be seen from either account's own pages.
-`dev/screenshots/sharing.sh` boots the backend in multi-user mode with two libraries and works
+`dev/screenshots/sharing.sh` boots the server in multi-user mode with two libraries and works
 it from both sides:
 
 ```bash
 dev/screenshots/sharing.sh               # build, boot, run, stop
 dev/screenshots/sharing.sh --skip-build  # reuse the last frontend build
-dev/screenshots/sharing.sh --keep        # leave the backend running on :17459 afterwards
+dev/screenshots/sharing.sh --keep        # leave the server running on :17459 afterwards
 ```
 
 It registers an admin, Bob and a viewer through the API, seeding Bob with four of the README's
 videos and a playlist and the viewer with one. As Bob it turns on **Share library** in Profile and
-checks the backend now lists his library, by uid and name only. As the viewer it checks their
+checks the server now lists his library, by uid and name only. As the viewer it checks their
 name in Profile has become a switch offering both libraries, picks Bob's, and checks the home
 page shows his files with their thumbnails, the toolbar names whose library it is, a file's menu
 offers only Media info, that dialog changes nothing, and his playlist has no menu. It plays one of
@@ -716,7 +707,7 @@ It downloads nothing, and like the others it is not part of CI.
   record's path against its owner's folder, so a file seeded into the shared `video/` folder with
   a `user_uid` is refused rather than served, and the run then reads as a sharing bug.
 - **`/api/auth` allows 25 requests in 15 minutes per address.** Every page load signs in again
-  from the stored token, and a run makes about fifteen requests in all. A `--keep` backend poked
+  from the stored token, and a run makes about fifteen requests in all. A `--keep` server poked
   at by hand shares the same budget.
 - **Only the read routes look at `library`.** A write that is handed the parameter ignores it and
   acts on the caller's own records, which is why the refusals are checked against Bob's records
@@ -726,11 +717,11 @@ It downloads nothing, and like the others it is not part of CI.
 
 `mcp-server/ytdl_material_mcp.py` is a client of the API, so an API change can break it without
 touching it. `dev/mcp/check.mjs` runs it the way an MCP client does, over stdio through `uv`,
-against a throwaway backend in multi-user mode:
+against a throwaway server in multi-user mode:
 
 ```bash
 node dev/mcp/check.mjs          # boot, run, stop
-node dev/mcp/check.mjs --keep   # leave the backend running on :17460 afterwards
+node dev/mcp/check.mjs --keep   # leave the server running on :17460 afterwards
 ```
 
 It seeds an admin with five files, a playlist, and a download in each state, and another account
@@ -744,7 +735,7 @@ and that a download it starts is queued and then shows up failed with its reason
 what the other account, a bad token, no token, an unreachable instance and a malformed `YTDL_URL`
 are each told.
 
-It needs `uv`, and the backend's dependencies installed. The one download it starts is of a
+It needs `uv`, and a Rust toolchain to build the server. The one download it starts is of a
 closed local port, so it downloads nothing; like the others it is not part of CI.
 
 ## Things worth knowing
@@ -758,19 +749,19 @@ closed local port, so it downloads nothing; like the others it is not part of CI
 # Regenerating the README screenshot
 
 `docs/images/readme-home.png` is generated, not taken by hand. `dev/screenshots/capture.sh`
-builds the frontend from the working tree, boots the backend against a staged library, and
+builds the frontend from the working tree, boots the server against a staged library, and
 captures the home page in headless Chromium:
 
 ```bash
 dev/screenshots/capture.sh               # build, boot, capture, stop
 dev/screenshots/capture.sh --skip-build  # reuse the last frontend build
-dev/screenshots/capture.sh --keep        # leave the backend running on :17449 afterwards
+dev/screenshots/capture.sh --keep        # leave the server running on :17449 afterwards
 ```
 
 The first run installs Playwright into `dev/screenshots/node_modules` and downloads its
 Chromium. After that a run takes about ten seconds. Nothing it does touches
-`backend/public` or `backend/appdata`: the build, the backend copy it runs from, and that
-copy's data and log all live under `~/.cache/ytdl-material/screenshots`. Every harness here
+`server/public` or `server/appdata`: the build, the folder the server runs in, and its data
+and log all live under `~/.cache/ytdl-material/screenshots`. Every harness here
 shares that build and the staging code in `dev/screenshots/stage.mjs`.
 
 The output is byte-identical between runs, so if a re-run changes the PNG, the page changed.
@@ -800,20 +791,20 @@ The media files themselves are empty placeholders. The home page never opens one
   empties the seeded tables.
 - **Every file record needs a `thumbnailURL`.** The card renders no image without one,
   even though the image it then shows is loaded from `thumbnailPath` through the API.
-- **The shipped `appdata/default.json` is copied in.** The backend cannot create it on a
-  first boot: modules read config as they are required, before anything gets the chance.
+- **The shipped `appdata/default.json` is copied in**, so a run starts from the settings a new
+  install has.
 
 # Regenerating the gallery
 
 The screenshots on the documentation's [Gallery](./docs/gallery.md) page, in
 `docs/images/gallery`, are generated the same way as the README's. `dev/screenshots/gallery.sh`
-stages the README library with more on top, boots the backend against it, and captures each
+stages the README library with more on top, boots the server against it, and captures each
 page at a desktop size and a phone size:
 
 ```bash
 dev/screenshots/gallery.sh               # build, boot, capture, stop
 dev/screenshots/gallery.sh --skip-build  # reuse the last frontend build
-dev/screenshots/gallery.sh --keep        # leave the backend running on :17458 afterwards
+dev/screenshots/gallery.sh --keep        # leave the server running on :17458 afterwards
 ```
 
 It downloads nothing, and it needs ffmpeg. After the build a run takes about half a minute, and
@@ -833,12 +824,12 @@ long as the video it stands for, so the player shows the right frame and the rig
 
 - **Nothing in the queue ever starts.** `max_concurrent_downloads` is held at 0, and the
   download shown in progress is recorded mid-step, which the queue never picks up on its own.
-- **The Tasks page is captured on the real clock.** When a task runs next is the backend's to
+- **The Tasks page is captured on the real clock.** When a task runs next is the server's to
   say, counted from its own clock, so those shots cannot use the held one. The harness
   schedules each task a whole number of hours or days from the moment it runs, and counts the
   last runs back from then, so the cards read the same whenever it runs.
-- **No task is scheduled when the backend boots.** A scheduled subscription check runs at
+- **No task is scheduled when the server boots.** A scheduled subscription check runs at
   startup and would try to reach the seeded subscriptions. The schedules are set through the
-  API once the backend is up, the way the Tasks page sets them.
+  API once the server is up, the way the Tasks page sets them.
 - **The phone player is not in it.** The player gives the video 75vh whatever the width, so on
   a phone the frame is a band across a tall black box.
