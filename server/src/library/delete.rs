@@ -1,6 +1,6 @@
 //! Taking files out of the library and off the disk.
 
-use super::{archive, files, folders, owned, playlists, trickplay};
+use super::{archive, files, folders, playlists, trickplay};
 use crate::app::App;
 use crate::db::Filter;
 use crate::error::Result;
@@ -165,7 +165,8 @@ pub async fn many(app: &App, uids: &[Value], owner: Option<&str>) -> Result<(usi
 
 /// Deletes media and sidecars in the download folders that no record is of.
 pub async fn orphans(app: &App, owner: Option<&str>) -> Result<Value> {
-    let known = app.db.find("files", &owned(app, Filter::all(), owner)).await?;
+    // Whoever they belong to: the shared folders can hold files of others, and of nobody.
+    let known = app.db.find("files", &Filter::all()).await?;
     let known_paths: HashSet<String> =
         known.iter().filter_map(|file| file.filled("path")).map(paths::comparable).collect();
     let known_bases: HashSet<String> =

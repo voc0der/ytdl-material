@@ -4,6 +4,7 @@ mod accounts;
 mod admin_api_key;
 mod bulk_downloads;
 mod burn_links;
+mod cleanup;
 mod comments;
 mod conversion;
 mod cookie_diagnostics;

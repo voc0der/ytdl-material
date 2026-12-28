@@ -159,6 +159,8 @@ Files of the library:
 - The chat of a subscription's recording is kept beside it, and is deleted along with it.
 - A clip that is cut short because the server stops leaves nothing behind.
 - A file outside its owner's media folder is not clipped, and a clip needs a start.
+- Deleting orphans keeps every file that is in the database. With accounts on, the old server
+  deleted those in the shared folders that were of another account, or of none.
 - TwitchDownloaderCLI may write warnings, and as much as it likes, as long as it succeeds.
 
 Synced playlists:
