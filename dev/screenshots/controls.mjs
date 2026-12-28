@@ -8,12 +8,12 @@
 // started allowing playback without a click, as they would be after the click that opened the
 // player.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). It downloads nothing. Screenshots at a desktop and a phone
 // width are left in the shots folder it prints.
 //
 // Usage: node controls.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with the library in place.
+//   --keep leaves the server running with the library in place.
 
 import { chromium, firefox } from 'playwright';
 import { execFile } from 'node:child_process';
@@ -22,8 +22,8 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import {
-    CACHE, HERE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say,
-    startBackend, writeMigrationFlags
+    CACHE, HERE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say,
+    startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
@@ -654,21 +654,21 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and the library in ${RUN_DIR}`);
+    say(`Staging the server and the library in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     const errors = [];
     try {
@@ -689,7 +689,7 @@ async function main() {
         check('no page errors', errors.length === 0);
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

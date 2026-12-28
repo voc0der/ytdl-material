@@ -2,7 +2,7 @@
 // fetch every upload a channel ever made, one at a time, to find the few inside the range,
 // and then to page through the whole channel even once it no longer fetched them.
 //
-// Boots the backend from a throwaway copy (see ../screenshots/stage.mjs) with downloads held
+// Boots the server from a throwaway copy (see ../screenshots/stage.mjs) with downloads held
 // at zero, so a check queues its finds and nothing is downloaded. It subscribes through the
 // API, waits for the check, and reports how long subscribing and checking took, where the
 // check stopped or how many uploads the dated listing let it skip, what was queued, and
@@ -13,12 +13,12 @@
 // Usage: node dev/subscriptions/date-range-check.mjs [--url URL] [--range now-1week] [--keep]
 //   --url    the channel or playlist to subscribe to (default: a channel with Shorts)
 //   --range  the date range, in yt-dlp's --dateafter form (default: now-1week)
-//   --keep   leave the backend running, still subscribed, afterwards
+//   --keep   leave the server running, still subscribed, afterwards
 
 import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, copyBackend, isListening, releaseBackend, say, sleep, startBackend, writeMigrationFlags
+    CACHE, stageServer, isListening, releaseServer, say, sleep, startServer, writeMigrationFlags
 } from '../screenshots/stage.mjs';
 
 const RUN_DIR = join(CACHE, 'date-range-check');
@@ -48,15 +48,15 @@ async function api(route, body = {}) {
 const seconds = since => `${((Date.now() - since) / 1000).toFixed(1)}s`;
 
 if (await isListening(BASE)) {
-    throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+    throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
 }
 
-say(`Staging the backend in ${RUN_DIR}`);
+say(`Staging the server in ${RUN_DIR}`);
 await rm(RUN_DIR, { recursive: true, force: true });
-await copyBackend(RUN_DIR);
+await stageServer(RUN_DIR);
 await writeMigrationFlags(RUN_DIR);
-say(`Booting the backend on ${BASE}...`);
-const backend = await startBackend(RUN_DIR, PORT, {
+say(`Booting the server on ${BASE}...`);
+const server = await startServer(RUN_DIR, PORT, {
     ytdl_allow_subscriptions: 'true',
     // No Deno is assumed; yt-dlp can use the Node running this script instead.
     ytdl_js_runtimes: 'node',
@@ -88,7 +88,7 @@ try {
 
     // A channel is listed as far back as the date range goes, and checked as far. A playlist
     // is listed whole, so that the check can skip what is older.
-    const log = await readFile(join(RUN_DIR, 'backend.log'), 'utf8');
+    const log = await readFile(join(RUN_DIR, 'server.log'), 'utf8');
     const stopped = log.match(/has (\d+) uploads inside its date filter/);
     const skipped = log.match(/skipping (\d+) uploads of .* that predate its date filter/);
     if (stopped) console.log(`    stopped at the date range, with ${stopped[1]} uploads inside it`);
@@ -109,5 +109,5 @@ try {
     }
 } finally {
     if (sub_id && !keep) await api('unsubscribe', { sub_id, deleteMode: true }).catch(() => {});
-    await releaseBackend(backend, keep, BASE);
+    await releaseServer(server, keep, BASE);
 }

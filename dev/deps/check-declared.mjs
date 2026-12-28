@@ -1,12 +1,10 @@
 // Finds packages the code imports but package.json never declares.
 //
 // npm installs what package.json lists, and nothing ever checks that list back against
-// the code. That lets a module be required successfully for months while being declared
+// the code. That lets a module be imported successfully for months while being declared
 // nowhere: it arrives hoisted in as somebody else's transitive dependency, and it keeps
 // working right up until that somebody drops or bumps it. The failure then lands in a
-// release that touched something unrelated. `@discordjs/rest` sat like that in
-// notifications.js, supplied only by @discordjs/core, and `js-yaml` in the test suite,
-// supplied by mocha.
+// release that touched something unrelated.
 //
 // So the check is: resolve every bare specifier in the tree back to a package name, and
 // require that name to appear in package.json.
@@ -15,7 +13,7 @@
 // told apart from legitimate use without a lot of special-casing: @angular/compiler is
 // needed by the build without any file naming it, ng-openapi-gen is run by its path in
 // node_modules, @types/* are ambient. A pass over this tree flagged eleven
-// frontend packages of which most were load-bearing, which is worse than no check at all
+// packages of which most were load-bearing, which is worse than no check at all
 // -- somebody eventually trusts it and deletes the compiler. Finding genuinely dead
 // dependencies is `git log -S "require('name')"` work, done by hand.
 //
@@ -24,8 +22,7 @@
 // enough that a run when dependencies change is the better trade -- same reasoning as
 // dev/coverage/coverage.sh.
 //
-// Usage: node dev/deps/check-declared.mjs [frontend|backend]
-//        (no argument checks both)
+// Usage: node dev/deps/check-declared.mjs
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,32 +33,15 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const BUILTINS = new Set(Module.builtinModules);
 
 // Directories that are installed, generated, or built -- never our source.
-const SKIP_DIRS = ['node_modules', '.git', 'dist', 'coverage', 'public', 'appdata'];
+const SKIP_DIRS = ['node_modules', '.git', 'dist', 'coverage'];
 
-const TREES = [
-    {
-        name: 'frontend',
-        dir: ROOT,
-        sources: ['src', 'dev'],
-        // eslint.config.js, vitest-base.config.ts and main.js sit at the root and import
-        // real packages, so the root itself is scanned too -- but not recursively, or it
-        // would swallow the backend tree.
-        scan_root: true,
-        extensions: ['.ts', '.mts', '.js', '.mjs'],
-        // tsconfig sets baseUrl to src, so Angular resolves `app/...` and `api-types/...`
-        // against that directory before it ever looks in node_modules. They are folders,
-        // not packages, and flagging them would bury the real findings.
-        base_url: 'src'
-    },
-    {
-        name: 'backend',
-        dir: path.join(ROOT, 'backend'),
-        sources: ['.'],
-        scan_root: false,
-        extensions: ['.js', '.cjs', '.mjs'],
-        base_url: null
-    }
-];
+const SOURCES = ['src', 'dev'];
+const EXTENSIONS = ['.ts', '.mts', '.js', '.mjs'];
+
+// tsconfig sets baseUrl to src, so Angular resolves `app/...` and `api-types/...`
+// against that directory before it ever looks in node_modules. They are folders,
+// not packages, and flagging them would bury the real findings.
+const BASE_URL = path.join(ROOT, 'src');
 
 function walk(dir, keep) {
     const found = [];
@@ -143,9 +123,8 @@ function package_name(specifier) {
 }
 
 // A specifier that baseUrl resolves to a directory in the tree rather than to a package.
-function resolves_under_base_url(tree, specifier) {
-    if (!tree.base_url) return false;
-    const base = path.join(tree.dir, tree.base_url, specifier);
+function resolves_under_base_url(specifier) {
+    const base = path.join(BASE_URL, specifier);
     return [base, `${base}.ts`, `${base}.js`, path.join(base, 'index.ts')].some((p) => fs.existsSync(p));
 }
 
@@ -158,83 +137,54 @@ function declared_packages(manifest) {
     ]);
 }
 
-function source_files(tree) {
-    const matches = (name) => tree.extensions.some((ext) => name.endsWith(ext));
+// eslint.config.js, vitest-base.config.ts and main.js sit at the root and import real
+// packages, so the root itself is scanned too, but not recursively.
+function source_files() {
+    const matches = (name) => EXTENSIONS.some((ext) => name.endsWith(ext));
+    const root_files = fs.readdirSync(ROOT, {withFileTypes: true})
+        .filter((entry) => entry.isFile() && matches(entry.name))
+        .map((entry) => path.join(ROOT, entry.name));
 
-    const root_files = tree.scan_root
-        ? fs.readdirSync(tree.dir, {withFileTypes: true})
-            .filter((entry) => entry.isFile() && matches(entry.name))
-            .map((entry) => path.join(tree.dir, entry.name))
-        : [];
-
-    return [...root_files, ...tree.sources.flatMap((source) => walk(path.join(tree.dir, source), matches))];
+    return [...root_files, ...SOURCES.flatMap((source) => walk(path.join(ROOT, source), matches))];
 }
 
-function check(tree) {
-    const manifest = JSON.parse(fs.readFileSync(path.join(tree.dir, 'package.json'), 'utf8'));
-    const declared = declared_packages(manifest);
-    const files = source_files(tree);
+const declared = declared_packages(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')));
+const files = source_files();
+const undeclared = new Map();
+let scanned = 0;
 
-    const undeclared = new Map();
-    let scanned = 0;
+for (const file of files) {
+    const source = strip_comments(fs.readFileSync(file, 'utf8'));
 
-    for (const file of files) {
-        const source = strip_comments(fs.readFileSync(file, 'utf8'));
+    for (const specifier of specifiers(source)) {
+        // A quoted `${...}` inside a template literal is prose, not a module id.
+        if (specifier.includes('${')) continue;
+        if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('~')) continue;
 
-        for (const specifier of specifiers(source)) {
-            // A quoted `${...}` inside a template literal is prose, not a module id --
-            // backend/files.js logs "from '${file_uid}'" and would match otherwise.
-            if (specifier.includes('${')) continue;
-            if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('~')) continue;
+        const bare = specifier.startsWith('node:') ? specifier.slice(5) : specifier;
+        if (BUILTINS.has(bare)) continue;
+        if (resolves_under_base_url(specifier)) continue;
 
-            const bare = specifier.startsWith('node:') ? specifier.slice(5) : specifier;
-            if (BUILTINS.has(bare)) continue;
-            if (resolves_under_base_url(tree, specifier)) continue;
+        scanned++;
+        const name = package_name(specifier);
+        if (declared.has(name)) continue;
 
-            scanned++;
-            const name = package_name(specifier);
-            if (declared.has(name)) continue;
-
-            if (!undeclared.has(name)) undeclared.set(name, new Set());
-            undeclared.get(name).add(path.relative(ROOT, file));
-        }
+        if (!undeclared.has(name)) undeclared.set(name, new Set());
+        undeclared.get(name).add(path.relative(ROOT, file));
     }
-
-    return {undeclared, scanned, files: files.length};
 }
 
-const requested = process.argv[2];
-const trees = requested ? TREES.filter((tree) => tree.name === requested) : TREES;
+console.log(`\n${scanned} package specifiers across ${files.length} files`);
 
-if (trees.length === 0) {
-    console.error(`Unknown tree '${requested}'. Expected one of: ${TREES.map((tree) => tree.name).join(', ')}`);
-    process.exit(2);
-}
-
-let failed = false;
-
-for (const tree of trees) {
-    const {undeclared, scanned, files} = check(tree);
-
-    console.log(`\n${tree.name}: ${scanned} package specifiers across ${files} files`);
-
-    if (undeclared.size === 0) {
-        console.log('  Every imported package is declared.');
-        continue;
-    }
-
-    failed = true;
-    console.log('\n  Imported but not declared in package.json:');
+if (undeclared.size === 0) {
+    console.log('Every imported package is declared.\n');
+} else {
+    console.log('\nImported but not declared in package.json:');
     for (const [name, where] of [...undeclared.entries()].sort()) {
-        console.log(`    ${name}`);
-        for (const file of [...where].sort()) console.log(`      ${file}`);
+        console.log(`  ${name}`);
+        for (const file of [...where].sort()) console.log(`    ${file}`);
     }
-}
-
-if (failed) {
     console.log('\nAn undeclared package resolves today only because something else happens to');
     console.log('supply it. Add it to package.json before that stops being true.\n');
     process.exit(1);
 }
-
-console.log('');

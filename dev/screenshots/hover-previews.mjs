@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium } from 'playwright';
 import {
-    CACHE, buildFrontend, copyBackend, hasFrontendBuild, say, startBackend, stopBackend,
+    CACHE, buildFrontend, stageServer, hasFrontendBuild, say, startServer, stopServer,
     writeMigrationFlags
 } from './stage.mjs';
 
@@ -32,7 +32,7 @@ async function waitFor(condition, description) {
 if (!process.argv.includes('--skip-build') || !hasFrontendBuild()) await buildFrontend();
 await mkdir(CACHE, {recursive: true});
 const runDir = await mkdtemp(join(CACHE, 'hover-previews-'));
-await copyBackend(runDir);
+await stageServer(runDir);
 await mkdir(join(runDir, 'video'), {recursive: true});
 const clip = join(runDir, 'video', 'preview.mp4');
 await promisify(execFile)('ffmpeg', [
@@ -53,10 +53,10 @@ await writeFile(join(runDir, 'appdata', 'local_db.json'), JSON.stringify({files,
 
 const port = await unusedPort();
 const base = `http://localhost:${port}`;
-let backend;
+let server;
 let browser;
 try {
-    backend = await startBackend(runDir, port);
+    server = await startServer(runDir, port);
     browser = await chromium.launch({headless: true});
     for (const [layout, width] of [['grid', 1280], ['list', 412]]) {
         const context = await browser.newContext({viewport: {width, height: 1000}});
@@ -135,6 +135,6 @@ try {
     }
 } finally {
     if (browser) await browser.close();
-    if (backend) await stopBackend(backend);
+    if (server) await stopServer(server);
     say(`Test library: ${runDir}`);
 }

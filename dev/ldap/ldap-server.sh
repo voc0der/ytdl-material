@@ -2,7 +2,7 @@
 #
 # Throwaway OpenLDAP server for exercising the LDAP auth path locally.
 #
-# The Tests workflow runs this too. Nothing it touches lives inside the repo: the source
+# The server's workflow runs this too. Nothing it touches lives inside the repo: the source
 # tarball, the build and the directory data all sit under the cache dir printed by
 # `ldap-server.sh env`. Deleting that directory undoes everything this script does.
 #
@@ -244,14 +244,14 @@ dev/ldap/ldap-server.sh <command>
   restart          stop, reseed, start
   status           show whether it is running, and list the seeded uids
   search [filter]  run ldapsearch against it as the admin account
-  env              print the YTDL_TEST_LDAP_* vars the backend tests read
+  env              print the YTDL_TEST_LDAP_* vars the server's tests read
   clean [--all]    stop and drop the directory data (--all drops the build too)
 
-The backend LDAP tests skip themselves when nothing is listening, so `start` is the
-only thing that has to happen before `npm test` in backend/ exercises them:
+The server's LDAP tests skip themselves when nothing is listening, so `start` is the
+only thing that has to happen before `cargo test` exercises them:
 
   dev/ldap/ldap-server.sh start
-  cd backend && npm test
+  cd server && cargo test ldap
 HELP
 }
 

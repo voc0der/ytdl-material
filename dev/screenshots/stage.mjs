@@ -1,15 +1,15 @@
-// Stages the real app for a browser harness: builds the frontend from the working tree and
-// runs the backend from a throwaway copy of itself, so its working directory -- which is
-// where it keeps appdata/ and the media folders -- is disposable, and the copy is what lets
-// it serve a build that did not overwrite backend/public.
+// Stages the real app for a browser harness: builds the frontend and the server from the
+// working tree and runs the server in a throwaway folder, which is where it keeps appdata/
+// and the media folders. The build goes to a folder of its own, so server/public stays as
+// it is.
 //
-// Shared by capture.mjs (the README screenshot) and subscriptions.mjs.
+// Shared by every harness here, dev/mcp/check.mjs and dev/subscriptions/date-range-check.mjs.
 
 import { execFile, spawn } from 'node:child_process';
 import { cp, mkdir, open, readFile, symlink, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -51,27 +51,18 @@ export function hasFrontendBuild() {
     return existsSync(join(BUILD_DIR, 'browser', 'index.html'));
 }
 
-// Tracked and untracked-but-not-ignored files, so an uncommitted backend change shows up
-// the same way it would in `npm run debug`. That includes the shipped appdata/default.json
-// and nothing else from appdata/, which is ignored: the backend cannot boot without that
-// file, because modules read config as they are required, before anything has had the
-// chance to create it.
-export async function copyBackend(runDir) {
-    const { stdout } = await exec('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'backend'], {
-        cwd: REPO_ROOT,
-        maxBuffer: 16 * 1024 * 1024
-    });
-    const files = stdout.split('\0')
-        .filter(Boolean)
-        .filter(file => !file.startsWith('backend/test/'))
-        .filter(file => existsSync(join(REPO_ROOT, file)));
+// Builds the server and lays out its folder: the settings it ships with, the frontend and the
+// API description.
+export async function stageServer(runDir) {
+    say('Building the server...');
+    const cwd = join(REPO_ROOT, 'server');
+    await exec('cargo', ['build', '--locked'], { cwd, maxBuffer: 64 * 1024 * 1024 });
+    const { stdout } = await exec('cargo', ['metadata', '--format-version', '1', '--no-deps'], { cwd, maxBuffer: 64 * 1024 * 1024 });
 
-    for (const file of files) {
-        await cp(join(REPO_ROOT, file), join(runDir, relative('backend', file)));
-    }
-
+    await mkdir(join(runDir, 'appdata'), { recursive: true });
+    await cp(join(JSON.parse(stdout).target_directory, 'debug', 'ytdl-material'), join(runDir, 'ytdl-material'));
+    await cp(join(cwd, 'appdata', 'default.json'), join(runDir, 'appdata', 'default.json'));
     await cp(join(REPO_ROOT, 'Public API v1.yaml'), join(runDir, 'Public API v1.yaml'));
-    await symlink(join(REPO_ROOT, 'backend', 'node_modules'), join(runDir, 'node_modules'), 'dir');
     await symlink(join(BUILD_DIR, 'browser'), join(runDir, 'public'), 'dir');
 }
 
@@ -96,8 +87,7 @@ export async function isListening(base) {
     }
 }
 
-// `entry` is for a run that has to change something in the server before it starts.
-export async function startBackend(runDir, port, settings = {}, entry = 'app.js') {
+export async function startServer(runDir, port, settings = {}) {
     const base = `http://localhost:${port}`;
     // Settings from the caller's shell would otherwise leak into the run.
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^ytdl_/i.test(key)));
@@ -109,18 +99,18 @@ export async function startBackend(runDir, port, settings = {}, entry = 'app.js'
         ytdl_default_theme: 'dark'
     }, settings);
 
-    const logPath = join(runDir, 'backend.log');
+    const logPath = join(runDir, 'server.log');
     const log = await open(logPath, 'w');
     // Detached into its own process group, writing to a file rather than a pipe, so that
     // --keep can leave it running after the harness exits.
-    const child = spawn(process.execPath, [entry], {
+    const child = spawn(join(runDir, 'ytdl-material'), [], {
         cwd: runDir,
         env,
         detached: true,
         stdio: ['ignore', log.fd, log.fd]
     });
     await log.close();
-    await writeFile(join(runDir, 'backend.pid'), String(child.pid));
+    await writeFile(join(runDir, 'server.pid'), String(child.pid));
 
     let exited = null;
     child.on('exit', code => { exited = code; });
@@ -131,7 +121,7 @@ export async function startBackend(runDir, port, settings = {}, entry = 'app.js'
     while (Date.now() < deadline) {
         if (exited !== null) {
             const tail = (await readFile(logPath, 'utf8')).split('\n').slice(-30).join('\n');
-            throw new Error(`backend exited with code ${exited} (full log: ${logPath})\n${tail}`);
+            throw new Error(`server exited with code ${exited} (full log: ${logPath})\n${tail}`);
         }
         try {
             const response = await fetch(`${base}/api/config`);
@@ -144,12 +134,12 @@ export async function startBackend(runDir, port, settings = {}, entry = 'app.js'
         await sleep(500);
     }
 
-    await stopBackend(child);
-    throw new Error(`backend did not answer on ${base} within 180s (log: ${logPath})`);
+    await stopServer(child);
+    throw new Error(`server did not answer on ${base} within 180s (log: ${logPath})`);
 }
 
 // Waits for the exit, so the port is free again by the time the harness returns.
-export async function stopBackend(child) {
+export async function stopServer(child) {
     if (child.exitCode !== null || child.signalCode !== null) return;
     const exited = new Promise(resolve => child.once('exit', resolve));
     try {
@@ -167,12 +157,12 @@ export async function stopBackend(child) {
     }
 }
 
-// Leaves a --keep backend running, or stops it.
-export async function releaseBackend(child, keep, base) {
+// Leaves a --keep server running, or stops it.
+export async function releaseServer(child, keep, base) {
     if (keep) {
         child.unref();
-        say(`Backend left running at ${base} (--keep). Stop it with: kill -- -${child.pid}`);
+        say(`Server left running at ${base} (--keep). Stop it with: kill -- -${child.pid}`);
     } else {
-        await stopBackend(child);
+        await stopServer(child);
     }
 }

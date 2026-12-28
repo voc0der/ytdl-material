@@ -5,21 +5,21 @@
 // different endpoints and the dialog is what ties them together. So this seeds an archive,
 // opens the dialog the way a person would, filters and sorts it, removes everything through
 // the confirmation, imports an archive file and exports one back out, checking what the
-// backend recorded at each step. Screenshots at a desktop and a phone width, light and dark,
+// server recorded at each step. Screenshots at a desktop and a phone width, light and dark,
 // are left in the shots folder it prints.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). Unlike the other harnesses here it downloads nothing from
 // the network, but it is still not part of CI -- it needs Playwright and a built frontend.
 //
 // Usage: node dialogs.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say, sleep, startBackend,
+    CACHE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say, sleep, startServer,
     writeMigrationFlags
 } from './stage.mjs';
 
@@ -71,7 +71,7 @@ async function waitFor(description, predicate, timeout_ms = 30_000) {
         if (value) return value;
         await sleep(300);
     }
-    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (backend log: ${join(RUN_DIR, 'backend.log')})`);
+    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (server log: ${join(RUN_DIR, 'server.log')})`);
 }
 
 // One archive item per title, as addToArchive writes them, at fixed timestamps a day apart
@@ -370,26 +370,26 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and the archive in ${RUN_DIR}`);
+    say(`Staging the server and the archive in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seedArchive();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     const browser = await chromium.launch();
     const errors = [];
     try {
-        check('the seeded archive is what the backend serves', (await storedArchive()).length === seeded.length);
+        check('the seeded archive is what the server serves', (await storedArchive()).length === seeded.length);
 
         const page = await newPage(browser, 'desktop', errors);
         await theMenu(page);
@@ -407,7 +407,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

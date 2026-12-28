@@ -74,7 +74,7 @@ cleanup() {
 trap cleanup EXIT
 
 # The three yt-dlp channels live in separate repos that publish identically named
-# tags and assets. Keep this in sync with YTDLP_UPDATE_CHANNELS in backend/youtube-dl.js.
+# tags and assets. Keep this in sync with CHANNELS in server/src/ytdlp.rs.
 channel_repo() {
     case "$1" in
         stable) echo "yt-dlp/yt-dlp" ;;
@@ -148,8 +148,8 @@ else
 fi
 
 # --- check: the fetched binary matches that channel's latest upstream tag ---------
-# Read the version from releases/latest, matching getLatestUpdateVersion in
-# backend/youtube-dl.js. The tags API lists a tag as soon as it is pushed, which can be
+# Read the version from releases/latest, as latest_version does in
+# server/src/ytdlp.rs. The tags API lists a tag as soon as it is pushed, which can be
 # before the release that publishes the binary, so the two disagree during that window.
 fetch_upstream_version() {
     local repo="$1"

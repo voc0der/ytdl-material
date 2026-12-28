@@ -8,12 +8,13 @@ ENV PATH=/usr/local/nvm/current/bin:${PATH}
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Match the repository's current Node.js baseline and keep the toolchain
-# needed for npm installs available inside the dev container.
+# Match the repository's current Node.js baseline. The compiler is for npm installs and the
+# server's crates, and the server runs ffmpeg.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ca-certificates \
         curl \
+        ffmpeg \
         g++ \
         make \
         python-is-python3 \

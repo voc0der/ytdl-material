@@ -9,7 +9,7 @@
 #
 # Usage: dev/screenshots/downloads.sh               build, boot, run, stop
 #        dev/screenshots/downloads.sh --skip-build  reuse the last frontend build
-#        dev/screenshots/downloads.sh --keep        leave the backend running afterwards
+#        dev/screenshots/downloads.sh --keep        leave the server running afterwards
 #        dev/screenshots/downloads.sh --url URL     download another playlist
 
 set -euo pipefail

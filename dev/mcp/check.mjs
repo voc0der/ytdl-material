@@ -1,17 +1,17 @@
-// Drives the MCP server in mcp-server/ against a real backend, the way an MCP client would:
+// Drives the MCP server in mcp-server/ against a real app, the way an MCP client would:
 // over stdio, with an API token, through every tool.
 //
-// The backend runs in multi-user mode from a throwaway copy (see ../screenshots/stage.mjs),
+// The app runs in multi-user mode from a throwaway copy (see ../screenshots/stage.mjs),
 // seeded with an admin's library and downloads in every state, and one file of another
 // account's that the admin must not see. The server is started with uv, as the docs tell
 // people to, so a run also proves the script's inline dependencies still resolve.
 //
 // Nothing is mocked. The one download it starts points at a closed local port, so it fails
-// at once and nothing is fetched; the backend's usual downloader update check at boot is
+// at once and nothing is fetched; the app's usual downloader update check at boot is
 // the only network access.
 //
 // Usage: node dev/mcp/check.mjs [--keep]
-//   --keep leaves the backend running with both accounts afterwards.
+//   --keep leaves the app running with both accounts afterwards.
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -19,7 +19,7 @@ import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { join } from 'node:path';
 import {
-    CACHE, HERE as SCREENSHOTS, REPO_ROOT, copyBackend, isListening, releaseBackend, say, sleep, startBackend,
+    CACHE, HERE as SCREENSHOTS, REPO_ROOT, stageServer, isListening, releaseServer, say, sleep, startServer,
     writeMigrationFlags
 } from '../screenshots/stage.mjs';
 
@@ -334,7 +334,7 @@ async function starting(client) {
 
     const local = await client.call('start_download', { url: 'file:///etc/passwd' });
     check('a URL that is not http(s) is refused', local.error, local.text.slice(0, 80));
-    check('before asking the backend', (await client.call('list_downloads')).data?.total === before);
+    check('before asking the app', (await client.call('list_downloads')).data?.total === before);
 
     const started = await client.call('start_download', { url: DEAD_URL, media_type: 'audio' });
     const queued = started.data?.downloads?.[0] ?? {};
@@ -384,18 +384,18 @@ async function main() {
     const keep = process.argv.includes('--keep');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     await startingUp();
 
-    say(`Staging the backend and two libraries in ${RUN_DIR}`);
+    say(`Staging the app and two libraries in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend in multi-user mode on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true' });
+    say(`Booting the app in multi-user mode on ${BASE}...`);
+    const app = await startServer(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true' });
 
     try {
         const tokens = {};
@@ -415,7 +415,7 @@ async function main() {
         });
         await refusing(tokens);
     } finally {
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(app, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

@@ -9,7 +9,7 @@
 #
 # Usage: dev/screenshots/checks.sh               build, boot, run, stop
 #        dev/screenshots/checks.sh --skip-build  reuse the last frontend build
-#        dev/screenshots/checks.sh --keep        leave the backend running afterwards
+#        dev/screenshots/checks.sh --keep        leave the server running afterwards
 
 set -euo pipefail
 

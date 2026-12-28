@@ -15,7 +15,7 @@
     {
       "label": "Dev: install dependencies",
       "type": "shell",
-      "command": "npm ci && npm ci --prefix backend",
+      "command": "npm ci",
       "problemMatcher": []
     },
     {
@@ -37,7 +37,7 @@
       "type": "npm",
       "script": "build",
       "problemMatcher": [],
-      "label": "Dev: build frontend for backend",
+      "label": "Dev: build frontend for the server",
       "detail": "ng build --configuration production",
       "presentation": {
         "echo": true,
@@ -49,11 +49,11 @@
       }
     },
     {
-      "label": "Dev: start backend",
+      "label": "Dev: start server",
       "type": "shell",
-      "command": "node app.js",
+      "command": "cargo run",
       "options": {
-        "cwd": "${workspaceFolder}/backend",
+        "cwd": "${workspaceFolder}/server",
         "env": {
           "YTDL_MODE": "debug"
         }
@@ -71,7 +71,7 @@
     {
       "label": "Dev: run full stack",
       "dependsOn": [
-        "Dev: start backend",
+        "Dev: start server",
         "Dev: start frontend"
       ],
       "dependsOrder": "parallel"
