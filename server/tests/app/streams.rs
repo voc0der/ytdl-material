@@ -2,10 +2,12 @@
 
 use crate::cleanup::known;
 use crate::gpu::Gpu;
-use crate::harness::{Answer, App, HERE, Sample, text};
+use crate::harness::{Answer, App, Folder, HERE, Sample, text};
 use crate::service::{Asked, Reply, Service};
 use crate::site::{self, watch};
 use serde_json::{Value, json};
+use std::io::{Read, Write};
+use std::net::TcpListener;
 use std::process::Command;
 use std::time::{Duration, SystemTime};
 
@@ -43,7 +45,8 @@ fn a_file_that_browsers_play_is_passed_on_as_it_is() {
     let source = Service::start(media);
     let info = |file: &str| {
         json!({"info": {"url": format!("{}/{file}", source.url), "protocol": "http", "vcodec": "avc1", "acodec": "none",
-            "http_headers": {"Referer": "https://example.com/", "Cookie": "secret", "Range": "bytes=0-1"}}})
+            "http_headers": {"Referer": "https://example.com/", "Cookie": "secret", "Range": "bytes=0-1",
+                "not a name": "x"}}})
     };
     let app = with_site(&[], json!({"one": info("sample_mp4.mp4"), "gone": info("gone.mp4")}));
     let open = |id: &str| app.post("/api/createStream").json(json!({"url": watch(id)})).ok()["stream"].take();
@@ -116,6 +119,96 @@ fn a_stream_is_only_for_who_opened_it() {
     let path = format!("/api/streamRemote/{}", text(&stream["stream"]["id"]));
     app.get(&path).jwt(&alice).expect(200);
     app.get(&path).jwt(&admin).expect(404);
+}
+
+#[test]
+fn a_source_that_fails_is_told_of() {
+    let service = Service::start(|_| (500, None, vec![]));
+    // Has more to send than it does.
+    let cut_off = TcpListener::bind("127.0.0.1:0").unwrap();
+    let short = format!("http://{}/a.mp4", cut_off.local_addr().unwrap());
+    let info = |url: String, more: Value| {
+        let mut info = json!({"url": url, "protocol": "http", "vcodec": "avc1", "acodec": "none"});
+        crate::harness::merge(&mut info, more);
+        json!({ "info": info })
+    };
+    let soon = chrono::Utc::now().timestamp() + 1;
+    let videos = json!({
+        "failing": info(format!("{}/a.mp4", service.url), json!({"available_at": soon})),
+        "nowhere": info("http://127.0.0.1:9/a.mp4".into(), json!({})),
+        "short": info(short, json!({})),
+    });
+    let app = with_site(&[], videos);
+    let open = |id: &str| {
+        let stream = app.post("/api/createStream").json(json!({"url": watch(id)})).ok();
+        format!("/api/streamRemote/{}", text(&stream["stream"]["id"]))
+    };
+    assert_eq!(app.get(&open("failing")).expect(502).text(), "The source could not send the stream.");
+    assert!(chrono::Utc::now().timestamp() >= soon);
+    assert_eq!(app.get(&open("nowhere")).expect(502).text(), "Could not reach the source.");
+    let path = open("short");
+    std::thread::scope(|scope| {
+        scope.spawn(|| {
+            let (mut connection, _) = cut_off.accept().unwrap();
+            let _ = connection.read(&mut [0; 4096]);
+            connection.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nthe start").unwrap();
+        });
+        app.raw(format!("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"));
+    });
+    app.logged("the source stopped sending: ");
+}
+
+#[test]
+fn there_are_only_so_many_streams_at_once() {
+    let tools = Folder::new();
+    // It fails, or goes on without an end.
+    let ffmpeg = tools.write_program(
+        "ffmpeg",
+        "#!/bin/sh\ncase \"$*\" in *endless*) exec sleep 600;; esac\necho one >&2\necho two >&2\nexit 1\n",
+    );
+    let live = |name: &str| json!({"info": {"url": format!("http://127.0.0.1:9/{name}.m3u8"), "protocol": "m3u8", "is_live": true}});
+    let env = [("ytdl_multi_user_mode", "true"), ("FFMPEG_PATH", ffmpeg.to_str().unwrap())];
+    let app = with_site(&env, json!({"failing": live("failing"), "endless": live("endless")}));
+    let accounts = ["admin", "alice", "bob", "carol", "dan", "eve", "frank"].map(|name| app.join(name));
+    let [admin, viewers @ ..] = &accounts;
+    let open = |who: &str, id: &str| {
+        let stream = app.post("/api/createStream").jwt(who).json(json!({"url": watch(id)})).ok();
+        format!("/api/streamRemote/{}?jwt={who}", text(&stream["stream"]["id"]))
+    };
+    app.get(&open(admin, "failing")).send();
+    app.logged("ffmpeg stopped: one");
+
+    let watch = |endless: &str| {
+        let mut viewer = app.connect();
+        write!(viewer, "GET {endless} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n").unwrap();
+        // The headers come before anything is sent.
+        let mut head = [0; 4096];
+        let length = viewer.read(&mut head).unwrap();
+        assert!(head.starts_with(b"HTTP/1.1 200 "), "{}", String::from_utf8_lossy(&head[..length]));
+        viewer
+    };
+    // The fourth of one viewer's stops the first.
+    let own = open(&viewers[0], "endless");
+    let mut watched: Vec<_> = (0..4).map(|_| watch(&own)).collect();
+    watched[0].read_to_end(&mut Vec::new()).unwrap();
+    for viewer in &viewers[1..] {
+        let own = open(viewer, "endless");
+        let count = if viewer == viewers.last().unwrap() { 1 } else { 3 };
+        watched.extend((0..count).map(|_| watch(&own)));
+    }
+    let others = open(admin, "endless");
+    let refused = app.get(&others).expect(503);
+    assert_eq!((refused.header("retry-after"), refused.text().starts_with("Too many streams")), ("10", true));
+
+    std::fs::remove_file(ffmpeg).unwrap();
+    drop(watched);
+    let mut answer = Value::Null;
+    app.wait("there is room again", || {
+        let sent = app.get(&others).send();
+        answer = json!([sent.status, sent.text()]);
+        sent.status != 503
+    });
+    assert_eq!(answer, json!([500, "Could not start the stream."]));
 }
 
 /// A server with one video, in a codec that some players cannot decode.
