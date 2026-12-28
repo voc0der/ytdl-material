@@ -76,7 +76,7 @@ fn subtitles_are_taken_out_of_the_video() {
             .arg(second)
             .args(["-map", "0", "-map", "1", "-map", "2", "-map", "1", "-c:s", "mov_text", "-pix_fmt", "yuv420p"])
             .args(["-metadata:s:s:0", "language=eng", "-metadata:s:s:1", "language=ger"])
-            .args(["-metadata:s:s:2", "language=fra", "-metadata:s:s:2", "handler_name=Commentary", "-y"])
+            .args(["-metadata:s:s:2", "language=spa", "-metadata:s:s:2", "handler_name=Commentary", "-y"])
             .arg(&path)
             .status()
             .unwrap();
@@ -86,7 +86,7 @@ fn subtitles_are_taken_out_of_the_video() {
     let shown = file(&app, &uid)["subtitles"].take();
     assert_eq!(
         shown,
-        json!([track("en", "English", true), track("de", "de", false), track("fra", "Commentary", false)])
+        json!([track("en", "English", true), track("de", "de", false), track("spa", "Commentary", false)])
     );
 
     let ask = |index: &str| app.get("/api/streamSubtitle").query("uid", &uid).query("index", index).send();
