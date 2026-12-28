@@ -234,7 +234,7 @@ fn a_channels_playlists_are_copied_in_its_order() {
     server.check(&id);
     assert_eq!(server.status(&id)["phase"], "complete");
     assert_eq!(server.playlists()[0].1, titles(&["a", "b"]));
-    assert!(server.0.output().contains("could not retrieve the playlists of Somebody: ERROR: Not now"));
+    server.0.logged("could not retrieve the playlists of Somebody: ERROR: Not now");
 
     assert_eq!(server.post("unsubscribe", json!({"sub_id": id, "deleteMode": true}))["success"], true);
     assert!(server.playlists().is_empty());

@@ -141,7 +141,7 @@ fn settings_other_directories_need() {
     works(json!({"bindDN": none, "bindCredentials": none}));
     let app = works(json!({"groupSearchBase": "ou=groups,dc=ytdl,dc=test"}));
     let said = "LDAP option 'groupSearchBase' is set but is no longer supported";
-    app.wait("the option is named", || app.output().contains(said));
+    app.logged(said);
 }
 
 #[test]
@@ -150,7 +150,7 @@ fn settings_that_are_wrong_let_nobody_in() {
     let refused = |changes: Value, status: u16, logged: &str| {
         let app = directory.app(changes);
         sign_in(&app, "ytdl-user", "user-password", status);
-        app.wait(logged, || app.output().contains(logged));
+        app.logged(logged);
         assert_eq!(accounts(&app), [""; 0], "{logged}");
     };
     refused(

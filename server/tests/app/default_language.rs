@@ -80,9 +80,9 @@ fn it_is_english_for_one_there_is_no_translation_for() {
     let app = App::with(&[("ytdl_default_language", "../xx")]);
 
     assert_eq!(default_language(&app), "en");
-    let output = app.output();
-    assert!(output.contains("ytdl_default_language is '../xx'") && output.contains(WARNING), "{output}");
-    assert!(output.contains(&languages().join(", ")), "{output}");
+    for said in ["ytdl_default_language is '../xx'", WARNING, &languages().join(", ")] {
+        app.logged(said);
+    }
 }
 
 #[test]
@@ -97,5 +97,5 @@ fn it_is_checked_again_when_the_settings_are_saved() {
 
     assert_eq!(save("fr"), "fr");
     assert_eq!(save("klingon"), "en");
-    assert!(app.output().contains(WARNING));
+    app.logged(WARNING);
 }

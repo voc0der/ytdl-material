@@ -107,7 +107,7 @@ fn servers_count_together_and_alone_when_it_is_away() {
     let env = [("ytdl_redis_connection_string", address.as_str())];
     let apps = [App::with(&env), App::with(&env)];
     for app in &apps {
-        app.wait("Redis is in use", || app.output().contains("Redis-backed rate limiting enabled."));
+        app.logged("Redis-backed rate limiting enabled.");
     }
     let [first, second] = &apps;
     assert_eq!([first, second, first].map(remaining), ["299", "298", "297"]);
@@ -123,13 +123,14 @@ fn servers_count_together_and_alone_when_it_is_away() {
     // One that refuses to count is told of once, and the requests are counted in memory.
     redis.change(|state| state.refuses = true);
     assert_eq!([first, first].map(remaining), ["299", "298"]);
+    first.logged("so it is counted in memory");
     assert_eq!(first.output().matches("so it is counted in memory").count(), 1);
     redis.change(|state| {
         state.refuses = false;
         state.counts.clear();
     });
     assert_eq!(remaining(first), "299");
-    first.wait("it says so", || first.output().contains("Redis counts the requests for the rate limits again."));
+    first.logged("Redis counts the requests for the rate limits again.");
 
     // It connects again when the connection is lost.
     redis.change(|state| {
@@ -137,7 +138,7 @@ fn servers_count_together_and_alone_when_it_is_away() {
             let _ = connection.shutdown(std::net::Shutdown::Both);
         }
     });
-    first.wait("it says so", || first.output().contains("The connection to Redis was lost."));
+    first.logged("The connection to Redis was lost.");
     first.wait("it is back", || first.output().matches("Redis-backed rate limiting enabled.").count() == 2);
     assert_eq!(remaining(first), "298");
 }
@@ -147,7 +148,7 @@ fn an_address_is_tried_before_it_is_saved() {
     let (_redis, address) = Redis::start();
     let app = App::with(&[("ytdl_redis_connection_string", "redis://127.0.0.1:1")]);
     // Without it the server works, and says why it is not used.
-    app.wait("it says so", || app.output().contains("Redis cannot be used. Using in-memory rate limiting instead."));
+    app.logged("Redis cannot be used. Using in-memory rate limiting instead.");
     assert_eq!(remaining(&app), "299");
     let test = |address: &str| app.post("/api/testConnectionString").json(json!({"connection_string": address})).ok();
     assert_eq!(test(&address), json!({"success": true, "error": ""}));

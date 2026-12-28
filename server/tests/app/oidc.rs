@@ -200,7 +200,7 @@ fn what_the_provider_says_elsewhere_adds_to_the_token() {
     for answer in [json(200, &others), refusal, (200, None, b"<html>".to_vec()), as_token(&more)] {
         assert_eq!(has(answer, own.clone()), ("carol".into(), "user".into()));
     }
-    assert!(app.output().contains("OIDC userinfo call failed"), "{}", app.output());
+    app.logged("OIDC userinfo call failed");
 }
 
 #[test]
@@ -214,7 +214,7 @@ fn a_sign_in_that_is_not_in_order_is_refused() {
     callback(&[("code", "c"), ("state", "made up")]).expect(401);
     let state = &begin(&app)["state"];
     callback(&[("error", "access_denied"), ("error_description", "Not today"), ("state", state)]).expect(401);
-    assert!(app.output().contains("Not today"), "{}", app.output());
+    app.logged("Not today");
     assert!(!provider.service.asked().iter().any(|asked| asked.path == "/token"));
 
     let refused = |claims: Value| assert_eq!(provider.sign_in(&app, claims).status, 401);
@@ -232,7 +232,7 @@ fn a_sign_in_that_is_not_in_order_is_refused() {
         provider.says.lock().unwrap().refusal = Some(refusal);
         refused(json!({}));
     }
-    assert!(app.output().contains("Used already"), "{}", app.output());
+    app.logged("Used already");
     let (_, root) = app.stop();
     assert_eq!(accounts(&root), Vec::<String>::new());
 }

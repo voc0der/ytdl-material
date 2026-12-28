@@ -323,6 +323,11 @@ impl App {
         }
     }
 
+    /// Waits until the log says something. A line of it can come after the answer it is about.
+    pub fn logged(&self, line: &str) {
+        self.wait(line, || self.output().contains(line));
+    }
+
     /// The local database as it is on the disk.
     pub fn database(&self) -> Value {
         self.root.read_json("appdata/local_db.json")

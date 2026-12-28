@@ -72,7 +72,7 @@ fn library() -> Library {
     let library = Library { app, tools, tokens };
     library.post("admin", "/api/runTask", json!({"task_key": "missing_db_records"}));
     // The check of the GPU goes on after the server has started.
-    library.app.wait("the GPU is found", || library.app.output().contains("Decoding will use the GPU"));
+    library.app.logged("Decoding will use the GPU");
     library
 }
 
@@ -172,7 +172,7 @@ fn every_video_gets_them_on_the_gpu_where_that_can_decode_it() {
     // Its keyframes gave no picture, so in the end every frame was looked at.
     let other = of("alice-other").iter().map(|line| line.contains("-skip_frame")).collect::<Vec<_>>();
     assert_eq!(other, [true, true, false]);
-    assert!(library.app.output().contains("3 video(s), 1 of them on the GPU"), "{}", library.app.output());
+    library.app.logged("3 video(s), 1 of them on the GPU");
     assert_eq!(library.folders().len(), 3);
 }
 

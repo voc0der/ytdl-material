@@ -60,7 +60,7 @@ fn an_install_from_before_4_3_is_moved_into_the_database() {
     assert_eq!(sorted(owners), [("alices-video", Some("alice")), ("old-song", None), ("old-video", None)]);
     assert_eq!(each(&database["users"], "uid"), ["alice"]);
     assert_eq!(database["users"][0].get("files"), None);
-    assert!(app.output().contains("4.2->4.3+ migration complete!"), "{}", app.output());
+    app.logged("4.2->4.3+ migration complete!");
     let backup = Regex::new(r"^db\.json\.[\d.]+\.bak$").unwrap();
     assert!(app.root.list("appdata").iter().any(|name| backup.is_match(name)));
 }
@@ -76,7 +76,6 @@ fn a_library_is_not_replaced_with_old_records_left_in_users_json() {
     let database = app.database();
     assert_eq!(each(&database["files"], "uid"), ["kept-file"]);
     assert_eq!(each(&database["users"], "uid"), ["alice"]);
-    let output = app.output();
-    assert!(output.contains("Skipped migration 4.2->4.3+: the database already holds a library"), "{output}");
+    app.logged("Skipped migration 4.2->4.3+: the database already holds a library");
     assert_eq!(app.root.read_json("appdata/db.json")["new_db_system_migration_complete"], true);
 }

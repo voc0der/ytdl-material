@@ -72,8 +72,8 @@ impl Installed {
         self.app.post("/api/updateServer").json(body).expect(200);
     }
 
-    /// Asks for an update that does not work out, and gives what the log says of it.
-    fn fails(&self, body: serde_json::Value) -> String {
+    /// Asks for an update that does not work out, for the reason that the log gives.
+    fn fails(&self, body: serde_json::Value, why: &str) {
         let logged = self.app.output().len();
         self.update(body);
         let status = || self.app.get("/api/updaterStatus").ok();
@@ -83,7 +83,7 @@ impl Installed {
         assert_eq!(self.app.get("/").expect(200).text(), PAGE);
         assert_eq!(self.folder.list(""), ["bin", "public", "version.json"]);
         assert_eq!(fs::metadata(&self.program).unwrap().len(), fs::metadata(PROGRAM).unwrap().len());
-        self.app.output()[logged..].to_owned()
+        self.app.wait(why, || self.app.output()[logged..].contains(why));
     }
 }
 
@@ -144,13 +144,13 @@ fn an_update_that_cannot_be_used_changes_nothing() {
         }
         _ => None,
     });
-    assert!(installed.fails(json!({})).contains("no update is available"));
-    assert!(installed.fails(json!({"tag": "v99.0.0"})).contains("made for another computer"));
-    assert!(installed.fails(json!({"tag": "v98.0.0"})).contains("the zip cannot be read"));
-    assert!(installed.fails(json!({"tag": "v97.0.0"})).contains("which this server needs"));
-    assert!(installed.fails(json!({"tag": "v96.0.0"})).contains("404"));
+    installed.fails(json!({}), "no update is available");
+    installed.fails(json!({"tag": "v99.0.0"}), "made for another computer");
+    installed.fails(json!({"tag": "v98.0.0"}), "the zip cannot be read");
+    installed.fails(json!({"tag": "v97.0.0"}), "which this server needs");
+    installed.fails(json!({"tag": "v96.0.0"}), "404");
     let asked = installed.github.asked().len();
-    assert!(installed.fails(json!({"tag": "../../elsewhere"})).contains("is not the tag of a release"));
+    installed.fails(json!({"tag": "../../elsewhere"}), "is not the tag of a release");
     assert_eq!(installed.github.asked().len(), asked);
 }
 
@@ -208,11 +208,11 @@ fn yt_dlp_is_fetched_and_kept_up_to_date() {
     *latest.lock().unwrap() = "2026.12.29";
     let asked = github.asked().len();
     let app = start(root, "newest");
-    app.wait("it says so", || app.output().contains("unknown update channel 'newest'"));
+    app.logged("unknown update channel 'newest'");
     assert_eq!(github.asked().len(), asked);
     let (_, root) = app.stop();
     *latest.lock().unwrap() = "";
     let app = start(root, "stable");
-    app.wait("it says so", || app.output().contains("Failed to check yt-dlp version for an update"));
+    app.logged("Failed to check yt-dlp version for an update");
     assert!(app.root.read(binary).contains("echo 2026.12.28.1"));
 }

@@ -156,7 +156,7 @@ fn a_service_that_fails_is_only_logged() {
         "webhook notification: HTTP 500",
     ];
     receiver.app.wait("the failures are logged", || failures(&receiver.app.output()) == expected);
-    receiver.app.wait("Telegram is given up on", || receiver.app.output().contains("Telegram API sendMessage failed"));
+    receiver.app.logged("Telegram API sendMessage failed");
     assert!(!receiver.app.output().contains("a-token"), "{}", receiver.app.output());
     assert_eq!(receiver.file()["title"], "Video one");
 }

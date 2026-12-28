@@ -64,19 +64,19 @@ fn a_request_that_did_not_come_through_a_listed_proxy_is_turned_away() {
 
     assert_eq!(app.get("/api/config").expect(403).text(), "Access forbidden");
     app.get("/healthz").expect(200);
-    assert!(app.output().contains("Access denied for reverse proxy IP 127.0.0.1 - not in whitelist"));
+    app.logged("Access denied for reverse proxy IP 127.0.0.1 - not in whitelist");
 }
 
 #[test]
 fn the_listed_proxies_are_trusted_to_say_who_the_client_is() {
     let app = App::with(&[("ytdl_reverse_proxy_whitelist", "127.0.0.1/32, ::1")]);
     clients_are_told_apart(&app);
-    assert!(app.output().contains("trust proxy configured from reverse proxy whitelist"));
+    app.logged("trust proxy configured from reverse proxy whitelist");
 
     // An entry that is not an address is warned about, and the rest still count.
     let app = App::with(&[("ytdl_reverse_proxy_whitelist", "127.0.0.1, nginx-proxy, ::1")]);
     clients_are_told_apart(&app);
-    assert!(app.output().contains("Invalid CIDR range in whitelist: nginx-proxy"));
+    app.logged("Invalid CIDR range in whitelist: nginx-proxy");
 
     // The settings page saves such an entry too, and the server goes on.
     let app = App::start();
@@ -102,7 +102,7 @@ fn the_address_the_app_is_reached_at_is_read_as_http() {
     config["YtdlMaterial"]["Host"]["url"] = json!("ftp://files.example.test");
     save(&app, &config);
     assert_eq!(origin(&app), "http://example.com");
-    assert!(app.output().contains("The configured URL 'ftp://files.example.test' is not a web address"));
+    app.logged("The configured URL 'ftp://files.example.test' is not a web address");
 }
 
 /// One copy of a video for every user is not made yet.
@@ -110,7 +110,7 @@ fn the_address_the_app_is_reached_at_is_read_as_http() {
 fn one_copy_for_every_user_cannot_be_turned_on() {
     let asked = App::with(&[("ytdl_dedupe_library", "true")]);
     assert_eq!(config(&asked)["YtdlMaterial"]["Users"]["dedupe_library"], false);
-    assert!(asked.output().contains("ytdl_dedupe_library cannot be turned on yet"));
+    asked.logged("ytdl_dedupe_library cannot be turned on yet");
 
     let app = App::start();
     let mut changed = config(&app);
@@ -157,7 +157,7 @@ fn files_and_playlists_nobody_owns_can_be_given_to_a_user() {
     assert_eq!(owners, ["alice", "bob"]);
     assert_eq!(database["playlists"][0]["user_uid"], "alice");
     let message = "Migrated 1 unassigned videos/files and 1 unassigned playlists to user 'alice'";
-    assert!(app.output().contains(message), "{}", app.output());
+    app.logged(message);
 }
 
 #[test]

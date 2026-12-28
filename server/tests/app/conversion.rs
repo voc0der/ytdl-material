@@ -56,9 +56,14 @@ impl Library {
             error = task["error"].take();
             task["running"] == false && !task["last_ran"].is_null()
         });
-        let output = self.0.output()[before..].to_owned();
-        let summary = output.lines().find_map(|line| Some(line.split_once("INFO: Codec discovery recorded ")?.1));
-        (error, summary.unwrap_or_else(|| panic!("{output}")).to_owned())
+        let mut summary = String::new();
+        self.0.wait("its line is in the log", || {
+            let output = self.0.output();
+            let mut lines = output[before..].split_inclusive('\n').filter_map(|line| line.strip_suffix('\n'));
+            let said = lines.find_map(|line| line.split_once("INFO: Codec discovery recorded "));
+            said.inspect(|(_, said)| summary = said.to_string()).is_some()
+        });
+        (error, summary)
     }
 
     fn file(&self, title: &str) -> Value {
