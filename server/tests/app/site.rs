@@ -9,8 +9,8 @@ use std::fs;
 /// downloaded in place of the sample, `comments`, which can be `withheld` for a while, a
 /// `lookup_error` or a `download_error`, and be
 /// `listed` in another way than it is found. `listings` are whole answers for one address, of which
-/// a list is one of videos by themselves. A video that is `held` is not finished until it no longer
-/// is, or until the process is killed.
+/// a list is one of videos by themselves. A video or a listing that is `held` is not finished until
+/// it no longer is, or until the process is killed.
 ///
 /// Things can go wrong with one as well: fields can be other when it is `found` or `fetched`, and it
 /// can be `silent`, `lost`, so that no file is written, or have another `ending` or `sidecar`.
@@ -47,6 +47,9 @@ def info_of(id):
 
 url = args[args.index('--') + 1]
 if '--flat-playlist' in args and (whole := site('listings', url)):
+    while 'held' in whole:
+        time.sleep(0.02)
+        whole = site('listings', url)
     if ':' in (option('--playlist-items') or ''):
         first, last = option('--playlist-items').split(':')
         whole['entries'] = whole['entries'][int(first) - 1:int(last)]

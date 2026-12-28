@@ -592,9 +592,8 @@ async fn wait(app: &'static App, source: Source, uid: &str, kind: Kind, searches
 /// Syncs a playlist once. What it fails with is shown with its task.
 pub async fn run(app: &'static App, source: Source, uid: &str) -> Result<()> {
     let label = source.label();
-    let Some(sync) = source.find(app, uid).await? else {
-        return Err(Error::new(format!("This {label} playlist is no longer synced.")));
-    };
+    let sync = source.find(app, uid).await?;
+    let sync = sync.ok_or_else(|| Error::new(format!("This {label} playlist is no longer synced.")))?;
     let owner = sync.filled("user_uid").filter(|_| app.config.multi_user());
     if let Some(owner) = owner
         && app.db.get("users", &Filter::by("uid", owner)).await?.is_none()
@@ -668,11 +667,9 @@ pub async fn download_finished(app: &'static App, uid: &str) -> Result<()> {
     let Some(download) = app.db.get(TABLE, &Filter::by("uid", uid)).await? else { return Ok(()) };
     let mark = download.value("options").value("playlistSync");
     let source = SOURCES.into_iter().find(|source| Some(source.key()) == mark.text("source"));
-    let (Some(source), Some(sync)) = (source, mark.filled("sync_uid")) else { return Ok(()) };
     let has_file = download.list("file_uids").first().is_some_and(js::truthy);
-    if !download.is_truthy("finished") || download.is_truthy("error") || !has_file {
-        return Ok(());
-    }
+    let is_done = download.is_truthy("finished") && !download.is_truthy("error") && has_file;
+    let (Some(source), Some(sync), true) = (source, mark.filled("sync_uid"), is_done) else { return Ok(()) };
     let Some(mut sync) = Open::of(app, source, sync).await? else { return Ok(()) };
     // It is of no use to a sync that has changed to the other kind since.
     let is_wanted = kind_named(download.text("type")) == Some(sync.kind);

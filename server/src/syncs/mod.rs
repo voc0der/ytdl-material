@@ -237,8 +237,8 @@ pub async fn set(
 }
 
 fn assign(record: &mut Value, changes: Value) {
-    if let (Some(record), Value::Object(changes)) = (record.as_object_mut(), changes) {
-        record.extend(changes);
+    for (name, value) in changes.as_object().into_iter().flatten() {
+        record[name] = value.clone();
     }
 }
 

@@ -471,9 +471,7 @@ async fn end(
 fn give_to_sync(app: &'static App, uid: String) {
     tokio::spawn(async move {
         let given = syncs::download_finished(app, &uid).await;
-        given.unwrap_or_else(|error| {
-            log::error(format!("Could not give download {uid} to its synced playlist: {error}"))
-        });
+        given.unwrap_or_else(|error| log::error(format!("Could not give download {uid} to its playlist: {error}")));
     });
 }
 
