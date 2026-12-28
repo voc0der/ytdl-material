@@ -64,6 +64,11 @@
         <target state="translated">ఆర్గ్యుమెంట్ జోడించు</target>
         <note priority="1" from="description">Add arg card title</note>
       </trans-unit>
+      <trans-unit id="7067998025273082269" datatype="html">
+        <source>Trickplay image quality</source>
+        <target state="translated">Trickplay చిత్రాల నాణ్యత</target>
+        <note priority="1" from="description">Trickplay image quality setting</note>
+      </trans-unit>
       <trans-unit id="7073926841411199404" datatype="html">
         <source>to download the official ytdl-material Firefox extension manually.</source>
         <target state="translated">అధికారిక ytdl-material Firefox ఎక్స్‌టెన్షన్‌ను మాన్యువల్‌గా డౌన్‌లోడ్ చేయడానికి.</target>
@@ -436,6 +441,11 @@
         <target state="translated">ఎగుమతి</target>
         <note priority="1" from="description">Export archive button</note>
       </trans-unit>
+      <trans-unit id="7462406162025108677" datatype="html">
+        <source>Deleted the images of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> videos</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> వీడియోల చిత్రాలు తొలగించబడ్డాయి</target>
+        <note priority="1" from="description">Trickplay deletion result</note>
+      </trans-unit>
       <trans-unit id="7466856953916038997" datatype="html">
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">వినియోగదారులకు, వారు డౌన్‌లోడ్ చేసిన వీడియోలకు ఆధార మార్గం.</target>
@@ -459,6 +469,11 @@
       <trans-unit id="7486704562045924534" datatype="html">
         <source>Found <x id="new item count" equiv-text="refresh_status.new_items_count"/> new item(s). The app is creating download jobs now.</source>
         <target state="translated"><x id="new item count" equiv-text="refresh_status.new_items_count"/> కొత్త అంశాలు కనబడ్డాయి. యాప్ ఇప్పుడు డౌన్‌లోడ్ పనులను సృష్టిస్తోంది.</target>
+      </trans-unit>
+      <trans-unit id="7491577116251492169" datatype="html">
+        <source>From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</source>
+        <target state="translated">1 నుండి 10 వరకు. ఎక్కువైతే చిత్రాలు మరింత స్పష్టంగా ఉంటాయి, ఎక్కువ స్థలం తీసుకుంటాయి. ఇప్పటికే రూపొందించిన చిత్రాలు Trickplay టాస్క్ వాటిని మళ్లీ రూపొందించే వరకు అలాగే ఉంటాయి.</target>
+        <note priority="1" from="description">Trickplay image quality setting hint</note>
       </trans-unit>
       <trans-unit id="7496031258609270314" datatype="html">
         <source>Identity provider</source>
@@ -2167,6 +2182,11 @@
         <target state="translated">నియమాన్ని తీసివేయి</target>
         <note priority="1" from="description">Remove rule button</note>
       </trans-unit>
+      <trans-unit id="5640605849782189781" datatype="html">
+        <source>Warning: the next run deletes every trickplay image, and makes none unless Redo all images is on too. This then switches itself off.</source>
+        <target state="translated">హెచ్చరిక: తదుపరి రన్ ప్రతి Trickplay చిత్రాన్ని తొలగిస్తుంది; &apos;అన్ని చిత్రాలను మళ్లీ రూపొందించు&apos; కూడా ఆన్‌లో ఉంటేనే కొత్తవి రూపొందిస్తుంది. ఆ తర్వాత ఈ ఎంపిక దానంతట అదే ఆఫ్ అవుతుంది.</target>
+        <note priority="1" from="description">Delete all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="5648085678889244269" datatype="html">
         <source><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></source>
         <target state="translated"><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></target>
@@ -2241,6 +2261,11 @@
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">డౌన్‌లోడ్‌ను మళ్లీ మొదలుపెట్టడం విఫలమైంది! మరింత సమాచారానికి సర్వర్ లాగ్‌లు చూడండి.</target>
+      </trans-unit>
+      <trans-unit id="5725917383795277849" datatype="html">
+        <source>Delete all images</source>
+        <target state="translated">అన్ని చిత్రాలను తొలగించు</target>
+        <note priority="1" from="description">Delete all trickplay images option</note>
       </trans-unit>
       <trans-unit id="5726395460989277726" datatype="html">
         <source>Template reference</source>
@@ -3221,6 +3246,11 @@
         <target state="translated">కుకీలను సెట్ చేయి</target>
         <note priority="1" from="description">Set cookies button</note>
       </trans-unit>
+      <trans-unit id="80076643160263662" datatype="html">
+        <source>Redo all images</source>
+        <target state="translated">అన్ని చిత్రాలను మళ్లీ రూపొందించు</target>
+        <note priority="1" from="description">Redo all trickplay images option</note>
+      </trans-unit>
       <trans-unit id="80148101580895457" datatype="html">
         <source>Nothing has been logged yet.</source>
         <target state="translated">ఇంకా ఏదీ లాగ్ కాలేదు.</target>
@@ -3343,6 +3373,11 @@
       <trans-unit id="8234307238313675888" datatype="html">
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">డౌన్‌లోడ్‌ను క్లియర్ చేయడం విఫలమైంది! మరింత సమాచారానికి సర్వర్ లాగ్‌లు చూడండి.</target>
+      </trans-unit>
+      <trans-unit id="8247531555912064734" datatype="html">
+        <source>Shows small pictures of a video over the player&apos;s progress bar. The Trickplay task makes them.</source>
+        <target state="translated">ప్లేయర్ ప్రోగ్రెస్ బార్ పైన వీడియోలోని చిన్న చిత్రాలను చూపుతుంది. వాటిని Trickplay టాస్క్ రూపొందిస్తుంది.</target>
+        <note priority="1" from="description">Trickplay setting hint</note>
       </trans-unit>
       <trans-unit id="8250461910962221480" datatype="html">
         <source>1 reply</source>
@@ -3487,6 +3522,11 @@
         <source>Who the server runs as, and so who owns the files it writes. Set with environment variables; change them where you set them.</source>
         <target state="translated">సర్వర్ ఏ వినియోగదారుగా నడుస్తుంది, తద్వారా అది రాసే ఫైల్‌లు ఎవరివి. ఎన్విరాన్‌మెంట్ వేరియబుల్‌లతో సెట్ అవుతుంది; సెట్ చేసిన చోటే మార్చండి.</target>
         <note priority="1" from="description">Settings permissions hint</note>
+      </trans-unit>
+      <trans-unit id="8414932350776289558" datatype="html">
+        <source>Trickplay</source>
+        <target state="translated">Trickplay</target>
+        <note priority="1" from="description">Trickplay setting</note>
       </trans-unit>
       <trans-unit id="8420117768607305292" datatype="html">
         <source>Audio</source>
@@ -3978,6 +4018,10 @@
         <source>Spotify playlist</source>
         <target state="translated">Spotify ప్లేలిస్ట్</target>
         <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
+      </trans-unit>
+      <trans-unit id="1313449583965386551" datatype="html">
+        <source>Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.</source>
+        <target state="translated">ప్లేయర్ తన ప్రోగ్రెస్ బార్ పైన చూపే చిన్న చిత్రాలను ప్రతి వీడియోకు రూపొందిస్తుంది. ఇప్పటికే అవి ఉన్న వీడియోలు దాటవేయబడతాయి.</target>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -4701,6 +4745,11 @@
         <source>For anyone who has not picked a language themselves in their profile.</source>
         <target state="translated">తమ ప్రొఫైల్‌లో స్వయంగా భాషను ఎంచుకోని ప్రతి ఒక్కరికీ.</target>
         <note priority="1" from="description">Default language setting hint</note>
+      </trans-unit>
+      <trans-unit id="2182987790595309882" datatype="html">
+        <source>The next run makes the images of every video again, at the quality set now. This then switches itself off.</source>
+        <target state="translated">తదుపరి రన్ ప్రతి వీడియో చిత్రాలను ఇప్పుడు సెట్ చేసిన నాణ్యతతో మళ్లీ రూపొందిస్తుంది. ఆ తర్వాత ఈ ఎంపిక దానంతట అదే ఆఫ్ అవుతుంది.</target>
+        <note priority="1" from="description">Redo all trickplay images option hint</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
@@ -5850,6 +5899,11 @@
         <source>Download without SponsorBlock</source>
         <target state="translated">SponsorBlock లేకుండా డౌన్‌లోడ్ చేయి</target>
         <note priority="1" from="description">Main download button option without SponsorBlock</note>
+      </trans-unit>
+      <trans-unit id="3018450625096481207" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> made · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> రూపొందించబడ్డాయి · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> దాటవేయబడ్డాయి · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> విఫలమయ్యాయి</target>
+        <note priority="1" from="description">Trickplay result</note>
       </trans-unit>
       <trans-unit id="3024429387570590252" datatype="html">
         <source>Share playlist</source>

@@ -23,6 +23,7 @@ pub mod shares;
 pub mod snips;
 pub mod source;
 pub mod streams;
+pub mod trickplay;
 
 use crate::app::App;
 use crate::db::Filter;

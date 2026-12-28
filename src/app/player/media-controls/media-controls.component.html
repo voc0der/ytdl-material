@@ -86,10 +86,20 @@
     </div>
     <div class="scrub-thumb"></div>
     <div class="scrub-tooltip" #scrubTooltip [class.shown]="hover_time !== null || scrubbing" [style.left.px]="hover_left">
-      <span class="scrub-tooltip-time">{{formatTime(scrubbing ? shownTime : (hover_time ?? 0))}}</span>
-      @if (segments[hover_segment]?.title; as title) {
-        <span class="scrub-tooltip-title">{{title}}</span>
+      @if (scrub_preview && scrub_preview.src !== failed_sheet) {
+        <span class="scrub-preview" aria-hidden="true" [style.width.px]="scrub_preview.width" [style.height.px]="scrub_preview.height">
+          <img alt="" [src]="scrub_preview.src" [class.loaded]="scrub_preview.src === loaded_sheet"
+            [style.width.px]="scrub_preview.sheet_width" [style.height.px]="scrub_preview.sheet_height"
+            [style.left.px]="scrub_preview.left" [style.top.px]="scrub_preview.top"
+            (load)="loaded_sheet = scrub_preview.src" (error)="failed_sheet = scrub_preview.src">
+        </span>
       }
+      <span class="scrub-tooltip-text">
+        <span class="scrub-tooltip-time">{{formatTime(scrubbing ? shownTime : (hover_time ?? 0))}}</span>
+        @if (segments[hover_segment]?.title; as title) {
+          <span class="scrub-tooltip-title">{{title}}</span>
+        }
+      </span>
     </div>
   </div>
 

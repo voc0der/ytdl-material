@@ -27,7 +27,7 @@ fn routes(names: &str) -> HashSet<String> {
 }
 
 /// What only reads. Each is named, so that a route added later is not opened by accident.
-static GET_ROUTES: Routes = LazyLock::new(|| routes("getMp3s getMp4s stream streamSubtitle rss"));
+static GET_ROUTES: Routes = LazyLock::new(|| routes("getMp3s getMp4s stream streamSubtitle trickplay rss"));
 static READ_ROUTES: Routes = LazyLock::new(|| {
     routes(
         "getFile getAllFiles getDuplicateSummary getDuplicates getFullTwitchChat getAllCategories getSubscription

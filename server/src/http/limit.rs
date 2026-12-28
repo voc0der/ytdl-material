@@ -12,7 +12,8 @@ use std::sync::{Arc, Mutex};
 
 /// Fetched repeatedly to render a single page, so they cannot be limited without breaking
 /// ordinary browsing. The Telegram webhook is not here: it is a write.
-const PUBLIC_PREFIXES: [&str; 4] = ["/api/stream", "/api/thumbnail/", "/api/subscriptionArtwork/", "/api/rss"];
+const PUBLIC_PREFIXES: [&str; 5] =
+    ["/api/stream", "/api/thumbnail/", "/api/trickplay", "/api/subscriptionArtwork/", "/api/rss"];
 
 /// Read-only calls the interface makes constantly. '/api/get' covers every listing route.
 const API_EXEMPT_PREFIXES: [&str; 6] = [

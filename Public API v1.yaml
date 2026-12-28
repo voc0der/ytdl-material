@@ -818,6 +818,59 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/trickplay:
+    get:
+      tags:
+        - files
+      summary: Get a sheet of a video's trickplay images
+      description: >-
+        Returns one JPEG with the pictures of a video beside and below each other, in order,
+        from left to right and top to bottom. The file's trickplay field says how many pictures
+        there are and what is on a sheet. Opens for whoever may watch the video, on a share
+        link too, which names the owner in uuid as the stream does.
+      operationId: get-trickplay
+      parameters:
+        - name: uid
+          in: query
+          required: true
+          schema:
+            type: string
+          description: uid of the video.
+        - name: sheet
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 0
+          description: Which sheet, from 0.
+        - name: uuid
+          in: query
+          schema:
+            type: string
+          description: The owner of the video, on a share link.
+        - name: playlist_id
+          in: query
+          schema:
+            type: string
+          description: The shared playlist the video is watched from, on its share link.
+        - $ref: '#/components/parameters/Library'
+      responses:
+        '200':
+          description: The sheet.
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Authentication required.
+        '404':
+          description: >-
+            Trickplay is off, or there is no such file or sheet, or the file is not the caller's.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
+        - {}
   /api/updateFile:
     post:
       tags:
@@ -5104,6 +5157,8 @@ components:
             When this server last made the file's cover art, in epoch ms. Clients add it to
             the thumbnail endpoint's address, so new art is not shown from a cache of the old.
             Absent for art that came with the download.
+        trickplay:
+          $ref: '#/components/schemas/Trickplay'
         isAudio:
           type: boolean
         duration:
@@ -5407,7 +5462,7 @@ components:
         schedule:
           $ref: '#/components/schemas/Schedule'
         result:
-          description: Counts from the last Auto-transcribe, Retrieve comments, Spotify playlist or YouTube playlist run.
+          description: Counts from the last Auto-transcribe, Retrieve comments, Trickplay, Spotify playlist or YouTube playlist run.
           type: object
           properties:
             transcribed:
@@ -5415,6 +5470,8 @@ components:
             skipped:
               type: integer
             failed:
+              type: integer
+            generated:
               type: integer
             retrieved:
               type: integer
@@ -5470,6 +5527,51 @@ components:
           pattern: '^spotify_playlist_.+$'
         - type: string
           pattern: '^youtube_playlist_.+$'
+    Trickplay:
+      type: object
+      nullable: true
+      description: >-
+        What is on a video's trickplay images, small pictures of it at regular times. The
+        trickplay endpoint returns them, up to columns times rows on a sheet. Null or absent
+        for a file without any.
+      required:
+        - made_at
+        - interval
+        - count
+        - columns
+        - rows
+        - width
+        - height
+      properties:
+        made_at:
+          type: number
+          description: >-
+            When they were made, in epoch ms. Clients add it to the endpoint's address, so new
+            images are not shown from a cache of the old.
+        interval:
+          type: number
+          description: Seconds from one picture to the next. The first is of the video's start.
+        count:
+          type: integer
+          description: How many pictures there are on all sheets.
+        columns:
+          type: integer
+          description: How many are beside each other on a sheet.
+        rows:
+          type: integer
+          description: How many are below each other on a sheet.
+        width:
+          type: integer
+          description: The width of a picture in pixels.
+        height:
+          type: integer
+          description: The height of a picture in pixels.
+        source_size:
+          type: number
+          description: The size of the media they were made from, by which the server tells that it changed.
+        source_modified:
+          type: number
+          description: When that media was last written, in epoch seconds.
     TaskType:
       type: string
       enum:
@@ -5489,6 +5591,7 @@ components:
       - auto_transcribe
       - resync_cut_audio
       - retrieve_comments
+      - generate_trickplay
       - delete_expired_links
     Schedule:
       required:

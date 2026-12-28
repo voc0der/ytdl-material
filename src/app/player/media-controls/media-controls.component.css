@@ -155,28 +155,55 @@
     box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
 }
 
-/* The time under the pointer, then its chapter, on one line in a pill like the bar's. */
+/* What the video shows under the pointer, for a file with trickplay images, over the time. */
 .scrub-tooltip {
     align-items: center;
-    background: var(--controls-pill);
-    border-radius: 999px;
     bottom: 30px;
     display: flex;
-    font-size: 14px;
-    gap: 10px;
+    flex-direction: column;
+    gap: 8px;
     left: 0;
-    line-height: 1.3;
     opacity: 0;
-    padding: 7px 16px;
     pointer-events: none;
     position: absolute;
     transform: translateX(-50%);
     transition: opacity 0.1s ease;
-    white-space: nowrap;
 }
 
 .scrub-tooltip.shown {
     opacity: 1;
+}
+
+.scrub-preview {
+    background: #000;
+    border-radius: 10px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(0, 0, 0, 0.45);
+    flex: none;
+    overflow: hidden;
+    position: relative;
+}
+
+.scrub-preview img {
+    max-width: none;
+    position: absolute;
+    visibility: hidden;
+}
+
+.scrub-preview img.loaded {
+    visibility: visible;
+}
+
+/* The time under the pointer, then its chapter, on one line in a pill like the bar's. */
+.scrub-tooltip-text {
+    align-items: center;
+    background: var(--controls-pill);
+    border-radius: 999px;
+    display: flex;
+    font-size: 14px;
+    gap: 10px;
+    line-height: 1.3;
+    padding: 7px 16px;
+    white-space: nowrap;
 }
 
 .scrub-tooltip-title {

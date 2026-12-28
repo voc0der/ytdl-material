@@ -25,6 +25,10 @@ struct Mode {
     input: &'static [&'static str],
     /// What moves decoding onto the GPU as well, which is a capability of its own.
     decode: &'static [&'static str],
+    /// What has it decode for something that only wants keyframes. ffmpeg's own QSV decoders have
+    /// no such mode and would decode every frame, so there it is VAAPI, whose drivers Quick Sync
+    /// needs on Linux as well.
+    keyframes: &'static [&'static str],
     filters: &'static [&'static str],
     /// Has it aim for a quality. Left to itself, NVENC makes 2 Mbit/s of everything.
     quality: &'static [&'static str],
@@ -37,6 +41,7 @@ const MODES: [Mode; 4] = [
         codecs: &["h264", "hevc", "av1"],
         input: &[],
         decode: &[],
+        keyframes: &[],
         filters: &[],
         quality: &["-rc", "cqp", "-qp_i", "23", "-qp_p", "23"],
     },
@@ -46,6 +51,7 @@ const MODES: [Mode; 4] = [
         codecs: &["h264", "hevc", "av1"],
         input: &[],
         decode: &["-hwaccel", "cuda"],
+        keyframes: &["-hwaccel", "cuda"],
         filters: &[],
         quality: &["-rc", "vbr", "-cq", "23", "-b:v", "0"],
     },
@@ -55,6 +61,7 @@ const MODES: [Mode; 4] = [
         codecs: &["h264", "hevc", "av1", "vp9"],
         input: &[],
         decode: &["-hwaccel", "qsv"],
+        keyframes: &["-vaapi_device", "/dev/dri/renderD128", "-hwaccel", "vaapi"],
         filters: &[],
         quality: &["-q:v", "23"],
     },
@@ -64,6 +71,7 @@ const MODES: [Mode; 4] = [
         codecs: &["h264", "hevc", "av1", "vp9"],
         input: &["-vaapi_device", "/dev/dri/renderD128"],
         decode: &["-hwaccel", "vaapi"],
+        keyframes: &["-vaapi_device", "/dev/dri/renderD128", "-hwaccel", "vaapi"],
         filters: &[EIGHT_BIT, "hwupload"],
         quality: &[],
     },
@@ -124,6 +132,15 @@ fn configured(app: &App) -> Option<&'static Mode> {
         ));
     }
     mode
+}
+
+/// What goes before the source to have the configured GPU decode its keyframes, or None when the
+/// CPU has to: with no mode set, or when the GPU was found not to decode here. One that decodes a
+/// codec may not decode the next, so a run that fails is to be tried again without this.
+pub fn keyframe_decoding(app: &App) -> Option<&'static [&'static str]> {
+    let status = app.transcoding.status();
+    let mode = configured(app).filter(|mode| status.text("mode") == Some(mode.name))?;
+    status.is_true("decode_available").then_some(mode.keyframes)
 }
 
 /// Whether a GPU that is known to work encodes to a codec. That it does H.264 says nothing of

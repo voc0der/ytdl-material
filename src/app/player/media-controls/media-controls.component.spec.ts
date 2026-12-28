@@ -321,6 +321,98 @@ describe('MediaControlsComponent', () => {
       expect(left).toEqual([30, 100, 170]);
     });
 
+    describe('with trickplay images', () => {
+      // 25 pictures of a vertical video, 2 seconds apart, on sheets of 4 by 3.
+      const trickplay = {interval: 2, count: 25, columns: 4, rows: 3, width: 180, height: 320, sheetURL: (sheet: number) => `/sheet-${sheet}.jpg`};
+      const preview = (): HTMLElement => host().querySelector('.scrub-preview');
+      const image = (): HTMLImageElement => host().querySelector('.scrub-preview img');
+      const mouse = {pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true};
+
+      // Each second of the video is 10 pixels of the scrubber.
+      function point(time: number, type = 'pointermove'): void {
+        host().querySelector('.scrubber').dispatchEvent(new PointerEvent(type, {...mouse, clientX: time * 10}));
+        fixture.detectChanges();
+      }
+
+      beforeEach(() => {
+        fixture.componentRef.setInput('trickplay', trickplay);
+        fixture.detectChanges();
+        Object.defineProperty(host(), 'clientWidth', {value: 1000, configurable: true});
+        Object.defineProperty(host(), 'clientHeight', {value: 400, configurable: true});
+        Object.defineProperty(host().querySelector('.scrubber'), 'clientWidth', {value: 600});
+        const segment = (component as any).segmentElements()[0] as HTMLElement;
+        vi.spyOn(segment, 'getBoundingClientRect').mockReturnValue({left: 0, right: 600, width: 600} as DOMRect);
+        Object.defineProperty(segment, 'offsetWidth', {value: 600});
+      });
+
+      it('loads none until the scrubber is pointed at, and shows the picture of that time', () => {
+        startPlaying();
+        expect(preview()).toBeNull();
+
+        // Picture 6 of the first sheet: the third of the second row.
+        point(13);
+        expect(image().getAttribute('src')).toBe('/sheet-0.jpg');
+        // 35% of the player's height, as that is what there is the least of.
+        expect([preview().style.width, preview().style.height]).toEqual(['79px', '140px']);
+        expect([image().style.width, image().style.height]).toEqual(['316px', '420px']);
+        expect([image().style.left, image().style.top]).toEqual(['-158px', '-140px']);
+
+        // Picture 13 is the second on the second sheet.
+        point(26);
+        expect(image().getAttribute('src')).toBe('/sheet-1.jpg');
+        expect([parseFloat(image().style.left), parseFloat(image().style.top)]).toEqual([-79, 0]);
+
+        // The pictures end 10 seconds before the video, so its end has the last of them.
+        point(60);
+        expect(image().getAttribute('src')).toBe('/sheet-2.jpg');
+        expect([parseFloat(image().style.left), parseFloat(image().style.top)]).toEqual([0, 0]);
+      });
+
+      it('never shows a picture larger than it is', () => {
+        Object.defineProperty(host(), 'clientHeight', {value: 2000, configurable: true});
+        point(1);
+        expect([preview().style.width, preview().style.height]).toEqual(['180px', '320px']);
+      });
+
+      it('shows a picture once its sheet is here, and only the time without it', () => {
+        point(1);
+        expect(image().classList.contains('loaded')).toBe(false);
+        image().dispatchEvent(new Event('load'));
+        fixture.detectChanges();
+        expect(image().classList.contains('loaded')).toBe(true);
+
+        point(26);
+        expect(image().classList.contains('loaded')).toBe(false);
+        image().dispatchEvent(new Event('error'));
+        fixture.detectChanges();
+        expect(preview()).toBeNull();
+        expect(host().querySelector('.scrub-tooltip').textContent).toContain('0:26');
+
+        point(1);
+        expect(preview()).not.toBeNull();
+      });
+
+      it('keeps the picture inside the scrubber from the first time it is shown', () => {
+        point(1);
+        expect(component.hover_left).toBe(79 / 2);
+        point(59);
+        expect(component.hover_left).toBe(600 - 79 / 2);
+      });
+
+      it('shows it where a finger lands, and forgets it with the file', () => {
+        point(13, 'pointerdown');
+        expect(preview()).not.toBeNull();
+        expect(component.hover_left).toBe(130);
+        point(13, 'pointerup');
+
+        fixture.componentRef.setInput('trickplay', null);
+        fixture.detectChanges();
+        expect(preview()).toBeNull();
+        point(13);
+        expect(preview()).toBeNull();
+      });
+    });
+
     it('seeks where the scrubber is pressed', () => {
       const segment = host().querySelector<HTMLElement>('.segment');
       vi.spyOn(segment, 'getBoundingClientRect').mockReturnValue({left: 0, right: 200, width: 200} as DOMRect);

@@ -1,6 +1,6 @@
 # Hardware acceleration
 
-Hardware acceleration applies to ffmpeg video processing, such as cropping, [playback copies](#playback-copies) and [codec conversions](#codec-conversions). It does not accelerate fetching bytes from a source or make unsupported browser codecs playable.
+Hardware acceleration applies to ffmpeg video processing, such as cropping, [playback copies](#playback-copies), [codec conversions](#codec-conversions) and [Trickplay images](#trickplay-images). It does not accelerate fetching bytes from a source or make unsupported browser codecs playable.
 
 Choose a mode in **Settings → Downloader** or set `ytdl_transcoding` to `vaapi`, `qsv`, `nvenc`, or `amf`. The default `false` uses software processing.
 
@@ -53,6 +53,12 @@ The **Delete old playback transcodes** task runs daily by default. It deletes co
 
 The [Codec discovery](../usage/tasks.md#codec-discovery) task converts the library to `ytdl_preferred_codec`. It uses the GPU's own encoder for that codec: `hevc_nvenc`, `av1_qsv`, `vp9_vaapi` and so on. The startup check only proves the H.264 encoder, and a GPU that encodes H.264 may have no HEVC or AV1 encoder, so each codec's encoder gets its own check the first time a conversion needs it. If that fails, conversions to that codec use the CPU (libx265, SVT-AV1, libvpx-vp9 or libx264), which is much slower. NVENC and AMF have no VP9 encoder.
 
+## Trickplay images
+
+The [Trickplay](../usage/tasks.md#trickplay) task has the GPU decode the video, which is most of the work for a large one: with NVDEC in `nvenc` mode, and with VAAPI in both `vaapi` and `qsv` mode, since ffmpeg's Quick Sync decoders cannot decode keyframes alone. The CPU then shrinks the pictures and writes the JPEGs. In `amf` mode, or when the GPU cannot decode a video, the CPU does it all, still from keyframes alone. Lite server backups skip `appdata/trickplay`.
+
+The log says at the end of each run how many videos the GPU decoded.
+
 ## Verify what runs
 
 At startup the app checks hardware encoding, then decoding. If encoding fails, processing falls back to software. If only decoding fails, it can still encode on the GPU.
@@ -62,7 +68,7 @@ Runtime processing also falls back in stages: hardware decode and encode, softwa
 Inspect **Settings → Downloader** for the check result, or filter the server log:
 
 ```bash
-docker logs ytdl-material 2>&1 | grep -E 'flight test|Cropping|Transcod|software encoding'
+docker logs ytdl-material 2>&1 | grep -E 'flight test|Cropping|Transcod|Trickplay|software encoding'
 ```
 
 At debug log level, the resolved ffmpeg command shows the actual encoder and decoding options. A configured mode alone does not prove the GPU was usable.

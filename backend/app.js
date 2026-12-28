@@ -53,6 +53,7 @@ const codec_discovery = require('./codec-discovery');
 const local_ai = require('./local-ai');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
+const trickplay_api = require('./trickplay');
 const spotify_api = require('./spotify');
 const youtube_playlist_api = require('./youtube-playlist');
 const notifications_api = require('./notifications');
@@ -727,6 +728,7 @@ async function backupServerLite() {
         config_api.getConfigItem('ytdl_video_folder_path'),
         'appdata/backups',
         'appdata/transcodes',
+        'appdata/trickplay',
         'appdata/codec-work'
     ].filter(folder => typeof folder === 'string' && folder.trim() !== '').map(folder => path.resolve(__dirname, folder));
 
@@ -3465,6 +3467,25 @@ app.get('/api/thumbnail/:uid', optionalJwt, requireAuthenticated, resolveLibrary
     });
 });
 
+// One sheet of a video's trickplay images. Its trickplay field says how many there are and what
+// is on them. Whoever may watch the video gets them, on a share link too.
+app.get('/api/trickplay', optionalJwt, requireAuthenticatedOrShared, resolveLibraryOwner, async (req, res) => {
+    const multi_user_mode = config_api.getConfigItem('ytdl_multi_user_mode');
+    const uid = req.query.uid;
+    // A share link has no user, and names the file's owner beside its uid.
+    const owner_uid = !multi_user_mode ? null : (req.user ? libraryOwnerUid(req) : req.query.uuid);
+    if (typeof uid !== 'string' || !uid || (multi_user_mode && (typeof owner_uid !== 'string' || !owner_uid))) {
+        res.sendStatus(404);
+        return;
+    }
+    const sheet_path = await trickplay_api.getSheetPath(await files_api.getVideo(uid, owner_uid), req.query.sheet);
+    if (!sheet_path) {
+        res.sendStatus(404);
+        return;
+    }
+    res.sendFile(sheet_path, utils.sendFileOptions());
+});
+
 // A subscription's own image, its channel avatar or playlist cover. Looked up by the
 // subscription, so the answer is the same for one that does not exist and one that is not yours.
 app.get('/api/subscriptionArtwork/:sub_id', optionalJwt, requirePermission('subscriptions'), async (req, res) => {
@@ -3948,6 +3969,7 @@ app.post('/api/getTask', optionalJwt, requirePermission('tasks_manager'), async 
 function isTaskAvailable(task_key) {
     if (task_key === 'auto_transcribe') return local_ai.isEnabled();
     if (task_key === comments_api.TASK_KEY) return comments_api.isEnabled();
+    if (task_key === trickplay_api.TASK_KEY) return trickplay_api.isEnabled();
     return true;
 }
 

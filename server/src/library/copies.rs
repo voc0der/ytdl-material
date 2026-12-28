@@ -54,7 +54,8 @@ impl Copies {
     }
 }
 
-fn name_of(uid: &str) -> String {
+/// Of what is made from a file and kept by its uid, which never becomes part of a path itself.
+pub fn name_of(uid: &str) -> String {
     Sha256::digest(uid)[..16].iter().map(|byte| format!("{byte:02x}")).collect()
 }
 

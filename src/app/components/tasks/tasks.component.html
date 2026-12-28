@@ -64,6 +64,15 @@
                 }
               }
 
+              @if (task.key === 'generate_trickplay' && task.result) {
+                @if (task.result.deleted !== undefined) {
+                  <p class="task-description" i18n="Trickplay deletion result">Deleted the images of {{task.result.deleted}} videos</p>
+                }
+                @if (task.result.generated !== undefined) {
+                  <p class="task-description" i18n="Trickplay result">{{task.result.generated}} made · {{task.result.skipped}} skipped · {{task.result.failed}} failed</p>
+                }
+              }
+
               @if (isSpotify(task) && task.result) {
                 <p class="task-description" i18n="Result of a Spotify playlist sync">{{task.result.tracks}} of {{task.result.listed}} tracks in the library · {{task.result.added}} new · {{task.result.removed}} removed · {{task.result.not_found}} not found · {{task.result.failed}} failed</p>
                 @if (task.result.complete === false) {

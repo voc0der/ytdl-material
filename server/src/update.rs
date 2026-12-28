@@ -9,6 +9,7 @@ use crate::app::App;
 use crate::error::{Error, Result};
 use crate::http::client;
 use crate::js::{self, Fields};
+use crate::library::trickplay;
 use crate::media::paths;
 use crate::{data, log};
 use ::zip::write::SimpleFileOptions;
@@ -233,7 +234,7 @@ async fn try_out(program: &Path) -> Result<()> {
 fn left_out(app: &App) -> Vec<PathBuf> {
     let media = ["ytdl_subscriptions_base_path", "ytdl_audio_folder_path", "ytdl_video_folder_path"];
     let folders = media.map(|key| app.config.text(key)).into_iter();
-    let others = [BACKUPS, "appdata/transcodes", "appdata/codec-work"].map(String::from);
+    let others = [BACKUPS, "appdata/transcodes", trickplay::FOLDER, "appdata/codec-work"].map(String::from);
     folders.chain(others).filter(|folder| !js::trim(folder).is_empty()).map(paths::resolve).collect()
 }
 

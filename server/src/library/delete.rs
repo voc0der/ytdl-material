@@ -1,6 +1,6 @@
 //! Taking files out of the library and off the disk.
 
-use super::{archive, files, folders, owned, playlists};
+use super::{archive, files, folders, owned, playlists, trickplay};
 use crate::app::App;
 use crate::db::Filter;
 use crate::error::Result;
@@ -125,6 +125,7 @@ async fn file(app: &App, file: &Value, keep_out: bool, refresh: bool) -> Result<
     }
     if let Some(uid) = file.filled("uid") {
         app.db.remove("files", &Filter::by("uid", uid)).await?;
+        trickplay::remove_for_file(uid)?;
         if refresh {
             playlists::refresh_audio_only(app, &[uid.into()]).await?;
         }

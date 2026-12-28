@@ -53,7 +53,8 @@ export const TASK_ICONS: { [key in TaskType]?: string } = {
   [TaskType.CODEC_DISCOVERY]: 'video_settings',
   [TaskType.RESYNC_CUT_AUDIO]: 'graphic_eq',
   [TaskType.RETRIEVE_COMMENTS]: 'forum',
-  [TaskType.DELETE_EXPIRED_LINKS]: 'link_off'
+  [TaskType.DELETE_EXPIRED_LINKS]: 'link_off',
+  [TaskType.GENERATE_TRICKPLAY]: 'burst_mode'
 };
 
 const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
@@ -73,7 +74,8 @@ const TASK_DESCRIPTIONS: { [key in TaskType]?: string } = {
   [TaskType.CODEC_DISCOVERY]: $localize`Records the codec of every file that has none. With a preferred codec set, also converts other videos to it: downloaded again when the source has it, transcoded when not.`,
   [TaskType.RESYNC_CUT_AUDIO]: $localize`Puts the audio back in sync in videos where it runs late after a SponsorBlock cut. New downloads are fixed as they finish; this fixes older ones. Nothing is re-encoded.`,
   [TaskType.RETRIEVE_COMMENTS]: $localize`Saves the top comments of each video and audio file beside it. Sources without comments are skipped.`,
-  [TaskType.DELETE_EXPIRED_LINKS]: $localize`Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.`
+  [TaskType.DELETE_EXPIRED_LINKS]: $localize`Deletes shared links whose date has passed. They stop working on that date by themselves; this clears them away.`,
+  [TaskType.GENERATE_TRICKPLAY]: $localize`Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.`
 };
 
 /** A heading on the Tasks page and the tasks under it. */
@@ -90,7 +92,7 @@ const TASK_GROUPS: { id: string, title: string, keys: TaskType[] }[] = [
   {
     id: 'library', title: $localize`Library`, keys: [
       TaskType.MISSING_DB_RECORDS, TaskType.GENERATE_MISSING_THUMBNAILS, TaskType.APPLY_CATEGORIES, TaskType.RETRIEVE_COMMENTS,
-      TaskType.AUTO_TRANSCRIBE, TaskType.CODEC_DISCOVERY, TaskType.RESYNC_CUT_AUDIO
+      TaskType.AUTO_TRANSCRIBE, TaskType.CODEC_DISCOVERY, TaskType.RESYNC_CUT_AUDIO, TaskType.GENERATE_TRICKPLAY
     ]
   },
   {

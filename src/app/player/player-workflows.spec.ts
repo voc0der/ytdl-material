@@ -331,6 +331,20 @@ describe('Player workflows', () => {
     }
   });
 
+  it('gives the controls a file\'s trickplay images only while the setting is on, with whatever authorizes playing the file', () => {
+    const trickplay = {made_at: 1700, interval: 2, count: 150, columns: 10, rows: 10, width: 320, height: 180};
+    const file = {uid: 'a b', trickplay} as DatabaseFile;
+    component.baseStreamPath = '/api/';
+    component.library = 'shared lib';
+    expect(component.createTrickplay(file)).toBeNull();
+
+    posts.config = {Extra: {enable_trickplay: true}};
+    expect(component.createTrickplay({uid: 'a b', trickplay: null} as DatabaseFile)).toBeNull();
+    const preview = component.createTrickplay(file);
+    expect(preview).toMatchObject({interval: 2, count: 150, columns: 10, rows: 10, width: 320, height: 180});
+    expect(preview.sheetURL(1)).toBe('/api/trickplay?uid=a%20b&v=1700&sheet=1&library=shared%20lib');
+  });
+
   it('asks for subtitles with whatever authorizes playing the file', () => {
     component.baseStreamPath = '/api';
     component.uuid = 'owner';

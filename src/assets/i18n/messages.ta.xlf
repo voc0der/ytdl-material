@@ -233,6 +233,11 @@
         <target state="translated">ஆர்க்யுமென்ட்டைச் சேர்</target>
         <note priority="1" from="description">Add arg card title</note>
       </trans-unit>
+      <trans-unit id="7067998025273082269" datatype="html">
+        <source>Trickplay image quality</source>
+        <target state="translated">Trickplay படங்களின் தரம்</target>
+        <note priority="1" from="description">Trickplay image quality setting</note>
+      </trans-unit>
       <trans-unit id="7073926841411199404" datatype="html">
         <source>to download the official ytdl-material Firefox extension manually.</source>
         <target state="translated">அதிகாரப்பூர்வ ytdl-material Firefox நீட்டிப்பைக் கைமுறையாகப் பதிவிறக்க.</target>
@@ -368,6 +373,11 @@
         <target state="translated">அமைக்கப்படவில்லை</target>
         <note priority="1" from="description">A setting with no value</note>
       </trans-unit>
+      <trans-unit id="80076643160263662" datatype="html">
+        <source>Redo all images</source>
+        <target state="translated">எல்லாப் படங்களையும் மீண்டும் உருவாக்கு</target>
+        <note priority="1" from="description">Redo all trickplay images option</note>
+      </trans-unit>
       <trans-unit id="80148101580895457" datatype="html">
         <source>Nothing has been logged yet.</source>
         <target state="translated">இன்னும் எதுவும் பதிவாகவில்லை.</target>
@@ -490,6 +500,11 @@
       <trans-unit id="8234307238313675888" datatype="html">
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">பதிவிறக்கத்தை அழிக்க முடியவில்லை! மேலும் தகவலுக்குச் சேவையகப் பதிவுகளைப் பார்க்கவும்.</target>
+      </trans-unit>
+      <trans-unit id="8247531555912064734" datatype="html">
+        <source>Shows small pictures of a video over the player&apos;s progress bar. The Trickplay task makes them.</source>
+        <target state="translated">இயக்கியின் முன்னேற்றப் பட்டிக்கு மேலே வீடியோவின் சிறிய படங்களைக் காட்டும். அவற்றை Trickplay பணி உருவாக்குகிறது.</target>
+        <note priority="1" from="description">Trickplay setting hint</note>
       </trans-unit>
       <trans-unit id="8250461910962221480" datatype="html">
         <source>1 reply</source>
@@ -858,6 +873,10 @@
         <target state="translated">Spotify பிளேலிஸ்ட்</target>
         <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
       </trans-unit>
+      <trans-unit id="1313449583965386551" datatype="html">
+        <source>Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.</source>
+        <target state="translated">இயக்கி தன் முன்னேற்றப் பட்டிக்கு மேலே காட்டும் சிறிய படங்களை ஒவ்வொரு வீடியோவுக்கும் உருவாக்கும். ஏற்கனவே அவை உள்ள வீடியோக்கள் தவிர்க்கப்படும்.</target>
+      </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
         <target state="translated">இடமாற்றம்</target>
@@ -1175,6 +1194,11 @@
         <target state="translated">தங்கள் சுயவிவரத்தில் தாங்களே மொழியைத் தேர்ந்தெடுக்காத அனைவருக்கும்.</target>
         <note priority="1" from="description">Default language setting hint</note>
       </trans-unit>
+      <trans-unit id="2182987790595309882" datatype="html">
+        <source>The next run makes the images of every video again, at the quality set now. This then switches itself off.</source>
+        <target state="translated">அடுத்த இயக்கம் எல்லா வீடியோக்களின் படங்களையும் இப்போது அமைத்துள்ள தரத்தில் மீண்டும் உருவாக்கும். பிறகு இந்த விருப்பம் தானாக அணைந்துவிடும்.</target>
+        <note priority="1" from="description">Redo all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
         <target state="translated">URL-ஐ நகலெடு</target>
@@ -1217,6 +1241,11 @@
         <source>Download without SponsorBlock</source>
         <target state="translated">SponsorBlock இல்லாமல் பதிவிறக்கு</target>
         <note priority="1" from="description">Main download button option without SponsorBlock</note>
+      </trans-unit>
+      <trans-unit id="3018450625096481207" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> made · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> உருவாக்கப்பட்டன · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> தவிர்க்கப்பட்டன · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> தோல்வி</target>
+        <note priority="1" from="description">Trickplay result</note>
       </trans-unit>
       <trans-unit id="3024429387570590252" datatype="html">
         <source>Share playlist</source>
@@ -2063,6 +2092,11 @@
       <trans-unit id="571023367671104036" datatype="html" xml:space="preserve">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">பதிவிறக்கத்தை மறுதொடக்கம் செய்வதில் தோல்வி! மேலும் தகவலுக்கு சேவையக பதிவுகளைப் பார்க்கவும்.</target>
+      </trans-unit>
+      <trans-unit id="5725917383795277849" datatype="html">
+        <source>Delete all images</source>
+        <target state="translated">எல்லாப் படங்களையும் நீக்கு</target>
+        <note priority="1" from="description">Delete all trickplay images option</note>
       </trans-unit>
       <trans-unit id="5726395460989277726" datatype="html">
         <source>Template reference</source>
@@ -3398,6 +3432,11 @@
         <target state="translated">சேவையகம் எந்தப் பயனராக இயங்குகிறது, அதனால் அது எழுதும் கோப்புகள் யாருடையவை. சூழல் மாறிகளால் அமைக்கப்படுகிறது; அமைத்த இடத்திலேயே மாற்றவும்.</target>
         <note priority="1" from="description">Settings permissions hint</note>
       </trans-unit>
+      <trans-unit id="8414932350776289558" datatype="html">
+        <source>Trickplay</source>
+        <target state="translated">Trickplay</target>
+        <note priority="1" from="description">Trickplay setting</note>
+      </trans-unit>
       <trans-unit id="8420117768607305292" datatype="html">
         <source>Audio</source>
         <target state="translated">கேட்டல்</target>
@@ -4363,6 +4402,11 @@
         <target state="translated">ஏற்றுமதி</target>
         <note priority="1" from="description">Export archive button</note>
       </trans-unit>
+      <trans-unit id="7462406162025108677" datatype="html">
+        <source>Deleted the images of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> videos</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> வீடியோக்களின் படங்கள் நீக்கப்பட்டன</target>
+        <note priority="1" from="description">Trickplay deletion result</note>
+      </trans-unit>
       <trans-unit id="7466856953916038997" datatype="html">
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">பயனர்களுக்கும் அவர்கள் பதிவிறக்கிய வீடியோக்களுக்குமான அடிப்படைப் பாதை.</target>
@@ -4386,6 +4430,11 @@
       <trans-unit id="7486704562045924534" datatype="html">
         <source>Found <x id="new item count" equiv-text="refresh_status.new_items_count"/> new item(s). The app is creating download jobs now.</source>
         <target state="translated"><x id="new item count" equiv-text="refresh_status.new_items_count"/> புதிய உருப்படிகள் கிடைத்தன. பயன்பாடு இப்போது பதிவிறக்கப் பணிகளை உருவாக்குகிறது.</target>
+      </trans-unit>
+      <trans-unit id="7491577116251492169" datatype="html">
+        <source>From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</source>
+        <target state="translated">1 முதல் 10 வரை. அதிகமாக இருந்தால் படங்கள் தெளிவாக இருக்கும், அதிக இடம் பிடிக்கும். ஏற்கனவே உருவாக்கிய படங்கள், Trickplay பணி அவற்றை மீண்டும் உருவாக்கும் வரை அப்படியே இருக்கும்.</target>
+        <note priority="1" from="description">Trickplay image quality setting hint</note>
       </trans-unit>
       <trans-unit id="7496031258609270314" datatype="html">
         <source>Identity provider</source>
@@ -6491,6 +6540,11 @@
         <source>Remove rule</source>
         <target state="translated">விதியை அகற்று</target>
         <note priority="1" from="description">Remove rule button</note>
+      </trans-unit>
+      <trans-unit id="5640605849782189781" datatype="html">
+        <source>Warning: the next run deletes every trickplay image, and makes none unless Redo all images is on too. This then switches itself off.</source>
+        <target state="translated">எச்சரிக்கை: அடுத்த இயக்கம் எல்லா Trickplay படங்களையும் நீக்கும்; &apos;எல்லாப் படங்களையும் மீண்டும் உருவாக்கு&apos; என்பதும் இயக்கத்தில் இருந்தால் மட்டுமே புதியவற்றை உருவாக்கும். பிறகு இந்த விருப்பம் தானாக அணைந்துவிடும்.</target>
+        <note priority="1" from="description">Delete all trickplay images option hint</note>
       </trans-unit>
       <trans-unit id="5648085678889244269" datatype="html">
         <source><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></source>

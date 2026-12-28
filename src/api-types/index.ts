@@ -157,6 +157,7 @@ export type { TranscribeFileRequest } from './models/transcribe-file-request';
 export type { TranscriptionStatusResponse } from './models/transcription-status-response';
 export type { TransferDBRequest } from './models/transfer-db-request';
 export type { TransferDBResponse } from './models/transfer-db-response';
+export type { Trickplay } from './models/trickplay';
 export type { TwitchChatMessage } from './models/twitch-chat-message';
 export type { UnsubscribeRequest } from './models/unsubscribe-request';
 export type { UnsubscribeResponse } from './models/unsubscribe-response';

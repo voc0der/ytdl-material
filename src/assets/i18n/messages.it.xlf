@@ -1298,6 +1298,11 @@
         <target state="translated">Per chi non ha scelto una lingua da sé nel proprio profilo.</target>
         <note priority="1" from="description">Default language setting hint</note>
       </trans-unit>
+      <trans-unit id="2182987790595309882" datatype="html">
+        <source>The next run makes the images of every video again, at the quality set now. This then switches itself off.</source>
+        <target state="translated">La prossima esecuzione ricrea le immagini di tutti i video, alla qualità impostata ora. Poi questa opzione si disattiva da sola.</target>
+        <note priority="1" from="description">Redo all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
         <target state="translated">Copia URL</target>
@@ -1784,6 +1789,11 @@
         <target state="translated">Rimuovi regola</target>
         <note priority="1" from="description">Remove rule button</note>
       </trans-unit>
+      <trans-unit id="5640605849782189781" datatype="html">
+        <source>Warning: the next run deletes every trickplay image, and makes none unless Redo all images is on too. This then switches itself off.</source>
+        <target state="translated">Attenzione: la prossima esecuzione elimina tutte le immagini Trickplay e non ne crea, a meno che sia attivo anche Rifai tutte le immagini. Poi questa opzione si disattiva da sola.</target>
+        <note priority="1" from="description">Delete all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="5648085678889244269" datatype="html">
         <source><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></source>
         <target state="translated"><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></target>
@@ -2115,6 +2125,11 @@
         <source>Download without SponsorBlock</source>
         <target state="translated">Scarica senza SponsorBlock</target>
         <note priority="1" from="description">Main download button option without SponsorBlock</note>
+      </trans-unit>
+      <trans-unit id="3018450625096481207" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> made · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> creati · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> saltati · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> non riusciti</target>
+        <note priority="1" from="description">Trickplay result</note>
       </trans-unit>
       <trans-unit id="3024429387570590252" datatype="html">
         <source>Share playlist</source>
@@ -2987,6 +3002,11 @@
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">Riavvio del download non riuscito! Guarda il registro del server per più informazioni.</target>
+      </trans-unit>
+      <trans-unit id="5725917383795277849" datatype="html">
+        <source>Delete all images</source>
+        <target state="translated">Elimina tutte le immagini</target>
+        <note priority="1" from="description">Delete all trickplay images option</note>
       </trans-unit>
       <trans-unit id="5726395460989277726" datatype="html">
         <source>Template reference</source>
@@ -3964,6 +3984,11 @@
         <target state="translated">Pagina originale</target>
         <note priority="1" from="description">Open the page a stream comes from, short</note>
       </trans-unit>
+      <trans-unit id="80076643160263662" datatype="html">
+        <source>Redo all images</source>
+        <target state="translated">Rifai tutte le immagini</target>
+        <note priority="1" from="description">Redo all trickplay images option</note>
+      </trans-unit>
       <trans-unit id="80148101580895457" datatype="html">
         <source>Nothing has been logged yet.</source>
         <target state="translated">Non è stato ancora registrato nulla.</target>
@@ -4086,6 +4111,11 @@
       <trans-unit id="8234307238313675888" datatype="html">
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Impossibile cancellare il download! Consulta i log del server per maggiori informazioni.</target>
+      </trans-unit>
+      <trans-unit id="8247531555912064734" datatype="html">
+        <source>Shows small pictures of a video over the player&apos;s progress bar. The Trickplay task makes them.</source>
+        <target state="translated">Mostra piccole immagini del video sopra la barra di avanzamento del lettore. Le crea l&apos;attività Trickplay.</target>
+        <note priority="1" from="description">Trickplay setting hint</note>
       </trans-unit>
       <trans-unit id="8250461910962221480" datatype="html">
         <source>1 reply</source>
@@ -5234,6 +5264,11 @@
         <target state="translated">Esporta</target>
         <note priority="1" from="description">Export archive button</note>
       </trans-unit>
+      <trans-unit id="7462406162025108677" datatype="html">
+        <source>Deleted the images of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> videos</source>
+        <target state="translated">Eliminate le immagini di <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> video</target>
+        <note priority="1" from="description">Trickplay deletion result</note>
+      </trans-unit>
       <trans-unit id="7466856953916038997" datatype="html">
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">Percorso base per gli utenti e i loro video scaricati.</target>
@@ -5257,6 +5292,11 @@
       <trans-unit id="7486704562045924534" datatype="html">
         <source>Found <x id="new item count" equiv-text="refresh_status.new_items_count"/> new item(s). The app is creating download jobs now.</source>
         <target state="translated">Trovati <x id="new item count" equiv-text="refresh_status.new_items_count"/> nuovi elementi. L’app sta creando i download.</target>
+      </trans-unit>
+      <trans-unit id="7491577116251492169" datatype="html">
+        <source>From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</source>
+        <target state="translated">Da 1 a 10. Più è alta, più le immagini sono nitide e occupano spazio. Le immagini già create restano come sono finché l&apos;attività Trickplay non le rifà.</target>
+        <note priority="1" from="description">Trickplay image quality setting hint</note>
       </trans-unit>
       <trans-unit id="7496031258609270314" datatype="html">
         <source>Identity provider</source>
@@ -5591,6 +5631,11 @@
         <target state="translated">Con quale utente gira il server e, quindi, a chi appartengono i file che scrive. Impostato con variabili d’ambiente; modificale dove le hai impostate.</target>
         <note priority="1" from="description">Settings permissions hint</note>
       </trans-unit>
+      <trans-unit id="8414932350776289558" datatype="html">
+        <source>Trickplay</source>
+        <target state="translated">Trickplay</target>
+        <note priority="1" from="description">Trickplay setting</note>
+      </trans-unit>
       <trans-unit id="8420117768607305292" datatype="html">
         <source>Audio</source>
         <target state="translated">Audio</target>
@@ -5860,6 +5905,10 @@
         <source>Spotify playlist</source>
         <target state="translated">Playlist di Spotify</target>
         <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
+      </trans-unit>
+      <trans-unit id="1313449583965386551" datatype="html">
+        <source>Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.</source>
+        <target state="translated">Crea le piccole immagini di ogni video che il lettore mostra sopra la barra di avanzamento. I video che le hanno già vengono saltati.</target>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -6260,6 +6309,11 @@
         <source>Add an arg</source>
         <target state="translated">Aggiungi un argomento</target>
         <note priority="1" from="description">Add arg card title</note>
+      </trans-unit>
+      <trans-unit id="7067998025273082269" datatype="html">
+        <source>Trickplay image quality</source>
+        <target state="translated">Qualità delle immagini Trickplay</target>
+        <note priority="1" from="description">Trickplay image quality setting</note>
       </trans-unit>
       <trans-unit id="7073926841411199404" datatype="html">
         <source>to download the official ytdl-material Firefox extension manually.</source>

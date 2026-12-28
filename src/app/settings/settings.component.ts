@@ -564,6 +564,13 @@ export class SettingsComponent implements OnInit {
     return !this.new_config?.['Extra']?.['enable_notifications'] || !!this.new_config?.['Extra']?.['enable_all_notifications'];
   }
 
+  // Leaves in the field what the server will read there: 1 to 10, or 7 for a field left empty.
+  tidyTrickplayQuality(): void {
+    const extra = this.new_config['Extra'];
+    const typed = extra['trickplay_quality'];
+    extra['trickplay_quality'] = typeof typed === 'number' ? Math.min(Math.max(Math.round(typed), 1), 10) : 7;
+  }
+
   settingsSame(): boolean {
     return JSON.stringify(this.new_config) === JSON.stringify(this.initial_config);
   }

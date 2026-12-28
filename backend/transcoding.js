@@ -28,6 +28,10 @@ const HW_ELIGIBLE_EXTS = ['.mp4', '.m4v', '.mkv', '.mov', '.ts'];
 // encodes everything at its 2 Mbit/s default whatever the resolution, and QSV and AMF leave
 // the rate to the driver. VAAPI already defaults to constant QP, so it needs nothing.
 //
+// `keyframe_decode_options` have the GPU decode for something that only wants a video's
+// keyframes. ffmpeg's own QSV decoders have no such mode and would decode every frame, so there
+// it is VAAPI, whose drivers Quick Sync needs on Linux as well.
+//
 // `encoders` are what a codec conversion uses for each codec. `video_encoder` stays the h264
 // one, which is what cropping and playback copies ask for and what the base flight test proves.
 const TRANSCODING_MODES = {
@@ -37,6 +41,7 @@ const TRANSCODING_MODES = {
         encoders: {h264: 'h264_amf', hevc: 'hevc_amf', av1: 'av1_amf'},
         input_options: [],
         decode_input_options: [],
+        keyframe_decode_options: [],
         video_filters: [],
         quality_options: ['-rc', 'cqp', '-qp_i', '23', '-qp_p', '23']
     },
@@ -46,6 +51,7 @@ const TRANSCODING_MODES = {
         encoders: {h264: 'h264_nvenc', hevc: 'hevc_nvenc', av1: 'av1_nvenc'},
         input_options: [],
         decode_input_options: ['-hwaccel', 'cuda'],
+        keyframe_decode_options: ['-hwaccel', 'cuda'],
         video_filters: [],
         quality_options: ['-rc', 'vbr', '-cq', '23', '-b:v', '0']
     },
@@ -55,6 +61,7 @@ const TRANSCODING_MODES = {
         encoders: {h264: 'h264_qsv', hevc: 'hevc_qsv', av1: 'av1_qsv', vp9: 'vp9_qsv'},
         input_options: [],
         decode_input_options: ['-hwaccel', 'qsv'],
+        keyframe_decode_options: ['-vaapi_device', DEFAULT_VAAPI_DEVICE, '-hwaccel', 'vaapi'],
         video_filters: [],
         quality_options: ['-q:v', '23']
     },
@@ -64,6 +71,7 @@ const TRANSCODING_MODES = {
         encoders: {h264: 'h264_vaapi', hevc: 'hevc_vaapi', av1: 'av1_vaapi', vp9: 'vp9_vaapi'},
         input_options: ['-vaapi_device', DEFAULT_VAAPI_DEVICE],
         decode_input_options: ['-hwaccel', 'vaapi'],
+        keyframe_decode_options: ['-vaapi_device', DEFAULT_VAAPI_DEVICE, '-hwaccel', 'vaapi'],
         video_filters: ['format=nv12', 'hwupload'],
         quality_options: []
     }
@@ -188,6 +196,17 @@ exports.getFfmpegAttempts = (ext) => {
     }
     attempts.push(null);
     return attempts;
+}
+
+/**
+ * What goes before the source to have the configured GPU decode its keyframes, or null when
+ * the CPU has to: with no mode set, or when its decoding flight test did not pass. A GPU that
+ * decodes one codec may not decode the next, so a run that fails is tried again without this.
+ */
+exports.getKeyframeDecodeOptions = () => {
+    const mode = exports.getTranscodingMode();
+    if (!mode || flight_test_status.mode !== mode || !flight_test_status.decode_available) return null;
+    return [...TRANSCODING_MODES[mode].keyframe_decode_options];
 }
 
 /*************************************************

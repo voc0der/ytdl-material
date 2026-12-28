@@ -14,6 +14,7 @@ const codec_discovery = require('./codec-discovery');
 const cut_audio = require('./cut-audio');
 const ai_transcription = require('./ai-transcription');
 const comments_api = require('./comments');
+const trickplay_api = require('./trickplay');
 const spotify_api = require('./spotify');
 const youtube_playlist_api = require('./youtube-playlist');
 const playlist_sync = require('./playlist-sync');
@@ -118,6 +119,12 @@ const TASKS = {
         run: comments_api.run,
         title: 'Retrieve comments',
         // Each video takes several seconds, so a library takes far longer than a request may.
+        runInBackground: true,
+        notifyOnFinish: false
+    },
+    generate_trickplay: {
+        run: trickplay_api.run,
+        title: 'Trickplay',
         runInBackground: true,
         notifyOnFinish: false
     }
@@ -231,7 +238,8 @@ const defaultOptions = {
         // 0 means no limit
         max_conversions: 0
     },
-    retrieve_comments: {...comments_api.DEFAULT_OPTIONS}
+    retrieve_comments: {...comments_api.DEFAULT_OPTIONS},
+    generate_trickplay: {...trickplay_api.DEFAULT_OPTIONS}
 }
 
 /*************************************************
