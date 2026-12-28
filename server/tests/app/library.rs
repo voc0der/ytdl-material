@@ -299,7 +299,7 @@ fn categories_are_put_on_files_that_are_there_already() {
         ),
     ]);
     expect(apply(categories), &|title| if title.contains("First") { "firsts" } else { "web" });
-    assert!(library.app.output().contains("Invalid comparison used for category UNKNOWN"));
+    library.app.logged("Invalid comparison used for category UNKNOWN");
 
     // Each is shown as a playlist of what is in it, with the picture of a file.
     let all = library.post("getPlaylists", json!({"include_categories": true}))["playlists"].take();
@@ -515,4 +515,32 @@ fn the_telegram_route_checks_the_secret_the_message_and_the_chat() {
     ask(Some("wrong"), &message, 401);
     ask(Some("hook-secret"), &json!({}), 400);
     ask(Some("hook-secret"), &message, 403);
+}
+
+#[test]
+fn media_without_metadata_is_known_by_what_it_says_of_itself() {
+    let app = App::prepared(&[], |root| {
+        let sample = root.add_sample("unused", Sample::Video, "sample", json!({}));
+        let told = ["title=A talk ", "artist=Somebody", "comment=https://example.com/watch/1", "date=20240203"];
+        let told = told.iter().flat_map(|tag| ["-metadata", tag]);
+        let mut ffmpeg = std::process::Command::new("ffmpeg");
+        ffmpeg.args(["-v", "error", "-i"]).arg(&sample).args(["-c", "copy"]).args(told);
+        assert!(ffmpeg.arg(root.at("video/told.mp4")).status().unwrap().success());
+        root.write("video/broken.mp4", "not a video");
+    });
+    app.post("/api/runTask").json(json!({"task_key": "missing_db_records"})).expect(200);
+    let database = app.database();
+    let file = |id: &str| list(&database["files"]).iter().find(|file| file["id"] == id).cloned().unwrap();
+    let known = |file: &Value| {
+        ["title", "uploader", "url", "upload_date", "imported_without_metadata"].map(|name| file[name].clone())
+    };
+    let told = file("told");
+    assert_eq!(
+        known(&told),
+        [json!("A talk"), json!("Somebody"), json!("https://example.com/watch/1"), json!("2024-02-03"), json!(false)]
+    );
+    assert!(told["duration"].as_f64().unwrap() > 0.5 && told["height"].as_f64().unwrap() > 0.0, "{told}");
+    assert_eq!(told["vcodec"], "h264");
+    let today = chrono::Local::now().format("%Y-%m-%d").to_string();
+    assert_eq!(known(&file("broken")), [json!("broken"), json!(""), json!(""), json!(today), json!(true)]);
 }

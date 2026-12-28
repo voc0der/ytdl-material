@@ -80,6 +80,43 @@ fn every_page_of_the_web_interface_is_served_and_no_other() {
 }
 
 #[test]
+fn files_of_the_interface_are_sent_in_parts_and_only_when_they_are_new() {
+    let interface = Folder::with_page();
+    interface.write("public/assets/letters.txt", "abcdefghij");
+    interface.write("public/assets/index.html", "of the folder");
+    interface.write("public/.hidden", "secret");
+    let app = App::with(&[("YTDL_APP_DIR", interface.at("").to_str().unwrap())]);
+    let letters = || app.get("/assets/letters.txt");
+    let whole = letters().expect(200);
+    let (tag, modified) = (whole.header("etag").to_owned(), whole.header("last-modified").to_owned());
+    assert_eq!((whole.text().as_str(), whole.header("accept-ranges")), ("abcdefghij", "bytes"));
+    assert_eq!(whole.header("content-type"), "text/plain; charset=utf-8");
+
+    for (name, value) in [("If-None-Match", &tag), ("If-Modified-Since", &modified)] {
+        let same = letters().set(name, value).expect(304);
+        assert_eq!((same.text().as_str(), same.header("content-type"), same.header("etag")), ("", "", tag.as_str()));
+    }
+    letters().set("If-None-Match", "\"other\"").expect(200);
+
+    let part = letters().set("Range", "bytes=2-4").expect(206);
+    assert_eq!((part.text().as_str(), part.header("content-range")), ("cde", "bytes 2-4/10"));
+    assert_eq!(letters().set("Range", "bytes=10-").expect(416).header("content-range"), "bytes */10");
+    // The rest of a file that has changed since is no use.
+    let rest = |of: &str| letters().set("Range", "bytes=5-").set("If-Range", of).send().text();
+    assert_eq!([rest(&tag), rest(&modified)], ["fghij", "fghij"]);
+    let old = "Mon, 01 Jan 2024 00:00:00 GMT";
+    assert_eq!([rest("\"other\""), rest(old), rest("nonsense")], ["abcdefghij"; 3]);
+
+    let folder = app.get("/assets?a=1").expect(301);
+    assert_eq!(folder.header("location"), "/assets/?a=1");
+    assert_eq!(app.get("//assets").expect(301).header("location"), "/assets/");
+    assert_eq!(app.get("/assets/").expect(200).text(), "of the folder");
+    for path in ["/.hidden", "/assets/..%2f.hidden", "/assets/%2e%2e/.hidden", "/assets/%00", "/%ff"] {
+        assert!(!app.get(path).send().text().contains("secret"), "{path}");
+    }
+}
+
+#[test]
 fn other_origins_are_told_which_one_the_settings_name() {
     let app = App::start();
     let answer = app.get("/api/versionInfo").expect(200);

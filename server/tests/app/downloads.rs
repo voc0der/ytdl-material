@@ -1,6 +1,7 @@
 //! Downloads from the link to the library.
 
-use crate::harness::{App, each, list, text};
+use crate::harness::{App, Folder, each, list, text};
+use crate::repairs::{is_even, sound, squeezed};
 use crate::site::{self, playlist, watch};
 use serde_json::{Value, json};
 use std::process::Command;
@@ -496,7 +497,7 @@ fn the_settings_shape_every_download() {
     // Without the file there is nothing to name.
     std::fs::remove_file(own.root.at("appdata/cookies.txt")).unwrap();
     assert!(!arguments(&own, json!({})).contains("--cookies"));
-    assert!(own.output().contains("Cookies file could not be found."));
+    own.logged("Cookies file could not be found.");
 
     // Only yt-dlp can do some of it, and it is used when it is needed.
     let old = [("ytdl_default_downloader", "youtube-dl"), ("ytdl_replace_invalid_filename_chars", "true")];
@@ -505,4 +506,108 @@ fn the_settings_shape_every_download() {
     assert!(made.contains("--windows-filenames") && made.contains("-f best[height<=720]+bestaudio"), "{made}");
     let made = arguments(&app, json!({"selectedAudioLanguage": "de"}));
     assert!(made.contains("--replace-in-metadata"), "{made}");
+}
+
+#[test]
+fn a_hook_is_told_of_every_new_file() {
+    let folder = Folder::new();
+    let hook = |name: &str, script: &str| folder.write_program(&format!("hooks/download-finished.d/{name}"), script);
+    let tell = "env | grep -E '^YTDL_(EVENT|FILE|USER|SUBSCRIPTION|DOWNLOAD)' | sort > told; echo; echo noted";
+    hook("10-tell", &format!("#!/bin/sh\n{tell}\n"));
+    hook("20-broken", "#!/bin/sh\necho 'no luck' >&2\nexit 3\n");
+    hook("30-lost", "#!/not/there\n");
+    hook("40-last", "#!/bin/sh\nmv told \"told-$YTDL_FILE_TYPE\"\n");
+    let server = Server::start(&[("YTDL_APP_DIR", folder.at("").to_str().unwrap())]);
+    let root = &server.0.root;
+    for (kind, name) in [("video", "one.mp4"), ("audio", "one.mp3")] {
+        let download = server.fetch(&watch("one"), json!({"type": kind}));
+        server.0.wait("the hooks ran", || root.has(&format!("told-{kind}")));
+        let told = [
+            format!("YTDL_DOWNLOAD_UID={}", text(&download["uid"])),
+            "YTDL_EVENT=download-finished".into(),
+            format!("YTDL_FILE_PATH={}", root.at(&format!("{kind}/Video {name}")).display()),
+            "YTDL_FILE_TITLE=Video one".into(),
+            format!("YTDL_FILE_TYPE={kind}"),
+            format!("YTDL_FILE_UID={}", text(&download["file_uids"][0])),
+            format!("YTDL_FILE_URL={}", watch("one")),
+            "YTDL_SUBSCRIPTION_ID=".into(),
+            "YTDL_USER_UID=".into(),
+        ];
+        assert_eq!(root.read(&format!("told-{kind}")).lines().collect::<Vec<_>>(), told);
+    }
+    for said in ["10-tell] noted", "20-broken] no luck", "20-broken] failed with exit status: 3", "30-lost] could not"]
+    {
+        server.0.logged(said);
+    }
+}
+
+/// Stands in for the program that downloads the chat of a stream, and knows that of stream 12.
+const CHAT_PROGRAM: &str = r#"#!/bin/sh
+[ "$1 $2 $4" = "chatdownload -u -o" ] || exit 2
+[ "$3" = 12 ] || { echo "There is no stream $3" >&2; exit 1; }
+echo '{"comments": [{"content_offset_seconds": 61, "commenter": {"name": "somebody"}, "message": {"body": "Hi"}}]}' > "$5"
+"#;
+
+#[test]
+fn the_chat_of_a_stream_is_kept_with_it() {
+    let programs = Folder::new();
+    programs.write_program("TwitchDownloaderCLI", CHAT_PROGRAM);
+    let path = format!("{}:{}", programs.at("").display(), std::env::var("PATH").unwrap());
+    let server = Server::start(&[("PATH", &path), ("ytdl_twitch_auto_download_chat", "true")]);
+    let chat = json!([{"timestamp": 61, "timestamp_str": "00:01:01", "name": "somebody", "message": "Hi"}]);
+    let kept = |name: &str| format!("video/Video {name}.twitch_chat.json");
+
+    server.fetch("https://www.twitch.tv/videos/12", json!({}));
+    server.0.wait("the chat is there", || server.0.root.has(&kept("12")));
+    let read = |id: &str| server.post("getFullTwitchChat", json!({"id": id, "type": "video"}))["chat"].take();
+    server.0.wait("it is whole", || server.0.root.read(&kept("12")).ends_with('\n'));
+    assert_eq!((read("Video 12"), read("Video 13")), (chat.clone(), Value::Null));
+
+    // That of a stream which was downloaded before can be asked for.
+    let ask = |id: &str, stream: &str| {
+        let body = json!({"id": id, "type": "video", "vodId": stream});
+        server.post("downloadTwitchChatByVODID", body)["chat"].take()
+    };
+    assert_eq!((ask("Video 13", "13"), server.0.root.has(&kept("13"))), (Value::Null, false));
+    server.0.logged("There is no stream 13");
+    assert_eq!(ask("Video 13", "--help"), Value::Null);
+    assert_eq!(ask("Video 13", "12"), chat);
+    assert_eq!(read("Video 13"), chat);
+    // What is kept is not asked for again.
+    programs.write_program("TwitchDownloaderCLI", "#!/bin/sh\nexit 1\n");
+    assert_eq!(ask("Video 13", "12"), chat);
+    std::fs::remove_file(programs.at("TwitchDownloaderCLI")).unwrap();
+    assert_eq!(ask("Video 14", "12"), Value::Null);
+    server.0.logged("TwitchDownloaderCLI does not exist.");
+    assert!(!server.0.root.list("appdata").iter().any(|name| name.starts_with("twitch-chat")));
+}
+
+#[test]
+fn comments_are_retrieved_after_a_download() {
+    let server = Server::start(&[("ytdl_enable_comments", "true"), ("ytdl_auto_retrieve_comments", "true")]);
+    let comments = json!([{"id": "a", "parent": "root", "text": "First", "author": "@somebody"}]);
+    server.videos(json!({"aaaaaaaaaaa": {"comments": comments}}));
+    let elsewhere = server.fetch(&watch("one"), json!({}));
+    let download = server.fetch("https://www.youtube.com/watch?v=aaaaaaaaaaa", json!({}));
+    let of = |download: &Value| server.post("getComments", json!({"uid": download["file_uids"][0]}));
+    server.0.wait("they are there", || !list(&of(&download)["comments"]).is_empty());
+    assert_eq!(each(&of(&download)["comments"], "text"), ["First"]);
+    assert_eq!(of(&elsewhere)["supported"], false);
+    let asked = site::calls(&server.0.root);
+    assert_eq!(asked.iter().filter(|call| call.contains(&"--write-comments".into())).count(), 1);
+}
+
+#[test]
+fn the_sound_is_put_right_where_a_part_was_cut_out() {
+    let server = Server::start(&[]);
+    let source = server.0.root.at("squeezed.mp4");
+    squeezed(&source);
+    server.videos(json!({"one": {"file": source}, "two": {"file": source}}));
+    let sound_of = |name: &str| sound(&server.0.root.at(&format!("video/Video {name}.mp4")));
+
+    server.fetch(&watch("one"), json!({"additionalArgs": "--sponsorblock-remove,,sponsor"}));
+    let (before, after) = (sound(&source), sound_of("one"));
+    assert!(is_even(&after) && after.len() == before.len() - 10, "{before:?}\n{after:?}");
+    server.fetch(&watch("two"), json!({}));
+    assert_eq!(sound_of("two"), before);
 }

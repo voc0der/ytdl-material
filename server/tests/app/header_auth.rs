@@ -96,3 +96,82 @@ fn saving_the_settings_changes_none_of_it() {
     save(&|root| root["Users"]["oidc"]["enabled"] = json!(true)).expect(400);
     save(&|root| root["Advanced"]["multi_user_mode"] = json!(false)).expect(400);
 }
+
+#[test]
+fn it_does_not_start_with_settings_that_would_let_anybody_in() {
+    let refused = |changes: &[(&str, &str)]| {
+        let error = App::try_start(&[&HEADER_AUTH[..], changes].concat(), |_| ()).err().expect("the server started");
+        assert!(error.contains("Header sign-in startup failed: "), "{error}");
+        error
+    };
+    for (setting, value, said) in [
+        ("ytdl_multi_user_mode", "false", "needs multi-user mode"),
+        ("ytdl_header_auth_trusted_proxies", "", "is empty"),
+        ("ytdl_header_auth_trusted_proxies", "127.0.0.1, proxy", "CIDR ranges: proxy."),
+        ("ytdl_header_auth_trusted_proxies", "10.0.0.1, 0.0.0.0/0, ::/0", "cannot contain 0.0.0.0/0, ::/0"),
+        ("ytdl_header_auth_user_header", "Remote User", "is not a valid header name"),
+        ("ytdl_header_auth_user_header", "Cookie", "cannot be Cookie"),
+        ("ytdl_header_auth_groups_header", "X-Forwarded-For", "cannot be X-Forwarded-For"),
+        ("ytdl_header_auth_groups_header", "remote-user", "that header names the user"),
+    ] {
+        let error = refused(&[(setting, value)]);
+        assert!(error.contains(said), "{setting}={value}: {error}");
+    }
+    let error = refused(&[("ytdl_header_auth_groups_header", ""), ("ytdl_header_auth_allowed_groups", "family")]);
+    assert!(error.contains("needs ytdl_header_auth_groups_header"), "{error}");
+}
+
+/// Refuses a sign-in and says why in the log alone.
+#[track_caller]
+fn refuses(app: &App, call: Call, status: u16, why: &str) {
+    let logged = app.output().len();
+    let answer = call.expect(status);
+    assert_eq!(answer.json().get("token"), None);
+    app.wait(why, || app.output()[logged..].contains(why));
+    assert!(!answer.text().contains(why), "{}", answer.text());
+}
+
+#[test]
+fn a_header_counts_once_and_only_from_the_proxy() {
+    let app = App::with(&[&HEADER_AUTH[..], &[("ytdl_header_auth_trusted_proxies", "10.0.0.1")]].concat());
+    // What the request says of where it is from is no proof.
+    let call = sign_in(&app, "alice", "admin").set("X-Forwarded-For", "10.0.0.1").set("X-Real-IP", "10.0.0.1");
+    refuses(&app, call, 401, "came from 127.0.0.1, which is not in");
+    drop(app);
+
+    let app = App::with(&HEADER_AUTH);
+    refuses(&app, app.post("/api/auth/header/login"), 401, "did not send Remote-User");
+    refuses(&app, sign_in(&app, "alice", "").set("Remote-User", "admin"), 401, "carried Remote-User more than once");
+    let call = sign_in(&app, "alice", "users").set("remote-groups", "admin");
+    refuses(&app, call, 401, "carried Remote-Groups more than once");
+    assert_eq!(app.database()["users"], json!([]));
+}
+
+#[test]
+fn only_usable_names_of_the_allowed_groups_get_an_account() {
+    let allowed = [("ytdl_header_auth_allowed_groups", "family, Friends")];
+    let database = json!({"users": [{"uid": "u-1", "name": "carol", "role": "user", "permissions": [],
+        "permission_overrides": []}]});
+    let app = App::prepared(&[&HEADER_AUTH[..], &allowed].concat(), |root| {
+        root.write_json("appdata/local_db.json", &database);
+    });
+    app.logged("only members of 'family', 'Friends' can sign in");
+    refuses(&app, sign_in(&app, "alice", "admin"), 403, "in none of ytdl_header_auth_allowed_groups");
+    refuses(&app, sign_in(&app, "../alice", "family"), 403, "is not a usable user name");
+    // The name is that of an account that is not the proxy's.
+    refuses(&app, sign_in(&app, "carol", "family"), 403, "a different account is already named 'carol'");
+
+    // The role follows the groups each time.
+    let role = |groups: &str| sign_in(&app, "alice", groups).ok()["user"]["role"].take();
+    assert_eq!([role("friends"), role("FAMILY|Admin"), role("family")], ["user", "admin", "user"]);
+    app.logged("made 'alice' an administrator");
+    assert_eq!(app.database()["users"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn accounts_can_be_left_to_an_administrator_to_make() {
+    let settings = [("ytdl_header_auth_auto_register", "false"), ("ytdl_header_auth_groups_header", "")];
+    let app = App::with(&[&HEADER_AUTH[..], &settings].concat());
+    app.logged("nobody who signs in through the proxy will be an administrator");
+    refuses(&app, sign_in(&app, "alice", "admin"), 403, "there is no account 'alice'");
+}

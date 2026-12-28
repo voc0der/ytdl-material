@@ -4,6 +4,7 @@ use crate::harness::{App, Folder, Sample, list, sorted, text};
 use crate::service::Service;
 use crate::site::{self, watch};
 use serde_json::{Value, json};
+use std::path::Path;
 use std::process::Command;
 
 fn run(app: &App, task: &str) {
@@ -37,7 +38,7 @@ fn cover_art_is_the_picture_of_the_source_or_else_a_frame() {
     });
     run(&app, "missing_db_records");
     run(&app, "generate_missing_thumbnails");
-    assert!(app.output().contains("Generated cover art for 2 of 3 files missing it."), "{}", app.output());
+    app.logged("Generated cover art for 2 of 3 files missing it.");
     assert_eq!(app.root.read("video/there.webp"), "a picture");
     let frame = std::fs::read(app.root.at("video/missing.webp")).unwrap();
     assert_eq!((&frame[..4], &frame[8..12]), (&b"RIFF"[..], &b"WEBP"[..]));
@@ -125,9 +126,8 @@ fn a_rebuilt_database_has_the_accounts_subscriptions_and_files_there_are() {
     });
     let admin = app.join("admin");
     app.post("/api/runTask").jwt(&admin).json(json!({"task_key": "rebuild_database"})).expect(200);
-    let output = app.output();
     for said in ["Regenerated user alice with a random password", "Regenerated subscription Channel", "Broken"] {
-        assert!(output.contains(said), "{said}: {output}");
+        app.logged(said);
     }
     let database = app.database();
     let users = list(&database["users"]).iter().map(|user| text(&user["uid"])).collect();
@@ -144,25 +144,54 @@ fn a_rebuilt_database_has_the_accounts_subscriptions_and_files_there_are() {
     app.post("/api/auth/login").json(account).expect(401);
 }
 
+/// Makes a video whose sound has ten packets squeezed into an instant, as a cut leaves them.
+pub fn squeezed(path: &Path) {
+    let times = "if(lt(N,20),N*1024,if(lt(N,30),19*1024+N-19,(N-10)*1024))";
+    let made = Command::new("ffmpeg")
+        .args(["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=2:size=320x180:rate=10", "-f", "lavfi"])
+        .args(["-i", "sine=duration=2", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac"])
+        .args(["-bsf:a", &format!("setts=pts='{times}':dts='{times}'")])
+        .arg(path)
+        .status();
+    assert!(made.unwrap().success());
+}
+
+/// When each packet of a video's sound is played.
+pub fn sound(path: &Path) -> Vec<i64> {
+    let entries = ["-v", "error", "-select_streams", "a", "-show_entries", "packet=dts", "-of", "csv=p=0"];
+    let output = Command::new("ffprobe").args(entries).arg(path).output().unwrap();
+    String::from_utf8(output.stdout).unwrap().lines().map(|time| time.trim_matches(',').parse().unwrap()).collect()
+}
+
+pub fn is_even(times: &[i64]) -> bool {
+    times.windows(2).all(|two| two[1] - two[0] > 1000)
+}
+
 #[test]
 fn sound_that_cuts_left_behind_is_dropped() {
     let app = App::prepared(&[], |root| {
-        let made = Command::new("ffmpeg")
-            .args(["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=2:size=320x180:rate=10", "-f", "lavfi"])
-            .args(["-i", "sine=duration=2", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac"])
-            .arg(root.write("video/.keep", "").with_file_name("whole.mp4"))
-            .status();
-        assert!(made.unwrap().success());
-        std::fs::copy(root.at("video/whole.mp4"), root.at("video/uncut.mp4")).unwrap();
-        for (name, chapters) in [("whole", json!([{"start_time": 1, "end_time": 2}])), ("uncut", json!([]))] {
+        squeezed(&root.at("video/cut.mp4"));
+        squeezed(&root.at("video/uncut.mp4"));
+        root.add_sample("video", Sample::Video, "right", json!({}));
+        let segments = json!([{"start_time": 1, "end_time": 2}]);
+        for (name, chapters) in [("cut", &segments), ("uncut", &json!([])), ("right", &segments)] {
             let info = json!({"id": name, "title": name, "duration": 2, "sponsorblock_chapters": chapters});
             root.write_json(&format!("video/{name}.info.json"), &info);
         }
     });
     run(&app, "missing_db_records");
-    let before = std::fs::read(app.root.at("video/whole.mp4")).unwrap();
+    let path = |name: &str| app.root.at(&format!("video/{name}.mp4"));
+    let read = |name: &str| std::fs::read(path(name)).unwrap();
+    let (before, uncut, right) = (sound(&path("cut")), read("uncut"), read("right"));
+    assert!(!is_even(&before));
+
     run(&app, "resync_cut_audio");
-    app.wait("it is done", || app.output().contains("of the 1 videos with SponsorBlock segments."));
-    // Its sound was right already, so it is as it was.
-    assert_eq!(std::fs::read(app.root.at("video/whole.mp4")).unwrap(), before);
+
+    app.logged("in 1 of the 2 videos with SponsorBlock segments.");
+    let after = sound(&path("cut"));
+    assert!(is_even(&after) && after.len() == before.len() - 10, "{before:?}\n{after:?}");
+    assert_eq!(file(&app, "cut")["size"], path("cut").metadata().unwrap().len());
+    // The others are as they were, and no copy is left.
+    assert!(read("uncut") == uncut && read("right") == right);
+    assert!(!app.root.list("video").iter().any(|name| name.contains("part")));
 }

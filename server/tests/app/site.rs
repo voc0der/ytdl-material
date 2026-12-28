@@ -6,9 +6,9 @@ use std::fs;
 
 /// What the program finds is in `site.json`, which is read at each call: `videos` by their id, and
 /// `playlists` by theirs, as lists of ids. A video can have `info` of its own, a `file` to be
-/// downloaded in place of the sample, a `lookup_error` or a `download_error`, and be `listed` in
-/// another way than it is found. `listings` are whole answers for one address. A video that is `held` is not finished until it no longer is, or
-/// until the process is killed.
+/// downloaded in place of the sample, `comments`, a `lookup_error` or a `download_error`, and be
+/// `listed` in another way than it is found. `listings` are whole answers for one address. A video
+/// that is `held` is not finished until it no longer is, or until the process is killed.
 const YT_DLP: &str = r#"#!/usr/bin/env python3
 import json, os, re, shutil, sys, time
 from urllib.parse import parse_qs, urlparse
@@ -50,12 +50,22 @@ if '--flat-playlist' in args and (whole := site('listings', url)):
 query = parse_qs(urlparse(url).query)
 is_playlist = 'list' in query or '/playlist/' in url
 name = (query.get('list') or query.get('v') or [url.rsplit('/', 1)[1]])[0]
+if '--write-comments' in args:
+    print(json.dumps({'id': name, 'comments': (site('videos', name) or {}).get('comments', [])}))
+    sys.exit()
 listing = site('playlists', name) if is_playlist else None
 if is_playlist and listing is None:
     say('ERROR: ' + name + ': The playlist does not exist.')
     sys.exit(1)
 if isinstance(listing, list):
     listing = {'title': name, 'ids': listing}
+
+if '--flat-playlist' in args and '--dump-json' in args:
+    # One line each, as a subscription has them.
+    for id in listing['ids']:
+        url = 'https://example.com/watch/' + id
+        print(json.dumps(info_of(id)[1]), flush=True)
+    sys.exit()
 
 if '--flat-playlist' in args:
     entries = []
@@ -120,7 +130,7 @@ pub fn install(root: &Folder) {
 }
 
 /// Changes what the program finds. It is put in place whole, as it can be read at any time.
-fn write(root: &Folder, site: Value) {
+pub fn write(root: &Folder, site: Value) {
     let new = root.write_json(&format!("{BIN}/site.new"), &site);
     fs::rename(new, root.at(&format!("{BIN}/site.json"))).unwrap();
 }
