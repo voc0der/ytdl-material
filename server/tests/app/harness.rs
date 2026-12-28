@@ -329,14 +329,20 @@ impl App {
     /// Makes every change to the local database fail from now on. It is still read, from memory.
     pub fn break_database(&self) {
         let file = self.root.at("appdata/local_db.json");
-        fs::rename(&file, self.root.at("local_db.json")).unwrap();
-        fs::create_dir(&file).unwrap();
+        // The server can write it again before there is a folder in its place.
+        self.wait("the database is out of the way", || {
+            fs::rename(&file, self.root.at("local_db.json")).unwrap();
+            fs::create_dir(&file).is_ok()
+        });
     }
 
     pub fn repair_database(&self) {
         let file = self.root.at("appdata/local_db.json");
         fs::remove_dir(&file).unwrap();
-        fs::rename(self.root.at("local_db.json"), &file).unwrap();
+        // One that the server has written meanwhile is newer, and stays.
+        let kept = self.root.at("local_db.json");
+        assert!(fs::hard_link(&kept, &file).is_ok() || file.is_file());
+        fs::remove_file(kept).unwrap();
     }
 
     /// Starts with what `prepare` gives in the database.
