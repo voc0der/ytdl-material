@@ -134,14 +134,21 @@ impl Message {
     }
 }
 
+/// Whether the setting names this kind. It is a list in the settings, and text when it comes from
+/// the environment.
+fn is_allowed(allowed: &Value, kind: Kind) -> bool {
+    match allowed {
+        Value::Array(kinds) => kinds.contains(&kind.name().into()),
+        Value::String(kinds) => kinds.contains(kind.name()),
+        _ => false,
+    }
+}
+
 fn is_enabled(app: &App, kind: Kind) -> bool {
     let config = app.config;
     config.is_on("ytdl_enable_notifications")
         && (config.is_on("ytdl_enable_all_notifications")
-            || config
-                .get("ytdl_allowed_notification_types")
-                .as_array()
-                .is_some_and(|kinds| kinds.contains(&kind.name().into())))
+            || is_allowed(&config.get("ytdl_allowed_notification_types"), kind))
 }
 
 async fn send(app: &'static App, kind: Kind, data: Value, owner: Option<&str>) -> Result<()> {
@@ -218,5 +225,17 @@ mod tests {
             Kind::DownloadFailed.body(&failed, Some("https://b.example/downloads")),
             "Error: Gone\nError code: null\n\nURL: https://b.example/downloads"
         );
+    }
+
+    #[test]
+    fn the_wanted_kinds_are_a_list_or_text() {
+        for allowed in [json!(["download_error"]), json!("[\"download_error\"]"), json!("task_finished,download_error")]
+        {
+            assert!(is_allowed(&allowed, Kind::DownloadFailed), "{allowed}");
+            assert!(!is_allowed(&allowed, Kind::DownloadComplete), "{allowed}");
+        }
+        for allowed in [json!([]), json!(""), Value::Null] {
+            assert!(!is_allowed(&allowed, Kind::DownloadFailed), "{allowed}");
+        }
     }
 }
