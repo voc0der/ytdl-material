@@ -26,7 +26,7 @@ import { SeeMoreComponent } from '../components/see-more/see-more.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ConcurrentStreamComponent } from '../components/concurrent-stream/concurrent-stream.component';
 import { CastRequest, CastSource, LinkRequest, MediaControlsComponent, TimeRange, attempt } from './media-controls/media-controls.component';
-import { AutoTheaterWatch, autoTheaterSupported } from './auto-theater';
+import { AutoTheaterWatch, TheaterFade, autoTheaterMayEnter, autoTheaterSupported } from './auto-theater';
 import { TwitchChatComponent as TwitchChatComponent_1 } from '../components/twitch-chat/twitch-chat.component';
 import { VideoCommentsComponent } from '../components/video-comments/video-comments.component';
 import { PlayerComments } from './player-comments';
@@ -193,8 +193,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   });
   private auto_theater_setting: Subscription | null = null;
   private deleted_shares: Subscription | null = null;
-  // The fade bringing theater mode on by itself, while it lasts.
-  private theater_fade: ViewTransition | null = null;
+  private readonly theater_fade = new TheaterFade();
   // How far the page was scrolled when theater mode came on. Theater mode collapses the page
   // under the video, which loses that, so it is put back once the page is there again.
   private theater_scroll_top: number | null = null;
@@ -1018,7 +1017,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
 
   private setTheaterMode(enabled: boolean): void {
     // Turning it off cuts short a fade that was bringing it on.
-    if (!enabled) this.theater_fade?.skipTransition();
+    if (!enabled) this.theater_fade.skip();
     if (enabled && !this.theater_mode_enabled) this.theater_scroll_top = this.pageScroller()?.scrollTop ?? null;
     this.theater_mode_enabled = enabled;
     this.theater_mode_auto = false;
@@ -1076,18 +1075,12 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     }
   }
 
-  // Whether theater mode may come on by itself just now: not while the video is stopped, or its
-  // controls are still up, held there by the mouse resting on them, a menu or the keyboard. Nor
-  // while a dialog or the snip panel waits on the viewer, or the video is full screen or in a
-  // window of its own.
+  // Whether theater mode may come on by itself just now. The snip panel and the chapter list wait on
+  // the viewer without a backdrop of their own.
   private canEnterAutoTheater(): boolean {
-    const media = this.media;
     return !this.destroyed && this.show_player && !!this.currentItem && this.canToggleTheaterMode()
-      && !this.theater_mode_enabled && !!media && !media.paused && !media.ended
-      && !this.mediaControls?.controlsVisible && !this.snip_mode && !this.chapterDropdownOpen
-      && !document.fullscreenElement && !document.pictureInPictureElement
-      // The menus and dialogs that wait on the viewer are the overlays with a backdrop.
-      && !document.querySelector('.cdk-overlay-backdrop');
+      && !this.theater_mode_enabled && !this.snip_mode && !this.chapterDropdownOpen
+      && autoTheaterMayEnter(this.media, this.mediaControls?.controlsVisible);
   }
 
   // False while something is in the way, to be asked again shortly.
@@ -1103,31 +1096,13 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
     this.zone.run(() => this.setTheaterMode(false));
   }
 
-  // Nobody asked for it just then, so it fades in over the page rather than snapping into place,
-  // where the browser can and the viewer has not asked for less motion.
   private enterAutoTheater(): void {
-    const enter = () => this.zone.run(() => {
-      // Asked again, since a fade starts only once the page has been captured.
+    this.theater_fade.run(() => this.zone.run(() => {
       if (!this.auto_theater.idle || !this.canEnterAutoTheater()) return;
       this.setTheaterMode(true);
       this.theater_mode_auto = true;
       this.cdr.detectChanges();
-    });
-    if (typeof document.startViewTransition !== 'function' || document.hidden
-        || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      enter();
-      return;
-    }
-    const root = document.documentElement;
-    root.classList.add('auto-theater-fade');
-    const fade = document.startViewTransition(enter);
-    this.theater_fade = fade;
-    const done = () => {
-      if (this.theater_fade !== fade) return;
-      this.theater_fade = null;
-      root.classList.remove('auto-theater-fade');
-    };
-    fade.finished.then(done, done);
+    }));
   }
 
   downloadContent(): void {

@@ -159,3 +159,47 @@ export class AutoTheaterWatch {
     else this.reset();
   };
 }
+
+// Whether theater mode may come on by itself over a video just now: not while the video is stopped,
+// or its controls are still up, held there by the mouse resting on them, a menu or the keyboard. Nor
+// while the video is full screen or in a window of its own, or something waits on the viewer: the
+// menus and dialogs that do are the overlays with a backdrop. A player that is in a dialog itself
+// has a backdrop of its own.
+export function autoTheaterMayEnter(media: HTMLVideoElement | null | undefined, controls_visible: boolean | undefined,
+                                    own_backdrops = 0): boolean {
+  return !!media && !media.paused && !media.ended && !controls_visible
+    && !document.fullscreenElement && !document.pictureInPictureElement
+    && document.querySelectorAll('.cdk-overlay-backdrop').length <= own_backdrops;
+}
+
+// Brings theater mode on when nobody asked for it just then, so it fades in over the page rather
+// than snapping into place, where the browser can and the viewer has not asked for less motion.
+export class TheaterFade {
+  // The fade under way, while it lasts.
+  private fade: ViewTransition | null = null;
+
+  // A fade starts only once the page has been captured, so `enter` has to ask again whether theater
+  // mode may still come on.
+  run(enter: () => void): void {
+    if (typeof document.startViewTransition !== 'function' || document.hidden
+        || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      enter();
+      return;
+    }
+    const root = document.documentElement;
+    root.classList.add('auto-theater-fade');
+    const fade = document.startViewTransition(enter);
+    this.fade = fade;
+    const done = () => {
+      if (this.fade !== fade) return;
+      this.fade = null;
+      root.classList.remove('auto-theater-fade');
+    };
+    fade.finished.then(done, done);
+  }
+
+  // Turning theater mode off cuts it short.
+  skip(): void {
+    this.fade?.skipTransition();
+  }
+}
