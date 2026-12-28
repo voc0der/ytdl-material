@@ -137,3 +137,51 @@ fn what_may_not_be_asked_for_is_refused() {
         assert!(list(&made).iter().any(|argument| text(argument).starts_with(&folder)), "{made}");
     }
 }
+
+#[test]
+fn yt_dlp_is_run_the_way_the_settings_say() {
+    let env = [
+        ("ytdl_enable_curl_cffi", "true"),
+        ("ytdl_use_ytdlp_impersonation", "true"),
+        ("ytdl_ytdlp_impersonation_python_path", "/opt/impersonation"),
+        ("PYTHONPATH", "/opt/others"),
+        ("ytdl_js_runtimes", " node "),
+        ("ytdl_include_thumbnail", "false"),
+        ("ytdl_custom_args", "--no-mtime"),
+        ("ytdl_logger_level", "debug"),
+    ];
+    let server = Server(App::prepared(&env, |root| {
+        site::install(root);
+        std::fs::rename(root.at("appdata/bin/yt-dlp"), root.at("appdata/bin/real")).unwrap();
+        let program = "#!/bin/sh\necho \"$PYTHONPATH\" > appdata/python\nexec appdata/bin/real \"$@\"\n";
+        root.write_program("appdata/bin/yt-dlp", program);
+    }));
+    server.fetch(&watch("one"), json!({}));
+    assert_eq!(server.0.root.read("appdata/python"), "/opt/impersonation:/opt/others\n");
+    let last = site::calls(&server.0.root).pop().unwrap();
+    assert_eq!(last[..2], ["--js-runtimes", "node"]);
+    for (argument, is_given) in
+        [("--impersonate=", true), ("--no-mtime", true), ("-o", true), ("--write-thumbnail", false)]
+    {
+        assert_eq!(last.iter().any(|given| given == argument), is_given, "{argument}: {last:?}");
+    }
+
+    let mode = std::os::unix::fs::PermissionsExt::from_mode(0o600);
+    std::fs::set_permissions(server.0.root.at("appdata/bin/yt-dlp"), mode).unwrap();
+    let failed = server.ended(&server.queue(&watch("two"), json!({})));
+    assert!(text(&failed["error"]).contains("yt-dlp could not be started"), "{failed}");
+}
+
+#[test]
+fn a_clip_can_go_to_the_end_and_needs_ffmpeg() {
+    let options = json!({"cropFileSettings": {"cropFileStart": 0.4}});
+    let length = |env: &[(&str, &str)]| {
+        let server = Server::start(env);
+        let download = server.fetch(&watch("one"), options.clone());
+        let duration = server.file(&download["file_uids"][0])["duration"].as_f64().unwrap();
+        (duration, server)
+    };
+    let ((whole, server), (cut, _)) = (length(&[("FFMPEG_PATH", "/nowhere/ffmpeg")]), length(&[]));
+    server.0.logged("No such file or directory");
+    assert!(cut < whole, "{cut} {whole}");
+}

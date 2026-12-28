@@ -299,8 +299,8 @@ fn untested() -> Value {
 }
 
 async fn attempt(arguments: &[&str]) -> Result<(), String> {
-    let too_long = |_| Err(format!("Flight test timed out after {} seconds", TIMEOUT.as_secs()));
-    tokio::time::timeout(TIMEOUT, probe::ffmpeg(arguments)).await.unwrap_or_else(too_long)
+    let tested = tokio::time::timeout(TIMEOUT, probe::ffmpeg(arguments)).await;
+    tested.unwrap_or_else(|_| Err(format!("Flight test timed out after {} seconds", TIMEOUT.as_secs())))
 }
 
 async fn encodes(mode: &Mode, codec: &str, source: &[&str]) -> Result<(), String> {

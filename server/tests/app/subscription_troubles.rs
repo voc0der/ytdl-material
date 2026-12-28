@@ -335,13 +335,22 @@ fn playlists_that_cannot_be_listed_leave_the_others() {
     assert_eq!(kept[0]["video_ids"], json!(["a"]));
     assert_eq!(kept[1]["video_ids"], json!([]));
     assert_eq!(server.queued(), [watch("a")]);
+
+    // A channel can have none.
+    server.rules(json!([[
+        format!("https://www.youtube.com/channel/{CHANNEL_ID}/playlists"),
+        {"entries": [{"entries": []}]}
+    ]]));
+    assert_eq!(server.check("one")["phase"], "complete");
 }
 
 #[test]
 fn files_that_cannot_be_deleted_are_not_downloaded_again() {
     let server = Server::start(&[], |root| {
-        let files = ["a", "b"].map(|name| known(root, "subscriptions/channels/one", name, json!({"sub_id": "one"})));
-        json!({"subscriptions": [subscription("one", json!({}))], "files": files})
+        let of =
+            |name: &str, id: &str| known(root, &format!("subscriptions/channels/{id}"), name, json!({"sub_id": id}));
+        json!({"subscriptions": [subscription("one", json!({})), subscription("two", json!({}))],
+            "files": [of("a", "one"), of("b", "one"), of("c", "two")]})
     });
     let redownload = |id: &str| server.post("redownloadSubscription", json!({"sub_id": id}));
     let folder = "subscriptions/channels/one";
@@ -350,6 +359,9 @@ fn files_that_cannot_be_deleted_are_not_downloaded_again() {
     let told = |answer: &Value| (answer["failed_count"].as_i64().unwrap(), text(&answer["error"]));
     assert_eq!(told(&redownload("one")), (2, "Failed to delete 2 subscription files before redownload.".into()));
     lock(&server.0.root, folder, false);
+    lock(&server.0.root, "subscriptions/channels/two", true);
+    assert_eq!(told(&redownload("two")), (1, "Failed to delete 1 subscription file before redownload.".into()));
+    lock(&server.0.root, "subscriptions/channels/two", false);
     server.0.break_database();
     assert_eq!(redownload("one")["failed_count"], 2);
     server.0.logged("Could not delete subscription file 'a' before redownload: ");
@@ -416,7 +428,7 @@ fn what_is_left_of_a_subscription_is_deleted_with_it() {
 
 #[test]
 fn a_listing_by_date_that_fails_leaves_the_exact_check() {
-    let server = Server::start(&[], |_| {
+    let server = Server::start(&[("ytdl_logger_level", "debug")], |_| {
         let shorts = json!({"url": "https://www.youtube.com/@somebody/shorts"});
         let elsewhere = json!({"url": "https://example.com/c/elsewhere", "channel_id": null,
             "custom_args": "--break-on-existing"});
@@ -433,6 +445,12 @@ fn a_listing_by_date_that_fails_leaves_the_exact_check() {
     for id in ["elsewhere", "decided"] {
         assert_eq!(server.check(id)["phase"], "queued", "{id}");
     }
+
+    let mut recent = upload("b");
+    recent["timestamp"] = now().into();
+    server.rules(json!([[DATED, {"entries": [recent]}], [CHECK, {"entries": [recent]}]]));
+    assert_eq!(server.check("one")["phase"], "queued");
+    server.0.logged("Subscription: one has 1 uploads inside its date filter");
 
     // Shorts are listed apart, once it is known how many uploads there were.
     let window = "--print https://www.youtube.com/@somebody/shorts";
@@ -543,4 +561,49 @@ fn nothing_is_checked_while_subscriptions_are_turned_off() {
     assert_eq!([&status["phase"], &status["queued_count"]], [&json!("queued"), &json!(1)]);
     // Asked for by somebody, it is checked all the same.
     assert_eq!(server.check("one")["phase"], "complete");
+}
+
+#[test]
+fn an_entry_that_is_not_on_the_web_is_not_queued() {
+    let server = Server::with(json!([subscription("one", json!({}))]));
+    let mut local = upload("b");
+    local["webpage_url"] = "file:///etc/passwd".into();
+    local["url"] = "file:///etc/passwd".into();
+    server.rules(json!([[CHECK, {"entries": [upload("a"), local]}]]));
+    server.check("one");
+    server.0.logged("Refusing to queue a download for ");
+    assert_eq!(server.queued(), [watch("a")]);
+}
+
+#[test]
+fn its_artwork_is_replaced_and_kept_small() {
+    use crate::service::Service;
+    let site = Service::start(|asked| {
+        let (kind, size) = match asked.path.as_str() {
+            "/large.png" => ("image/png", (10 << 20) + 1),
+            "/new.webp" => ("Image/WebP; charset=binary", 9),
+            _ => ("image/jpeg", 9),
+        };
+        (200, Some(("Content-Type", kind.into())), vec![7; size])
+    });
+    let server = Server::start(&[], |root| {
+        root.write("appdata/subscription_artwork/one.png", "the one before");
+        let of = |id: &str| subscription(id, json!({"artwork_file": format!("{id}.png"), "source_info_checked_at": 0}));
+        json!({"subscriptions": [of("one"), of("two"), of("three")]})
+    });
+    let picture = |name: &str| {
+        let address = format!("{}/{name}", site.url);
+        json!({"entries": [{"thumbnails": [{"url": address, "width": 9, "height": 9}]}]})
+    };
+    let of = |id: &str| format!("{SOURCE} https://example.com/c/{id}");
+    server.rules(json!([
+        [of("one"), picture("new.webp")],
+        [of("two"), picture("a.jpg")],
+        [of("three"), picture("large.png")]
+    ]));
+    for id in ["one", "two", "three"] {
+        server.check(id);
+    }
+    server.0.logged("Could not keep the artwork of subscription 'three': it is too large");
+    assert_eq!(server.0.root.list("appdata/subscription_artwork"), ["one.webp", "two.jpg"]);
 }

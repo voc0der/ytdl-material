@@ -336,9 +336,8 @@ impl App {
         shares::apply_expiry_limit(app).await?;
         notifications::start(app);
         // Before anything else can reach the files of a conversion that a stop cut off.
-        if let Err(error) = conversion::recover(app).await {
-            log::error(format!("Could not clean up a codec conversion that was cut off: {error}"));
-        }
+        let recovered = conversion::recover(app).await;
+        recovered.unwrap_or_else(|error| log::error(format!("Could not clean up a cut off codec conversion: {error}")));
         queue::start(app).await?;
         tokio::spawn(async move {
             if let Err(error) = ytdlp::check_for_update(app, &ytdlp::default_fork(config)).await {

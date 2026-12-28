@@ -210,9 +210,7 @@ pub async fn set(
         changes["youtube_music"] = youtube::is_music(link, &playlist.id).into();
     }
     if let Some(mut sync) = find(app, source, &playlist.id, owner).await? {
-        if let Some(cover) = &playlist.cover {
-            changes["cover_url"] = cover.as_str().into();
-        }
+        changes["cover_url"] = playlist.cover.as_deref().or(sync.text("cover_url")).into();
         app.db.update(source.table(), &Filter::by("uid", sync.value("uid")), changes.clone()).await?;
         assign(&mut sync, changes);
         // The run that follows stores a new name, as it has the playlist of the library to rename.

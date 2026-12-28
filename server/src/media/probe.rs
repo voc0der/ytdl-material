@@ -76,11 +76,8 @@ pub async fn ffmpeg_watched(arguments: &[&str], on_time: OnTime<'_>) -> Result<(
         let (output, ()) = tokio::join!(child.wait_with_output(), watch);
         output as io::Result<Output>
     };
-    match run.await {
-        Ok(output) if output.status.success() => Ok(()),
-        Ok(output) => Err(reason(&output)),
-        Err(error) => Err(error.to_string()),
-    }
+    let output = run.await.map_err(|error| error.to_string())?;
+    if output.status.success() { Ok(()) } else { Err(reason(&output)) }
 }
 
 #[cfg(test)]

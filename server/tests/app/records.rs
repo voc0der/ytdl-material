@@ -97,6 +97,7 @@ fn accounts_are_made_again_only_for_folders_with_media() {
             ("There", backup("s", json!("https://example.com/s"))),
             ("Twice", backup("s", json!("https://example.com/s"))),
             ("Addressless", backup("t", Value::Null)),
+            ("Idless", backup("", json!("https://example.com/i"))),
         ] {
             root.write(&format!("subscriptions/channels/{name}/subscription_backup.json"), text);
         }
@@ -230,4 +231,31 @@ fn a_clip_whose_record_cannot_be_changed_gets_its_name_back() {
         confirmed.join().unwrap();
     });
     assert_eq!(app.root.list("video"), before);
+}
+
+#[test]
+fn copies_whose_source_was_not_noted_stay_on_the_list() {
+    let app = App::with_library(&[], |root| {
+        let copy = |name: &str, at: u32| {
+            known(root, "video", name, json!({"duplicate_key": "generic:one", "url": watch("one"), "registered": at}))
+        };
+        json!({"files": [copy("first", 1), copy("second", 2)]})
+    });
+    let removed = app.post("/api/removeDuplicates").json(json!({"duplicate_key": "generic:one"})).ok();
+    assert_eq!(removed, json!({"success": true, "removed_uids": ["second"]}));
+    assert_eq!(app.database()["archives"].as_array().unwrap().len(), 1, "{}", app.database()["archives"]);
+}
+
+#[test]
+fn a_file_with_damaged_metadata_is_not_added() {
+    let app = App::with_library(&[], |root| {
+        for name in ["damaged", "plain"] {
+            root.add_sample("video", crate::harness::Sample::Video, name, json!({"id": name}));
+        }
+        root.write("video/damaged.info.json", "{");
+        json!({})
+    });
+    app.run("missing_db_records", json!({}));
+    app.logged("damaged.mp4 automatically: Could not read ");
+    assert_eq!(each(&app.database()["files"], "title").len(), 1);
 }

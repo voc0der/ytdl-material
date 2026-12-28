@@ -580,6 +580,16 @@ fn the_chat_of_a_stream_is_kept_with_it() {
     assert_eq!(ask("Video 14", "12"), Value::Null);
     server.0.logged("TwitchDownloaderCLI does not exist.");
     assert!(!server.0.root.list("appdata").iter().any(|name| name.starts_with("twitch-chat")));
+
+    // A download is none the worse for what goes wrong with its chat.
+    let program = programs.write_program("TwitchDownloaderCLI", "#!/bin/sh\necho 'It is gone' >&2\nexit 1\n");
+    server.fetch("https://www.twitch.tv/videos/15", json!({}));
+    server.0.logged("It is gone");
+    std::fs::set_permissions(program, std::os::unix::fs::PermissionsExt::from_mode(0o600)).unwrap();
+    server.fetch("https://www.twitch.tv/videos/16", json!({}));
+    server.0.logged("Could not download the Twitch chat of VOD 16: TwitchDownloaderCLI could not be started");
+    std::fs::create_dir(server.0.root.at(&kept("17"))).unwrap();
+    server.0.post("/api/getFullTwitchChat").json(json!({"id": "Video 17", "type": "video"})).expect(500);
 }
 
 #[test]

@@ -86,9 +86,7 @@ async fn gotify(app: &App, message: Arc<Message>) -> Result<()> {
     // The server may be in a folder of a proxy.
     let server = app.config.text("ytdl_gotify_server_url");
     let mut notification = json!({"click": {"url": message.url}});
-    if let Some(thumbnail) = &message.thumbnail {
-        notification["bigImageUrl"] = thumbnail.clone();
-    }
+    message.thumbnail.iter().for_each(|thumbnail| notification["bigImageUrl"] = thumbnail.clone());
     let request = client::client()
         .post(format!("{}/message", js::trim(&server).trim_end_matches('/')))
         .header("X-Gotify-Key", header(js::trim(&app.config.text("ytdl_gotify_app_token")))?)

@@ -339,9 +339,7 @@ impl Open {
                     kept.push(track);
                     continue;
                 }
-                if !is_under_way {
-                    settle(&mut track, download.as_ref());
-                }
+                settle(&mut track, download.as_ref());
             }
             removed += 1;
             let file = track.filled("file_uid").filter(|uid| track.is_truthy("downloaded") && !wanted.contains(*uid));
@@ -575,9 +573,8 @@ async fn wait(app: &'static App, source: Source, uid: &str, kind: Kind, searches
             (look.waiting, again)
         };
         if !again.is_empty() {
-            if !searches.look_for(app, source, uid, again, kind).await? {
-                return Ok(false);
-            }
+            // The sync can be gone after that, which the next look finds.
+            searches.look_for(app, source, uid, again, kind).await?;
             continue;
         }
         if !waiting {

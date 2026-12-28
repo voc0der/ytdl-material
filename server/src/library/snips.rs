@@ -235,6 +235,17 @@ mod tests {
     }
 
     #[test]
+    fn there_are_only_so_many_names_for_a_range() {
+        let folder = TempDir::new();
+        let source = folder.path().join("a.mp4").to_string_lossy().into_owned();
+        let range = Range { start: 1.0, end: Some(2.0) };
+        for _ in 1..MOST_OF_A_NAME {
+            claim(&source, range).unwrap();
+        }
+        assert_eq!(claim(&source, range).unwrap_err().message, "Could not find a free filename for the snip");
+    }
+
+    #[test]
     fn two_clips_of_a_range_get_a_name_each() {
         let dir = TempDir::new();
         let source = dir.path().join("a.b.mp4").to_string_lossy().into_owned();

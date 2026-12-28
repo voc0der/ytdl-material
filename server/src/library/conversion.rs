@@ -544,11 +544,10 @@ async fn mismatch(path: &str, codec: &str, original: &Probed) -> Option<String> 
         return Some(format!("came out as {}", label(found.text("vcodec"))));
     }
     let (length, expected) = (seconds(&probed), seconds(original));
-    if expected > 0.0 && !codecs::durations_match(length, expected) {
-        return Some(format!("runs {length:.0}s where the original runs {expected:.0}s"));
-    }
+    let is_off = expected > 0.0 && !codecs::durations_match(length, expected);
+    let off = is_off.then(|| format!("runs {length:.0}s where the original runs {expected:.0}s"));
     let lost_audio = !codecs::audio_tracks(&original.streams).is_empty() && found.text("acodec").is_none();
-    lost_audio.then(|| "has no audio".into())
+    off.or_else(|| lost_audio.then(|| "has no audio".into()))
 }
 
 /// What encodes to a codec without a GPU. The result takes the place of the original, so these
@@ -611,10 +610,12 @@ fn percent_to_say(said: &Mutex<Instant>, every: Duration, part: f64) -> Option<f
 
 async fn encode(app: &App, job: &Job, probed: &Probed, container: &Container) -> Result<()> {
     let (tracks, length) = (codecs::audio_tracks(&probed.streams), seconds(probed));
-    let what = format!("Transcoding to {}", label(Some(job.codec)));
+    let what = format!("Transcoding to {} '{}'", label(Some(job.codec)), job.source);
     let said = Mutex::new(Instant::now());
-    let say = |percent: f64| log::info(format!("{what} '{}': {percent:.0}%", job.source));
-    let on_time = |time: f64| percent_to_say(&said, PROGRESS_EVERY, time / length).into_iter().for_each(say);
+    let on_time = |time: f64| {
+        let due = percent_to_say(&said, PROGRESS_EVERY, time / length);
+        due.into_iter().for_each(|percent| log::info(format!("{what}: {percent:.0}%")));
+    };
     let encoding = Encoding {
         source: &job.source,
         target: &job.part,

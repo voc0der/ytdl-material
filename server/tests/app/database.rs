@@ -247,6 +247,8 @@ fn everything_is_copied_from_one_kind_of_database_to_the_other() {
     let app = start(root, &[("ytdl_db_migrate", "MongoDB")]).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(app.get("/api/getDBInfo").ok()["current_db_label"], "MongoDB");
     assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+    let tested = app.post("/api/testConnectionString").json(json!({"connection_string": postgres})).ok();
+    assert_eq!(tested, json!({"success": true, "error": ""}));
     // The settings are of the new one, and the old one still has everything.
     let saved = app.root.read_json("appdata/default.json")["YtdlMaterial"]["Database"].take();
     assert_eq!((&saved["remote_db_type"], &saved["db_migrate"]), (&json!("mongo"), &json!("")));

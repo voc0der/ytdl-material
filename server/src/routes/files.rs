@@ -83,10 +83,10 @@ async fn all_comments(app: &'static App, request: Request) -> Result<Response> {
     let multi_user = app.config.multi_user();
     // A share link has no account, and names the owner beside the file.
     let owner = if request.user.is_some() { request.library_uid() } else { body.filled("uuid") };
-    if multi_user && owner.is_none() {
-        return Err(not_found());
-    }
-    let file = files::get(app, body.text("uid").unwrap_or(""), owner).await?.ok_or_else(not_found)?;
+    let uid = body.text("uid").unwrap_or("");
+    // Without one it would be anybody's.
+    let file = if multi_user && owner.is_none() { None } else { files::get(app, uid, owner).await? };
+    let file = file.ok_or_else(not_found)?;
     // Asking the source for more rewrites the metadata of the file, which is its owner's to do.
     let is_reader = request.actor.as_ref().and_then(|actor| js::get_path(actor, "shadow.access"));
     let is_owner = request.library_owner.is_none()

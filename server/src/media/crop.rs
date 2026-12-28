@@ -42,7 +42,5 @@ pub async fn in_place(app: &App, path: &str, range: Range) -> bool {
     }
     let mut unfinished = Unfinished(vec![target.clone()]);
     let swapped = tokio::fs::rename(&target, path).await.inspect(|()| unfinished.keep());
-    swapped
-        .inspect_err(|error| log::error(format!("Could not replace '{path}' with its cropped copy: {error}")))
-        .is_ok()
+    swapped.inspect_err(|error| log::error(format!("Could not replace '{path}' with its crop: {error}"))).is_ok()
 }

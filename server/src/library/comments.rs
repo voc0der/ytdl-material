@@ -521,10 +521,8 @@ async fn delete_all(app: &App) -> Result<()> {
     let open: Vec<Ending> = {
         let mut state = app.comments.state();
         for (file, _) in std::mem::take(&mut state.waiting) {
-            let key = key(&file, 1);
-            if state.is_waiting(&key) {
-                state.jobs.remove(&key);
-            }
+            let key = Some(key(&file, 1)).filter(|key| state.is_waiting(key));
+            key.map(|key| state.jobs.remove(&key));
         }
         state.jobs.values().filter(|job| job.is_open()).map(|job| job.outcome.subscribe()).collect()
     };
