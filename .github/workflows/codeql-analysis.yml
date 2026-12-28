@@ -18,6 +18,10 @@ jobs:
     name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
 
+    env:
+      # Leaves out the tests that are in the server's own files. The analysis is what reads them.
+      CODEQL_EXTRACTOR_RUST_OPTION_CARGO_CFG_OVERRIDES: '-test'
+
     strategy:
       fail-fast: false
       matrix:
@@ -37,9 +41,6 @@ jobs:
         config: |
           paths-ignore:
             - server/tests
-      env:
-        # Leaves out the tests that are in the server's own files.
-        CODEQL_EXTRACTOR_RUST_OPTION_CARGO_CFG_OVERRIDES: '-test'
 
     # Waits until code scanning has processed the results, so the alerts below are current.
     - name: Perform CodeQL Analysis
