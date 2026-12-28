@@ -58,8 +58,10 @@ RUN npm ci && \
 
 
 # Build the server. It is compiled on the machine that builds the image, for the one the image is
-# for: compiling on an emulated ARM machine is many times slower.
-FROM --platform=${BUILDPLATFORM} rust:1-slim-trixie AS server
+# for: compiling on an emulated ARM machine is many times slower. The release ZIP has the same
+# program for use without Docker, so it is built on the oldest Debian that Rust has an image for
+# and that still gets updates: it needs the glibc it was built with, or a newer one.
+FROM --platform=${BUILDPLATFORM} rust:1-slim-bookworm AS server
 ARG TARGETARCH
 WORKDIR /build
 RUN case "$TARGETARCH" in \
@@ -88,6 +90,11 @@ COPY [ "server/src/", "/build/src/" ]
 RUN touch src/main.rs && \
     cargo build --release --locked && \
     mv /target/*-linux-gnu/release/ytdl-material /ytdl-material
+
+
+# The server on its own, which build.yml puts in the release ZIP.
+FROM scratch AS program
+COPY --from=server [ "/ytdl-material", "/ytdl-material" ]
 
 
 # Final image
