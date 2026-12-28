@@ -14,8 +14,6 @@ remote streams, transcription and AI, notifications and Telegram, every task, th
 local database, PostgreSQL and MongoDB with the move between them, and Redis for the rate limits.
 yt-dlp, ffmpeg, Deno and TwitchDownloaderCLI are still programs of their own.
 
-What it was not tried with is listed at the end.
-
 ## Building and running
 
 It needs a stable Rust toolchain, a C compiler, and `ffmpeg` on the path. Build the frontend first
@@ -197,13 +195,3 @@ Transcription, notifications and updates:
 - An update is taken from the release's `ytdl-material-v<version>.zip`, which has to hold a program
   for the machine: `ytdl-material/bin/ytdl-material-<os>-<arch>` beside `ytdl-material/public/`.
   Releases before 1.5.0 hold none, so an update to one is refused and changes nothing.
-
-## What it was not tried with
-
-- An ARM machine outside of CI, where the tests run on one
-- A library in use for years, and videos larger than small samples, HDR ones included
-- Real sites beyond short downloads, a stream, comments, search, Discover and two small
-  subscriptions. The rest was done with local pages and stand-ins
-- A real graphics card, whose place a stand-in for ffmpeg took
-- Real identity providers, Active Directory, AI and Whisper servers, Telegram and the other
-  notification services, all of which were stand-ins too
