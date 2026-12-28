@@ -220,7 +220,7 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
   // The dialog's own backdrop is the one that may be there.
   private canEnterAutoTheater(): boolean {
     return !this.theater && this.theaterAvailable
-      && autoTheaterMayEnter(this.video?.nativeElement, this.controls?.controlsVisible, 1);
+      && autoTheaterMayEnter(this.video?.nativeElement, this.controls?.inUse, 1);
   }
 
   // False while something is in the way, to be asked again shortly.
@@ -231,6 +231,7 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
       if (!this.auto_theater.idle || !this.canEnterAutoTheater()) return;
       this.setTheater(true);
       this.theater_auto = true;
+      this.controls?.letGoOfPointer();
       this.cdr.detectChanges();
     }));
     return true;

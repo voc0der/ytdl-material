@@ -937,18 +937,18 @@ describe('PlayerComponent', () => {
       expect(component.theater_mode_enabled).toBe(true);
     }));
 
-    it('waits while the mouse rests on the controls, and comes on once they have gone', fakeAsync(() => {
+    it('comes on over controls the mouse was left on, which go, but waits for a menu in them', fakeAsync(() => {
       play();
       const controls: MediaControlsComponent = fixture.debugElement.query(By.directive(MediaControlsComponent)).componentInstance;
       controls.onBarPointerEnter();
+      controls.toggleMenu('speed', new MouseEvent('click'));
       tick(20000);
       expect(component.theater_mode_enabled).toBe(false);
 
-      controls.onBarPointerLeave();
-      tick(2000);
-      expect(component.theater_mode_enabled).toBe(false);
-      tick(1500);
+      controls.toggleMenu('speed', new MouseEvent('click'));
+      tick(1000);
       expect(component.theater_mode_enabled).toBe(true);
+      expect(controls.controlsVisible).toBe(false);
     }));
 
     it('waits while a menu or dialog is open, and comes on shortly after it closes', fakeAsync(() => {

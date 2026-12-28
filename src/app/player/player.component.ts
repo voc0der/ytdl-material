@@ -1085,7 +1085,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   private canEnterAutoTheater(): boolean {
     return !this.destroyed && this.show_player && !!this.currentItem && this.canToggleTheaterMode()
       && !this.theater_mode_enabled && !this.snip_mode && !this.chapterDropdownOpen
-      && autoTheaterMayEnter(this.media, this.mediaControls?.controlsVisible);
+      && autoTheaterMayEnter(this.media, this.mediaControls?.inUse);
   }
 
   // False while something is in the way, to be asked again shortly.
@@ -1106,6 +1106,7 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
       if (!this.auto_theater.idle || !this.canEnterAutoTheater()) return;
       this.setTheaterMode(true);
       this.theater_mode_auto = true;
+      this.mediaControls?.letGoOfPointer();
       this.cdr.detectChanges();
     }));
   }

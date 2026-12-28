@@ -617,6 +617,15 @@ async function autoTheater(browser, name, seeded, errors) {
     await page.waitForTimeout(100);
     check('and goes once the mouse is back', !(await theater()));
 
+    const bar = await page.locator('app-media-controls .bar').boundingBox();
+    await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
+    const over_bar = await comesOn();
+    check('left on the player\'s bar it comes on just the same', over_bar > 4.5 && over_bar < 6.5, `${over_bar.toFixed(1)} s`);
+    await page.waitForTimeout(1500);
+    check('and the bar goes and stays away', await theater() && await page.locator('app-media-controls.controls-visible').count() === 0);
+    await page.mouse.move(x, y);
+    await page.waitForTimeout(100);
+
     await page.keyboard.press('k');
     await page.waitForTimeout(7000);
     check('it waits while the video is paused', !(await theater()) && (await media(page)).paused);

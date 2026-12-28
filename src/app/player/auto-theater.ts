@@ -161,13 +161,13 @@ export class AutoTheaterWatch {
 }
 
 // Whether theater mode may come on by itself over a video just now: not while the video is stopped,
-// or its controls are still up, held there by the mouse resting on them, a menu or the keyboard. Nor
-// while the video is full screen or in a window of its own, or something waits on the viewer: the
-// menus and dialogs that do are the overlays with a backdrop. A player that is in a dialog itself
-// has a backdrop of its own.
-export function autoTheaterMayEnter(media: HTMLVideoElement | null | undefined, controls_visible: boolean | undefined,
+// or its controls are in use, with a menu open or the keyboard in them. The mouse lying on them does
+// not count, as it is left alone there like anywhere else. Nor while the video is full screen or in a
+// window of its own, or something waits on the viewer: the menus and dialogs that do are the overlays
+// with a backdrop. A player that is in a dialog itself has a backdrop of its own.
+export function autoTheaterMayEnter(media: HTMLVideoElement | null | undefined, controls_in_use: boolean | undefined,
                                     own_backdrops = 0): boolean {
-  return !!media && !media.paused && !media.ended && !controls_visible
+  return !!media && !media.paused && !media.ended && !controls_in_use
     && !document.fullscreenElement && !document.pictureInPictureElement
     && document.querySelectorAll('.cdk-overlay-backdrop').length <= own_backdrops;
 }

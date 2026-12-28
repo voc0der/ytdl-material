@@ -284,6 +284,21 @@ describe('StreamPlayerDialogComponent', () => {
       expect(inTheater()).toBe(true);
     });
 
+    // The bar can come up right under the mouse that opened the stream, and Play is on it.
+    it('comes on by itself over a live stream while the mouse lies on its controls', async () => {
+      await play({is_live: true, duration: null}, true);
+      page().querySelector('.chrome').dispatchEvent(new PointerEvent('pointerenter'));
+      wait(AUTO_THEATER_REST_DELAY_MS - 1);
+      expect(page().querySelector('app-media-controls.controls-visible')).not.toBeNull();
+      expect(inTheater()).toBe(false);
+      wait(1);
+      expect(inTheater()).toBe(true);
+      expect(page().querySelector('app-media-controls.controls-visible')).toBeNull();
+
+      move(200, 150);
+      expect(inTheater()).toBe(false);
+    });
+
     it('stays on when the mouse moves after it was turned on by hand', async () => {
       await play({}, true);
       theaterButton().click();

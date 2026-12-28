@@ -284,8 +284,13 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
 
   @HostBinding('class.controls-visible')
   get controlsVisible(): boolean {
+    return this.inUse || this.pointer_over_bar;
+  }
+
+  // Whether something keeps the controls up other than the mouse lying on them.
+  get inUse(): boolean {
     return this.paused || this.ended || this.error || this.scrubbing || this.menu !== null
-      || this.pointer_over_bar || this.keyboard_in_bar || this.active;
+      || this.keyboard_in_bar || this.active;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -604,8 +609,15 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   }
 
   onBarPointerLeave(): void {
+    // Once let go of, the bar went from under the mouse and not the mouse from the bar.
+    if (this.pointer_over_bar) this.poke();
     this.pointer_over_bar = false;
-    this.poke();
+  }
+
+  // The mouse lying on the bar no longer keeps the controls up, until it comes back to it.
+  letGoOfPointer(): void {
+    this.pointer_over_bar = false;
+    this.cdr.markForCheck();
   }
 
   onBarFocusIn(event: FocusEvent): void {

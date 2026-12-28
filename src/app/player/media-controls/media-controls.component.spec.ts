@@ -235,6 +235,27 @@ describe('MediaControlsComponent', () => {
       fixture.detectChanges();
       expect(host().classList.contains('controls-visible')).toBe(false);
     }));
+
+    it('lets go of a mouse left on the bar when it is told to, until the mouse is back on it', fakeAsync(() => {
+      startPlaying();
+      const chrome = host().querySelector<HTMLElement>('.chrome');
+      const isVisible = () => {
+        fixture.detectChanges();
+        return host().classList.contains('controls-visible');
+      };
+      chrome.dispatchEvent(new PointerEvent('pointerenter'));
+      tick(5000);
+      expect(isVisible() && !component.inUse).toBe(true);
+
+      component.letGoOfPointer();
+      expect(isVisible()).toBe(false);
+      // Hidden, the bar is no longer under the mouse, which the browser reports as it leaving.
+      chrome.dispatchEvent(new PointerEvent('pointerleave'));
+      expect(isVisible()).toBe(false);
+
+      chrome.dispatchEvent(new PointerEvent('pointerenter'));
+      expect(isVisible()).toBe(true);
+    }));
   });
 
   describe('the bar', () => {
