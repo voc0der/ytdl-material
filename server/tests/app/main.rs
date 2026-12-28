@@ -9,6 +9,7 @@ mod cookie_diagnostics;
 mod database;
 mod default_language;
 mod download_queue;
+mod downloads;
 mod duplicate_redownload;
 mod environment;
 mod harness;

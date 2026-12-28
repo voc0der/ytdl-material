@@ -1,0 +1,505 @@
+//! Downloads from the link to the library, with a program in the place of yt-dlp that writes the
+//! samples.
+
+use crate::harness::{App, HERE, each, list, text};
+use serde_json::{Value, json};
+use std::process::Command;
+use std::thread::sleep;
+use std::time::Duration;
+
+/// Stands in for yt-dlp. `site.json` has its videos and playlists, and is read at each call. A
+/// video that is held is not finished until it no longer is, or until the process is killed.
+const YT_DLP: &str = r#"#!/usr/bin/env python3
+import json, os, re, shutil, sys, time
+here = os.path.dirname(os.path.abspath(__file__))
+args = sys.argv[1:]
+if '--' not in args:
+    print('2026.12.20')
+    sys.exit()
+url = args[args.index('--') + 1]
+def site():
+    with open(os.path.join(here, 'site.json')) as file:
+        return json.load(file)
+with open(os.path.join(here, 'calls.jsonl'), 'a') as calls:
+    calls.write(json.dumps(args) + '\n')
+name = url.rsplit('/', 1)[1]
+playlist = site()['playlists'].get(name) if '/playlist/' in url else None
+if '--flat-playlist' in args:
+    entries = [{'id': id} for id in playlist]
+    print(json.dumps({'_type': 'playlist', 'title': name, 'entries': entries}))
+    sys.exit()
+picked = None
+if '--playlist-items' in args:
+    picked = set()
+    for part in args[args.index('--playlist-items') + 1].split(','):
+        first, _, last = part.partition('-')
+        picked.update(range(int(first), int(last or first) + 1))
+wanted = [(at, id) for at, id in enumerate(playlist or [name], 1) if picked is None or at in picked]
+downloads = '--no-simulate' in args
+audio = '-x' in args
+# The last one is the one yt-dlp takes.
+template = args[len(args) - args[::-1].index('-o')]
+failed = False
+for count, (at, id) in enumerate(wanted, 1):
+    video = site()['videos'].get(id, {})
+    problem = video.get('download_error' if downloads else 'lookup_error')
+    if problem:
+        print('ERROR: [generic] ' + id + ': ' + problem, file=sys.stderr)
+        failed = True
+        continue
+    info = {'id': id, 'title': 'Video ' + id, 'extractor': 'generic', 'extractor_key': 'Generic', 'webpage_url': url,
+        'uploader': 'Somebody', 'duration': 1, 'upload_date': '20260102', 'ext': 'webm' if audio else 'mp4'}
+    info.update(video.get('info', {}))
+    info['fulltitle'] = info['title']
+    if playlist:
+        info.update({'webpage_url': 'https://example.com/watch/' + id, 'playlist_index': at, 'playlist_title': name})
+    file = re.sub(r'%\((\w+)\)s', lambda field: str(info[field[1]]), template).replace('%%', '%')
+    info['_filename'] = file
+    print(json.dumps(info), flush=True)
+    if not downloads:
+        continue
+    print(f'[download] Downloading item {count} of {len(wanted)}', file=sys.stderr, flush=True)
+    print('[download]  40.0% of 1.00MiB at 1.00MiB/s', file=sys.stderr, flush=True)
+    while site()['videos'].get(id, {}).get('held'):
+        time.sleep(0.02)
+    base = os.path.splitext(file)[0]
+    os.makedirs(os.path.dirname(file), exist_ok=True)
+    kind = 'mp3' if audio else 'mp4'
+    shutil.copyfile(os.path.join(SAMPLES, f'sample_{kind}.{kind}'), f'{base}.{kind}')
+    with open(base + '.info.json', 'w') as sidecar:
+        json.dump(info, sidecar)
+sys.exit(1 if failed else 0)
+"#;
+
+const BIN: &str = "appdata/bin";
+const QUEUE_ONLY: (&str, &str) = ("ytdl_max_concurrent_downloads", "0");
+
+fn watch(id: &str) -> String {
+    format!("https://example.com/watch/{id}")
+}
+
+fn playlist(name: &str) -> String {
+    format!("https://example.com/playlist/{name}")
+}
+
+struct Server(App);
+
+impl Server {
+    fn start(env: &[(&str, &str)]) -> Self {
+        Self::with(env, json!({}))
+    }
+
+    /// Starts with records in the database.
+    fn with(env: &[(&str, &str)], database: Value) -> Self {
+        Self(App::prepared(env, |root| {
+            let program = YT_DLP.replace("SAMPLES", &json!(format!("{HERE}/tests/samples")).to_string());
+            root.write_program(&format!("{BIN}/yt-dlp"), &program);
+            root.write(&format!("{BIN}/calls.jsonl"), "");
+            root.write_json(&format!("{BIN}/site.json"), &json!({"videos": {}, "playlists": {}}));
+            root.write_json("appdata/local_db.json", &database);
+        }))
+    }
+
+    /// Changes what the program finds. It is put in place whole, as it can be read at any time.
+    fn site(&self, videos: Value, playlists: Value) {
+        self.0.root.write_json(&format!("{BIN}/site.new"), &json!({"videos": videos, "playlists": playlists}));
+        std::fs::rename(self.0.root.at(&format!("{BIN}/site.new")), self.0.root.at(&format!("{BIN}/site.json")))
+            .unwrap();
+    }
+
+    fn videos(&self, videos: Value) {
+        self.site(videos, json!({}));
+    }
+
+    #[track_caller]
+    fn post(&self, route: &str, body: Value) -> Value {
+        self.0.post(&format!("/api/{route}")).json(body).ok()
+    }
+
+    /// Asks for a download, and gives its uid.
+    #[track_caller]
+    fn queue(&self, url: &str, options: Value) -> String {
+        let mut request = json!({"url": url});
+        crate::harness::merge(&mut request, options);
+        text(&self.post("downloadFile", request)["download"]["uid"])
+    }
+
+    /// Presses a button of one download.
+    #[track_caller]
+    fn press(&self, button: &str, uid: &str) -> Value {
+        self.post(button, json!({"download_uid": uid}))
+    }
+
+    /// A download as it is stored.
+    fn download(&self, uid: &str) -> Value {
+        let database = self.0.database();
+        let found = list(&database["download_queue"]).iter().find(|download| download["uid"] == uid);
+        found.cloned().unwrap_or_default()
+    }
+
+    /// Waits until something is so of a download, and gives it.
+    fn until(&self, uid: &str, what: &str, so: impl Fn(&Value) -> bool) -> Value {
+        let mut download = Value::Null;
+        self.0.wait(&format!("{uid} is {what}"), || {
+            download = self.press("download", uid)["download"].take();
+            so(&download)
+        });
+        self.download(uid)
+    }
+
+    /// Waits until a download has ended, well or not.
+    fn ended(&self, uid: &str) -> Value {
+        self.until(uid, "finished", |download| download["finished"] == true)
+    }
+
+    /// Downloads something, which has to go well.
+    #[track_caller]
+    fn fetch(&self, url: &str, options: Value) -> Value {
+        let download = self.ended(&self.queue(url, options));
+        assert_eq!(download["error"], Value::Null, "{}", self.0.output());
+        download
+    }
+
+    /// Waits until a download is being written.
+    fn under_way(&self, uid: &str) -> Value {
+        self.until(uid, "under way", |download| download["percent_complete"].as_str().is_some_and(|at| at != "0.00"))
+    }
+
+    fn file(&self, uid: &Value) -> Value {
+        let database = self.0.database();
+        list(&database["files"]).iter().find(|file| file["uid"] == *uid).cloned().unwrap_or_default()
+    }
+
+    /// The arguments of each call so far.
+    fn calls(&self) -> Vec<Vec<String>> {
+        let calls = self.0.root.read(&format!("{BIN}/calls.jsonl"));
+        calls.lines().map(|line| serde_json::from_str(line).unwrap()).collect()
+    }
+}
+
+/// What ffprobe says of a file.
+fn probe(path: &str) -> Value {
+    let arguments = ["-v", "error", "-of", "json", "-show_format", "-show_streams", path];
+    let output = Command::new("ffprobe").args(arguments).output().unwrap();
+    serde_json::from_slice(&output.stdout).unwrap()
+}
+
+fn seconds(path: &str) -> f64 {
+    text(&probe(path)["format"]["duration"]).parse().unwrap()
+}
+
+#[test]
+fn a_video_goes_from_its_link_into_the_library() {
+    let server = Server::start(&[("ytdl_generate_nfo_files", "true")]);
+    let download = server.fetch(&watch("one"), json!({}));
+
+    let uid = &download["file_uids"][0];
+    assert_eq!(download["title"], "Video one");
+    assert_eq!(download["container"], json!({"uid": uid}));
+    assert_eq!(download["percent_complete"], 100);
+    let file = server.file(uid);
+    let path = server.0.root.at("video/Video one.mp4");
+    assert_eq!(file["path"], path.to_str().unwrap());
+    let known = ["title", "uploader", "url", "isAudio", "duration", "upload_date", "vcodec"].map(|name| &file[name]);
+    let expected = [
+        json!("Video one"),
+        json!("Somebody"),
+        json!(watch("one")),
+        json!(false),
+        json!(1),
+        json!("2026-01-02"),
+        json!("h264"),
+    ];
+    assert_eq!(known, expected.each_ref());
+    assert_eq!(file["size"], path.metadata().unwrap().len());
+    assert!(server.0.root.read("video/Video one.nfo").contains("<title>Video one</title>"));
+    // It is listed, and is there to be played.
+    let listed = server.0.get("/api/getMp4s").ok();
+    assert_eq!(each(&listed["mp4s"], "uid"), [text(uid)]);
+    let media = server.0.get("/api/stream").query("uid", &text(uid)).query("type", "video").expect(200);
+    assert_eq!(media.body, std::fs::read(path).unwrap());
+
+    // It was asked about first, which writes nothing.
+    let [lookup, fetch] = server.calls().try_into().unwrap();
+    let has = |arguments: &[String], option: &str| arguments.iter().any(|argument| argument == option);
+    assert!(has(&lookup, "--dump-json") && !has(&lookup, "--no-simulate") && !has(&lookup, "--write-info-json"));
+    assert!(has(&fetch, "--no-simulate") && has(&fetch, "--write-info-json") && has(&fetch, "--newline"));
+}
+
+#[test]
+fn a_song_is_tagged_and_kept_as_an_mp3() {
+    let server = Server::start(&[]);
+    let download = server.fetch(&watch("song"), json!({"type": "audio"}));
+    let file = server.file(&download["file_uids"][0]);
+    let path = text(&file["path"]);
+    assert_eq!(path, server.0.root.at("audio/Video song.mp3").to_str().unwrap());
+    assert_eq!((&file["isAudio"], &file["title"]), (&json!(true), &json!("Video song")));
+    let tags = &probe(&path)["format"]["tags"];
+    assert_eq!((&tags["title"], &tags["artist"]), (&json!("Video song"), &json!("Somebody")));
+}
+
+#[test]
+fn a_clip_is_cut_and_goes_by_its_own_name() {
+    let server = Server::start(&[("ytdl_warn_on_duplicate", "true")]);
+    let clip = json!({"cropFileSettings": {"cropFileStart": 0, "cropFileEnd": 0.4}});
+    let download = server.fetch(&watch("one"), clip.clone());
+    let file = server.file(&download["file_uids"][0]);
+    let path = text(&file["path"]);
+    assert!(path.starts_with(server.0.root.at("video/Video one [").to_str().unwrap()), "{path}");
+    assert!(seconds(&path) < 0.6, "{}", seconds(&path));
+    assert!(text(&file["title"]).starts_with("Video one ["));
+    assert_eq!(file["duration"], 0.4);
+
+    // The whole video is another one, and the same clip is not.
+    let whole = server.fetch(&watch("one"), json!({}));
+    assert_eq!(server.file(&whole["file_uids"][0])["path"], server.0.root.at("video/Video one.mp4").to_str().unwrap());
+    let again = server.fetch(&watch("one"), clip);
+    assert_eq!((&again["duplicate_skip_only"], &again["file_uids"]), (&json!(true), &download["file_uids"]));
+}
+
+#[test]
+fn what_the_archive_has_is_not_downloaded_again() {
+    let server = Server::start(&[("ytdl_use_youtubedl_archive", "true")]);
+    server.fetch(&watch("one"), json!({}));
+    let archived = &server.0.database()["archives"][0];
+    let known = ["extractor", "id", "type", "title"].map(|name| text(&archived[name]));
+    assert_eq!(known, ["generic", "one", "video", "Video one"]);
+
+    let refused = server.ended(&server.queue(&watch("one"), json!({})));
+    assert_eq!(refused["error_type"], "exists_in_archive");
+    // As audio it is another one, and the list can be told to be ignored. The first file stays.
+    server.fetch(&watch("one"), json!({"type": "audio"}));
+    let again = server.fetch(&watch("one"), json!({"ignoreArchive": true}));
+    let name = format!("Video one [duplicate-{}].mp4", &text(&again["uid"])[..8]);
+    assert_eq!(server.file(&again["file_uids"][0])["path"], server.0.root.at("video").join(name).to_str().unwrap());
+    assert!(server.0.root.has("video/Video one.mp4"));
+}
+
+#[test]
+fn a_duplicate_can_be_replaced_or_kept_beside_the_first() {
+    let server = Server::start(&[("ytdl_warn_on_duplicate", "true")]);
+    let first = server.fetch(&watch("one"), json!({}));
+    let uid = &first["file_uids"][0];
+    let old = text(&server.file(uid)["path"]);
+
+    let retry = |action: &str| {
+        let skipped = server.fetch(&watch("one"), json!({}));
+        assert_eq!((&skipped["duplicate_skip_only"], &skipped["file_uids"][0]), (&json!(true), uid));
+        let retried = server.post("retryDuplicateDownload", json!({"download_uid": skipped["uid"], "action": action}));
+        server.ended(&text(&retried["download"]["uid"]))
+    };
+    // The record stays with everything that names it, and is of the new file.
+    let replaced = retry("overwrite");
+    assert_eq!(replaced["error"], Value::Null, "{}", server.0.output());
+    assert_eq!(replaced["file_uids"], json!([uid]));
+    let new = text(&server.file(uid)["path"]);
+    assert_ne!(new, old);
+    assert!(std::fs::exists(&new).unwrap() && !std::fs::exists(&old).unwrap());
+
+    // One that cannot be had leaves the file as it is.
+    server.videos(json!({"one": {"download_error": "HTTP Error 403: Forbidden"}}));
+    assert_eq!(retry("overwrite")["error_type"], "replacement_failed");
+    assert_eq!(server.file(uid)["path"], new.as_str());
+    assert!(std::fs::exists(&new).unwrap());
+
+    server.videos(json!({}));
+    let copy = retry("copy");
+    assert_ne!(copy["file_uids"][0], *uid);
+    assert!(std::fs::exists(text(&server.file(&copy["file_uids"][0])["path"])).unwrap());
+    assert!(std::fs::exists(&new).unwrap());
+}
+
+#[test]
+fn one_that_fails_says_why_and_can_be_started_again() {
+    let server = Server::start(&[]);
+    server.videos(json!({
+        "gone": {"lookup_error": "This video has been removed"},
+        "members": {"lookup_error": "Join this channel to get access to members-only content"},
+        "refused": {"download_error": "HTTP Error 403: Forbidden"},
+    }));
+    let failed = |id: &str| server.ended(&server.queue(&watch(id), json!({})));
+    let kinds = ["gone", "members", "refused"].map(|id| {
+        let download = failed(id);
+        assert_eq!(download["file_uids"], Value::Null);
+        (text(&download["error_type"]), text(&download["error"]))
+    });
+    let expected = [
+        ("info_retrieve_failed", "This video has been removed"),
+        ("join_only", "members-only"),
+        ("unknown_error", "HTTP Error 403"),
+    ];
+    for ((kind, error), (expected, said)) in kinds.iter().zip(expected) {
+        assert_eq!(kind, expected);
+        assert!(error.contains(said), "{error}");
+    }
+
+    let refused = failed("refused");
+    server.videos(json!({}));
+    let again = server.press("restartDownload", &text(&refused["uid"]));
+    let again = server.ended(&text(&again["new_download_uid"]));
+    assert_eq!((&again["error"], list(&again["file_uids"]).len()), (&Value::Null, 1));
+    // The new one took its place.
+    assert_eq!(server.download(&text(&refused["uid"])), Value::Null);
+}
+
+#[test]
+fn a_killed_runtime_is_tried_again_later() {
+    let server = Server::start(&[]);
+    server.videos(json!({"one": {"lookup_error": "[jsc] Error solving challenge requests using \"deno\" provider: Error running deno process (returncode: -9)"}}));
+    let uid = server.queue(&watch("one"), json!({}));
+    let waiting =
+        server.until(&uid, "put off", |download| !download["retry_at"].is_null() || download["finished"] == true);
+    assert_eq!((&waiting["finished"], &waiting["retry_count"]), (&json!(false), &json!(1)), "{waiting}");
+    assert_eq!((&waiting["error"], &waiting["running"]), (&Value::Null, &json!(false)));
+    let wait = waiting["retry_at"].as_i64().unwrap() - waiting["timestamp_start"].as_i64().unwrap();
+    assert!((60_000..90_000).contains(&wait), "{wait}");
+}
+
+#[test]
+fn one_under_way_can_be_paused_resumed_and_cancelled() {
+    let server = Server::start(&[]);
+    let held = json!({"one": {"held": true}});
+    server.videos(held.clone());
+    let uid = server.queue(&watch("one"), json!({}));
+    server.under_way(&uid);
+    assert_eq!(server.press("pauseDownload", &uid)["success"], true);
+    let paused = server.download(&uid);
+    assert_eq!(
+        (&paused["paused"], &paused["running"], &paused["finished"]),
+        (&json!(true), &json!(false), &json!(false))
+    );
+    let calls = server.calls().len();
+
+    // Its process is gone, so nothing is written now that the video is let go.
+    server.videos(json!({}));
+    sleep(Duration::from_millis(200));
+    assert!(!server.0.root.has("video/Video one.mp4"));
+    assert_eq!(server.press("resumeDownload", &uid)["success"], true);
+    assert_eq!(server.ended(&uid)["error"], Value::Null);
+    assert!(server.0.root.has("video/Video one.mp4"));
+    // Only the step that it was in was done again.
+    assert_eq!(server.calls().len(), calls + 1);
+
+    server.videos(json!({"two": {"held": true}}));
+    let uid = server.queue(&watch("two"), json!({}));
+    server.under_way(&uid);
+    assert_eq!(server.press("cancelDownload", &uid)["success"], true);
+    let cancelled = server.download(&uid);
+    assert_eq!((&cancelled["error"], &cancelled["error_type"]), (&json!("Cancelled"), &json!("cancelled")));
+    assert_eq!((&cancelled["finished"], &cancelled["cancelled"]), (&json!(true), &json!(true)));
+    server.videos(json!({}));
+    sleep(Duration::from_millis(200));
+    assert!(!server.0.root.has("video/Video two.mp4"));
+    assert_eq!(server.press("cancelDownload", &uid)["success"], false);
+}
+
+#[test]
+fn no_more_download_at_once_than_the_settings_allow() {
+    let server = Server::start(&[("ytdl_max_concurrent_downloads", "1")]);
+    server.videos(json!({"one": {"held": true}}));
+    let first = server.queue(&watch("one"), json!({}));
+    let second = server.queue(&watch("two"), json!({}));
+    server.under_way(&first);
+    sleep(Duration::from_millis(200));
+    let waiting = server.download(&second);
+    assert_eq!((&waiting["running"], &waiting["step_index"]), (&json!(false), &json!(0)));
+    server.videos(json!({}));
+    assert_eq!(server.ended(&second)["error"], Value::Null);
+    assert_eq!(server.ended(&first)["error"], Value::Null);
+}
+
+#[test]
+fn one_under_way_as_the_server_stops_is_paused_when_it_starts_again() {
+    let server = Server::start(&[]);
+    server.videos(json!({"one": {"held": true}}));
+    let uid = server.queue(&watch("one"), json!({}));
+    server.under_way(&uid);
+    let (status, root) = server.0.stop();
+    assert!(status.success(), "{status}");
+    let server = Server(App::start_in(root, &[]).unwrap());
+    let paused = server.download(&uid);
+    assert_eq!((&paused["paused"], &paused["running"]), (&json!(true), &json!(false)));
+    server.videos(json!({}));
+    server.press("resumeDownload", &uid);
+    assert_eq!(server.ended(&uid)["error"], Value::Null);
+}
+
+#[test]
+fn a_playlist_is_downloaded_in_parts_and_put_together_in_order() {
+    let server = Server::start(&[("ytdl_playlist_chunk_size", "2"), ("ytdl_warn_on_duplicate", "true")]);
+    // One of it is in the library already, one cannot be had, and the first is the last to end.
+    let known = server.fetch(&watch("c"), json!({}));
+    let mix = json!({"mix": ["a", "b", "c", "d", "e"]});
+    server.site(json!({"a": {"held": true}, "d": {"lookup_error": "Private video"}}), mix.clone());
+    let made = server.post("downloadFile", json!({"url": playlist("mix")}));
+    let parts = each(&made["downloads"], "uid");
+    assert!(parts.len() > 1, "{made}");
+    assert!(text(&made["downloads"][0]["title"]).starts_with(&format!("mix [Chunk 1/{}: 1-", parts.len())));
+    for part in &parts[1..] {
+        server.ended(part);
+    }
+    assert_eq!(server.0.database()["playlists"], json!([]));
+    server.site(json!({}), mix);
+    parts.iter().for_each(|part| drop(server.ended(part)));
+
+    server.0.wait("the playlist is there", || !list(&server.0.database()["playlists"]).is_empty());
+    let database = server.0.database();
+    let [playlist] = list(&database["playlists"]).as_slice() else { panic!("{}", database["playlists"]) };
+    assert_eq!(playlist["name"], "mix");
+    let titles: Vec<String> = list(&playlist["uids"]).iter().map(|uid| text(&server.file(uid)["title"])).collect();
+    assert_eq!(titles, ["Video a", "Video b", "Video c", "Video e"]);
+    assert_eq!(playlist["uids"][2], known["file_uids"][0]);
+    // Each part leads there.
+    let first = server.download(&parts[0]);
+    assert_eq!(first["container"]["id"], playlist["id"]);
+}
+
+#[test]
+fn a_short_playlist_is_one_download() {
+    let server = Server::start(&[]);
+    server.site(json!({}), json!({"pair": ["a", "b"]}));
+    let options = json!({"additionalArgs": "--playlist-items,,1-2"});
+    let download = server.fetch(&playlist("pair"), options);
+    assert_eq!(download["title"], "pair");
+    let items = list(&download["playlist_item_progress"]);
+    assert_eq!(items.len(), 2);
+    let made = &server.0.database()["playlists"][0];
+    assert_eq!((&made["id"], &made["uids"]), (&download["container"]["id"], &download["file_uids"]));
+}
+
+#[test]
+fn a_category_says_where_a_video_goes() {
+    let rules = json!([{"preceding_operator": null, "comparator": "includes", "property": "title", "value": "song"}]);
+    let songs = json!({"uid": "songs", "name": "Songs", "rules": rules, "custom_output": "Songs/%(title)s"});
+    let server = Server::with(&[], json!({"categories": [songs]}));
+    let song = server.fetch(&watch("song"), json!({}));
+    let file = server.file(&song["file_uids"][0]);
+    assert_eq!(file["path"], server.0.root.at("video/Songs/Video song.mp4").to_str().unwrap());
+    assert_eq!(file["category"], json!({"uid": "songs", "name": "Songs"}));
+    let other = server.fetch(&watch("other"), json!({}));
+    let file = server.file(&other["file_uids"][0]);
+    assert_eq!(file["path"], server.0.root.at("video/Video other.mp4").to_str().unwrap());
+    assert!(file["category"].is_null());
+}
+
+#[test]
+fn everyone_downloads_into_a_library_of_their_own() {
+    let server = Server::start(&[("ytdl_multi_user_mode", "true"), ("ytdl_warn_on_duplicate", "true")]);
+    let tokens = ["admin", "alice"].map(|name| server.0.join(name));
+    for (name, token) in ["admin", "alice"].iter().zip(&tokens) {
+        server.0.post("/api/downloadFile").jwt(token).json(json!({"url": watch("one")})).expect(200);
+        let path = format!("users/{name}/video/Video one.mp4");
+        server.0.wait(&path, || list(&server.0.get("/api/getMp4s").jwt(token).ok()["mp4s"]).len() == 1);
+        assert!(server.0.root.has(&path));
+        assert_eq!(server.0.get("/api/getMp4s").jwt(token).ok()["mp4s"][0]["user_uid"], *name);
+    }
+}
+
+#[test]
+fn nothing_starts_while_no_download_may() {
+    let server = Server::start(&[QUEUE_ONLY]);
+    let uid = server.queue(&watch("one"), json!({}));
+    sleep(Duration::from_millis(200));
+    assert_eq!(server.download(&uid)["step_index"], 0);
+    assert!(server.calls().is_empty());
+}
