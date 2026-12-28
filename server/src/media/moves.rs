@@ -54,9 +54,8 @@ pub fn make(moves: &[Move]) -> Result<()> {
     for (done, step) in moves.iter().enumerate() {
         let Err(error) = move_file(&step.from, &step.to) else { continue };
         for step in moves[..done].iter().rev() {
-            if let Err(error) = move_file(&step.to, &step.from) {
-                log::error(format!("Could not move '{}' back: {error}", step.to.display()));
-            }
+            let back = move_file(&step.to, &step.from);
+            back.unwrap_or_else(|error| log::error(format!("Could not move '{}' back: {error}", step.to.display())));
         }
         return Err(Error::from(error).context(format!("Could not move '{}'", step.from.display())));
     }

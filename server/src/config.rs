@@ -320,12 +320,13 @@ impl Config {
 
     /// Saves the settings given as environment variables, under their key in either case.
     pub fn apply_environment(&self) {
+        self.apply(|key| env::var(key).or_else(|_| env::var(key.to_uppercase())).ok());
+    }
+
+    fn apply(&self, given: impl Fn(&str) -> Option<String>) {
         let items: Vec<_> = data::CONFIG_ITEMS
             .iter()
-            .filter_map(|(key, _)| {
-                let value = env::var(key).or_else(|_| env::var(key.to_uppercase())).ok()?;
-                Some((key.to_string(), Value::String(value)))
-            })
+            .filter_map(|(key, _)| Some((key.to_string(), Value::String(given(key)?))))
             .collect();
         if items.is_empty() {
             return;

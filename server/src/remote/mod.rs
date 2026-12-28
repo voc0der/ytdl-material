@@ -12,7 +12,6 @@ pub use serve::serve;
 use crate::app::App;
 use crate::downloads::args::with_impersonation;
 use crate::downloads::look_up;
-use crate::downloads::queue::Stop;
 use crate::error::{Error, Result};
 use crate::js::{self, Fields};
 use crate::log;
@@ -145,15 +144,8 @@ pub async fn create(app: &'static App, request: &Value, owner: Option<&str>) -> 
         link(request.text("url")).ok_or_else(|| Error::refused(400, "Give one http or https link to stream."))?;
     let arguments = choice(request.text("type") == Some("audio"), height(request.field("maxHeight")));
     let arguments = with_impersonation(app.config, YT_DLP, arguments);
-    let videos = match look_up(app, &link, &arguments, &json!({"forceYtDlp": true})).await {
-        Ok(videos) => videos,
-        Err(Stop::Broken(error)) => return Err(error),
-        Err(Stop::Failed { message, .. }) => {
-            log::error(message);
-            Vec::new()
-        }
-        Err(Stop::Stopped) => Vec::new(),
-    };
+    let videos = look_up(app, &link, &arguments, &json!({"forceYtDlp": true})).await;
+    let videos = videos.inspect_err(|failure| log::error(&failure.message)).unwrap_or_default();
     let info = match &videos[..] {
         [info] => info,
         [] => return Err(Error::refused(422, "yt-dlp found nothing to play at that link.")),

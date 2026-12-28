@@ -10,7 +10,7 @@ use serde_json::Value;
 use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{ExitStatus, Stdio};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
 use tokio::process::Command;
 use tokio::sync::mpsc;
@@ -130,10 +130,10 @@ async fn run_stage(folder: &Path, stage: &str, environment: &Environment) {
         };
         let (stdout, stderr) = (child.stdout.take(), child.stderr.take());
         tokio::join!(log_lines(&prefix, stdout, log::info), log_lines(&prefix, stderr, log::warn));
-        match child.wait().await {
-            Ok(status) if status.success() => {}
-            Ok(status) => log::error(format!("{prefix} failed with {status}.")),
-            Err(error) => log::error(format!("{prefix} was lost track of: {error}")),
+        let ended = child.wait().await;
+        if !ended.as_ref().is_ok_and(ExitStatus::success) {
+            let how = ended.map_or_else(|error| error.to_string(), |status| status.to_string());
+            log::error(format!("{prefix} failed with {how}."));
         }
     }
 }

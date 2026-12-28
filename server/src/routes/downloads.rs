@@ -138,16 +138,16 @@ async fn download_files(app: &'static App, request: Request) -> Result<Response>
 /// What a link is of, for choosing a format.
 async fn formats(app: &'static App, request: Request) -> Result<Response> {
     let url = request.body()?.text("url").ok_or_else(|| Error::missing("url"))?;
-    let result = match downloads::look_up(app, url, &[], &json!({"forceYtDlp": true})).await {
-        Ok(videos) => <[Value; 1]>::try_from(videos).ok().map(|[video]| video),
-        Err(queue::Stop::Broken(error)) => return Err(error),
-        Err(queue::Stop::Failed { message, .. }) => {
-            log::error(message);
-            return Ok(Response::json(json!({"result": null, "success": null})));
+    Ok(Response::json(match downloads::look_up(app, url, &[], &json!({"forceYtDlp": true})).await {
+        Ok(videos) => {
+            let video = <[Value; 1]>::try_from(videos).ok().map(|[video]| video);
+            json!({"result": video, "success": false})
         }
-        Err(queue::Stop::Stopped) => None,
-    };
-    Ok(Response::json(json!({"result": result, "success": false})))
+        Err(failure) => {
+            log::error(failure.message);
+            json!({"result": null, "success": null})
+        }
+    }))
 }
 
 async fn arguments(app: &'static App, request: Request) -> Result<Response> {

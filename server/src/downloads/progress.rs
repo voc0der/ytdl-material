@@ -99,9 +99,9 @@ impl Progress {
             let sizes = tokio::task::spawn_blocking(move || sizes(&files)).await.unwrap_or_default();
             let Some(changes) = self.update(&sizes) else { continue };
             let filter = Filter::by("uid", self.uid.as_str()).and("finished", false);
-            if let Err(error) = app.db.note(TABLE, &filter, changes).await {
-                log::warn(format!("Could not note the progress of download {}: {error}", self.uid));
-            }
+            let noted = app.db.note(TABLE, &filter, changes).await;
+            noted
+                .unwrap_or_else(|error| log::warn(format!("Could not note how far download {} is: {error}", self.uid)));
         }
     }
 

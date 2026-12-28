@@ -85,6 +85,7 @@ fn uids(part: &Value) -> Vec<Value> {
 
 /// What all parts lead to, or null when none has any files.
 async fn container(app: &App, ended: &Value, parts: &[Value], fetched: &[&Value]) -> Result<Value> {
+    let Some(first) = fetched.first() else { return Ok(Value::Null) };
     let owner = ended.filled("user_uid");
     let mut merged: Vec<Value> = Vec::new();
     for uid in fetched.iter().flat_map(|part| uids(part)) {
@@ -107,9 +108,8 @@ async fn container(app: &App, ended: &Value, parts: &[Value], fetched: &[&Value]
         }
     }
     let made = match merged.as_slice() {
-        [] => None,
         [uid] => files::get(app, uid.as_str().unwrap_or(""), owner).await?,
-        _ => playlists::create(app, playlist::whole_title(fetched[0]).into(), merged, owner).await?,
+        _ => playlists::create(app, playlist::whole_title(first).into(), merged, owner).await?,
     };
     Ok(made.as_ref().map(reference).unwrap_or_default())
 }

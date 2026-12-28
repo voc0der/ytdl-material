@@ -10,7 +10,7 @@ use crate::error::{Error, Result};
 use crate::http::client;
 use crate::js::{self, Fields};
 use crate::library::trickplay;
-use crate::media::paths;
+use crate::media::{Unfinished, paths};
 use crate::{data, log};
 use ::zip::write::SimpleFileOptions;
 use ::zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
@@ -244,15 +244,15 @@ fn back_up(folder: &Path, left_out: &[PathBuf]) -> Result<()> {
     let backups = folder.join(BACKUPS);
     fs::create_dir_all(&backups)?;
     let path = backups.join(format!("backup-{}.zip", js::now_ms()));
+    let mut unfinished = Unfinished(vec![path.to_string_lossy().into()]);
     log::info(format!("Backing up your non-video/audio files to {}.", path.display()));
     let written = (|| {
         let mut zip = ZipWriter::new(BufWriter::new(File::create(&path)?));
         add(&mut zip, folder, "", left_out)?;
-        Ok(zip.finish().map_err(unreadable)?.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?)
+        zip.finish().map_err(unreadable)?.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+        unfinished.keep();
+        Ok(())
     })();
-    if written.is_err() {
-        let _ = fs::remove_file(&path);
-    }
     written.map_err(|error: Error| error.context("the backup could not be made"))
 }
 

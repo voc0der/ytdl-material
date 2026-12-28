@@ -73,23 +73,18 @@ fn follow(path: &Path, links: usize) -> PathBuf {
         if let Ok(found) = fs::canonicalize(candidate) {
             return with_missing(found, &missing);
         }
+        let folder = candidate.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
         if links < MOST_LINKS
-            && let Ok(target) = fs::read_link(candidate)
+            && let (Ok(target), Ok(folder)) = (fs::read_link(candidate), fs::canonicalize(folder))
         {
-            let folder = candidate.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
-            if let Ok(folder) = fs::canonicalize(folder) {
-                return follow(&with_missing(folder.join(target), &missing), links + 1);
-            }
+            return follow(&with_missing(folder.join(target), &missing), links + 1);
         }
         let mut parts = candidate.components();
         let Some(last) = parts.next_back() else { return resolve(path) };
         missing.push(last.as_os_str());
         candidate = parts.as_path();
         if candidate.as_os_str().is_empty() {
-            candidate = Path::new(if path.is_absolute() { "/" } else { "." });
-            if path.is_absolute() {
-                return resolve(path);
-            }
+            candidate = Path::new(".");
         }
     }
 }

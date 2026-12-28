@@ -15,7 +15,7 @@ use std::ffi::OsString;
 use std::io;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{ExitStatus, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -378,8 +378,11 @@ pub async fn start(
         let said = said.ok().and_then(|read| read.ok()).unwrap_or_default();
         let (code, failed, reason) = match status {
             Ok(status) if status.success() => (status.code(), false, String::new()),
-            Ok(status) => (status.code(), true, format!("{fork} failed with {status}.")),
-            Err(error) => (None, true, format!("{fork} was lost track of: {error}")),
+            ended => {
+                let code = ended.as_ref().ok().and_then(ExitStatus::code);
+                let how = ended.map_or_else(|error| error.to_string(), |status| status.to_string());
+                (code, true, format!("{fork} failed with {how}."))
+            }
         };
         let usable = !output.broken && (!failed || is_one_of_several(&said));
         Run { items: usable.then_some(output.items), failed, code, said, reason }

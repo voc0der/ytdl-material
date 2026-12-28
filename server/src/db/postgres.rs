@@ -7,7 +7,7 @@ use super::filter::{Filter, Sort, Test};
 use crate::error::{Error, Result};
 use crate::js::{self, Fields};
 use crate::tls::{self, Check};
-use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, RecyclingMethod, Runtime};
+use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime};
 use rustls::ClientConfig;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -301,11 +301,11 @@ impl Postgres {
     }
 
     async fn client(&self) -> Result<Object> {
-        self.pool.get().await.map_err(|error| match error {
-            // Its own text says no more than that something failed.
-            deadpool_postgres::PoolError::Backend(error) => Error::from(error),
-            error => Error::from(error),
-        })
+        // The text of the pool says no more than that something failed.
+        self.pool
+            .get()
+            .await
+            .map_err(|error| if let PoolError::Backend(error) = error { error.into() } else { error.into() })
     }
 
     async fn run(&self, statement: &str, params: &Params) -> Result<()> {

@@ -61,6 +61,7 @@ from_errors!(
     deadpool_postgres::PoolError,
     deadpool_postgres::BuildError,
     rustls::Error,
+    rustls::client::VerifierBuilderError,
 );
 
 impl From<mongodb::error::Error> for Error {
@@ -70,10 +71,10 @@ impl From<mongodb::error::Error> for Error {
         Self::new(match &*error.kind {
             ErrorKind::Command(error) => error.message.clone(),
             ErrorKind::Write(WriteFailure::WriteError(error)) => error.message.clone(),
-            ErrorKind::InsertMany(errors) => match errors.write_errors.as_deref() {
-                Some([first, ..]) => first.message.clone(),
-                _ => "Records could not be added".into(),
-            },
+            ErrorKind::InsertMany(errors) => {
+                let first = errors.write_errors.iter().flatten().next();
+                first.map_or("Records could not be added".into(), |error| error.message.clone())
+            }
             kind => kind.to_string(),
         })
     }

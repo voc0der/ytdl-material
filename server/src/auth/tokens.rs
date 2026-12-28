@@ -156,9 +156,6 @@ pub fn admin_key_status(app: &App) -> Value {
 }
 
 pub fn is_admin_key(app: &App, token: &str) -> bool {
-    if token.is_empty() {
-        return false;
-    }
     if let Some(key) = admin_key_from_env() {
         return is_same_secret(token, &key);
     }

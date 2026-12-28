@@ -218,10 +218,8 @@ pub async fn change_role_permission(app: &App, role: &Value, permission: &str, g
 /// Everything an account may do. An override, either way, is the last word, and otherwise its
 /// role decides. When the role is missing nothing is allowed, whatever is overridden.
 pub async fn permissions(app: &App, uid: &str) -> Result<Vec<String>> {
-    let Some(user) = app.db.get("users", &Filter::by("uid", uid)).await? else {
-        log::error(format!("Cannot resolve permissions: user {uid} does not exist."));
-        return Ok(Vec::new());
-    };
+    // One that was deleted a moment ago has no role.
+    let user = app.db.get("users", &Filter::by("uid", uid)).await?.unwrap_or_default();
     let role = match user.filled("role") {
         Some(key) => {
             let role = app.db.get("roles", &Filter::by("key", key)).await?;
@@ -231,7 +229,7 @@ pub async fn permissions(app: &App, uid: &str) -> Result<Vec<String>> {
             role
         }
         None => {
-            log::error("Cannot resolve permissions: user has no role.");
+            log::error(format!("Cannot resolve permissions: user {uid} has no role."));
             None
         }
     };

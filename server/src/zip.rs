@@ -222,9 +222,6 @@ impl Archive {
             let mut read = 0;
             let mut file = File::open(&entry.path).await?;
             loop {
-                if sender.is_closed() {
-                    return Err(Halt::Gone);
-                }
                 let part = part_of(&mut file, entry.size - read).await?;
                 if part.is_empty() {
                     break;

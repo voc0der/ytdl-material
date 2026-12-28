@@ -107,6 +107,15 @@ pub async fn resync(path: &str) -> Result<usize> {
     written.map(|()| dropped)
 }
 
+/// Checks that a copy has every packet of the original but the squeezed ones.
+fn is_without_squeezed(before: &[Stream], after: Vec<Stream>) -> Result<()> {
+    let expected = before.iter().map(|stream| Stream { packets: stream.packets - stream.squeezed(), runs: Vec::new() });
+    if after.into_iter().eq(expected) {
+        return Ok(());
+    }
+    Err(Error::new("the copy did not come out with the packets it should have"))
+}
+
 async fn rewrite(path: &str, copy: &str, muxer: &str, before: &[Stream]) -> Result<()> {
     let mut arguments: Vec<String> =
         ["-y", "-i", path, "-map", "0", "-dn", "-ignore_unknown", "-c", "copy", "-map_metadata", "0"]
@@ -125,11 +134,7 @@ async fn rewrite(path: &str, copy: &str, muxer: &str, before: &[Stream]) -> Resu
     let arguments: Vec<&str> = arguments.iter().map(String::as_str).collect();
     probe::ffmpeg(&arguments).await.map_err(|error| Error::new(format!("ffmpeg failed: {error}")))?;
 
-    let after = streams(copy).await?;
-    let expected = before.iter().map(|stream| Stream { packets: stream.packets - stream.squeezed(), runs: Vec::new() });
-    if !after.into_iter().eq(expected) {
-        return Err(Error::new("the copy did not come out with the packets it should have"));
-    }
+    is_without_squeezed(before, streams(copy).await?)?;
     let original = std::fs::metadata(path)?;
     std::fs::set_permissions(copy, original.permissions())?;
     let times = std::fs::FileTimes::new().set_accessed(original.accessed()?).set_modified(original.modified()?);

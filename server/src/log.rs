@@ -38,7 +38,8 @@ const ENV_VARIABLES: [&str; 4] = ["ytdl_log_level", "YTDL_LOG_LEVEL", "ytdl_logg
 const CONFIGURABLE: [&str; 5] = ["error", "warn", "info", "verbose", "debug"];
 
 static LEVEL: AtomicU8 = AtomicU8::new(Level::Info as u8);
-static FILES: OnceLock<(Option<File>, Option<File>)> = OnceLock::new();
+/// That of everything and that of the errors, as far as they could be opened.
+static FILES: OnceLock<[Option<File>; 2]> = OnceLock::new();
 
 fn parse_level(name: &str) -> Option<(&'static str, Level)> {
     let name = name.trim().to_lowercase();
@@ -55,7 +56,7 @@ pub fn init() {
     let folder = Path::new("appdata/logs");
     let _ = fs::create_dir_all(folder);
     let open = |name: &str| OpenOptions::new().create(true).append(true).open(folder.join(name)).ok();
-    let _ = FILES.set((open("combined.log"), open("error.log")));
+    let _ = FILES.set(["combined.log", "error.log"].map(open));
 
     let level = match env_level() {
         Some((_, raw)) => parse_level(&raw).map(|(_, level)| level),
@@ -98,12 +99,10 @@ fn write(level: Level, label: &str, message: &str) {
     let time = js::now_text();
     let line = format!("{time} {label}: {message}\n");
     let _ = std::io::stdout().lock().write_all(line.as_bytes());
-    if let Some((combined, errors)) = FILES.get() {
-        // One write per line, on a file opened for appending, so lines never interleave.
-        let targets = [combined.as_ref(), errors.as_ref().filter(|_| level == Level::Error)];
-        for mut file in targets.into_iter().flatten() {
-            let _ = file.write_all(line.as_bytes());
-        }
+    // One write per line, on a file opened for appending, so lines never interleave.
+    let targets = if level == Level::Error { 2 } else { 1 };
+    for mut file in FILES.get().into_iter().flatten().take(targets).flatten() {
+        let _ = file.write_all(line.as_bytes());
     }
 }
 

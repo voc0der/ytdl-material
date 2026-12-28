@@ -76,9 +76,8 @@ pub fn open_permissions(config: &Config, path: &str, kind: Kind) {
     names.truncate(2);
     names.extend([".webp", ".jpg"].map(|extension| format!("{base}{extension}")));
     for name in paths::keep_siblings(path, names).into_iter().filter(exists) {
-        if let Err(error) = fs::set_permissions(&name, fs::Permissions::from_mode(0o644)) {
-            log::warn(format!("Could not change the permissions of {name}: {error}"));
-        }
+        let opened = fs::set_permissions(&name, fs::Permissions::from_mode(0o644));
+        opened.unwrap_or_else(|error| log::warn(format!("Could not change the permissions of {name}: {error}")));
     }
 }
 
@@ -280,10 +279,8 @@ async fn tracks(file: &Value) -> Vec<Track> {
             .iter()
             .filter_map(|name| tags.text(name).map(js::trim))
             .find(|name| !name.is_empty());
-        let label = label.map(String::from).unwrap_or_else(|| match language.as_str() {
-            "und" => format!("Subtitle {}", index + 1),
-            language => language.to_string(),
-        });
+        let unnamed = || if language == "und" { format!("Subtitle {}", index + 1) } else { language.clone() };
+        let label = label.map_or_else(unnamed, String::from);
         let asked = requested
             .iter()
             .find(|track| track.index == index)

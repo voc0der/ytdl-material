@@ -19,9 +19,8 @@ pub async fn list_flat(app: &'static App, target: &str, part: Option<RangeInclus
         arguments.extend(["--playlist-items".into(), format!("{}:{}", part.start(), part.end())]);
     }
     let arguments = with_impersonation(app.config, YT_DLP, with_cookies(arguments));
-    let Some(run) = ytdlp::run_within(app, YT_DLP, arguments, target, LIMIT).await else {
-        return Err(format!("{YT_DLP} took too long to answer."));
-    };
+    let run = ytdlp::run_within(app, YT_DLP, arguments, target, LIMIT).await;
+    let run = run.ok_or_else(|| format!("{YT_DLP} took too long to answer."))?;
     let listing = run.found().and_then(|items| items.iter().find(|item| item.value("entries").is_array())).cloned();
     listing.ok_or_else(|| run.problem(&format!("{YT_DLP} returned no JSON output and did not provide stderr.")))
 }

@@ -86,11 +86,8 @@ fn validators(metadata: &Metadata) -> HeaderMap {
         .with(header::ACCEPT_RANGES, "bytes")
         .with(header::CACHE_CONTROL, "public, max-age=0")
         .headers;
-    if let Ok(modified) = metadata.modified()
-        && let Ok(value) = httpdate::fmt_http_date(modified).parse()
-    {
-        headers.insert(header::LAST_MODIFIED, value);
-    }
+    let modified = metadata.modified().ok().and_then(|modified| httpdate::fmt_http_date(modified).parse().ok());
+    headers.extend(modified.map(|modified| (header::LAST_MODIFIED, modified)));
     headers
 }
 

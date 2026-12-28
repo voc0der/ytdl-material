@@ -2,10 +2,11 @@
 
 use crate::error::{Error, Result};
 use crate::js;
+use bytes::Bytes;
 use http::HeaderMap;
 use http::header;
 use http_body_util::{BodyExt, LengthLimitError, Limited};
-use hyper::body::Incoming;
+use hyper::body::{Body, Incoming};
 use serde_json::{Map, Value};
 use std::borrow::Cow;
 use std::time::Duration;
@@ -47,17 +48,28 @@ enum Kind {
 
 /// Reads what is left of a body that was refused, within reason. A client that is still sending
 /// would otherwise find the connection closed, and not the answer.
-pub async fn discard(mut body: Incoming) {
-    let read = async {
-        let mut left = MOST_DISCARDED;
-        while let Some(Ok(frame)) = body.frame().await {
-            left = left.saturating_sub(frame.data_ref().map_or(0, |data| data.len()));
-            if left == 0 {
-                break;
-            }
-        }
-    };
+pub async fn discard(body: Incoming) {
+    let mut body = Limited::new(body, MOST_DISCARDED);
+    let read = async { while let Some(Ok(_)) = body.frame().await {} };
     let _ = tokio::time::timeout(DISCARD_TIMEOUT, read).await;
+}
+
+fn too_large() -> Error {
+    Error::refused(413, "request entity too large")
+}
+
+/// Everything in a body that is no larger than it may be.
+async fn contents<B>(body: B) -> Result<Bytes>
+where
+    B: Body,
+    B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
+{
+    match tokio::time::timeout(TIMEOUT, Limited::new(body, LIMIT).collect()).await {
+        Err(_) => Err(Error::refused(408, "request timed out")),
+        Ok(Err(error)) if error.is::<LengthLimitError>() => Err(too_large()),
+        Ok(Err(_)) => Err(Error::refused(400, "request aborted")),
+        Ok(Ok(body)) => Ok(body.to_bytes()),
+    }
 }
 
 pub enum Sent {
@@ -89,20 +101,12 @@ pub async fn read(headers: &HeaderMap, mut body: Incoming) -> Result<Sent> {
         return Err(Error { status: 415, exposed: false, message: "unsupported content encoding".into() });
     }
 
-    let too_large = || Error::refused(413, "request entity too large");
-    if text(header::CONTENT_LENGTH).parse::<usize>().is_ok_and(|length| length > LIMIT) {
+    let is_large = text(header::CONTENT_LENGTH).parse::<usize>().is_ok_and(|length| length > LIMIT);
+    let bytes = if is_large { Err(too_large()) } else { contents(&mut body).await };
+    if bytes.as_ref().is_err_and(|error| error.status == 413) {
         discard(body).await;
-        return Err(too_large());
     }
-    let bytes = match tokio::time::timeout(TIMEOUT, Limited::new(&mut body, LIMIT).collect()).await {
-        Err(_) => return Err(Error::refused(408, "request timed out")),
-        Ok(Err(error)) if error.is::<LengthLimitError>() => {
-            discard(body).await;
-            return Err(too_large());
-        }
-        Ok(Err(_)) => return Err(Error::refused(400, "request aborted")),
-        Ok(Ok(body)) => body.to_bytes(),
-    };
+    let bytes = bytes?;
     let body = String::from_utf8_lossy(&bytes);
     let body = body.strip_prefix('\u{feff}').unwrap_or(&body);
     if kind == Kind::Form {

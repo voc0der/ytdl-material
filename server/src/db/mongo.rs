@@ -228,9 +228,9 @@ impl Mongo {
             .return_document(ReturnDocument::After)
             .projection(doc! {"_id": 1})
             .await?;
-        if let Some(id) = placed.and_then(|placed| placed.get("_id").cloned()) {
-            collection.delete_many(doc! {"$and": [replaced, {"_id": {"$ne": id}}]}).await?;
-        }
+        let id = placed.and_then(|placed| placed.get("_id").cloned());
+        let id = id.ok_or_else(|| Error::new("The record could not be stored"))?;
+        collection.delete_many(doc! {"$and": [replaced, {"_id": {"$ne": id}}]}).await?;
         Ok(())
     }
 

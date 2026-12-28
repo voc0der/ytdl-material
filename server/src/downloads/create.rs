@@ -113,9 +113,6 @@ fn with(options: &Value, others: Value) -> Value {
 
 /// Puts what a link is of in the queue: a long playlist in parts, which download at once.
 pub async fn all(app: &'static App, new: New<'_>) -> Result<Vec<Value>> {
-    if !is_allowed(new.url) {
-        return Ok(one(app, new).await?.into_iter().collect());
-    }
     let asked = new.options.clone();
     let is_exclusive = playlist::is_exclusive_link(new.url, &asked);
     let options = if is_exclusive {
@@ -126,7 +123,7 @@ pub async fn all(app: &'static App, new: New<'_>) -> Result<Vec<Value>> {
         with(&asked, json!({}))
     };
     let whole = New { options: options.clone(), ..new.clone() };
-    if !playlist::may_split(new.url, &asked) {
+    if !is_allowed(new.url) || !playlist::may_split(new.url, &asked) {
         return Ok(one(app, whole).await?.into_iter().collect());
     }
     let Some(listed) = list(app, new.url, &asked).await else {
