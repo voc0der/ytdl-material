@@ -248,12 +248,15 @@ fn downloads_start_some_time_apart() {
 
 #[test]
 fn a_database_that_cannot_be_written_is_told_of() {
-    let server = Server::start(&[("ytdl_min_sleep_between_downloads", "1")]);
+    let server = Server::start(&[]);
+    server.0.change("Downloader", "max_concurrent_downloads", json!(1));
     server.videos(json!({"one": {"held": true}}));
     let first = server.queue(&watch("one"), json!({}));
     server.under_way(&first);
     server.queue(&watch("two"), json!({}));
     server.0.break_database();
+    // Only now may the second one start.
+    server.0.change("Downloader", "max_concurrent_downloads", json!(2));
     server.0.logged("Could not work through the download queue");
     server.videos(json!({}));
     server.0.logged(&format!("Could not store what became of download {first}"));
