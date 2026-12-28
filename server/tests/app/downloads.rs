@@ -10,37 +10,37 @@ use std::time::Duration;
 
 const QUEUE_ONLY: (&str, &str) = ("ytdl_max_concurrent_downloads", "0");
 
-struct Server(App);
+pub struct Server(pub App);
 
 impl Server {
-    fn start(env: &[(&str, &str)]) -> Self {
+    pub fn start(env: &[(&str, &str)]) -> Self {
         Self::with(env, json!({}))
     }
 
     /// Starts with records in the database.
-    fn with(env: &[(&str, &str)], database: Value) -> Self {
+    pub fn with(env: &[(&str, &str)], database: Value) -> Self {
         Self(App::prepared(env, |root| {
             site::install(root);
             root.write_json("appdata/local_db.json", &database);
         }))
     }
 
-    fn site(&self, videos: Value, playlists: Value) {
+    pub fn site(&self, videos: Value, playlists: Value) {
         site::set(&self.0.root, videos, playlists);
     }
 
-    fn videos(&self, videos: Value) {
+    pub fn videos(&self, videos: Value) {
         self.site(videos, json!({}));
     }
 
     #[track_caller]
-    fn post(&self, route: &str, body: Value) -> Value {
+    pub fn post(&self, route: &str, body: Value) -> Value {
         self.0.post(&format!("/api/{route}")).json(body).ok()
     }
 
     /// Asks for a download, and gives its uid.
     #[track_caller]
-    fn queue(&self, url: &str, options: Value) -> String {
+    pub fn queue(&self, url: &str, options: Value) -> String {
         let mut request = json!({"url": url});
         crate::harness::merge(&mut request, options);
         text(&self.post("downloadFile", request)["download"]["uid"])
@@ -48,19 +48,19 @@ impl Server {
 
     /// Presses a button of one download.
     #[track_caller]
-    fn press(&self, button: &str, uid: &str) -> Value {
+    pub fn press(&self, button: &str, uid: &str) -> Value {
         self.post(button, json!({"download_uid": uid}))
     }
 
     /// A download as it is stored.
-    fn download(&self, uid: &str) -> Value {
+    pub fn download(&self, uid: &str) -> Value {
         let database = self.0.database();
         let found = list(&database["download_queue"]).iter().find(|download| download["uid"] == uid);
         found.cloned().unwrap_or_default()
     }
 
     /// Waits until something is so of a download, and gives it.
-    fn until(&self, uid: &str, what: &str, so: impl Fn(&Value) -> bool) -> Value {
+    pub fn until(&self, uid: &str, what: &str, so: impl Fn(&Value) -> bool) -> Value {
         let mut download = Value::Null;
         self.0.wait(&format!("{uid} is {what}"), || {
             download = self.press("download", uid)["download"].take();
@@ -70,24 +70,24 @@ impl Server {
     }
 
     /// Waits until a download has ended, well or not.
-    fn ended(&self, uid: &str) -> Value {
+    pub fn ended(&self, uid: &str) -> Value {
         self.until(uid, "finished", |download| download["finished"] == true)
     }
 
     /// Downloads something, which has to go well.
     #[track_caller]
-    fn fetch(&self, url: &str, options: Value) -> Value {
+    pub fn fetch(&self, url: &str, options: Value) -> Value {
         let download = self.ended(&self.queue(url, options));
         assert_eq!(download["error"], Value::Null, "{}", self.0.output());
         download
     }
 
     /// Waits until a download is being written.
-    fn under_way(&self, uid: &str) -> Value {
+    pub fn under_way(&self, uid: &str) -> Value {
         self.until(uid, "under way", |download| download["percent_complete"].as_str().is_some_and(|at| at != "0.00"))
     }
 
-    fn file(&self, uid: &Value) -> Value {
+    pub fn file(&self, uid: &Value) -> Value {
         let database = self.0.database();
         list(&database["files"]).iter().find(|file| file["uid"] == *uid).cloned().unwrap_or_default()
     }

@@ -12,7 +12,7 @@ fn days_ago(days: u64) -> u64 {
 }
 
 /// A video, and its record as the database holds one.
-fn known(root: &Folder, folder: &str, name: &str, record: Value) -> Value {
+pub fn known(root: &Folder, folder: &str, name: &str, record: Value) -> Value {
     let path = root.add_sample(folder, Sample::Video, name, json!({"id": name, "extractor": "generic"}));
     let mut file = json!({"uid": name, "id": name, "title": name, "path": path, "isAudio": false, "registered": 1});
     crate::harness::merge(&mut file, record);

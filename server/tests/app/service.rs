@@ -1,6 +1,6 @@
 //! A web server of a test's own, for what the server asks others for.
 
-use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+use rcgen::{BasicConstraints, Certificate, CertificateParams, IsCa, Issuer, KeyPair};
 use rustls::pki_types::PrivatePkcs8KeyDer;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use std::collections::HashMap;
@@ -24,10 +24,21 @@ impl Authority {
         Self { issuer: Issuer::new(about, key), pem }
     }
 
-    fn identity(&self, hosts: &[&str]) -> Arc<ServerConfig> {
+    fn signed(&self, hosts: &[&str]) -> (Certificate, KeyPair) {
         let key = KeyPair::generate().unwrap();
         let about = CertificateParams::new(hosts.iter().map(|host| (*host).into()).collect::<Vec<String>>()).unwrap();
-        let chain = vec![about.signed_by(&key, &self.issuer).unwrap().der().clone()];
+        (about.signed_by(&key, &self.issuer).unwrap(), key)
+    }
+
+    /// A certificate for these hosts and its key, as files hold them.
+    pub fn pair(&self, hosts: &[&str]) -> (String, String) {
+        let (certificate, key) = self.signed(hosts);
+        (certificate.pem(), key.serialize_pem())
+    }
+
+    fn identity(&self, hosts: &[&str]) -> Arc<ServerConfig> {
+        let (certificate, key) = self.signed(hosts);
+        let chain = vec![certificate.der().clone()];
         let crypto = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let builder = ServerConfig::builder_with_provider(crypto).with_safe_default_protocol_versions().unwrap();
         let key = PrivatePkcs8KeyDer::from(key.serialize_der()).into();

@@ -16,6 +16,7 @@ mod download_queue;
 mod downloads;
 mod duplicate_redownload;
 mod environment;
+mod gpu;
 mod harness;
 mod header_auth;
 mod ldap;
