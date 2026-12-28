@@ -485,6 +485,61 @@ fn unsubscribing_can_delete_what_was_downloaded() {
     assert!(text(&again["error"]).contains("not found"), "{again}");
 }
 
+/// Two subscriptions, each with a file, and with a file beside theirs that the library does not
+/// know. The first is ended with its files, and what is left on the disk is given.
+fn left_after(first: Value, second: Value) -> Vec<String> {
+    let app = App::prepared(&[("ytdl_max_concurrent_downloads", "0")], |root| {
+        let made = |id: &str, folder: &str, about: Value| {
+            let folder = format!("subscriptions/channels/{folder}");
+            let path = root.add_sample(&folder, Sample::Video, id, json!({}));
+            root.write(&format!("{folder}/{id}.jpg"), "picture");
+            let mut subscription = json!({"id": id, "url": format!("https://example.com/c/{id}"), "type": "video",
+                "isPlaylist": false, "paused": true});
+            crate::harness::merge(&mut subscription, about);
+            let file = json!({"uid": id, "id": id, "title": id, "path": path, "isAudio": false, "sub_id": id});
+            (subscription, file)
+        };
+        let folder = |about: &Value| if about["use_subfolder"] == false { "" } else { "Shared" };
+        let (first_folder, second_folder) = (folder(&first), folder(&second));
+        let (first, file) = made("first", first_folder, first);
+        let (second, other) = made("second", second_folder, second);
+        root.write("subscriptions/channels/Shared/unknown.mp4", "of nobody");
+        root.write("subscriptions/playlists/Kept/kept.mp4", "of another kind");
+        root.write("subscriptions/channels/.metadata/first/subscription_backup.json", "{}");
+        root.write_json("appdata/local_db.json", &json!({"subscriptions": [first, second], "files": [file, other]}));
+    });
+    let answer = app.post("/api/unsubscribe").json(json!({"sub_id": "first", "deleteMode": true})).ok();
+    assert_eq!(answer["success"], true, "{answer}");
+    let database = app.database();
+    assert_eq!(
+        (each(&database["files"], "uid"), each(&database["subscriptions"], "id")),
+        (vec!["second".into()], vec!["second".into()])
+    );
+    assert!(app.root.has("subscriptions/playlists/Kept/kept.mp4") && app.root.has("video"));
+    let folders = ["", "/Shared", "/.metadata"].map(|folder| format!("subscriptions/channels{folder}"));
+    let names = folders.iter().filter(|folder| app.root.has(folder)).flat_map(|folder| app.root.list(folder));
+    // The server writes files of its own there.
+    sorted(names.filter(|name| ["first", "second", "unknown"].iter().any(|made| name.starts_with(made))).collect())
+}
+
+#[test]
+fn only_what_is_its_own_is_deleted_along_with_a_subscription() {
+    let second = ["second.info.json", "second.jpg", "second.mp4", "unknown.mp4"];
+    // The folder is that of another as well, though it is written another way.
+    let left = left_after(json!({"name": "Shared"}), json!({"name": "shared"}));
+    assert_eq!(left, [&["first"], &second[..]].concat());
+    // Its downloads are among those of others, and only what is written about it has a folder.
+    let flat = |name: &str| json!({"name": name, "use_subfolder": false});
+    assert_eq!(left_after(flat("first"), flat("other")), second);
+    // No name leads out of the folder, or to all of it.
+    for name in ["..", ".", "../..", "/", "../playlists/Kept", ""] {
+        let left = left_after(json!({"name": name}), json!({"name": "Shared"}));
+        for kept in second {
+            assert!(left.contains(&kept.into()), "{name:?}: {left:?}");
+        }
+    }
+}
+
 #[test]
 fn its_artwork_is_kept_when_it_is_an_image() {
     const IMAGE: &[u8] = b"\x89PNG\r\n\x1a\n";
