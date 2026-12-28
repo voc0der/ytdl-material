@@ -1,14 +1,32 @@
 //! Who can read the comments of a file, and who can have them retrieved.
 
-use crate::harness::{App, Sample, each, text};
+use crate::harness::{App, Sample, each, list, text};
 use serde_json::{Value, json};
 use std::thread::sleep;
 use std::time::Duration;
 
 /// Stands in for yt-dlp reading comments.
+///
+/// What is in `comments.json` by the address decides what it answers, if anything is.
 const YT_DLP: &str = r#"#!/usr/bin/env python3
-import json, os, sys
+import json, os, sys, time
 if '--write-comments' in sys.argv:
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, 'calls.jsonl'), 'a') as calls:
+        calls.write(json.dumps(sys.argv[1:]) + '\n')
+    def answer():
+        if not os.path.exists(os.path.join(here, 'comments.json')):
+            return None
+        with open(os.path.join(here, 'comments.json')) as file:
+            return json.load(file).get(sys.argv[-1])
+    while answer() == 'wait':
+        time.sleep(0.02)
+    if isinstance(answer(), str):
+        print(answer(), file=sys.stderr)
+        sys.exit(1)
+    if answer():
+        print(json.dumps(answer()))
+        sys.exit()
     comments = [{'id': 'first', 'parent': 'root', 'text': 'A comment', 'author': '@someone', 'like_count': 2},
         {'id': 'first.reply', 'parent': 'first', 'text': 'Agreed', 'author': '@another'}]
     print(json.dumps({'id': 'video', 'comments': comments}))
@@ -177,4 +195,205 @@ fn nothing_shows_of_them_while_they_are_off() {
     assert_eq!(library.post(ADMIN, "/api/runTask", json!({"task_key": "retrieve_comments"}))["success"], false);
     library.enable(true);
     assert_eq!(library.read(ALICE, alices)["comments"].as_array().unwrap().len(), 2);
+}
+
+/// One person's library, with what yt-dlp answers for each of its files.
+struct Own(App);
+
+const TASK: &str = "retrieve_comments";
+
+fn watch(name: &str) -> String {
+    format!("https://www.youtube.com/watch?v={name}")
+}
+
+fn comments(count: usize) -> Value {
+    let comment = |number| json!({"id": format!("c{number}"), "parent": "root", "text": format!("Comment {number}")});
+    json!({"id": "video", "comments": (0..count).map(comment).collect::<Vec<_>>()})
+}
+
+impl Own {
+    fn start(names: &[&str], env: &[(&str, &str)]) -> Self {
+        let env = [&[("ytdl_enable_comments", "true")], env].concat();
+        let app = App::prepared(&env, |root| {
+            root.write_program("appdata/bin/yt-dlp", YT_DLP);
+            root.write("appdata/bin/calls.jsonl", "");
+            for name in names {
+                let info = json!({"id": name, "title": name, "webpage_url": watch(name)});
+                root.add_sample("video", Sample::Video, name, info);
+            }
+            let elsewhere = json!({"id": "elsewhere", "title": "elsewhere", "webpage_url": "https://example.com/1"});
+            root.add_sample("video", Sample::Video, "elsewhere", elsewhere);
+        });
+        app.post("/api/runTask").json(json!({"task_key": "missing_db_records"})).expect(200);
+        Self(app)
+    }
+
+    fn post(&self, route: &str, body: Value) -> Value {
+        self.0.post(route).json(body).ok()
+    }
+
+    fn answers(&self, answers: Value) {
+        let new = self.0.root.write_json("appdata/bin/comments.new", &answers);
+        std::fs::rename(new, self.0.root.at("appdata/bin/comments.json")).unwrap();
+    }
+
+    fn uid(&self, name: &str) -> String {
+        let files = self.0.get("/api/getMp4s").ok()["mp4s"].take();
+        let file = list(&files).iter().find(|file| file["title"] == name);
+        text(&file.unwrap_or_else(|| panic!("{name} is not in {files}"))["uid"])
+    }
+
+    /// The texts of the comments kept of a file.
+    fn kept(&self, name: &str) -> Vec<String> {
+        each(&self.post("/api/getComments", json!({"uid": self.uid(name)}))["comments"], "text")
+    }
+
+    /// Runs the task with these options, and gives what came of it and why it failed.
+    fn run(&self, options: Value) -> (Value, String) {
+        self.post("/api/updateTaskOptions", json!({"task_key": TASK, "new_options": options}));
+        let task = || self.post("/api/getTask", json!({"task_key": TASK}))["task"].take();
+        let before = task()["last_ran"].take();
+        self.post("/api/runTask", json!({"task_key": TASK}));
+        self.0.wait("the task ends", || {
+            let task = task();
+            task["running"] == false && task["last_ran"] != before
+        });
+        let task = task();
+        (task["result"].clone(), task["error"].as_str().unwrap_or_default().to_owned())
+    }
+
+    fn calls(&self) -> Vec<Vec<String>> {
+        let calls = self.0.root.read("appdata/bin/calls.jsonl");
+        calls.lines().map(|line| serde_json::from_str(line).unwrap()).collect()
+    }
+}
+
+fn result(retrieved: u32, updated: u32, skipped: u32, empty: u32, failed: u32) -> Value {
+    json!({"retrieved": retrieved, "updated": updated, "skipped": skipped, "empty": empty, "failed": failed})
+}
+
+#[test]
+fn the_task_retrieves_those_of_the_whole_library() {
+    let own = Own::start(&["one", "none", "off", "gone"], &[]);
+    own.answers(json!({
+        watch("one"): comments(3),
+        watch("none"): comments(0),
+        watch("off"): {"id": "off", "comments": null},
+        watch("gone"): "ERROR: Video unavailable",
+    }));
+    // What is elsewhere has no comments that can be read.
+    assert_eq!(own.run(json!({"max_comments": 2})), (result(1, 0, 1, 2, 1), String::new()));
+    assert_eq!(own.kept("one"), ["Comment 0", "Comment 1"]);
+    assert!(own.calls()[0].iter().any(|argument| argument.contains("max_comments=2,all,all,10")), "{:?}", own.calls());
+
+    // Those there are stay as they are, until they are to be renewed. Nothing in their place is no
+    // reason to drop them.
+    own.answers(json!({watch("one"): comments(1)}));
+    assert_eq!(own.run(json!({"max_comments": 5})).0, result(3, 0, 2, 0, 0));
+    assert_eq!(own.kept("one").len(), 2);
+    let update = json!({"max_comments": 5, "update_existing": true, "include_threads": false});
+    assert_eq!(own.run(update.clone()).0, result(0, 4, 1, 0, 0));
+    assert_eq!(own.kept("one"), ["Comment 0"]);
+    assert!(own.calls().last().unwrap().iter().any(|argument| argument.contains("max_comments=5,all,0,0,1")));
+    let all = ["one", "none", "off", "gone"];
+    own.answers(all.iter().map(|name| (watch(name), comments(0))).collect());
+    assert_eq!(own.run(update.clone()).0, result(0, 0, 1, 4, 0));
+    assert_eq!(own.kept("one"), ["Comment 0"]);
+    own.answers(all.iter().map(|name| (watch(name), json!("ERROR: Not now"))).collect());
+    let (counts, error) = own.run(update);
+    assert_eq!(counts, result(0, 0, 1, 0, 4));
+    assert!(error.contains("could not be retrieved for any of 4 file(s)"), "{error}");
+    let (counts, error) = own.run(json!({"max_comments": 0}));
+    assert_eq!(counts, Value::Null);
+    assert!(error.contains("between 1 and 10000"), "{error}");
+
+    // They are all deleted once, and not again at the next run.
+    assert_eq!(own.run(json!({"delete_all": true})).0, json!({"deleted": 4, "failed": 0}));
+    assert_eq!(own.kept("one"), Vec::<String>::new());
+    let info = own.0.root.read_json("video/one.info.json");
+    assert_eq!((&info["title"], info["ytdl_material"].get("comments")), (&json!("one"), None));
+    let task = own.post("/api/getTask", json!({"task_key": TASK}))["task"].take();
+    assert_eq!(task["options"]["delete_all"], false);
+}
+
+#[test]
+fn those_of_synced_music_can_be_left_out() {
+    let own = Own::start(&["spotify", "music", "video"], &[]);
+    let (_, root) = {
+        let uids = ["spotify", "music", "video"].map(|name| own.uid(name));
+        let (status, root) = own.0.stop();
+        let mut database = root.read_json("appdata/local_db.json");
+        let track = |uid: &str| json!([{"file_uid": uid, "title": "A song"}]);
+        database["spotify_playlists"] = json!([{"uid": "s", "name": "S", "tracks": track(&uids[0]), "paused": true}]);
+        database["youtube_playlists"] = json!([
+            {"uid": "m", "name": "M", "youtube_music": true, "tracks": track(&uids[1]), "paused": true},
+            {"uid": "v", "name": "V", "youtube_music": false, "tracks": track(&uids[2]), "paused": true},
+        ]);
+        root.write_json("appdata/local_db.json", &database);
+        (status, root)
+    };
+    let own = Own(App::start_in(root, &[("ytdl_enable_comments", "true")]).unwrap_or_else(|error| panic!("{error}")));
+    assert_eq!(own.run(json!({"exclude_spotify": true, "exclude_youtube_music": true})).0, result(1, 0, 3, 0, 0));
+    assert_eq!(own.kept("video").len(), 2);
+    assert_eq!(own.run(json!({"exclude_spotify": true})).0, result(1, 0, 3, 0, 0));
+    assert_eq!((own.kept("music").len(), own.kept("spotify").len()), (2, 0));
+}
+
+#[test]
+fn a_player_can_go_further_down_than_what_is_kept() {
+    let own = Own::start(&["one"], &[("ytdl_allow_interactive_comment_scroll", "true")]);
+    own.post("/api/updateTaskOptions", json!({"task_key": TASK, "new_options": {"max_comments": 2}}));
+    let uid = own.uid("one");
+    let ask = |page: Value| own.post("/api/retrieveComments", json!({"uid": uid, "page": page}));
+    let came = |page: u32| {
+        let mut status = Value::Null;
+        own.0.wait("they are retrieved", || {
+            status = own.post("/api/getCommentRetrievalStatus", json!({"uid": uid, "page": page}));
+            status["status"] != "running"
+        });
+        status
+    };
+    own.answers(json!({watch("one"): comments(30)}));
+    assert_eq!(ask(json!(1))["success"], true);
+    let first = came(1);
+    assert_eq!((list(&first["comments"]).len(), &first["has_more"]), (2, &json!(true)));
+    // Pages add at least twenty, and only the first is kept.
+    assert_eq!(ask(json!(2))["success"], true);
+    let second = came(2);
+    assert_eq!((list(&second["comments"]).len(), &second["has_more"]), (22, &json!(true)));
+    assert_eq!(own.kept("one").len(), 2);
+    ask(json!(3));
+    assert_eq!(came(3)["has_more"], false);
+    for page in [json!(0), json!("x"), json!(1.5)] {
+        assert_eq!(ask(page)["error"], "Invalid comment page.");
+    }
+
+    own.answers(json!({watch("one"): "ERROR: Sign in at http://me:secret@proxy to go on"}));
+    ask(json!(1));
+    let failed = came(1);
+    assert_eq!(
+        (&failed["status"], &failed["error"]),
+        (&json!("failed"), &json!("Sign in at http://***@proxy to go on"))
+    );
+    let elsewhere = own.post("/api/retrieveComments", json!({"uid": own.uid("elsewhere")}));
+    assert_eq!(elsewhere["error"], "Comments cannot be retrieved from this source.");
+}
+
+#[test]
+fn only_so_many_are_retrieved_at_once() {
+    let names = ["a", "b", "c", "d"];
+    let own = Own::start(&names, &[]);
+    own.answers(names.iter().map(|name| (watch(name), json!("wait"))).collect());
+    let ask = |name: &str| own.post("/api/retrieveComments", json!({"uid": own.uid(name)}));
+    for name in ["a", "b", "c", "a"] {
+        assert_eq!(ask(name)["success"], true, "{name}");
+    }
+    assert!(text(&ask("d")["error"]).contains("Too many comments"));
+    let state = own.post("/api/getComments", json!({"uid": own.uid("a")}));
+    assert_eq!(state["retrieving"], true);
+    let further = own.post("/api/retrieveComments", json!({"uid": own.uid("a"), "page": 2}));
+    assert_eq!(further["error"], "Interactive comment scrolling is disabled.");
+    own.answers(json!({}));
+    own.0.wait("they are retrieved", || names[..3].iter().all(|name| own.kept(name).len() == 2));
+    assert_eq!(own.calls().len(), 3);
 }
