@@ -2,7 +2,7 @@
 //!
 //! What a check is doing is only in memory. The record says how the last one went.
 
-mod arguments;
+pub mod arguments;
 mod channel;
 mod check;
 mod dates;

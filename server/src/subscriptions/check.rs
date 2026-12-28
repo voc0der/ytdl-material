@@ -305,7 +305,7 @@ async fn find(
     let (id, owner) = (subscription.text("id"), subscription.filled("user_uid"));
     let known = archive::text(&archive::of(app, id, subscription.text("type"), owner).await?);
     let known = if known.is_empty() { None } else { Some(own.write(&known)?) };
-    let arguments = arguments::of_check(app, subscription, folder, known);
+    let arguments = arguments::of_check(app.config, subscription, folder, known);
     let extent = recent::narrow(app, check, subscription, own, arguments).await?;
     let (availability, arguments) = filters::Availability::take(extent.arguments);
 

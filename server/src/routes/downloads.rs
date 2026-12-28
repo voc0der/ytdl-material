@@ -166,7 +166,7 @@ async fn arguments(app: &'static App, request: Request) -> Result<Response> {
     };
     // Those that the settings add are kept from everybody else, as they can hold secrets.
     let may_see_settings = !app.config.multi_user() || request.is_admin();
-    Ok(Response::json(json!({"args": args::build(app, &asked, may_see_settings)})))
+    Ok(Response::json(json!({"args": args::build(app.config, &asked, may_see_settings)})))
 }
 
 async fn list(app: &'static App, request: Request) -> Result<Response> {

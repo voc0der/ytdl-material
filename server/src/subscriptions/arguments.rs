@@ -1,6 +1,5 @@
 //! What yt-dlp is run with to list what a subscription is of.
 
-use crate::app::App;
 use crate::config::Config;
 use crate::downloads::{args, choices};
 use crate::js::{self, Fields};
@@ -85,8 +84,7 @@ pub fn with_approximate_dates(arguments: Vec<String>) -> Vec<String> {
 
 /// The arguments of a check. They are those of a download, less what only a download needs, so
 /// that a filter among them passes over the same videos.
-pub fn of_check(app: &App, subscription: &Value, folder: &str, archive: Option<&str>) -> Vec<String> {
-    let config = app.config;
+pub fn of_check(config: &Config, subscription: &Value, folder: &str, archive: Option<&str>) -> Vec<String> {
     let configured = Some(config.text("ytdl_default_file_output")).filter(|output| !output.is_empty());
     let output = args::output_within(subscription.text("custom_output"), folder).map(String::from);
     let output = output.or(configured).unwrap_or_else(|| "%(title)s".into());
@@ -156,7 +154,10 @@ fn for_listing(arguments: Vec<String>, with_shape: bool) -> Vec<String> {
             "-x" | "--windows-filenames" | "--restrict-filenames" => Some(0),
             _ => None,
         };
-        let values: Vec<String> = rest.by_ref().take(shapes.unwrap_or(0)).collect();
+        // A value can read like one of the options here. Without it, what it belongs to would take
+        // the next argument instead.
+        let count = shapes.unwrap_or_else(|| args::values_after(&argument));
+        let values: Vec<String> = rest.by_ref().take(count).collect();
         if !writes.contains(&argument.as_str()) && (with_shape || shapes.is_none()) {
             kept.push(argument);
             kept.extend(values);
@@ -190,5 +191,7 @@ mod tests {
         assert_eq!(for_listing(arguments.clone(), false).join(" "), "-ciw --dateafter today");
         let with_shape = "-o a -ciw -f b -x --replace-in-metadata a b c --dateafter today";
         assert_eq!(for_listing(arguments, true).join(" "), with_shape);
+        let misread = "--match-title -o --dateafter today";
+        assert_eq!(for_listing(split(misread), false).join(" "), misread);
     }
 }
