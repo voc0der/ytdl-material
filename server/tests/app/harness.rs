@@ -28,6 +28,9 @@ static CLIENT: LazyLock<Client> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// What stands in for the web interface, which is not there where only the server is built.
+pub const PAGE: &str = "<!doctype html><title>The web interface</title>";
+
 /// A folder of a test's own, removed when it ends.
 pub struct Folder(PathBuf);
 
@@ -37,6 +40,13 @@ impl Folder {
         fs::create_dir_all(&path).unwrap();
         // Resolved, as paths are compared with what the server resolves them to.
         Self(path.canonicalize().unwrap())
+    }
+
+    /// What YTDL_APP_DIR names for a server that has a web interface.
+    pub fn with_page() -> Self {
+        let folder = Self::new();
+        folder.write("public/index.html", PAGE);
+        folder
     }
 
     pub fn at(&self, name: &str) -> PathBuf {

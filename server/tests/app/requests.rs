@@ -1,6 +1,6 @@
 //! How the server answers over HTTP: bodies, pages, headers, limits, uploads and media.
 
-use crate::harness::{App, HERE, Sample, each, list, text};
+use crate::harness::{App, Folder, HERE, PAGE, Sample, each, list, text};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -54,24 +54,22 @@ fn a_route_that_fails_says_nothing_about_the_server() {
 /// is built, it says that it cannot instead.
 #[test]
 fn every_page_of_the_web_interface_is_served_and_no_other() {
-    let app = App::start();
-    let page = |path: &str| app.get(path).set("Accept", "text/html").send();
     let routes = std::fs::read_to_string(Path::new(HERE).join("../src/app/app.routes.ts")).unwrap();
     let pages: Vec<_> =
         routes.split("path: '").skip(1).map(|rest| format!("/{}", rest.split('\'').next().unwrap())).collect();
     assert!(pages.contains(&"/live".into()) && pages.len() > 5, "read too few routes: {pages:?}");
 
-    let built = Path::new(HERE).join("public/index.html").exists();
+    let interface = Folder::with_page();
+    let app = App::with(&[("YTDL_APP_DIR", interface.at("").to_str().unwrap())]);
+    let page = |path: &str| app.get(path).set("Accept", "text/html").send();
     for path in &pages {
         let answer = page(path);
-        if built {
-            assert_eq!(answer.status, 200, "{path}");
-            assert!(answer.header("content-type").starts_with("text/html"), "{path}");
-        } else {
-            assert_eq!(answer.status, 500, "{path}");
-            assert_eq!(answer.json(), json!({"success": false, "error": "Internal Server Error"}));
-        }
+        assert_eq!((answer.status, answer.text().as_str()), (200, PAGE), "{path}");
+        assert!(answer.header("content-type").starts_with("text/html"), "{path}");
     }
+    std::fs::remove_file(interface.at("public/index.html")).unwrap();
+    let missing = page("/settings");
+    assert_eq!((missing.status, missing.json()), (500, json!({"success": false, "error": "Internal Server Error"})));
     for path in ["/home", "/player;uid=old", "/video?id=OldLink1234", "/audio", "/playlist"] {
         assert_eq!(page(path).status, 404, "{path}");
     }

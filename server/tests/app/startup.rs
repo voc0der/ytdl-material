@@ -1,6 +1,6 @@
 //! Starting when something is off, and what a default install leaves switched off.
 
-use crate::harness::App;
+use crate::harness::{App, Folder};
 
 #[test]
 fn it_does_not_start_with_single_sign_on_that_cannot_work() {
@@ -28,7 +28,8 @@ fn it_does_not_start_without_the_database_it_is_set_to_use() {
 
 #[test]
 fn a_default_install_has_no_api_reference_and_serves_pages_only_to_a_browser() {
-    let app = App::start();
+    let interface = Folder::with_page();
+    let app = App::with(&[("YTDL_APP_DIR", interface.at("").to_str().unwrap())]);
 
     app.get("/docs").expect(404);
     app.get("/openapi.yaml").expect(404);
