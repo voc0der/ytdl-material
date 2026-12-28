@@ -81,8 +81,8 @@ enum Way {
     Gpu(&'static [&'static str]),
     /// Decoding nothing but keyframes takes seconds where the whole video would take minutes.
     Keyframes,
-    /// For a clip that is too short to have a second keyframe, and for a file that does not say
-    /// which of its frames are keyframes. Either gives no pictures the other ways.
+    /// For a clip with a single keyframe, which ffmpeg up to 8.1 makes no picture from, and for a
+    /// file that does not say which of its frames are keyframes.
     EveryFrame,
 }
 

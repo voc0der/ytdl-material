@@ -102,8 +102,8 @@ async function isUpToDate(file, redo_before) {
 
 // The ways to read a video, the best first. Decoding is nearly all of the work, so that is what a
 // GPU does here; writing a sheet takes the CPU a few hundredths of a second. The last way
-// looks at every frame, for a clip that is too short to have a second keyframe and for a file
-// that does not say which of its frames are keyframes. Either gives no pictures the other ways.
+// looks at every frame, for a clip with a single keyframe, which ffmpeg up to 8.1 makes no
+// picture from, and for a file that does not say which of its frames are keyframes.
 function waysToRead() {
     const gpu_options = transcoding_api.getKeyframeDecodeOptions();
     return [...(gpu_options ? [{gpu_options}] : []), {}, {keyframes_only: false}];

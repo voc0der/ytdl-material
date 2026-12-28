@@ -13,12 +13,15 @@ const ffmpeg_binary = process.env.FFMPEG_PATH || 'ffmpeg';
  * the checks of the GPU's encoder and decoder, and
  * decodes without the GPU what it is told to decode
  * on it, other than one file, which that GPU cannot.
+ * Another gives it no pictures from its keyframes,
+ * which with the real one depends on its version.
  ************************************************/
 const FFMPEG_WITH_GPU = `#!/bin/sh
 echo "$*" >> "$FAKE_FFMPEG_LOG"
 case "$*" in
     *h264_nvenc*) exit 0;;
     *"-hwaccel cuda"*bob-clip*) echo 'No decoder surfaces left' >&2; exit 1;;
+    *"-skip_frame nokey"*alice-other*) exit 0;;
 esac
 for argument; do
     shift
@@ -130,7 +133,7 @@ describe('Trickplay on a running server', function() {
         assert(of('alice-clip')[0].includes('-q:v 20 '), 'quality 4 of 10');
         // The GPU turned bob's down, and the CPU decoded it instead.
         assert.deepStrictEqual(of('bob-clip').map(line => line.includes('-hwaccel')), [true, false]);
-        // A second long, with one keyframe, so in the end every frame was looked at.
+        // Its keyframes gave no picture, so in the end every frame was looked at.
         assert.deepStrictEqual(of('alice-other').map(line => line.includes('-skip_frame')), [true, true, false]);
         assert(/3 video\(s\), 1 of them on the GPU/.test(app.output()));
         assert.strictEqual((await folders()).length, 3);
