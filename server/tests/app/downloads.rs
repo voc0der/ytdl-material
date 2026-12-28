@@ -1,86 +1,13 @@
-//! Downloads from the link to the library, with a program in the place of yt-dlp that writes the
-//! samples.
+//! Downloads from the link to the library.
 
-use crate::harness::{App, HERE, each, list, text};
+use crate::harness::{App, each, list, text};
+use crate::site::{self, playlist, watch};
 use serde_json::{Value, json};
 use std::process::Command;
 use std::thread::sleep;
 use std::time::Duration;
 
-/// Stands in for yt-dlp. `site.json` has its videos and playlists, and is read at each call. A
-/// video that is held is not finished until it no longer is, or until the process is killed.
-const YT_DLP: &str = r#"#!/usr/bin/env python3
-import json, os, re, shutil, sys, time
-here = os.path.dirname(os.path.abspath(__file__))
-args = sys.argv[1:]
-if '--' not in args:
-    print('2026.12.20')
-    sys.exit()
-url = args[args.index('--') + 1]
-def site():
-    with open(os.path.join(here, 'site.json')) as file:
-        return json.load(file)
-with open(os.path.join(here, 'calls.jsonl'), 'a') as calls:
-    calls.write(json.dumps(args) + '\n')
-name = url.rsplit('/', 1)[1]
-playlist = site()['playlists'].get(name) if '/playlist/' in url else None
-if '--flat-playlist' in args:
-    entries = [{'id': id} for id in playlist]
-    print(json.dumps({'_type': 'playlist', 'title': name, 'entries': entries}))
-    sys.exit()
-picked = None
-if '--playlist-items' in args:
-    picked = set()
-    for part in args[args.index('--playlist-items') + 1].split(','):
-        first, _, last = part.partition('-')
-        picked.update(range(int(first), int(last or first) + 1))
-wanted = [(at, id) for at, id in enumerate(playlist or [name], 1) if picked is None or at in picked]
-downloads = '--no-simulate' in args
-audio = '-x' in args
-# The last one is the one yt-dlp takes.
-template = args[len(args) - args[::-1].index('-o')]
-failed = False
-for count, (at, id) in enumerate(wanted, 1):
-    video = site()['videos'].get(id, {})
-    problem = video.get('download_error' if downloads else 'lookup_error')
-    if problem:
-        print('ERROR: [generic] ' + id + ': ' + problem, file=sys.stderr)
-        failed = True
-        continue
-    info = {'id': id, 'title': 'Video ' + id, 'extractor': 'generic', 'extractor_key': 'Generic', 'webpage_url': url,
-        'uploader': 'Somebody', 'duration': 1, 'upload_date': '20260102', 'ext': 'webm' if audio else 'mp4'}
-    info.update(video.get('info', {}))
-    info['fulltitle'] = info['title']
-    if playlist:
-        info.update({'webpage_url': 'https://example.com/watch/' + id, 'playlist_index': at, 'playlist_title': name})
-    file = re.sub(r'%\((\w+)\)s', lambda field: str(info[field[1]]), template).replace('%%', '%')
-    info['_filename'] = file
-    print(json.dumps(info), flush=True)
-    if not downloads:
-        continue
-    print(f'[download] Downloading item {count} of {len(wanted)}', file=sys.stderr, flush=True)
-    print('[download]  40.0% of 1.00MiB at 1.00MiB/s', file=sys.stderr, flush=True)
-    while site()['videos'].get(id, {}).get('held'):
-        time.sleep(0.02)
-    base = os.path.splitext(file)[0]
-    os.makedirs(os.path.dirname(file), exist_ok=True)
-    kind = 'mp3' if audio else 'mp4'
-    shutil.copyfile(os.path.join(SAMPLES, f'sample_{kind}.{kind}'), f'{base}.{kind}')
-    with open(base + '.info.json', 'w') as sidecar:
-        json.dump(info, sidecar)
-sys.exit(1 if failed else 0)
-"#;
-
-const BIN: &str = "appdata/bin";
 const QUEUE_ONLY: (&str, &str) = ("ytdl_max_concurrent_downloads", "0");
-
-fn watch(id: &str) -> String {
-    format!("https://example.com/watch/{id}")
-}
-
-fn playlist(name: &str) -> String {
-    format!("https://example.com/playlist/{name}")
-}
 
 struct Server(App);
 
@@ -92,19 +19,13 @@ impl Server {
     /// Starts with records in the database.
     fn with(env: &[(&str, &str)], database: Value) -> Self {
         Self(App::prepared(env, |root| {
-            let program = YT_DLP.replace("SAMPLES", &json!(format!("{HERE}/tests/samples")).to_string());
-            root.write_program(&format!("{BIN}/yt-dlp"), &program);
-            root.write(&format!("{BIN}/calls.jsonl"), "");
-            root.write_json(&format!("{BIN}/site.json"), &json!({"videos": {}, "playlists": {}}));
+            site::install(root);
             root.write_json("appdata/local_db.json", &database);
         }))
     }
 
-    /// Changes what the program finds. It is put in place whole, as it can be read at any time.
     fn site(&self, videos: Value, playlists: Value) {
-        self.0.root.write_json(&format!("{BIN}/site.new"), &json!({"videos": videos, "playlists": playlists}));
-        std::fs::rename(self.0.root.at(&format!("{BIN}/site.new")), self.0.root.at(&format!("{BIN}/site.json")))
-            .unwrap();
+        site::set(&self.0.root, videos, playlists);
     }
 
     fn videos(&self, videos: Value) {
@@ -169,12 +90,6 @@ impl Server {
         let database = self.0.database();
         list(&database["files"]).iter().find(|file| file["uid"] == *uid).cloned().unwrap_or_default()
     }
-
-    /// The arguments of each call so far.
-    fn calls(&self) -> Vec<Vec<String>> {
-        let calls = self.0.root.read(&format!("{BIN}/calls.jsonl"));
-        calls.lines().map(|line| serde_json::from_str(line).unwrap()).collect()
-    }
 }
 
 /// What ffprobe says of a file.
@@ -220,7 +135,7 @@ fn a_video_goes_from_its_link_into_the_library() {
     assert_eq!(media.body, std::fs::read(path).unwrap());
 
     // It was asked about first, which writes nothing.
-    let [lookup, fetch] = server.calls().try_into().unwrap();
+    let [lookup, fetch] = site::calls(&server.0.root).try_into().unwrap();
     let has = |arguments: &[String], option: &str| arguments.iter().any(|argument| argument == option);
     assert!(has(&lookup, "--dump-json") && !has(&lookup, "--no-simulate") && !has(&lookup, "--write-info-json"));
     assert!(has(&fetch, "--no-simulate") && has(&fetch, "--write-info-json") && has(&fetch, "--newline"));
@@ -368,7 +283,7 @@ fn one_under_way_can_be_paused_resumed_and_cancelled() {
         (&paused["paused"], &paused["running"], &paused["finished"]),
         (&json!(true), &json!(false), &json!(false))
     );
-    let calls = server.calls().len();
+    let calls = site::calls(&server.0.root).len();
 
     // Its process is gone, so nothing is written now that the video is let go.
     server.videos(json!({}));
@@ -378,7 +293,7 @@ fn one_under_way_can_be_paused_resumed_and_cancelled() {
     assert_eq!(server.ended(&uid)["error"], Value::Null);
     assert!(server.0.root.has("video/Video one.mp4"));
     // Only the step that it was in was done again.
-    assert_eq!(server.calls().len(), calls + 1);
+    assert_eq!(site::calls(&server.0.root).len(), calls + 1);
 
     server.videos(json!({"two": {"held": true}}));
     let uid = server.queue(&watch("two"), json!({}));
@@ -501,5 +416,5 @@ fn nothing_starts_while_no_download_may() {
     let uid = server.queue(&watch("one"), json!({}));
     sleep(Duration::from_millis(200));
     assert_eq!(server.download(&uid)["step_index"], 0);
-    assert!(server.calls().is_empty());
+    assert!(site::calls(&server.0.root).is_empty());
 }
