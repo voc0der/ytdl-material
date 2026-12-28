@@ -219,6 +219,20 @@ fn one_can_run_every_week_once_or_not_at_all() {
 }
 
 #[test]
+fn one_runs_by_itself_when_its_time_has_come() {
+    let tasks = Tasks(App::prepared(&[], |root| {
+        root.add_sample("video", Sample::Video, "clip", json!({}));
+    }));
+    let soon = json!({"type": "timestamp", "data": {"timestamp": now() + 300}});
+    assert_eq!(tasks.schedule("missing_db_records", soon)["success"], true);
+    tasks.0.wait("it has run", || tasks.task("missing_db_records")["last_ran"].is_number());
+    tasks.0.wait("it has ended", || tasks.task("missing_db_records")["running"] == false);
+    // It was to run once.
+    assert_eq!(tasks.task("missing_db_records")["schedule"], Value::Null);
+    assert_eq!(list(&tasks.0.get("/api/getMp4s").ok()["mp4s"]).len(), 1);
+}
+
+#[test]
 fn each_keeps_its_options_and_what_it_found_until_all_are_reset() {
     let tasks = Tasks(App::start());
     let options = json!({"threshold_days": 30, "auto_confirm": true});

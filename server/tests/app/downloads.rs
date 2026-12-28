@@ -418,3 +418,91 @@ fn nothing_starts_while_no_download_may() {
     assert_eq!(server.download(&uid)["step_index"], 0);
     assert!(site::calls(&server.0.root).is_empty());
 }
+
+/// The arguments a download of a video would get, without where it goes.
+fn arguments(app: &App, options: Value) -> String {
+    let mut request = json!({"url": "https://www.youtube.com/watch?v=aaaaaaaaaaa", "type": "video"});
+    crate::harness::merge(&mut request, options);
+    let made = app.post("/api/generateArgs").json(request).ok()["args"].take();
+    let made: Vec<_> = list(&made).iter().map(text).collect();
+    let output = made.iter().position(|argument| argument == "-o");
+    output.map_or(made.clone(), |at| [&made[..at], &made[at + 2..]].concat()).join(" ")
+}
+
+#[test]
+fn each_option_of_a_download_becomes_an_argument() {
+    let app = App::with(&[("ytdl_use_sponsorblock_api", "true"), ("ytdl_download_rate_limit", "2M")]);
+    let has = |options: Value, wanted: &str| {
+        let made = arguments(&app, options.clone());
+        assert!(made.contains(wanted), "{options}: {made}");
+        made
+    };
+    let usual = has(json!({}), "-f bestvideo+bestaudio");
+    assert!(usual.contains("--sponsorblock-remove sponsor") && usual.contains("-r 2M"), "{usual}");
+    has(json!({"maxHeight": 720}), "-S res:720");
+    has(json!({"selectedHeight": "720"}), "-f best[height=720]+bestaudio");
+    let german = "-f best[height<=720][language=de]/bestvideo[height<=720]+bestaudio[language=de]/bestvideo[height<=720]\
+                  +bestaudio/best[height<=720] -S lang:de,res:720";
+    has(json!({"maxHeight": "720", "selectedAudioLanguage": " de "}), german);
+    has(json!({"customQualityConfiguration": "22"}), "-f 22 --merge-output-format mp4");
+    let audio = json!({"type": "audio", "maxBitrate": "192", "selectedAudioLanguage": "de"});
+    has(audio, "-x --audio-format mp3");
+    has(json!({"type": "audio", "selectedAudioLanguage": "de"}), "-f best[language=de]/bestaudio[language=de]");
+
+    let subtitles = "--sub-langs en --sub-format srt/vtt/best --embed-subs";
+    has(json!({"selectedSubtitleLanguage": "en"}), &format!("--write-subs {subtitles}"));
+    let automatic = json!({"selectedSubtitleLanguage": "en", "selectedSubtitleType": "Automatic"});
+    has(automatic, &format!("--write-auto-subs {subtitles}"));
+    has(json!({"youtubeUsername": "me", "youtubePassword": "secret"}), "--username me --password secret");
+    let unblocked = arguments(&app, json!({"disableSponsorBlock": true}));
+    assert!(!unblocked.contains("sponsorblock"), "{unblocked}");
+
+    // What is added takes the place of the usual, and what replaces all is all there is.
+    let added = has(json!({"additionalArgs": "-r,,1M,,--sponsorblock-mark,,all"}), "-r 1M");
+    assert!(!added.contains("2M") && !added.contains("--sponsorblock-remove"), "{added}");
+    assert_eq!(arguments(&app, json!({"customArgs": "-f,,best"})), "-f best");
+}
+
+#[test]
+fn the_settings_shape_every_download() {
+    let own = App::prepared(
+        &[
+            ("ytdl_custom_args", "-o,,%(id)s,,--write-subs,,--sub-langs,,de"),
+            ("ytdl_use_cookies", "true"),
+            ("ytdl_include_thumbnail", "true"),
+            ("ytdl_replace_invalid_filename_chars", "true"),
+            ("ytdl_invalid_filename_chars", "?]?^"),
+            ("ytdl_invalid_filename_replacement", "-"),
+            ("ytdl_use_default_downloading_agent", "false"),
+            ("ytdl_custom_downloading_agent", "aria2c"),
+            ("ytdl_preferred_codec", "h264"),
+        ],
+        |root| {
+            root.write("appdata/cookies.txt", "# Netscape HTTP Cookie File\n");
+        },
+    );
+    let made = arguments(&own, json!({"selectedSubtitleLanguage": "en"}));
+    for wanted in [
+        "--external-downloader aria2c",
+        "--cookies appdata/cookies.txt",
+        "--write-thumbnail",
+        "[?\\]\\^] -",
+        "-S res,vcodec:h264",
+        "--sub-langs en",
+    ] {
+        assert!(made.contains(wanted), "{wanted}: {made}");
+    }
+    assert!(!made.contains("--sub-langs de"), "{made}");
+    // Without the file there is nothing to name.
+    std::fs::remove_file(own.root.at("appdata/cookies.txt")).unwrap();
+    assert!(!arguments(&own, json!({})).contains("--cookies"));
+    assert!(own.output().contains("Cookies file could not be found."));
+
+    // Only yt-dlp can do some of it, and it is used when it is needed.
+    let old = [("ytdl_default_downloader", "youtube-dl"), ("ytdl_replace_invalid_filename_chars", "true")];
+    let app = App::with(&old);
+    let made = arguments(&app, json!({"maxHeight": "720"}));
+    assert!(made.contains("--windows-filenames") && made.contains("-f best[height<=720]+bestaudio"), "{made}");
+    let made = arguments(&app, json!({"selectedAudioLanguage": "de"}));
+    assert!(made.contains("--replace-in-metadata"), "{made}");
+}

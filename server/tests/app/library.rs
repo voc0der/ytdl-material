@@ -262,6 +262,58 @@ fn categories_are_made_changed_and_deleted() {
 }
 
 #[test]
+fn categories_are_put_on_files_that_are_there_already() {
+    let library = library();
+    let rule = |operator: Value, comparator: &str, property: &str, value: &str| json!({"preceding_operator": operator, "comparator": comparator, "property": property, "value": value});
+    let category = |uid: &str, rules: Value| json!({"uid": uid, "name": uid.to_uppercase(), "rules": rules, "show_as_filter": true, "custom_output": ""});
+    let apply = |categories: Value| {
+        library.post("updateCategories", json!({"categories": categories}));
+        assert_eq!(library.post("runTask", json!({"task_key": "apply_categories"}))["success"], true);
+        let files = library.app.get("/api/getMp4s").ok()["mp4s"].take();
+        let of = |file: &Value| (text(&file["title"]), file["category"]["uid"].as_str().unwrap_or("none").to_owned());
+        sorted(list(&files).iter().map(of).collect::<Vec<_>>())
+    };
+    let titles: Vec<String> = apply(json!([]))
+        .into_iter()
+        .map(|(title, category)| {
+            assert_eq!(category, "none");
+            title
+        })
+        .collect();
+    let expect = |found: Vec<(String, String)>, of: &dyn Fn(&str) -> &'static str| {
+        let expected: Vec<_> = titles.iter().map(|title| (title.clone(), of(title).to_owned())).collect();
+        assert_eq!(found, expected);
+    };
+    // The first that takes a file has it. One without rules, or with one that says nothing, has none.
+    let categories = json!([
+        category("empty", json!([])),
+        category("blank", json!([rule(Value::Null, "includes", "title", " ")])),
+        category("unknown", json!([rule(Value::Null, "resembles", "title", "First")])),
+        category("firsts", json!([rule(Value::Null, "includes", "title", "FIRST")])),
+        category(
+            "web",
+            json!([
+                rule(Value::Null, "includes", "webpage_url", "https://"),
+                rule(json!("and"), "not_equals", "title", "First"),
+            ])
+        ),
+    ]);
+    expect(apply(categories), &|title| if title.contains("First") { "firsts" } else { "web" });
+    assert!(library.app.output().contains("Invalid comparison used for category UNKNOWN"));
+
+    // Each is shown as a playlist of what is in it, with the picture of a file.
+    let all = library.post("getPlaylists", json!({"include_categories": true}))["playlists"].take();
+    let firsts = list(&all).iter().find(|playlist| playlist["id"] == "firsts").unwrap();
+    let count = titles.iter().filter(|title| title.contains("First")).count();
+    assert_eq!((&firsts["auto"], &firsts["file_count"]), (&json!(true), &json!(count)));
+    assert!(firsts["thumbnailFileUid"].is_string(), "{firsts}");
+    let opened = library.post("getPlaylist", json!({"playlist_id": "firsts", "include_file_metadata": true}));
+    assert_eq!(list(&opened["playlist"]["uids"]).len(), count);
+
+    expect(apply(json!([])), &|_| "none");
+}
+
+#[test]
 fn an_archive_can_be_imported_exported_and_thinned_out() {
     let library = library();
     let ids = || sorted(each(&library.post("getArchives", json!({"type": "audio"}))["archives"], "id"));
