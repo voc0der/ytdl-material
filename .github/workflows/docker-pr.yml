@@ -1,7 +1,8 @@
 name: docker-pr
 
-# Every pull request builds the image. One labelled pr-release also publishes it as pr-<number>,
-# on every push while the label stays, and adding the label starts that run without a new push.
+# Every pull request builds the image, for the same machines as nightly (docker.yml). One labelled
+# pr-release also publishes it as pr-<number>, on every push while the label stays, and adding the
+# label starts that run without a new push.
 on:
   pull_request:
     branches: [main]
@@ -47,7 +48,9 @@ jobs:
         with:
           name: "version.json"
           json: '{"type": "docker", "tag": "nightly", "commit": "${{ steps.vars.outputs.sha_short }}", "date": "${{ steps.date.outputs.date }}"}'
-          dir: 'backend/'
+          dir: 'server/'
+      - name: setup platform emulator
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - name: setup multi-arch docker build
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -98,8 +101,11 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64
-          cache-from: type=gha,scope=docker-pr
+          platforms: linux/amd64,linux/arm64/v8
+          # Nightly's cache has the server as it is on main, which most pull requests leave alone.
+          cache-from: |
+            type=gha,scope=docker-pr
+            type=gha,scope=docker-main
           cache-to: type=gha,mode=max,scope=docker-pr
           push: ${{ steps.build_params.outputs.push }}
           tags: ${{ steps.build_params.outputs.tags }}

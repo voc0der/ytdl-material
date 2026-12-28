@@ -91,7 +91,8 @@ pub fn set_configured_level(name: &str) {
 }
 
 fn write(level: Level, label: &str, message: &str) {
-    if level as u8 > LEVEL.load(Ordering::Relaxed) {
+    // The unit tests have it refuse thousands of things.
+    if level as u8 > LEVEL.load(Ordering::Relaxed) || cfg!(test) {
         return;
     }
     let time = js::now_text();

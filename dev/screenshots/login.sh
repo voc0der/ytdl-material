@@ -8,7 +8,7 @@
 #
 # Usage: dev/screenshots/login.sh               build, boot, run, stop
 #        dev/screenshots/login.sh --skip-build  reuse the last frontend build
-#        dev/screenshots/login.sh --keep        leave the backend running afterwards
+#        dev/screenshots/login.sh --keep        leave the server running afterwards
 
 set -euo pipefail
 

@@ -1,10 +1,10 @@
 // Regenerates docs/images/readme-home.png.
 //
 // The screenshot is of the real app, not a mock: the frontend is built from the working
-// tree and served by the real backend. Only the library is staged. The backend runs from
+// tree and served by the real server. Only the library is staged. The server runs from
 // a copy under the cache dir, so its working directory -- which is where it keeps
 // appdata/ and the media folders -- is throwaway, and the copy is what lets it serve a
-// build that did not overwrite backend/public.
+// build that did not overwrite server/public.
 //
 // The library is written straight into the local database rather than imported, because
 // importing stamps each file with the time it was imported and the card shows that date.
@@ -15,15 +15,15 @@ import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import {
-    CACHE, HERE, REPO_ROOT, buildFrontend, copyBackend, hasFrontendBuild, isListening,
-    releaseBackend, say, startBackend, writeMigrationFlags
+    CACHE, HERE, REPO_ROOT, buildFrontend, stageServer, hasFrontendBuild, isListening,
+    releaseServer, say, startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
 const OUTPUT = join(REPO_ROOT, 'docs', 'images', 'readme-home.png');
 const RUN_DIR = join(CACHE, 'run');
 
-// Not 17442, so a dev backend left running on the default port is neither reused nor
+// Not 17442, so a dev server left running on the default port is neither reused nor
 // in the way.
 const PORT = 17449;
 const BASE = `http://localhost:${PORT}`;
@@ -55,7 +55,7 @@ async function seedLibrary() {
         await cp(join(FIXTURES, 'thumbnails', `${video.id}.jpg`), join(videoDir, `${video.id}.jpg`));
 
         // The shape registerFileDB gives a downloaded video, with paths relative to the
-        // working directory as the backend records them.
+        // working directory as the server records them.
         files.push({
             id: video.id,
             title: video.title,
@@ -152,7 +152,7 @@ async function capture(library) {
         }, videoCount, { timeout: 30_000 }).catch(async error => {
             const failure = join(RUN_DIR, 'failure.png');
             await page.screenshot({ path: failure, fullPage: true });
-            throw new Error(`${error.message}\n    what the page showed instead: ${failure}\n    backend log: ${join(RUN_DIR, 'backend.log')}`);
+            throw new Error(`${error.message}\n    what the page showed instead: ${failure}\n    server log: ${join(RUN_DIR, 'server.log')}`);
         });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
@@ -177,21 +177,21 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and library in ${RUN_DIR}`);
+    say(`Staging the server and library in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(RUN_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const library = await seedLibrary();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     try {
         say('Capturing the home page...');
@@ -201,7 +201,7 @@ async function main() {
             console.log(`    page console error: ${error.slice(0, 200)}`);
         }
     } finally {
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 }
 

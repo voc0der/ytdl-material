@@ -8,7 +8,7 @@ die() { printf '\033[0;31m==>\033[0m %s\n' "$*" >&2; exit 1; }
 
 command -v node >/dev/null 2>&1 || die "node is not installed"
 [ -d "$ROOT/node_modules" ] || die "frontend dependencies are missing; run: npm ci"
-[ -d "$ROOT/backend/node_modules" ] || die "backend dependencies are missing; run: npm ci --prefix backend"
+command -v cargo >/dev/null 2>&1 || die "Rust is not installed; see https://rustup.rs"
 
 cd "$HERE"
 

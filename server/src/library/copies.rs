@@ -167,7 +167,7 @@ mod tests {
 
     #[test]
     fn a_copy_is_named_so_that_no_uid_leads_elsewhere() {
-        // As the Node server names them, whose copies are used on.
+        // Copies that are there already are found by this name, so it cannot change.
         assert_eq!(path_of("../../etc"), "appdata/transcodes/74ccf3c5b4c19a8167f9a3d1dd63e0e4.mp4");
     }
 }

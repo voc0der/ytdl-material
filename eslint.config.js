@@ -12,7 +12,7 @@ const scopedTsConfigs = tsPlugin.configs['flat/recommended'].map((config) => ({
 
 module.exports = [
   {
-    ignores: ['**/node_modules/**', 'dist/**', '**/coverage/**', 'backend/public/**', 'backend/appdata/**'],
+    ignores: ['**/node_modules/**', 'dist/**', '**/coverage/**', 'server/public/**', 'server/target/**'],
   },
   {
     linterOptions: {
@@ -46,25 +46,6 @@ module.exports = [
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-unused-vars': 'off',
-    },
-  },
-  {
-    ...js.configs.recommended,
-    files: ['backend/**/*.js'],
-    languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'commonjs',
-      globals: globals.node,
-    },
-    rules: {
-      ...js.configs.recommended.rules,
-      'no-var': 'error',
-    },
-  },
-  {
-    files: ['backend/test/**/*.js'],
-    languageOptions: {
-      globals: globals.mocha,
     },
   },
 ];

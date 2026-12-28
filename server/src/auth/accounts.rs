@@ -130,8 +130,8 @@ pub async fn delete(app: &App, uid: &Value) -> Result<bool> {
         log::error(format!("Could not find user with uid {uid}"));
         return Ok(false);
     }
-    // The Node server looks for the folder inside its own, so it never finds one the config gives
-    // in full, and the account's media stays. It stays here too, and the log says so.
+    // Media in a folder the config gives in full has always stayed when its account was deleted. The
+    // log says so.
     let folder = app.config.text("ytdl_users_base_path");
     let folder = Path::new(&folder).join(uid);
     if folder.is_absolute() {

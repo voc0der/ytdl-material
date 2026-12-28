@@ -1,0 +1,218 @@
+//! The controls of the database page: checking a connection string, and moving the library from the
+//! local database to another and back while the server keeps answering.
+
+use crate::harness::{App, sorted, text};
+use mongodb::bson::{Document, doc};
+use serde_json::{Value, json};
+use std::sync::{Mutex, MutexGuard, PoisonError};
+use tokio::runtime::Runtime;
+
+fn files() -> Value {
+    json!({"files": [
+        {"uid": "first-file", "title": "First", "isAudio": false, "registered": 1},
+        {"uid": "second-file", "title": "Second", "isAudio": false, "registered": 2},
+    ]})
+}
+
+fn titles(app: &App) -> Vec<String> {
+    let files = app.post("/api/getAllFiles").json(json!({})).ok();
+    let title = |file: &Value| format!("{}:{}", text(&file["uid"]), text(&file["title"]));
+    sorted(files["files"].as_array().unwrap().iter().map(title).collect())
+}
+
+/// Changes the title of the second file.
+fn rename(app: &App, title: &str) {
+    let renamed = json!({"uid": "second-file", "change_obj": {"title": title}});
+    assert_eq!(app.post("/api/updateFile").json(renamed).ok(), json!({"success": true}));
+}
+
+#[test]
+fn it_stays_with_the_database_it_has_when_there_is_no_other() {
+    let nowhere = "mongodb://127.0.0.1:1/ytdl?serverSelectionTimeoutMS=200";
+    let env = [("ytdl_remote_db_type", "mongo"), ("ytdl_mongodb_connection_string", nowhere)];
+    let app = App::prepared(&env, |root| {
+        root.write_json("appdata/local_db.json", &files());
+    });
+    let current = || app.get("/api/getDBInfo").ok()["current_db_type"].take();
+
+    let checked = app.post("/api/testConnectionString").json(json!({"connection_string": nowhere})).ok();
+    assert_eq!(checked, json!({"success": false, "error": "Connection string failed."}));
+    let to_itself = app.post("/api/transferDB").json(json!({"local_to_remote": false})).ok();
+    let error = "Failed to transfer DB as it cannot transition into its current status: Local DB";
+    assert_eq!(to_itself, json!({"success": false, "error": error}));
+    assert_eq!(app.post("/api/transferDB").json(json!({"local_to_remote": true})).ok()["success"], false);
+
+    assert_eq!(current(), "local");
+    assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+}
+
+/// How many records a database holds, which are removed when `clear` is set.
+async fn records(address: &str, clear: bool) -> u64 {
+    let mut count = 0;
+    if address.starts_with("mongodb") {
+        let client = mongodb::Client::with_uri_str(address).await.unwrap();
+        let database = client.database("ytdl_material");
+        for name in database.list_collection_names().await.unwrap() {
+            let collection = database.collection::<Document>(&name);
+            count += collection.count_documents(doc! {}).await.unwrap();
+            if clear {
+                collection.delete_many(doc! {}).await.unwrap();
+            }
+        }
+        return count;
+    }
+    let (client, connection) = tokio_postgres::connect(address, tokio_postgres::NoTls).await.unwrap();
+    tokio::spawn(connection);
+    let tables = "SELECT table_name::text FROM information_schema.tables WHERE table_schema = 'public'";
+    for row in client.query(tables, &[]).await.unwrap() {
+        let table: String = row.get(0);
+        let counted: i64 = client.query_one(&format!("SELECT count(*) FROM {table}"), &[]).await.unwrap().get(0);
+        count += counted as u64;
+        if clear {
+            client.batch_execute(&format!("TRUNCATE {table}")).await.unwrap();
+        }
+    }
+    count
+}
+
+/// The databases named in `YTDL_TEST_DATABASES`, by their address. One that holds anything is left
+/// alone, as a move replaces all of it.
+struct Databases {
+    addresses: Vec<String>,
+    runtime: Runtime,
+    /// The tests share them.
+    _turn: MutexGuard<'static, ()>,
+}
+
+impl Databases {
+    fn named() -> Option<Self> {
+        static TURN: Mutex<()> = Mutex::new(());
+        let turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
+        let addresses = std::env::var("YTDL_TEST_DATABASES").ok()?;
+        let addresses: Vec<String> = addresses.split_whitespace().map(String::from).collect();
+        let runtime = Runtime::new().unwrap();
+        for address in &addresses {
+            assert_eq!(runtime.block_on(records(address, false)), 0, "{address} is not empty");
+        }
+        Some(Self { addresses, runtime, _turn: turn })
+    }
+
+    /// Empties one, and gives how many records it held.
+    fn clear(&self, address: &str) -> u64 {
+        self.runtime.block_on(records(address, true))
+    }
+}
+
+impl Drop for Databases {
+    /// They were empty before, so what is in them when a test fails is its own.
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            for address in &self.addresses {
+                self.clear(address);
+            }
+        }
+    }
+}
+
+/// What the settings call a database, the setting it is given by, and its name.
+fn about(address: &str) -> (&'static str, &'static str, &'static str) {
+    match address.starts_with("mongodb") {
+        true => ("mongo", "ytdl_mongodb_connection_string", "MongoDB"),
+        false => ("postgres", "ytdl_postgresdb_connection_string", "PostgreSQL"),
+    }
+}
+
+#[test]
+fn the_library_moves_to_another_database_and_back() {
+    let Some(databases) = Databases::named() else { return };
+    for address in &databases.addresses {
+        let (kind, setting, label) = about(address);
+        let app = App::prepared(&[("ytdl_remote_db_type", kind), (setting, address)], |root| {
+            root.write_json("appdata/local_db.json", &files());
+        });
+        let move_to = |remote: bool| {
+            let moved = app.post("/api/transferDB").json(json!({"local_to_remote": remote})).ok();
+            assert_eq!((&moved["success"], &moved["error"]), (&json!(true), &json!("")), "{address}");
+            let saved = app.root.read_json("appdata/default.json");
+            assert_eq!(saved["YtdlMaterial"]["Database"]["use_local_db"], !remote);
+            app.get("/api/getDBInfo").ok()
+        };
+
+        let info = move_to(true);
+        assert_eq!(info["current_db_label"], label);
+        assert_eq!(info["stats_by_table"]["files"]["records_count"], 2);
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+
+        rename(&app, "Renamed there");
+        assert_eq!(move_to(false)["current_db_type"], "local");
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Renamed there"]);
+        assert!(databases.clear(address) >= 2);
+    }
+}
+
+/// Turned on in the settings of an install that had the local one, as with a new container.
+#[test]
+fn an_empty_database_is_filled_from_the_local_one_as_the_server_starts() {
+    let Some(databases) = Databases::named() else { return };
+    for address in &databases.addresses {
+        let (kind, setting, label) = about(address);
+        let env = [("ytdl_use_local_db", "false"), ("ytdl_remote_db_type", kind), (setting, address)];
+        let app = App::prepared(&env, |root| {
+            root.write_json("appdata/local_db.json", &files());
+        });
+        assert_eq!(app.get("/api/getDBInfo").ok()["current_db_label"], label);
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+        assert_eq!(app.root.list("appdata/db_backup").len(), 1);
+        rename(&app, "Renamed there");
+        let (_, root) = app.stop();
+
+        // Only an empty one is: what is in it by now stays.
+        let app = App::start_in(root, &env).unwrap_or_else(|error| panic!("{error}"));
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Renamed there"]);
+        drop(app);
+        databases.clear(address);
+    }
+}
+
+#[test]
+fn everything_is_copied_from_one_kind_of_database_to_the_other() {
+    let Some(databases) = Databases::named() else { return };
+    let of = |kind| databases.addresses.iter().find(|address| about(address).0 == kind);
+    let (Some(postgres), Some(mongo)) = (of("postgres"), of("mongo")) else { return };
+    let connections = [("ytdl_use_local_db", "false"), (about(postgres).1, postgres), (about(mongo).1, mongo)];
+    let start = |root, more: &[(&str, &str)]| App::start_in(root, &[&connections, more].concat());
+    let app = App::prepared(&[&connections[..], &[("ytdl_remote_db_type", "postgres")]].concat(), |root| {
+        root.write_json("appdata/local_db.json", &files());
+    });
+    let (_, root) = app.stop();
+    std::fs::remove_file(root.at("appdata/local_db.json")).unwrap();
+
+    let app = start(root, &[("ytdl_db_migrate", "MongoDB")]).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(app.get("/api/getDBInfo").ok()["current_db_label"], "MongoDB");
+    assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+    // The settings are of the new one, and the old one still has everything.
+    let saved = app.root.read_json("appdata/default.json")["YtdlMaterial"]["Database"].take();
+    assert_eq!((&saved["remote_db_type"], &saved["db_migrate"]), (&json!("mongo"), &json!("")));
+    let (_, root) = app.stop();
+
+    // It is not done over something, and neither with one of them missing.
+    let fails = |started: Result<App, String>, why: &str| {
+        let error = started.err().unwrap_or_else(|| panic!("It started without: {why}"));
+        assert!(error.contains(why), "{error}");
+    };
+    fails(start(root, &[("ytdl_db_migrate", "postgres")]), "the PostgreSQL database already contains data");
+    let without = [("ytdl_use_local_db", "false"), (about(mongo).1, mongo), ("ytdl_db_migrate", "postgres")];
+    fails(App::try_start(&without, |_| ()), "requires both");
+    assert!(databases.clear(mongo) >= 2);
+    assert!(databases.clear(postgres) >= 2);
+}
+
+#[test]
+fn it_does_not_start_without_the_database_it_is_set_to() {
+    let nowhere = "postgres://ytdl@127.0.0.1:1/ytdl";
+    let env = [("ytdl_use_local_db", "false"), ("ytdl_postgresdb_connection_string", nowhere)];
+    let error = App::try_start(&env, |root| {
+        root.write_json("appdata/local_db.json", &files());
+    });
+    assert!(error.err().unwrap().contains("Startup failed"));
+}

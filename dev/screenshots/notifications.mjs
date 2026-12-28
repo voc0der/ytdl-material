@@ -4,24 +4,24 @@
 // the panel is where the actions attached to one live: play what finished, retry what failed,
 // look at the task that ran. None of that is reachable from a page, so this seeds the
 // notifications a real run would have produced and works them the way a person would -- opens
-// the bell, filters, acts, removes one, clears the rest -- checking what the backend recorded
+// the bell, filters, acts, removes one, clears the rest -- checking what the server recorded
 // each time. It also checks the shape of the library cards behind it, which are the other half
 // of what the home page looks like.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). It downloads nothing from the network. Screenshots at a
 // desktop and a phone width, light and dark, are left in the shots folder it prints.
 //
 // Usage: node notifications.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, HERE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say,
-    startBackend, writeMigrationFlags
+    CACHE, HERE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say,
+    startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
@@ -252,12 +252,12 @@ async function removing(page) {
     await page.waitForTimeout(600);
     check('removing one takes it out of the panel', await page.locator('.notification-row').count() === before - 1);
     const stored = await storedNotifications();
-    check('and out of the backend', stored.length === before - 1, `${stored.length} left`);
+    check('and out of the server', stored.length === before - 1, `${stored.length} left`);
 
     await page.getByRole('button', { name: 'Clear all' }).click();
     await page.waitForTimeout(800);
     check('clearing empties the panel', (await panel(page).innerText()).includes('No notifications available'));
-    check('and the backend', (await storedNotifications()).length === 0);
+    check('and the server', (await storedNotifications()).length === 0);
     await shoot(page, 'notifications-empty-desktop');
 
     await closeBell(page);
@@ -329,26 +329,26 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and the notifications in ${RUN_DIR}`);
+    say(`Staging the server and the notifications in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     const browser = await chromium.launch();
     const errors = [];
     try {
-        check('the seeded notifications are what the backend serves',
+        check('the seeded notifications are what the server serves',
             (await storedNotifications()).length === seeded.notifications.length);
 
         const page = await newPage(browser, 'desktop', errors);
@@ -369,7 +369,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

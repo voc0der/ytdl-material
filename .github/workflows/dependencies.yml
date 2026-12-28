@@ -26,19 +26,12 @@ jobs:
         with:
           node-version: '26'
           cache: 'npm'
-          cache-dependency-path: |
-            package-lock.json
-            backend/package-lock.json
 
-      - name: Install frontend dependencies
+      - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Install backend dependencies
-        run: npm ci --ignore-scripts
-        working-directory: ./backend
-
-      - name: Check frontend dependencies
-        id: frontend_outdated
+      - name: Check dependencies
+        id: outdated
         continue-on-error: true
         run: |
           set +e
@@ -51,34 +44,14 @@ jobs:
           fi
 
           node "$GITHUB_WORKSPACE/.github/scripts/check-outdated.js"
-
-      - name: Check backend dependencies
-        id: backend_outdated
-        continue-on-error: true
-        run: |
-          set +e
-          npm outdated --json > outdated.json
-          status=$?
-          set -e
-
-          if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then
-            exit "$status"
-          fi
-
-          node "$GITHUB_WORKSPACE/.github/scripts/check-outdated.js"
-        working-directory: ./backend
 
       - name: Report dependency status
         if: always()
         env:
-          FRONTEND_OUTCOME: ${{ steps.frontend_outdated.outcome }}
-          BACKEND_OUTCOME: ${{ steps.backend_outdated.outcome }}
+          OUTCOME: ${{ steps.outdated.outcome }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
-          echo "Frontend check outcome: $FRONTEND_OUTCOME"
-          echo "Backend check outcome: $BACKEND_OUTCOME"
-
-          if [ "$FRONTEND_OUTCOME" != "failure" ] && [ "$BACKEND_OUTCOME" != "failure" ]; then
+          if [ "$OUTCOME" != "failure" ]; then
             echo "Every dependency is at the version its declared range wants, apart from releases under 3.5 days old."
             exit 0
           fi
@@ -93,5 +66,5 @@ jobs:
             exit 0
           fi
 
-          echo "One or more dependency checks reported outdated packages."
+          echo "There are outdated packages, listed above."
           exit 1

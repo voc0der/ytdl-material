@@ -7,18 +7,18 @@
 // Screenshots of each page, at a desktop and a phone width, are left in the shots folder it
 // prints.
 //
-// Nothing is mocked: the frontend is built from the working tree, the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree, the server runs from a
 // throwaway copy (see stage.mjs), and yt-dlp downloads from the site. That is also why it is
 // not part of CI -- it fails when the site does.
 //
 // Usage: node downloads.mjs [--skip-build] [--keep] [--url <playlist url>]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { mkdir, rm, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say, sleep, startBackend,
+    CACHE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say, sleep, startServer,
     writeMigrationFlags
 } from './stage.mjs';
 
@@ -72,7 +72,7 @@ async function waitFor(description, predicate, timeout_ms = 60_000) {
         if (value) return value;
         await sleep(500);
     }
-    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (backend log: ${join(RUN_DIR, 'backend.log')})`);
+    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (server log: ${join(RUN_DIR, 'server.log')})`);
 }
 
 async function allDownloads() {
@@ -390,7 +390,7 @@ async function scheduleATask(page) {
         const { tasks } = await api('getTasks');
         return tasks.find(entry => entry.key === 'backup_local_db')?.schedule ?? null;
     }, 30_000);
-    check('the schedule reached the backend', saved.type === 'recurring' && Array.isArray(saved.data.dayOfWeek), JSON.stringify(saved.data));
+    check('the schedule reached the server', saved.type === 'recurring' && Array.isArray(saved.data.dayOfWeek), JSON.stringify(saved.data));
 
     await waitFor('the card to show the next run', async () => (await card.innerText()).includes('Next'), 30_000);
     check('the card says when it runs next', true);
@@ -444,21 +444,21 @@ async function main() {
     const playlist_url = argValue('--url') ?? DEFAULT_PLAYLIST;
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend in ${RUN_DIR}`);
+    say(`Staging the server in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     await writeMigrationFlags(RUN_DIR);
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT, {
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT, {
         // No Deno is assumed; yt-dlp can use the Node running this script instead.
         ytdl_js_runtimes: 'node',
         // One at a time, so the rest of the batch is reliably still queued to pause. The
@@ -488,7 +488,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

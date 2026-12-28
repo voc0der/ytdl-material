@@ -3,35 +3,35 @@
 //
 // Sharing is the one feature that needs two accounts at once, and what it must not do -- let the
 // second account change anything of the first's -- is invisible from either account's own pages.
-// So this stages both, drives the pages the way each person would, and asks the backend after
+// So this stages both, drives the pages the way each person would, and asks the server after
 // every step what it recorded, including that the writes a shared library does not offer are
 // refused when they are asked for anyway.
 //
-// Bob's videos are the sample from the backend tests, so the stream the player asks for has
+// Bob's videos are the sample from the server's tests, so the stream the player asks for has
 // bytes to answer with. What is checked is that the stream is served to the viewer, not that
 // it plays.
 //
-// The backend limits /api/auth to 25 requests in 15 minutes per address. A run makes about
-// fifteen, and the count lives in the backend process, which every run boots afresh.
+// The server limits /api/auth to 25 requests in 15 minutes per address. A run makes about
+// fifteen, and the count lives in the server process, which every run boots afresh.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). It downloads nothing. Screenshots at a desktop and a phone
 // width, light and dark, are left in the shots folder it prints.
 //
 // Usage: node sharing.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with both accounts, Bob's library still shared.
+//   --keep leaves the server running with both accounts, Bob's library still shared.
 
 import { chromium } from 'playwright';
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, HERE, REPO_ROOT, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say,
-    startBackend, writeMigrationFlags
+    CACHE, HERE, REPO_ROOT, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say,
+    startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
-const SAMPLE_VIDEO = join(REPO_ROOT, 'backend', 'test', 'sample_mp4.mp4');
+const SAMPLE_VIDEO = join(REPO_ROOT, 'server', 'tests', 'samples', 'sample_mp4.mp4');
 const RUN_DIR = join(CACHE, 'sharing');
 const SHOTS_DIR = join(RUN_DIR, 'shots');
 // Beside the README capture's 17449 and the other harnesses' 17450 to 17458.
@@ -421,21 +421,21 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and two libraries in ${RUN_DIR}`);
+    say(`Staging the server and two libraries in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend in multi-user mode on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true' });
+    say(`Booting the server in multi-user mode on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true' });
 
     const browser = await chromium.launch();
     const errors = [];
@@ -468,7 +468,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

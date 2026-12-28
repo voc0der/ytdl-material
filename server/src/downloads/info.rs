@@ -133,7 +133,7 @@ pub async fn run(app: &'static App, step: &Step, download: Value) -> Result<Done
         let folder = paths::join(&app.config.text("ytdl_users_base_path"), &[owner, kind.name()]);
         options["customFileFolderPath"] = format!("{folder}/").into();
     }
-    let build = |options: &Value| args::build(app, &Asked { url, kind: kind.name(), options, owner }, true);
+    let build = |options: &Value| args::build(app.config, &Asked { url, kind: kind.name(), options, owner }, true);
     let mut arguments = build(&options);
 
     // A subscription's check knows some of a video already, though not always enough.

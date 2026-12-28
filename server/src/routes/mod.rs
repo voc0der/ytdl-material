@@ -153,11 +153,11 @@ impl Route {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data;
+    use crate::auth::{Identity, Need};
     use std::collections::HashSet;
 
     #[test]
-    fn paths_match_as_in_express() {
+    fn paths_match_in_either_case_and_with_a_slash() {
         assert_eq!(matches("/api/getFile", "/API/getfile/"), Some(vec![]));
         assert_eq!(matches("/s/:share_id", "/s/abc"), Some(vec![("share_id", "abc".into())]));
         assert!(matches("/s/:share_id", "/s/").is_none() && matches("/s/:share_id", "/s/a/b").is_none());
@@ -165,26 +165,152 @@ mod tests {
         assert!(matches("/api/getFile", "/api/getFiles").is_none() && matches("/api/getFile", "/").is_none());
     }
 
+    /// What the API's description says of a method of a path. Clients are written by it.
+    struct Described {
+        method: String,
+        path: String,
+        /// The credentials it takes, with an empty name for none. Every operation has to say.
+        credentials: Option<Vec<String>>,
+    }
+
+    fn described() -> Vec<Described> {
+        let description = include_str!("../../../Public API v1.yaml");
+        let paths = description.split_once("\npaths:\n").unwrap().1.split_once("\ncomponents:").unwrap().0;
+        let mut found: Vec<Described> = vec![];
+        let mut path = String::new();
+        let mut key = "";
+        for line in paths.lines() {
+            let text = line.trim();
+            match line.len() - line.trim_start().len() {
+                2 => path = text.trim_matches(['\'', '"', ':']).replace('{', ":").replace('}', ""),
+                4 => {
+                    let method = text.trim_end_matches(':').to_uppercase();
+                    found.push(Described { method, path: path.clone(), credentials: None });
+                }
+                6 => {
+                    key = text.split(':').next().unwrap();
+                    if text == "security: []" {
+                        found.last_mut().unwrap().credentials = Some(vec!["".into()]);
+                    }
+                }
+                8 if key == "security" => {
+                    let name = text.trim_start_matches("- ").trim_end_matches(": []").trim_matches(['{', '}']);
+                    found.last_mut().unwrap().credentials.get_or_insert_default().push(name.into());
+                }
+                _ => {}
+            }
+        }
+        found
+    }
+
+    fn entry(method: &str, path: &str) -> &'static Entry {
+        let found = ENTRIES.iter().find(|entry| entry.method.as_str() == method && entry.path == path);
+        found.unwrap_or_else(|| panic!("{method} {path} is not a route"))
+    }
+
+    fn paths_where(so: impl Fn(&Guard) -> bool) -> Vec<&'static str> {
+        let mut paths: Vec<_> = ENTRIES.iter().filter(|entry| so(&entry.guard)).map(|entry| entry.path).collect();
+        paths.sort();
+        paths
+    }
+
+    /// Each has to have a reason, because "it was already like that" is how such a list grows.
     #[test]
-    fn has_the_routes_of_the_node_server() {
-        let known: HashSet<(String, String)> = data::ROUTES
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|route| (route[0].as_str().unwrap().into(), route[1].as_str().unwrap().into()))
-            .collect();
-        let of_api = |path: &str| path.starts_with("/api/") || path.starts_with("/s/");
-        let here: Vec<(String, String)> = ENTRIES
-            .iter()
-            .map(|entry| (entry.method.to_string(), entry.path.to_string()))
-            .filter(|(_, path)| of_api(path))
-            .collect();
-        let distinct: HashSet<(String, String)> = here.iter().cloned().collect();
-        assert_eq!(here.len(), distinct.len(), "a route is listed twice");
-        let missing: Vec<_> =
-            known.iter().filter(|(_, path)| of_api(path)).filter(|route| !distinct.contains(*route)).collect();
-        let unknown: Vec<_> = distinct.difference(&known).collect();
-        assert!(missing.is_empty() && unknown.is_empty(), "missing: {missing:?}, unknown: {unknown:?}");
+    fn only_these_answer_someone_who_is_not_signed_in() {
+        let open = paths_where(|guard| guard.need == Need::Nothing);
+        let expected = [
+            // The sign-in page asks whether there is an administrator, and how to sign in.
+            "/api/auth/adminExists",
+            "/api/auth/header/login",
+            "/api/auth/jwtAuth",
+            "/api/auth/login",
+            "/api/auth/oidc/callback",
+            "/api/auth/oidc/login",
+            "/api/auth/oidc/status",
+            // It decides by itself whether registration is open to strangers.
+            "/api/auth/register",
+            // What is playing along with a share link, which has no account.
+            "/api/checkConcurrentStream",
+            // The sign-in page is drawn from it. It leaves out what is secret.
+            "/api/config",
+            "/api/incrementViewCount",
+            // Telegram proves itself with the secret of the webhook.
+            "/api/telegramRequest",
+            // The footer of the sign-in page.
+            "/api/versionInfo",
+            // The documentation, which has a setting of its own.
+            "/docs",
+            "/docs/*",
+            "/openapi.yaml",
+            // Share links. What one opens asks for itself.
+            "/s/:share_id",
+        ];
+        assert_eq!(open, expected);
+    }
+
+    #[test]
+    fn links_and_shared_libraries_reach_these_and_no_other() {
+        let by_share_link = paths_where(|guard| guard.need == Need::SignedInOrShared);
+        let expected = [
+            "/api/downloadFileFromServer",
+            "/api/getComments",
+            "/api/getFile",
+            "/api/getPlaylist",
+            "/api/stream",
+            "/api/streamSubtitle",
+            "/api/trickplay",
+        ];
+        assert_eq!(by_share_link, expected);
+        assert_eq!(paths_where(|guard| guard.identity == Identity::NeededOrPlaybackLink), ["/api/stream"]);
+
+        // Each of these reads. The library of another account is shown, and never changed.
+        let expected = [
+            "/api/getAllFiles",
+            "/api/getComments",
+            "/api/getFile",
+            "/api/getPlaylist",
+            "/api/getPlaylists",
+            "/api/resolvePlayerLink/:share_id",
+            "/api/stream",
+            "/api/streamSubtitle",
+            "/api/thumbnail/:uid",
+            "/api/trickplay",
+        ];
+        assert_eq!(paths_where(|guard| guard.library), expected);
+    }
+
+    #[test]
+    fn the_server_is_run_by_administrators() {
+        for route in [
+            "setConfig restartServer transferDB restoreDBBackup getUsers getRoles updateUser deleteUser",
+            "changeUserPermissions changeRolePermissions updateServer logs clearAllLogs uploadCookies testCookies",
+        ]
+        .iter()
+        .flat_map(|names| names.split(' '))
+        {
+            assert!(entry("POST", &format!("/api/{route}")).guard.need == Need::Admin, "{route}");
+        }
+        // A token that could make tokens would outlive its own end.
+        for route in ["listAPITokens", "generateAPIToken", "revokeAPIToken", "adminAPIKey"] {
+            assert!(entry("POST", &format!("/api/{route}")).guard.no_token, "{route}");
+        }
+    }
+
+    #[test]
+    fn has_every_route_that_is_described_and_none_twice() {
+        let here: Vec<_> = ENTRIES.iter().map(|entry| (entry.method.as_str(), entry.path)).collect();
+        assert_eq!(here.len(), here.iter().collect::<HashSet<_>>().len(), "a route is listed twice");
+
+        let described = described();
+        assert!(described.len() > 100, "read {} operations", described.len());
+        for Described { method, path, credentials } in described {
+            let guard = &entry(&method, &path).guard;
+            let credentials = credentials.unwrap_or_else(|| panic!("{method} {path} does not say who may use it"));
+            let is_open = matches!(guard.need, Need::Nothing | Need::SignedInOrShared);
+            assert_eq!(credentials.contains(&"".into()), is_open, "{method} {path}: {credentials:?}");
+            let by_playback_link = guard.identity == Identity::NeededOrPlaybackLink;
+            assert_eq!(credentials.contains(&"Playback file link".into()), by_playback_link, "{method} {path}");
+        }
     }
 
     #[test]

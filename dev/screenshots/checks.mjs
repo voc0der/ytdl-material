@@ -8,19 +8,19 @@
 // raising the limit in Settings starts more. Each time it compares what the toolbar's ring,
 // its menu and the Subscriptions page say with what is really running.
 //
-// The frontend is built from the working tree and the backend runs from a throwaway copy (see
+// The frontend is built from the working tree and the server runs from a throwaway copy (see
 // stage.mjs). It uses no network. Screenshots at a desktop and a phone width, light and dark,
 // are left in the shots folder it prints.
 //
 // Usage: node checks.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { chmod, cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, HERE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say, sleep,
-    startBackend, writeMigrationFlags
+    CACHE, HERE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say, sleep,
+    startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
@@ -57,10 +57,10 @@ async function waitFor(description, predicate, timeout_ms = 15_000) {
         if (value) return value;
         await sleep(100);
     }
-    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (backend log: ${join(RUN_DIR, 'backend.log')})`);
+    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (server log: ${join(RUN_DIR, 'server.log')})`);
 }
 
-// Who the backend says is being checked and who is waiting, in the order they will be.
+// Who the server says is being checked and who is waiting, in the order they will be.
 async function line() {
     const response = await fetch(`${BASE}/api/getSubscriptionChecks`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}'
@@ -105,10 +105,6 @@ async function seed() {
     }
     await writeFile(join(RUN_DIR, 'appdata', 'local_db.json'), JSON.stringify({ subscriptions }, null, 2));
     await writeMigrationFlags(RUN_DIR);
-
-    // Startup would otherwise fetch the real yt-dlp over the stand-in.
-    await writeFile(join(RUN_DIR, 'checks-app.js'),
-        `require('./youtube-dl').checkForYoutubeDLUpdate = async () => {};\nrequire('./app.js');\n`);
 }
 
 async function newPage(browser, device, errors, theme = 'dark') {
@@ -157,7 +153,7 @@ async function closeMenu(page) {
     await menu(page).waitFor({ state: 'detached', timeout: 5000 });
 }
 
-// The names in the menu, once they have caught up with the backend.
+// The names in the menu, once they have caught up with the server.
 async function menuShows(page, { running, waiting }) {
     await openMenu(page);
     return waitFor('the menu to catch up', async () => {
@@ -293,22 +289,26 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend in ${RUN_DIR}`);
+    say(`Staging the server in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     await seed();
 
-    say(`Booting the backend on ${BASE}...`);
-    // Nothing is downloaded: what a check finds stays queued, which is all this run needs of it.
-    const backend = await startBackend(RUN_DIR, PORT, { ytdl_max_concurrent_downloads: '0' }, 'checks-app.js');
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT, {
+        // Nothing is downloaded: what a check finds stays queued, which is all this run needs of it.
+        ytdl_max_concurrent_downloads: '0',
+        // Startup would otherwise fetch the real yt-dlp over the stand-in. Nothing answers there.
+        HTTPS_PROXY: 'http://127.0.0.1:9'
+    });
 
     const browser = await chromium.launch();
     const errors = [];
@@ -325,7 +325,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

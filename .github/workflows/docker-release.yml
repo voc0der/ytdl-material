@@ -64,7 +64,7 @@ jobs:
         with:
           name: "version.json"
           json: '{"type": "docker", "tag": "${{ steps.release-meta.outputs.primary_tag }}", "commit": "${{ steps.vars.outputs.sha_short }}", "date": "${{ steps.date.outputs.date }}"}'
-          dir: 'backend/'
+          dir: 'server/'
 
       - name: Generate Docker image metadata
         id: docker-meta
@@ -96,8 +96,8 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Built without the layer cache. The Dockerfile fetches the newest Ubuntu updates, Node,
-      # npm, ffmpeg and the rest as it runs, and a release ships them as they are that day,
+      # Built without the layer cache. The Dockerfile fetches the newest Ubuntu updates,
+      # ffmpeg, Deno and the rest as it runs, and a release ships them as they are that day,
       # not as a cached build first found them. build.yml scans an image built the same way.
       - name: build & push images
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

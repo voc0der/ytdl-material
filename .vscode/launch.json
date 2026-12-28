@@ -2,25 +2,19 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Dev: Debug Backend",
-      "type": "node",
+      "name": "Dev: Debug Server",
+      "type": "lldb",
       "request": "launch",
-      "program": "${workspaceFolder}/backend/app.js",
-      "cwd": "${workspaceFolder}/backend",
+      "cargo": {
+        "cwd": "${workspaceFolder}/server",
+        "args": [
+          "build"
+        ]
+      },
+      "cwd": "${workspaceFolder}/server",
       "env": {
         "YTDL_MODE": "debug"
-      },
-      "console": "integratedTerminal",
-      "skipFiles": [
-        "<node_internals>/**"
-      ]
-    },
-    {
-      "name": "Dev: Attach Backend",
-      "type": "node",
-      "request": "attach",
-      "port": 9229,
-      "restart": true
+      }
     },
     {
       "name": "Dev: Launch Frontend (Edge)",

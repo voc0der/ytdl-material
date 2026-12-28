@@ -109,8 +109,8 @@ impl Directory {
 
         let options = settings.value("tlsOptions");
         let start_tls = settings.field("starttls").is_some_and(|value| *value == true) && url.scheme() == "ldap";
-        // Options for TLS turn it on, whatever the address says, as they do on the Node server.
-        // Without this the passwords would be sent in the clear.
+        // Options for TLS turn it on, whatever the address says. Without this the passwords would be
+        // sent in the clear.
         let has_options = options.as_object().is_some_and(|options| !options.is_empty());
         if has_options && !start_tls && url.scheme() == "ldap" {
             let port = url.port().unwrap_or(389);

@@ -1,7 +1,7 @@
 {
   "name": "ytdl-material-screenshots",
   "version": "1.0.0",
-  "description": "Boots the backend against a throwaway library and captures the README screenshot.",
+  "description": "Boots the server against a throwaway library and captures the README screenshot.",
   "scripts": {
     "capture": "node capture.mjs"
   },

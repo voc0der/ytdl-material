@@ -107,7 +107,7 @@ mod tests {
     }
 
     #[test]
-    fn becomes_the_pattern_the_node_server_makes() {
+    fn becomes_a_pattern() {
         for (data, expected) in [
             (json!({"hour": 3, "minute": 30}), "0 30 3 * * *"),
             (json!({"minute": 5}), "0 5 * * * *"),
@@ -146,9 +146,10 @@ mod tests {
         );
     }
 
-    /// Each expected time was given by the library the Node server uses.
+    /// Schedules saved by releases before 1.5.0 run when they did there: each expected time is that of
+    /// the library those used.
     #[test]
-    fn runs_as_it_does_there_when_the_clocks_change() {
+    fn runs_when_it_should_as_the_clocks_change() {
         for (zone, data, from, expected) in [
             (
                 "America/New_York",

@@ -1,6 +1,6 @@
 name: Dependency Audit
 
-# Known vulnerabilities in the npm packages. A pull request fails only for a
+# Known vulnerabilities in the npm packages and the Rust crates. A pull request fails only for a
 # vulnerable package it adds or changes: an advisory published against a package
 # main already has is not the pull request's doing, and fails main's run instead.
 # New advisories appear without any change here, so main is also audited daily.
@@ -22,8 +22,8 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      # Compares the pull request's dependency graph with its base branch's, both
-      # lockfiles included, and fails on a high or critical advisory against any
+      # Compares the pull request's dependency graph with its base branch's, every
+      # lockfile included, and fails on a high or critical advisory against any
       # package version the pull request brings in.
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
@@ -31,15 +31,10 @@ jobs:
           license-check: false
           comment-summary-in-pr: never
 
-  # GitHub adds the lockfile to the name; a skipped job couldn't fill it in.
-  audit:
+  npm:
     name: npm packages
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        lockfile: [package-lock.json, backend/package-lock.json]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,8 +48,24 @@ jobs:
       # The audit reads the lockfile, so nothing is installed. It includes
       # development packages, which run during builds and tests.
       - name: npm audit
-        env:
-          LOCKFILE: ${{ matrix.lockfile }}
-        run: |
-          cd "$(dirname "$LOCKFILE")"
-          npm audit --audit-level=high
+        run: npm audit --audit-level=high
+
+  crates:
+    name: Rust crates
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # renovate: datasource=crate depName=cargo-audit
+      CARGO_AUDIT_VERSION: 0.23.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install cargo-audit
+        run: cargo install --locked "cargo-audit@$CARGO_AUDIT_VERSION"
+
+      - name: cargo audit
+        run: cargo audit
+        working-directory: server

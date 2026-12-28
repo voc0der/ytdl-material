@@ -54,6 +54,7 @@ impl Updates {
     /// Accounts for what a server leaves in the working folder as it restarts.
     pub fn new() -> Self {
         let is_updated = Path::new(MARK).exists();
+        // The second is from a release before 1.5.0.
         for file in [MARK, "restart_general.json"] {
             let _ = fs::remove_file(file);
         }

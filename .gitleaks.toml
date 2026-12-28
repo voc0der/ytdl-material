@@ -11,16 +11,15 @@ targetRules = ["generic-api-key"]
 condition = "AND"
 # The translation files key each message by a 40-digit hex hash of its source text, so a
 # message about an API key or a password puts a hash right after those words.
-paths = ['''^(src|backend/public)/assets/i18n/messages\.[A-Za-z-]+\.json$''']
+paths = ['''^(src|(backend|server)/public)/assets/i18n/messages\.[A-Za-z-]+\.json$''']
 regexes = ['''^[0-9a-f]{40}$''']
 
 [[allowlists]]
 description = "The retired API constant"
 targetRules = ["generic-api-key"]
 condition = "AND"
-# A fixed key the frontend once sent and the backend required. It gated nothing, since
-# both halves were public, and nothing accepts it now. The test that keeps it out of
-# app.js names it, and old builds of the frontend carry it.
+# A fixed key the frontend once sent and the server required. It gated nothing, since
+# both halves were public, and nothing accepts it now. Older commits have it.
 paths = [
   '''^backend/app\.js$''',
   '''^src/app/posts\.services\.ts$''',

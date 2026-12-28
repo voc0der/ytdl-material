@@ -2,7 +2,7 @@
 // shows.
 //
 // Like the README capture, these are the real app: the frontend is built from the working tree
-// and served by the real backend running from a throwaway copy (see stage.mjs). Only the data is
+// and served by the real server running from a throwaway copy (see stage.mjs). Only the data is
 // staged -- the README's NASA library, with subscriptions that claim some of it, a download
 // queue in the middle of a subscription check, notifications and task history
 // (fixtures/gallery.json). It downloads nothing: the queued downloads are held by a concurrent
@@ -13,7 +13,7 @@
 // shows a frame from that video rather than a test pattern. That needs ffmpeg.
 //
 // Usage: node gallery.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { execFile } from 'node:child_process';
@@ -22,8 +22,8 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import {
-    CACHE, HERE, REPO_ROOT, buildFrontend, copyBackend, hasFrontendBuild, isListening,
-    releaseBackend, say, startBackend, writeMigrationFlags
+    CACHE, HERE, REPO_ROOT, buildFrontend, stageServer, hasFrontendBuild, isListening,
+    releaseServer, say, startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
@@ -128,7 +128,7 @@ async function seed() {
     });
 
     // The shapes createDownload and a finished download leave behind. A running download is
-    // recorded mid-step (step 2, the step not finished) rather than `running`, which the backend
+    // recorded mid-step (step 2, the step not finished) rather than `running`, which the server
     // would pause at startup; nothing picks up a step that is not finished.
     const download_queue = gallery.downloads.map((download, index) => {
         const sub = download.subscription ? subscriptionById(download.subscription) : null;
@@ -201,7 +201,7 @@ async function seed() {
 }
 
 // Schedules as a person would set them from the Tasks page. The page says when each runs next,
-// counted by the backend from its own clock, so each is set a whole number of hours or days
+// counted by the server from its own clock, so each is set a whole number of hours or days
 // from now: the card then reads the same whatever time the harness runs.
 async function scheduleTasks() {
     const now = new Date();
@@ -339,7 +339,7 @@ async function capturePages(browser, seeded, device, shots, errors) {
     await context.close();
 }
 
-// On the real clock rather than the held one: when a task runs next is the backend's to say,
+// On the real clock rather than the held one: when a task runs next is the server's to say,
 // counted from its own now.
 async function captureTasks(browser, device, shots, errors) {
     const context = await newContext(browser, device);
@@ -371,21 +371,21 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and the gallery library in ${RUN_DIR}`);
+    say(`Staging the server and the gallery library in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(RUN_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT, { ytdl_max_concurrent_downloads: '0' });
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT, { ytdl_max_concurrent_downloads: '0' });
 
     const browser = await chromium.launch();
     const shots = [];
@@ -410,7 +410,7 @@ async function main() {
         for (const error of errors) console.log(`    page console error: ${error.slice(0, 200)}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 }
 

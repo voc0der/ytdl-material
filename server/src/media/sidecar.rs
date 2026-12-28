@@ -382,8 +382,8 @@ pub fn version_of(metadata: &fs::Metadata) -> Value {
 pub fn is_version(noted: &Value, metadata: &fs::Metadata) -> bool {
     let current = version_of(metadata);
     let number = |version: &Value, name| js::finite(version.field(name));
-    // Node reads a time of whole milliseconds and a fraction, which a float does not always
-    // hold to the last digit.
+    // A time is noted as milliseconds and a fraction, which a float does not always hold to the
+    // last digit.
     let is_close = |(noted, current): (f64, f64)| (noted - current).abs() < 0.01;
     number(noted, "size") == number(&current, "size")
         && number(noted, "mtime_ms").zip(number(&current, "mtime_ms")).is_some_and(is_close)

@@ -30,8 +30,6 @@
 /.sass-cache
 /connect.lock
 /coverage
-backend/coverage/
-backend/coverage-run.log
 /libpeerconnection.log
 npm-debug.log
 testem.log
@@ -46,32 +44,12 @@ testem.log
 Thumbs.db
 
 node_modules/*
-backend/node_modules/*
 ytdl-material/node_modules/*
-backend/subscriptions/archives/*
-backend/subscriptions/playlists/*
-backend/subscriptions/channels/*
-backend/db.json
-backend/public/assets/i18n/*.xlf
-backend/public/assets/default.json
-backend/subscriptions/channels/*
-backend/subscriptions/playlists/*
-backend/subscriptions/archives/*
-backend/*.exe
 src/assets/default.json
-backend/appdata/db.json
-backend/appdata/archives/archive_audio.txt
-backend/appdata/archives/archive_video.txt
-backend/appdata/archives/blacklist_audio.txt
-backend/appdata/archives/blacklist_video.txt
-backend/appdata/logs/combined.log
-backend/appdata/logs/error.log
-backend/appdata/users.json
-backend/users/*
-backend/appdata/cookies.txt
-backend/public
 src/assets/i18n/*.json
 /server/target/
+/server/public/
+/server/version.json
 
 # User Files
 # Anchored: unanchored patterns match a directory of that name at any depth, and
@@ -83,13 +61,16 @@ src/assets/i18n/*.json
 /subscriptions/
 /users/
 /hooks/
-/backend/db/
-/backend/appdata/
-/backend/audio/
-/backend/video/
-/backend/subscriptions/
-/backend/users/
-/backend/hooks/
+/server/db.json
+/server/appdata/*
+!/server/appdata/default.json
+/server/audio/
+/server/video/
+/server/subscriptions/
+/server/users/
+/server/hooks/
+# Where the server used to be. A checkout from before can still have its data here.
+/backend/
 
 # Modern local/dev files
 .env

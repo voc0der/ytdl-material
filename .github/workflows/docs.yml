@@ -8,8 +8,7 @@ on:
       - 'dev/docs/**'
       - 'mkdocs.yml'
       - 'requirements-docs.txt'
-      - 'backend/config.js'
-      - 'backend/consts.js'
+      - 'server/data/**'
       - '.github/workflows/docs.yml'
   push:
     branches: [main]
@@ -19,8 +18,7 @@ on:
       - 'dev/docs/**'
       - 'mkdocs.yml'
       - 'requirements-docs.txt'
-      - 'backend/config.js'
-      - 'backend/consts.js'
+      - 'server/data/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 

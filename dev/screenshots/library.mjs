@@ -4,7 +4,7 @@
 // editor picks from every file there is and puts them in order, and the duplicates page deletes
 // the copies it finds. So this stages one -- the README's NASA videos and their playlists, plus
 // a few of those videos downloaded again -- and works both pages the way a person would,
-// checking what the backend recorded each time.
+// checking what the server recorded each time.
 //
 // It exists because of NG0919: the editor once embedded the media library that opens it, the two
 // imported each other, and the production bundle evaluated the editor first. New playlist then
@@ -12,13 +12,13 @@
 // evaluate modules in an order where both are defined. Nothing short of a production build in a
 // browser catches that class of bug, so that is what this runs.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). It downloads nothing, and needs ffmpeg for the two clips it
 // makes cover art from. Screenshots at a desktop and a phone width, light and dark, are left in
 // the shots folder it prints.
 //
 // Usage: node library.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { execFile } from 'node:child_process';
@@ -28,8 +28,8 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import {
-    CACHE, HERE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say,
-    startBackend, writeMigrationFlags
+    CACHE, HERE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say,
+    startServer, writeMigrationFlags
 } from './stage.mjs';
 
 const FIXTURES = join(HERE, 'fixtures');
@@ -269,7 +269,7 @@ async function creatingOne(page, seeded) {
 
     const created = (await storedPlaylists()).find(playlist => playlist.name === 'Harness picks');
     const expected = picks.map(pick => seeded.files.find(file => file.title.startsWith(pick.slice(0, 12))).uid);
-    check('the backend has it, in that order', created && JSON.stringify(created.uids) === JSON.stringify(expected));
+    check('the server has it, in that order', created && JSON.stringify(created.uids) === JSON.stringify(expected));
     await page.waitForTimeout(800);
     check('and the library shows it without a reload',
         await page.locator('app-unified-file-card', { hasText: 'Harness picks' }).count() === 1);
@@ -318,7 +318,7 @@ async function editingOne(page, seeded, created) {
 
     const stored = (await storedPlaylists()).find(playlist => playlist.id === created.id);
     const titleOf = uid => seeded.files.find(file => file.uid === uid)?.title;
-    check('the backend has the new name', stored?.name === 'Harness picks, edited', stored?.name);
+    check('the server has the new name', stored?.name === 'Harness picks, edited', stored?.name);
     check('and the new order', JSON.stringify(stored?.uids.map(titleOf)) === JSON.stringify(reversed));
 }
 
@@ -356,7 +356,7 @@ async function coverArt(page, seeded) {
     check('which takes a frame from the video, there being no URL to fetch it from', told);
 
     const stored = (await storedFiles()).find(file => file.uid === station.uid);
-    check('the backend records the new art, not the broken .jpg beside it',
+    check('the server records the new art, not the broken .jpg beside it',
         stored?.thumbnailPath?.endsWith('.webp') && stored?.thumbnail_updated_at > 0, stored?.thumbnailPath);
     const row_image = editor(page).locator('.order-row img').first();
     await waitForDecoded(page, row_image);
@@ -454,7 +454,7 @@ async function theDuplicatesPage(page, seeded) {
     const kept = (await storedFiles()).filter(file => file.id === 'jupiter-great-red-spot');
     check('Remove oldest keeps only the latest download', kept.length === 1 && kept[0].uid === jupiter[jupiter.length - 1].uid);
     check('with nothing left the page says so', (await page.locator('.empty-state h2').innerText()).includes('No duplicates'));
-    check('and so does the backend', (await storedDuplicates()).length === 0);
+    check('and so does the server', (await storedDuplicates()).length === 0);
     await shoot(page, 'duplicates-empty-desktop');
 }
 
@@ -474,26 +474,26 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend and the library in ${RUN_DIR}`);
+    say(`Staging the server and the library in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     const seeded = await seed();
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     const browser = await chromium.launch();
     const errors = [];
     try {
-        check('the seeded library is what the backend serves', (await storedFiles()).length === seeded.files.length);
+        check('the seeded library is what the server serves', (await storedFiles()).length === seeded.files.length);
 
         const page = await newPage(browser, 'desktop', errors);
         const created = await creatingOne(page, seeded);
@@ -514,7 +514,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

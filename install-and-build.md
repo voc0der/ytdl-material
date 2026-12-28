@@ -6,79 +6,82 @@ If you want Docker, use the [Docker section in README.md](./README.md#docker).
 
 ## Prerequisites
 
+The release has programs for 64-bit Linux, on x86-64 and ARM64 processors. They run on Debian 12, Ubuntu 22.04 and newer systems. On any other system, use Docker.
+
 Required dependencies:
 
-* Node.js 26 (npm 10+)
+* ffmpeg
 * Python 3
 
 Optional dependencies:
 
+* [Deno](https://deno.com/) (yt-dlp needs a JavaScript runtime for some sites)
 * AtomicParsley (for embedding thumbnails, package name `atomicparsley`)
 * [Twitch Downloader CLI](https://github.com/lay295/TwitchDownloader) (for downloading Twitch VOD chats)
 
-<details>
-  <summary>Debian/Ubuntu</summary>
+On Debian and Ubuntu:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
-sudo apt-get install -y nodejs ffmpeg unzip python3 python3-pip
-# Optional but recommended for local installs:
-python3 -m pip install --user yt-dlp yt-dlp-ejs
+sudo apt-get install -y ffmpeg python3 unzip
 ```
-
-</details>
 
 ## Install from release (non-Docker)
 
-1. Download the [latest release](https://github.com/voc0der/ytdl-material/releases/latest).
-2. Put the `ytdl-material` directory somewhere accessible.
-3. Edit `appdata/default.json`.
-4. If you are not using a reverse proxy, port forward the configured port (default `17442`).
-5. Install and start the backend:
+1. Download `ytdl-material-<version>.zip` from the [latest release](https://github.com/voc0der/ytdl-material/releases/latest) and unpack it:
 
-```bash
-npm install --prefix backend
-npm start --prefix backend
-```
+    ```bash
+    unzip ytdl-material-v*.zip
+    cd ytdl-material
+    ```
 
-This runs the backend server, which also serves the frontend.
+2. Edit `appdata/default.json`.
+3. Start the server from this folder:
 
-If you run into issues, check the browser console first.
+    ```bash
+    YTDL_RESTART_IN_PLACE=true "./bin/ytdl-material-linux-$(uname -m)"
+    ```
+
+It serves the web interface on port `17442`, unless you configured another one. With `YTDL_RESTART_IN_PLACE=true`, a restart from the settings starts it again by itself. Leave that out if a service manager such as systemd restarts it.
+
+If you want your instance available outside your network, set up a [reverse proxy](https://voc0der.github.io/ytdl-material/deployment/reverse-proxy/) or port forward the configured port.
+
+### Move an install from 1.4.5 or earlier
+
+Releases up to 1.4.5 ran on Node.js. To move to a newer one:
+
+1. Stop the old server, and make a copy of its folder.
+2. Unpack the new release into a new folder.
+3. Replace its `appdata`, `audio`, `video`, `subscriptions` and `users` folders with the ones from the old folder.
+4. Start the new server as above. It does not need Node.js, npm or pm2.
+
+Later releases can be installed from the settings.
 
 ## Build from source
 
-Clone the repo and enter the `ytdl-material` directory.
+Requirements:
 
-Requirements for local builds:
+* Node.js `>=24 <27` and npm `>=10`, which build the web interface
+* A stable [Rust](https://rustup.rs/) toolchain and a C compiler, which build the server
 
-* Node.js `>=24 <26`
-* npm `>=10`
-
-Install dependencies and build the frontend:
+Clone the repo, enter the `ytdl-material` directory, and build both:
 
 ```bash
-npm install
-npm install --prefix backend
+npm ci
 npm run build
+cargo build --release --manifest-path server/Cargo.toml
 ```
 
-This writes build output to `backend/public`.
+This writes the web interface to `server/public` and the server to `server/target/release/ytdl-material`. Start it from the `server` folder, which has the default settings:
 
-Note: `npm start` in the repo root starts the Angular dev server (`ng serve`). To run the backend app, use `npm start --prefix backend`.
+```bash
+cd server
+target/release/ytdl-material
+```
+
+`npm start` in the repo root starts the Angular dev server (`ng serve`).
 
 ### Peer dependency install note
 
 The repo uses Angular 22, but two packages still declare older peer ranges: `ngx-avatars` (Angular 21) and `@angular/build` (Vitest 4, while the tests run on Vitest 5). The repository includes a temporary `.npmrc` with `legacy-peer-deps=true` so the install succeeds anyway.
 
 Keep this file when building locally or in Docker until those peer ranges catch up.
-
-### Run backend
-
-Install `pm2` globally, then start the backend:
-
-```bash
-npm -g install pm2
-npm start --prefix backend
-```
-
-If you want your instance available outside your network, set up a [reverse proxy](https://voc0der.github.io/ytdl-material/deployment/reverse-proxy/) or port forward the configured backend port (default `17442`).

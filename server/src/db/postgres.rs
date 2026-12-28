@@ -472,7 +472,7 @@ impl Postgres {
 }
 
 /// The driver's settings and those for TLS, with each sslmode meaning what libpq has it mean.
-/// Without one the connection is not encrypted, as with the Node server.
+/// Without one the connection is not encrypted.
 fn read_connection_string(text: &str) -> Result<(tokio_postgres::Config, Option<ClientConfig>)> {
     // The text may hold a password, so no error repeats it.
     let mut url = url::Url::parse(text.trim()).map_err(|_| Error::new("Not a PostgreSQL connection string"))?;

@@ -35,7 +35,7 @@ Please be respectful to maintainers and disclose AI assistance.
 
 Recommended: Use the `latest` tag on Docker or download the [latest release here](https://github.com/voc0der/ytdl-material/releases/latest).
 
-Use the `nightly` Docker tag only if you want changes before the next release and accept the additional risk. It runs the [new Rust server](server/README.md), while releases still run the Node one.
+Use the `nightly` Docker tag only if you want changes before the next release and accept the additional risk.
 
 ## Reporting a Vulnerability
 

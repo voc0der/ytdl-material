@@ -1,5 +1,5 @@
-//! The database: a local file, PostgreSQL or MongoDB. Each holds the records as the Node server
-//! writes them.
+//! The database: a local file, PostgreSQL or MongoDB. Each holds the records in the form they have
+//! had since before 1.5.0, when JavaScript wrote them.
 
 mod filter;
 mod local;

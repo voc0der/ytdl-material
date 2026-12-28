@@ -7,17 +7,20 @@
       "NODE_VERSION": "26"
     }
   },
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {}
+  },
   "forwardPorts": [4200, 17442],
   "portsAttributes": {
     "4200": {
       "label": "Angular dev server"
     },
     "17442": {
-      "label": "ytdl-material backend",
+      "label": "ytdl-material server",
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "npm ci && npm ci --prefix backend",
+  "postCreateCommand": "npm ci",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -27,7 +30,9 @@
         "christian-kohler.npm-intellisense",
         "redhat.vscode-yaml",
         "github.vscode-pull-request-github",
-        "DavidAnson.vscode-markdownlint"
+        "DavidAnson.vscode-markdownlint",
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb"
       ]
     }
   }

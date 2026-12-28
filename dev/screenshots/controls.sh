@@ -8,7 +8,7 @@
 #
 # Usage: dev/screenshots/controls.sh               build, boot, run, stop
 #        dev/screenshots/controls.sh --skip-build  reuse the last frontend build
-#        dev/screenshots/controls.sh --keep        leave the backend running afterwards
+#        dev/screenshots/controls.sh --keep        leave the server running afterwards
 
 set -euo pipefail
 

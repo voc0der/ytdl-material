@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Runs every fuzz test in backend/test/fuzz-*.test.js, each property for FUZZTIME (a
-# duration such as 10s or 2m; default 10s), from a fresh random seed. A failure prints
-# the smallest input fast-check could shrink it to, with the FUZZ_SEED and FUZZ_PATH
-# that replay it: add the input to the property's examples with the fix, and it runs
-# with the regular tests from then on.
+# Tries every property in server/src/properties for FUZZTIME each (a duration such as 10s or
+# 2m; default 10s), on inputs that are new each time. A failure prints the smallest input that
+# still fails: add it to the property's tests with the fix, and it runs with them from then on.
 set -euo pipefail
-cd "$(dirname "$0")/../../backend"
+cd "$(dirname "$0")/../../server"
 
-export FUZZTIME="${FUZZTIME:-10s}"
-shopt -s nullglob
-files=(test/fuzz-*.test.js)
-if [ "${#files[@]}" -eq 0 ]; then
-  echo "No fuzz tests found." >&2
+FUZZTIME="${FUZZTIME:-10s}"
+if [[ ! "$FUZZTIME" =~ ^([1-9][0-9]*)(s|m)$ ]]; then
+  echo "FUZZTIME has to be a duration such as 30s or 2m, not '$FUZZTIME'." >&2
   exit 1
+fi
+seconds="${BASH_REMATCH[1]}"
+if [ "${BASH_REMATCH[2]}" = m ]; then
+  seconds=$((seconds * 60))
 fi
 
 echo "Fuzzing each property for $FUZZTIME."
-exec npx --no-install mocha --exit --timeout 0 "${files[@]}"
+FUZZ_SECONDS="$seconds" exec cargo test --locked --bin ytdl-material properties::

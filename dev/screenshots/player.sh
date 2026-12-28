@@ -9,7 +9,7 @@
 #
 # Usage: dev/screenshots/player.sh               build, boot, run, stop
 #        dev/screenshots/player.sh --skip-build  reuse the last frontend build
-#        dev/screenshots/player.sh --keep        leave the backend running afterwards
+#        dev/screenshots/player.sh --keep        leave the server running afterwards
 
 set -euo pipefail
 

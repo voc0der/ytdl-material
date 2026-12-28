@@ -15,13 +15,17 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
+
+    env:
+      # Leaves out the tests that are in the server's own files. The analysis is what reads them.
+      CODEQL_EXTRACTOR_RUST_OPTION_CARGO_CFG_OVERRIDES: '-test'
 
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript']
+        language: ['javascript', 'rust']
 
     steps:
     - name: Checkout repository
@@ -33,27 +37,29 @@ jobs:
       uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         languages: ${{ matrix.language }}
-
-    - name: Autobuild
-      uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        build-mode: none
+        config: |
+          paths-ignore:
+            - server/tests
 
     # Waits until code scanning has processed the results, so the alerts below are current.
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
 
-    # Fails while any CodeQL alert is open on the ref just analyzed (for a pull request, its
-    # merge result). An alert reviewed and dismissed in code scanning, with the reason in its
+    # Fails while any CodeQL alert of this language is open on the ref just analyzed (for a pull
+    # request, its merge result). An alert reviewed and dismissed in code scanning, with the reason in its
     # comment, no longer counts.
     - name: Fail on open alerts
       env:
         GH_TOKEN: ${{ github.token }}
+        LANGUAGE: ${{ matrix.language }}
         REF: ${{ github.event_name == 'pull_request' && format('refs/pull/{0}/merge', github.event.pull_request.number) || github.ref }}
       run: |
         alerts="$(gh api --paginate "repos/$GITHUB_REPOSITORY/code-scanning/alerts?ref=$REF&state=open&tool_name=CodeQL&per_page=100" \
-          --jq '.[] | "\(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) \(.html_url)"')"
+          --jq '.[] | select(.most_recent_instance.category | endswith("/language:" + env.LANGUAGE)) | "\(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line) \(.html_url)"')"
         if [ -n "$alerts" ]; then
           printf '%s\n' "$alerts"
-          echo "::error::CodeQL has open alerts on $REF. Fix them, or dismiss a reviewed false positive in code scanning with the reason."
+          echo "::error::CodeQL has open $LANGUAGE alerts on $REF. Fix them, or dismiss a reviewed false positive in code scanning with the reason."
           exit 1
         fi
-        echo "No open CodeQL alerts on $REF."
+        echo "No open CodeQL $LANGUAGE alerts on $REF."

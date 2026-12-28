@@ -1,24 +1,24 @@
 // Runs a real subscription through the subscription pages, end to end.
 //
 // Subscribes to a small public playlist from the Subscriptions page, waits for its videos to
-// download, checks what the backend recorded against what was chosen on the page, checks it
+// download, checks what the server recorded against what was chosen on the page, checks it
 // again to see nothing is downloaded twice, saves a setting from the subscription's own page,
 // and unsubscribes. Screenshots of each page, at a desktop and a phone width, are left in the
 // shots folder it prints.
 //
-// Nothing is mocked: the frontend is built from the working tree, the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree, the server runs from a
 // throwaway copy (see stage.mjs), and yt-dlp downloads from the site. That is also why it is
 // not part of CI -- it fails when the site does.
 //
 // Usage: node subscriptions.mjs [--skip-build] [--keep] [--url <playlist url>]
-//   --keep leaves the backend running with the subscription in place, and skips unsubscribing.
+//   --keep leaves the server running with the subscription in place, and skips unsubscribing.
 
 import { chromium } from 'playwright';
 import { mkdir, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import {
-    CACHE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say, sleep, startBackend,
+    CACHE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say, sleep, startServer,
     writeMigrationFlags
 } from './stage.mjs';
 
@@ -70,7 +70,7 @@ async function waitFor(description, predicate, timeout_ms = 30_000) {
         if (value) return value;
         await sleep(500);
     }
-    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (backend log: ${join(RUN_DIR, 'backend.log')})`);
+    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (server log: ${join(RUN_DIR, 'server.log')})`);
 }
 
 // Resolves once a refresh has finished and nothing it queued is still waiting or running.
@@ -287,21 +287,21 @@ async function main() {
     const playlist = url ? { url, title: null, count: null } : DEFAULT_PLAYLIST;
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend in ${RUN_DIR}`);
+    say(`Staging the server in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     await writeMigrationFlags(RUN_DIR);
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT, {
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT, {
         ytdl_allow_subscriptions: 'true',
         // No Deno is assumed; yt-dlp can use the Node running this script instead.
         ytdl_js_runtimes: 'node'
@@ -325,7 +325,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        await releaseBackend(backend, keep, BASE);
+        await releaseServer(server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

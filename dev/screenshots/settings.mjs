@@ -4,22 +4,22 @@
 // what they told it to: every row writes into one config object, and one Save writes that
 // object to disk. So this opens each tab, checks its rows rendered, changes a setting of each
 // kind the page has -- a toggle, a text field, a picker, a set of chips -- saves, and reads the
-// config back off the backend to see that what was picked is what was stored. It also checks
+// config back off the server to see that what was picked is what was stored. It also checks
 // Cancel puts the page back, and that the tab lives in the URL so a link to one works.
 //
-// Nothing is mocked: the frontend is built from the working tree and the backend runs from a
+// Nothing is mocked: the frontend is built from the working tree and the server runs from a
 // throwaway copy (see stage.mjs). It downloads nothing from the network. Screenshots of every
 // tab, desktop and phone, light and dark, are left in the shots folder it prints.
 //
 // Usage: node settings.mjs [--skip-build] [--keep]
-//   --keep leaves the backend running with everything in place.
+//   --keep leaves the server running with everything in place.
 
 import { chromium } from 'playwright';
 import { appendFile, mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
-    CACHE, buildFrontend, copyBackend, hasFrontendBuild, isListening, releaseBackend, say, sleep, startBackend,
-    stopBackend, writeMigrationFlags
+    CACHE, buildFrontend, stageServer, hasFrontendBuild, isListening, releaseServer, say, sleep, startServer,
+    stopServer, writeMigrationFlags
 } from './stage.mjs';
 
 const RUN_DIR = join(CACHE, 'settings');
@@ -65,7 +65,7 @@ async function waitFor(description, predicate, timeout_ms = 30_000) {
         if (value) return value;
         await sleep(300);
     }
-    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (backend log: ${join(RUN_DIR, 'backend.log')})`);
+    throw new Error(`timed out after ${timeout_ms / 1000}s waiting for ${description} (server log: ${join(RUN_DIR, 'server.log')})`);
 }
 
 async function newPage(browser, device, errors, theme = 'dark') {
@@ -344,7 +344,7 @@ async function phoneAndLight(browser, errors) {
 }
 
 // A log is read from the bottom, so the box opens there rather than on the oldest line it
-// fetched. Seeded first, because a backend that has just booted has barely logged anything.
+// fetched. Seeded first, because a server that has just booted has barely logged anything.
 async function theLogsTab(page) {
     say('Checking the log opens on the newest line');
     await appendFile(join(RUN_DIR, 'appdata', 'logs', 'combined.log'),
@@ -366,7 +366,7 @@ async function theLogsTab(page) {
     check('and it opens scrolled to the newest line',
         Math.abs(scroll.top - (scroll.height - scroll.client)) <= 2, `scrollTop ${scroll.top}`);
 
-    // The backend keeps logging while the harness runs, so the newest line is whatever it
+    // The server keeps logging while the harness runs, so the newest line is whatever it
     // wrote last rather than one of the seeded ones -- what matters is that it is in view.
     const lastLineInView = await box.evaluate(element => {
         const last = [...element.querySelectorAll('.log-line')].pop();
@@ -388,7 +388,7 @@ async function rowValue(page, title) {
 
 // Settings reports what the server was started with but never edits it. Main > Server only
 // lists the ones that are set -- none, on this boot -- and Extra > Permissions always says
-// what the backend runs as, which is this process's user and umask, since it started it.
+// what the server runs as, which is this process's user and umask, since it started it.
 async function theEnvironmentRows(page) {
     say('Checking the settings that come from the environment');
     await openSettings(page, 'main');
@@ -411,7 +411,7 @@ async function theEnvironmentRows(page) {
 }
 
 // The Users tab carries a read-only account of the single sign-on settings. OIDC cannot be on
-// when the backend boots without a real provider to discover -- it exits -- so this boots a
+// when the server boots without a real provider to discover -- it exits -- so this boots a
 // second time in multi-user mode and turns it on the way an admin editing the config would.
 async function theOIDCPanel(browser, errors) {
     say('Checking the single sign-on panel');
@@ -461,7 +461,7 @@ async function theOIDCPanel(browser, errors) {
     check('it says each secret is set', (text.match(/Set/g) ?? []).length >= 3);
     check('but prints none of them',
         !text.includes('a-secret-that-must-not-be-printed') && !text.includes('id.example.com') && !text.includes('ytdl-material'));
-    check('it fills in the value the backend falls back to', text.includes('openid profile email') && text.includes('preferred_username'));
+    check('it fills in the value the server falls back to', text.includes('openid profile email') && text.includes('preferred_username'));
     check('and the values that were set', text.includes('groups = media-admins') && text.includes('roles') && text.includes('Any group'));
     // Off its own row, since a hint sits between the row's name and its value.
     const auto_register = (await panel.locator('.settings-row', { hasText: 'Register users on first sign-in' })
@@ -511,21 +511,21 @@ async function main() {
     const skipBuild = process.argv.includes('--skip-build');
 
     if (await isListening(BASE)) {
-        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'backend.pid')})`);
+        throw new Error(`something is already listening on ${BASE}. If it is a --keep run, stop it with: kill -- -$(cat ${join(RUN_DIR, 'server.pid')})`);
     }
 
     if (!skipBuild || !hasFrontendBuild()) {
         await buildFrontend();
     }
 
-    say(`Staging the backend in ${RUN_DIR}`);
+    say(`Staging the server in ${RUN_DIR}`);
     await rm(RUN_DIR, { recursive: true, force: true });
     await mkdir(SHOTS_DIR, { recursive: true });
-    await copyBackend(RUN_DIR);
+    await stageServer(RUN_DIR);
     await writeMigrationFlags(RUN_DIR);
 
-    say(`Booting the backend on ${BASE}...`);
-    const backend = await startBackend(RUN_DIR, PORT);
+    say(`Booting the server on ${BASE}...`);
+    const server = await startServer(RUN_DIR, PORT);
 
     const browser = await chromium.launch();
     const errors = [];
@@ -543,17 +543,17 @@ async function main() {
         await phoneAndLight(browser, errors);
     } catch (error) {
         await browser.close();
-        await releaseBackend(backend, false, BASE);
+        await releaseServer(server, false, BASE);
         throw error;
     }
 
     // The rest of the page is checked without accounts, which is the common way to run this
     // server. The single sign-on panel only exists with them, so it gets its own boot.
-    await stopBackend(backend);
-    let multi_user_backend = null;
+    await stopServer(server);
+    let multi_user_server = null;
     try {
         say('Rebooting in multi-user mode');
-        multi_user_backend = await startBackend(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true', ytdl_trust_proxy: '1' });
+        multi_user_server = await startServer(RUN_DIR, PORT, { ytdl_multi_user_mode: 'true', ytdl_trust_proxy: '1' });
         await theOIDCPanel(browser, errors);
 
         for (const error of errors) console.log(`    page console error: ${error.slice(0, 200)}`);
@@ -561,7 +561,7 @@ async function main() {
         console.log(`    screenshots: ${SHOTS_DIR}`);
     } finally {
         await browser.close();
-        if (multi_user_backend) await releaseBackend(multi_user_backend, keep, BASE);
+        if (multi_user_server) await releaseServer(multi_user_server, keep, BASE);
     }
 
     const failed = results.filter(result => !result.ok);

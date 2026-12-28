@@ -1,7 +1,6 @@
 //! The arguments yt-dlp is run with.
 
 use super::choices;
-use crate::app::App;
 use crate::config::Config;
 use crate::data;
 use crate::js::{self, Fields};
@@ -41,7 +40,7 @@ pub fn has(arguments: &[String], option: &str) -> bool {
 }
 
 /// How many of the arguments after this one are its values.
-fn values_after(argument: &str) -> usize {
+pub fn values_after(argument: &str) -> usize {
     let attached = argument.starts_with("--") && argument.contains('=');
     let option = if attached { argument.split('=').next().unwrap_or(argument) } else { argument };
     let values = match option {
@@ -104,7 +103,7 @@ pub fn without(arguments: &[String], options: &[&str]) -> Vec<String> {
     kept
 }
 
-/// Leaves out options that take one value, with it.
+/// Leaves out options that take one value, with it. A value that reads like one of them stays.
 pub fn without_values(arguments: &[String], options: &[&str]) -> Vec<String> {
     let mut kept = Vec::new();
     let mut arguments = arguments.iter();
@@ -113,6 +112,7 @@ pub fn without_values(arguments: &[String], options: &[&str]) -> Vec<String> {
             arguments.next();
         } else if !options.iter().any(|option| is_option(argument, option)) {
             kept.push(argument.clone());
+            kept.extend(arguments.by_ref().take(values_after(argument)).cloned());
         }
     }
     kept
@@ -448,8 +448,7 @@ fn stated(options: &Value, name: &str) -> Option<String> {
 
 /// The arguments of a download. `global` are those the settings add to every one, which can hold
 /// secrets, so a preview for somebody who cannot see the settings leaves them out.
-pub fn build(app: &App, asked: &Asked, global: bool) -> Vec<String> {
-    let config = app.config;
+pub fn build(config: &Config, asked: &Asked, global: bool) -> Vec<String> {
     let options = asked.options;
     let fork = choices::fork(config, options);
     let audio = asked.kind == "audio";
@@ -646,6 +645,7 @@ mod tests {
     fn options_are_left_out_by_name_and_values_are_not() {
         assert_eq!(without(&list("-f -x -x --embed-subs"), &["-x"]).join(" "), "-f -x --embed-subs");
         assert_eq!(without_values(&list("-f a -S=b -S c d"), &["-f", "-S"]).join(" "), "d");
+        assert_eq!(without_values(&list("--match-title -f b -f a"), &["-f"]).join(" "), "--match-title -f b");
         let looked_up = for_lookup(&list("-o a -j --print-to-file x y --exec z --print=q -f b --no-simulate"));
         assert_eq!(looked_up.join(" "), "-o a -f b");
     }

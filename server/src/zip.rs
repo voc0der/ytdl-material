@@ -323,6 +323,32 @@ mod tests {
         assert_eq!(String::from_utf8_lossy(&read.stdout).trim(), expected, "{read:?}");
     }
 
+    /// Only with `YTDL_TEST_ZIP64_DIR`, a folder on a disk with 5 GB free. The large file takes no
+    /// room, but its archive does.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn other_programs_can_read_an_archive_over_4_gib() {
+        let Some(folder) = std::env::var_os("YTDL_TEST_ZIP64_DIR") else { return };
+        let dir = TempDir::new_in(folder.as_ref());
+        let path = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+        std::fs::File::create(path("large.mp4")).unwrap().set_len(17 << 28).unwrap();
+        std::fs::write(path("after.mp4"), b"after").unwrap();
+        let Body::Stream(length, stream) = Archive::of(&[path("large.mp4"), path("after.mp4")]).unwrap().into_body()
+        else {
+            panic!("it is a stream")
+        };
+        let mut stream = std::pin::pin!(stream);
+        let mut archive = File::create(path("all.zip")).await.unwrap();
+        while let Some(frame) = stream.frame().await {
+            tokio::io::AsyncWriteExt::write_all(&mut archive, &frame.unwrap().into_data().unwrap()).await.unwrap();
+        }
+        tokio::io::AsyncWriteExt::flush(&mut archive).await.unwrap();
+        assert_eq!(archive.metadata().await.unwrap().len(), length.unwrap());
+        let script = "import sys, zipfile\nz = zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\n\
+                      print([i.file_size for i in z.infolist()], z.read('after.mp4'))";
+        let read = Command::new("python3").args(["-I", "-c", script]).arg(path("all.zip")).output().unwrap();
+        assert_eq!(String::from_utf8_lossy(&read.stdout).trim(), format!("[{}, 5] b'after'", 17u64 << 28), "{read:?}");
+    }
+
     #[tokio::test(flavor = "multi_thread")]
     async fn a_file_that_shrinks_ends_the_archive() {
         let dir = TempDir::new();

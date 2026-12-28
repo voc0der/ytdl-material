@@ -18,7 +18,7 @@
           "builder": "@angular/build:application",
           "options": {
             "outputPath": {
-              "base": "backend/public",
+              "base": "server/public",
               "browser": ""
             },
             "index": "src/index.html",

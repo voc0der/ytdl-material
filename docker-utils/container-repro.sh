@@ -11,11 +11,10 @@
 #   docker-utils/container-repro.sh [options]
 #
 #   --channel <stable|nightly|master>  yt-dlp update channel to configure (default: stable)
-#   --tag <image-tag>                  ytdl-material image tag (default: nightly, or latest with
-#                                      --local, as nightly runs the Rust server)
+#   --tag <image-tag>                  ytdl-material image tag (default: nightly)
 #   --uid <uid> / --gid <gid>          runtime UID/GID (default: 1026/100, matching common NAS setups)
-#   --local                            mount the working tree's backend/*.js over /app,
-#                                      so uncommitted changes are exercised without a rebuild
+#   --local                            build the image from the working tree, uncommitted
+#                                      changes included, instead of pulling one
 #   --download [url]                   also attempt a real download (proves/disproves a 403 report)
 #   --keep                             leave the container running for manual poking
 #   --help
@@ -27,7 +26,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 CHANNEL="stable"
-IMAGE_TAG=""
+IMAGE_TAG="nightly"
 RUN_UID="1026"
 RUN_GID="100"
 USE_LOCAL=0
@@ -47,17 +46,13 @@ while [ $# -gt 0 ]; do
             if [ $# -ge 2 ] && [ "${2#--}" = "$2" ]; then DOWNLOAD_URL="$2"; shift; fi
             shift ;;
         --keep) KEEP=1; shift ;;
-        --help|-h) sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --help|-h) sed -n '2,22p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
 
-if [ -z "$IMAGE_TAG" ]; then
-    IMAGE_TAG="nightly"
-    [ "$USE_LOCAL" -eq 1 ] && IMAGE_TAG="latest"
-fi
-
 IMAGE="voc0der/ytdl-material:${IMAGE_TAG}"
+[ "$USE_LOCAL" -eq 1 ] && IMAGE="ytdl-material:repro"
 NAME="ytdl-repro-$$"
 VOLUME="${NAME}-appdata"
 
@@ -79,7 +74,7 @@ cleanup() {
 trap cleanup EXIT
 
 # The three yt-dlp channels live in separate repos that publish identically named
-# tags and assets. Keep this in sync with YTDLP_UPDATE_CHANNELS in backend/youtube-dl.js.
+# tags and assets. Keep this in sync with CHANNELS in server/src/ytdlp.rs.
 channel_repo() {
     case "$1" in
         stable) echo "yt-dlp/yt-dlp" ;;
@@ -93,8 +88,12 @@ echo "ytdl-material container repro"
 echo "  image:   ${IMAGE}"
 echo "  channel: ${CHANNEL}"
 echo "  uid/gid: ${RUN_UID}:${RUN_GID}"
-[ "$USE_LOCAL" -eq 1 ] && echo "  source:  working tree (backend/*.js mounted over /app)"
+[ "$USE_LOCAL" -eq 1 ] && echo "  source:  working tree"
 echo
+
+if [ "$USE_LOCAL" -eq 1 ]; then
+    docker buildx build --load -t "$IMAGE" "$REPO_ROOT"
+fi
 
 docker volume create "$VOLUME" >/dev/null
 
@@ -108,15 +107,6 @@ RUN_ARGS=(
     -e write_ytdl_config=true
     -v "${VOLUME}:/app/appdata"
 )
-
-# Mounting individual files (rather than the whole backend dir) keeps the image's
-# node_modules and built frontend intact. The entrypoint's chown will warn about the
-# read-only mounts; that is expected and harmless.
-if [ "$USE_LOCAL" -eq 1 ]; then
-    for f in youtube-dl.js consts.js config.js downloader.js app.js entrypoint.sh; do
-        [ -f "${REPO_ROOT}/backend/${f}" ] && RUN_ARGS+=(-v "${REPO_ROOT}/backend/${f}:/app/${f}:ro")
-    done
-fi
 
 docker run "${RUN_ARGS[@]}" "$IMAGE" >/dev/null
 
@@ -141,8 +131,8 @@ fi
 run_as_runtime() { docker exec --user "${RUN_UID}:${RUN_GID}" "$NAME" "$@"; }
 
 # --- check: the app runs as the configured user -----------------------------------
-# app.js on the Node server. The Rust one's own line starts with its path; its init's does not.
-ACTUAL_IDS="$(docker exec "$NAME" sh -c "ps -o uid,gid,args -e | grep -E '[a]pp\\.js|^ *[0-9]+ +[0-9]+ /[a]pp/ytdl-material' | head -1 | awk '{print \$1\":\"\$2}'" 2>/dev/null || true)"
+# The server's own line starts with its path; its init's does not.
+ACTUAL_IDS="$(docker exec "$NAME" sh -c "ps -o uid,gid,args -e | grep -E '^ *[0-9]+ +[0-9]+ /[a]pp/ytdl-material' | head -1 | awk '{print \$1\":\"\$2}'" 2>/dev/null || true)"
 if [ "$ACTUAL_IDS" = "${RUN_UID}:${RUN_GID}" ]; then
     pass "app process runs as ${RUN_UID}:${RUN_GID}"
 else
@@ -158,8 +148,8 @@ else
 fi
 
 # --- check: the fetched binary matches that channel's latest upstream tag ---------
-# Read the version from releases/latest, matching getLatestUpdateVersion in
-# backend/youtube-dl.js. The tags API lists a tag as soon as it is pushed, which can be
+# Read the version from releases/latest, as latest_version does in
+# server/src/ytdlp.rs. The tags API lists a tag as soon as it is pushed, which can be
 # before the release that publishes the binary, so the two disagree during that window.
 fetch_upstream_version() {
     local repo="$1"

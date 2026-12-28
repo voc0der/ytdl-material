@@ -33,6 +33,17 @@ fn has_prefix(path: &str, prefixes: &[&str]) -> bool {
     prefixes.iter().any(|prefix| path.starts_with(prefix))
 }
 
+/// Whether requests for a path are counted for the limit on /api.
+pub fn is_counted(path: &str) -> bool {
+    let exempt = has_prefix(path, &PUBLIC_PREFIXES) || has_prefix(path, &API_EXEMPT_PREFIXES);
+    !exempt && super::is_under(path, "/api")
+}
+
+/// Whether they are counted for the limit on signing in.
+pub fn is_signing_in(path: &str) -> bool {
+    super::is_under(path, "/api/auth") && !has_prefix(path, &AUTH_EXEMPT_PREFIXES)
+}
+
 /// How many addresses are remembered before those whose window is over are dropped.
 const SWEEP_AT: usize = 10_000;
 
@@ -42,7 +53,7 @@ struct Window {
 }
 
 pub struct Limiter {
-    /// What its keys in Redis start with. The Node server's are the same, so both can share one.
+    /// What its keys in Redis start with.
     prefix: String,
     most: u64,
     window_ms: i64,
@@ -163,15 +174,12 @@ impl Default for Limits {
 impl Limits {
     /// Applies the limits on /api and on signing in. Returns the refusal once one is over.
     pub async fn api(&self, request: &Request, headers: &mut HeaderMap) -> Option<Response> {
-        let path = &request.path;
-        let exempt = has_prefix(path, &PUBLIC_PREFIXES) || has_prefix(path, &API_EXEMPT_PREFIXES);
-        if !exempt
-            && super::is_under(path, "/api")
+        if is_counted(&request.path)
             && let Some(refusal) = self.count_api(request, headers).await
         {
             return Some(refusal);
         }
-        if !super::is_under(path, "/api/auth") || has_prefix(path, &AUTH_EXEMPT_PREFIXES) {
+        if !is_signing_in(&request.path) {
             return None;
         }
         let error = "Too many authentication requests. Please wait and try again.";
@@ -229,7 +237,7 @@ mod tests {
         assert_eq!(address_key("2001:db8:1:2ff::1"), address_key("2001:db8:1:201::2"));
         assert_ne!(address_key("2001:db8:1:2ff::1"), address_key("2001:db8:1:300::1"));
         assert_eq!(address_key("::ffff:1.2.3.4"), "1.2.3.4");
-        // As the Node server writes them.
+        // As they are in Redis.
         assert_eq!(address_key("2001:db8:1:2ff::1"), "2001:db8:1:200::/56");
         assert_eq!(address_key("2001:0:0:1200:5::1"), "2001:0:0:1200::/56");
         assert_eq!(address_key("::1"), "::/56");
