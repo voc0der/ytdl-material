@@ -1,6 +1,6 @@
 //! Playlists that follow one on Spotify, whose tracks are looked for elsewhere.
 
-use crate::harness::{App, Folder, each, list, text};
+use crate::harness::{App, each, list, text};
 use crate::service::{Asked, Authority, Reply, Service};
 use crate::site;
 use serde_json::{Value, json};
@@ -53,10 +53,8 @@ impl Server {
         let playlist = Arc::new(Mutex::new((tracks.clone(), tracks.len())));
         let listed = playlist.clone();
         let spotify = Service::secure(&authority, &["open.spotify.com"], move |asked| page(&listed, asked));
-        let trusted = Folder::new();
-        let certificate = trusted.write("authority.pem", &authority.pem);
-        let proxy = spotify.proxy();
-        let env = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.to_str().unwrap())];
+        let (proxy, certificate) = (spotify.proxy(), spotify.certificate());
+        let env = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.as_str())];
         let app = App::prepared(&env, |root| {
             site::install(root);
             site::write(root, json!({"videos": videos, "listings": searches}));

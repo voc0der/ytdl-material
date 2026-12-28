@@ -45,10 +45,9 @@ impl Provider {
     }
 
     fn try_app(&self, env: &[(&str, &str)], prepare: impl FnOnce(&Folder)) -> Result<App, String> {
-        let certificates = Folder::new();
-        let path = certificates.write("authority.pem", &self.authority.pem);
+        let certificate = self.service.certificate();
         let mut all = vec![
-            ("NODE_EXTRA_CA_CERTS", path.to_str().unwrap()),
+            ("NODE_EXTRA_CA_CERTS", certificate.as_str()),
             ("ytdl_multi_user_mode", "true"),
             ("ytdl_url", "http://media.example"),
             ("ytdl_oidc_enabled", "true"),

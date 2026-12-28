@@ -1,6 +1,6 @@
 //! What the services that are told of downloads are sent.
 
-use crate::harness::{App, Folder, each, list, sorted};
+use crate::harness::{App, each, list, sorted};
 use crate::service::{Asked, Authority, Reply, Service, json as answered};
 use crate::site::{self, watch};
 use serde_json::{Value, json};
@@ -31,10 +31,8 @@ impl Receiver {
             let mut answers = answers.lock().unwrap();
             if answers.len() > 1 { answers.pop_front().unwrap() } else { answers[0].clone() }
         });
-        let certificates = Folder::new();
-        let certificate = certificates.write("authority.pem", &authority.pem);
-        let proxy = service.proxy();
-        let own = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.to_str().unwrap())];
+        let (proxy, certificate) = (service.proxy(), service.certificate());
+        let own = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.as_str())];
         Self::with(service, &[&own, settings].concat())
     }
 
