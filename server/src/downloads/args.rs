@@ -5,7 +5,7 @@ use crate::config::Config;
 use crate::data;
 use crate::js::{self, Fields};
 use crate::log;
-use crate::media::{codecs, paths};
+use crate::media::{Kind, codecs, paths};
 use crate::ytdlp::{self, COOKIES, YT_DLP};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -436,7 +436,10 @@ fn folder(config: &Config, asked: &Asked) -> String {
     let key = if asked.kind == "audio" { "ytdl_audio_folder_path" } else { "ytdl_video_folder_path" };
     match (own, asked.owner.filter(|owner| !owner.is_empty())) {
         (Some(own), _) => own.into(),
-        (None, Some(owner)) => paths::join(&config.text("ytdl_users_base_path"), &[owner, &config.text(key)]),
+        (None, Some(owner)) => {
+            let folder = paths::join(&config.text("ytdl_users_base_path"), &[owner, Kind::named(asked.kind).name()]);
+            format!("{folder}/")
+        }
         (None, None) => config.text(key),
     }
 }
