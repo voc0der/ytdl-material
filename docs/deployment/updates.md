@@ -16,15 +16,21 @@ Verify sign-in, a library item, and subscription/task state after startup. The a
 
 Use a published version tag or recorded image digest when you need to reproduce a particular build. Keep the previous image reference with your backup for recovery. A rollback of the container is not necessarily a rollback of database or configuration changes.
 
+### From 1.4.5 or earlier
+
+Since 1.5.0 the app runs on a new server, written in Rust. It uses the same settings, volumes and databases as the Node.js server before it.
+
+- Back up `appdata` first, and never run both servers on the same `appdata` at once.
+- The server stops when PostgreSQL or MongoDB cannot be reached, instead of going on with the local database. Keep a restart policy such as `restart: always`, so that it tries again.
+- The image no longer has Node.js, npm or pm2. A [hook](hooks.md) that uses one of them has to install it.
+- `NODE_TLS_REJECT_UNAUTHORIZED` has no effect. Name a private certificate authority in `NODE_EXTRA_CA_CERTS`.
+- To go back, change the tag to `v1.4.5` and recreate the container.
+
+The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-on-purpose).
+
 ### The nightly image
 
-The `nightly` tag has what is on the `main` branch, ahead of the next release. It runs a new server, written in Rust, while `latest` and the version tags still run the Node one. Both use the same settings, volumes and databases.
-
-- Back up `appdata` first, and never run both on the same `appdata` at once.
-- It stops when PostgreSQL or MongoDB cannot be reached, where `latest` goes on with the local database. Keep a restart policy such as `restart: always`, so that it tries again.
-- To go back, change the tag to `latest` and recreate the container.
-
-The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-on-purpose). Report what does not work as it did in an [issue](https://github.com/voc0der/ytdl-material/issues), and say that you run `nightly`.
+The `nightly` tag has what is on the `main` branch, ahead of the next release. Back up `appdata` before you switch to it. Report a problem in an [issue](https://github.com/voc0der/ytdl-material/issues), and say that you run `nightly`.
 
 Do not unintentionally upgrade PostgreSQL or MongoDB by pulling every service with floating tags. Upgrade database majors separately using their supported process.
 

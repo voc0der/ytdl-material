@@ -1,13 +1,12 @@
 # The Rust server
 
-A replacement for the Node server in `backend/`. It answers the same API, reads the same config
-file and databases, and serves the same frontend build. The `nightly` Docker image runs it. The
-Node server is still the one in the releases and the `latest` image, so a change to one has to be
-made to the other as well.
+The server of every image and release since 1.5.0. It answers the same API as the Node server in
+`backend/` that it replaces, reads the same config file and databases, and serves the same frontend
+build.
 
 **Never run both on the same `appdata` at once.** Each keeps the local database in memory and
 writes all of it, so one would undo what the other did. Stop one, then start the other. Back up
-`appdata` before trying this on a library you care about.
+`appdata` before moving a library to it.
 
 Everything the Node server does is here: accounts and every way to sign in, the library, streaming
 and playback copies, sharing, downloads, subscriptions, synced playlists, Discover, search and
@@ -39,18 +38,22 @@ variables are only for this server:
 
 ### The Docker image
 
-The `rust` target of the [Dockerfile](../Dockerfile) is the image with this server instead of the
-Node one, and what `nightly` is built from. It has no Node, npm or pm2, and takes the same volumes
-and variables:
+The [Dockerfile](../Dockerfile) builds the image, which has no Node, npm or pm2:
 
 ```bash
-docker buildx build --load --target rust -t ytdl-material:rust .
-docker run -p 17442:17442 -v ./appdata-copy:/app/appdata ytdl-material:rust
+docker buildx build --load -t ytdl-material:local .
+docker run -p 17442:17442 -v ./appdata-copy:/app/appdata ytdl-material:local
 ```
 
 It is built for amd64 and arm64. The server is compiled on the machine that builds the image in
-both cases, not on an emulated one. A pull request that changes this folder builds the image too,
-and one labelled `pr-release` publishes it as `pr-<number>-rust`.
+both cases, not on an emulated one. Every pull request builds the image, and one labelled
+`pr-release` publishes it as `pr-<number>`.
+
+### The release ZIP
+
+The ZIP of a release has the same program for both kinds of machine, as
+`bin/ytdl-material-linux-x86_64` and `bin/ytdl-material-linux-aarch64`. They come from the
+Dockerfile's `program` target. [install-and-build.md](../install-and-build.md) says how to run one.
 
 ## Testing
 
@@ -193,7 +196,7 @@ Transcription, notifications and updates:
 - A webhook address with a user name and password works.
 - An update is taken from the release's `ytdl-material-v<version>.zip`, which has to hold a program
   for the machine: `ytdl-material/bin/ytdl-material-<os>-<arch>` beside `ytdl-material/public/`.
-  The releases of today hold none, so an update to one is refused and changes nothing.
+  Releases before 1.5.0 hold none, so an update to one is refused and changes nothing.
 
 ## What it was not tried with
 

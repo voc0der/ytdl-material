@@ -26,7 +26,7 @@ npm start
 Backend in debug/local-config mode:
 ```bash
 cd backend
-npm run debug
+YTDL_MODE=debug cargo run --manifest-path ../server/Cargo.toml
 ```
 
 If you prefer to use the backend-served UI instead of `ng serve`, rebuild the frontend from the repo root with `npm run build`.
@@ -52,7 +52,7 @@ the reporter's environment rather than reason about it. `docker-utils/container-
 ```bash
 docker-utils/container-repro.sh --channel stable --download          # does a real download 403?
 docker-utils/container-repro.sh --channel nightly --download         # does a newer yt-dlp fix it?
-docker-utils/container-repro.sh --local --channel nightly            # test uncommitted backend changes
+docker-utils/container-repro.sh --local --channel nightly            # test uncommitted changes
 docker-utils/container-repro.sh --uid 1026 --gid 100 --keep          # NAS-style ids, leave it running
 ```
 
@@ -61,12 +61,8 @@ runs as the configured UID/GID, that the channel was applied, and that the insta
 matches that channel's latest upstream tag. `--download` additionally attempts a real
 download and distinguishes an HTTP 403 from other failures.
 
-The image is `nightly`, which runs the Rust server in [server/](server/README.md). `--tag latest`
-tests the Node server that is released.
-
-`--local` mounts the working tree's `backend/*.js` over `/app` in the published `latest` image, so
-backend changes can be exercised without rebuilding. The entrypoint logs `chown: ...
-Read-only file system` warnings for those mounts; that is expected.
+The image is `nightly`; `--tag latest` tests the last release, and `--local` builds an image from
+the working tree.
 
 This is intentionally not part of CI. The download check depends on YouTube's current
 behavior, so it would fail for reasons unrelated to any given change.

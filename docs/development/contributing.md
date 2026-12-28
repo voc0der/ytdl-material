@@ -1,17 +1,17 @@
 # Local setup and contributing
 
-The frontend uses Angular and the backend uses Node.js. The supported Node range is **`>=24 <27`**, with npm **10 or later**. Node 26 is the baseline for these instructions.
+The frontend uses Angular, and the server is written in Rust. Node.js builds and tests the frontend: the supported range is **`>=24 <27`**, with npm **10 or later**. Node 26 is the baseline for these instructions.
 
 ## Build from source
 
-Install Node, Python 3, ffmpeg, and unzip using your platform's package manager, then:
+Install Node, Python 3, ffmpeg and a C compiler using your platform's package manager, and a stable [Rust](https://rustup.rs/) toolchain, then:
 
 ```bash
 git clone https://github.com/voc0der/ytdl-material.git
 cd ytdl-material
 npm ci
-npm ci --prefix backend
 npm run build
+cargo build --release --manifest-path server/Cargo.toml
 ```
 
 The production build writes the frontend to `backend/public`. Retain the repository's `.npmrc`: it temporarily permits dependencies with older declared peer ranges.
@@ -20,10 +20,10 @@ To run the built app directly:
 
 ```bash
 cd backend
-node app.js
+../server/target/release/ytdl-material
 ```
 
-Run from the backend directory because configuration and media paths are relative to it. The backend serves the built frontend on port 17442 by default. To use `npm start --prefix backend`, install PM2 as described in the [local build guide](https://github.com/voc0der/ytdl-material/blob/main/install-and-build.md); that script invokes `pm2-runtime`.
+Run from the backend directory because configuration and media paths are relative to it. The server serves the built frontend on port 17442 by default.
 
 Optional tools include AtomicParsley for thumbnail embedding and TwitchDownloaderCLI for recording chat. The Docker image includes its own dependency preparation; a source install must supply the tools needed by the features you use.
 
@@ -33,7 +33,7 @@ Run `npm start` at the repository root for the Angular development server. In an
 
 ```bash
 cd backend
-npm run debug
+YTDL_MODE=debug cargo run --manifest-path ../server/Cargo.toml
 ```
 
 Debug mode uses `src/assets/default.json` and the local frontend URL. The backend creates missing configuration defaults. Rebuild with `npm run build` whenever you want the backend-served production frontend to reflect your changes.
