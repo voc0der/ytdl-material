@@ -33,7 +33,7 @@ Select a video to stream it in a player over the page; closing it leaves Discove
 
 **Live** is a page of its own, listing what is streaming on YouTube now with the most watched first. It is off until an administrator turns it on in **Settings → Main → Discover → Live**, or with `ytdl_discover_live=true`. It does not need Discover to be on. Once it is on, **Live** is in the side menu under **Subscriptions** for everyone who can use Discover.
 
-Select a stream to play it in the same player as Discover's videos. Nothing is downloaded. The cards have no download button, because downloading a live stream records it until it ends; **Download** in the player still queues it if that is what you want.
+Select a stream to play it in the same player as Discover's videos, with [theater mode and Auto theater](player.md#playback-controls). Nothing is downloaded. The cards have no download button, because downloading a live stream records it until it ends; **Download** in the player still queues it if that is what you want.
 
 More streams load as you scroll, up to about a hundred. The list is YouTube's own search with its Live filter, sorted by viewers, so which streams are in it can depend on where the server is. It is kept for two minutes; leave the page and come back for a newer one.
 

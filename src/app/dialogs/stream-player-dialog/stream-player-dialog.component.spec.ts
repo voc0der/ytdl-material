@@ -1,8 +1,10 @@
+import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef, MatDialogState } from '@angular/material/dialog';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { configureTestBed } from '../../../testing/test-bed';
+import { AUTO_THEATER_REST_DELAY_MS, AUTO_THEATER_RETRY_MS } from 'app/player/auto-theater';
 import { PostsService } from 'app/posts.services';
 import { StreamDownloadsService } from 'app/stream-downloads.service';
 import { StreamPlayerDialogComponent, StreamPlayerData, openStreamPlayer } from './stream-player-dialog.component';
@@ -18,9 +20,10 @@ describe('StreamPlayerDialogComponent', () => {
     webpage_url: 'https://www.youtube.com/watch?v=abc', is_live: false, mode: 'remux', type: 'video', ...overrides
   });
 
-  async function render(data: StreamPlayerData = {url: 'https://youtu.be/abc', title: 'From the search'}) {
+  async function configure(data?: StreamPlayerData) {
     created = new Subject();
     posts = {
+      auto_theater: new BehaviorSubject(false),
       path: '/api/',
       isLoggedIn: true,
       token: 'tok',
@@ -37,6 +40,10 @@ describe('StreamPlayerDialogComponent', () => {
       ]
     });
     await TestBed.compileComponents();
+  }
+
+  async function render(data: StreamPlayerData = {url: 'https://youtu.be/abc', title: 'From the search'}) {
+    await configure(data);
     fixture = TestBed.createComponent(StreamPlayerDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -154,6 +161,187 @@ describe('StreamPlayerDialogComponent', () => {
     fixture.destroy();
     expect(element.getAttribute('src')).toBeNull();
     expect(load).toHaveBeenCalled();
+  });
+
+  // In a real dialog, whose panel theater mode widens and whose Escape it takes.
+  describe('theater mode', () => {
+    let opened: MatDialogRef<StreamPlayerDialogComponent>;
+    let paused: boolean;
+
+    const page = (): HTMLElement => document.querySelector('app-stream-player-dialog');
+    const panel = (): HTMLElement => document.querySelector('.stream-player-panel');
+    const inTheater = (): boolean => {
+      const [on_page, on_panel] = [page(), panel()].map(element => element.classList.contains('theater-mode-active'));
+      expect(on_page).toBe(on_panel);
+      return on_page;
+    };
+    const theaterButton = () => page().querySelector<HTMLButtonElement>('.theater-button');
+    const detect = () => TestBed.inject(ApplicationRef).tick();
+    const press = (key: string, keyCode = 0) => {
+      const event = new KeyboardEvent('keydown', {key, keyCode, bubbles: true, cancelable: true});
+      (document.activeElement ?? document.body).dispatchEvent(event);
+      detect();
+    };
+    const escape = () => press('Escape', 27);
+    const move = (x: number, y: number) => {
+      window.dispatchEvent(new PointerEvent('pointermove', {clientX: x, clientY: y}));
+      detect();
+    };
+    const wait = (ms: number) => {
+      vi.advanceTimersByTime(ms);
+      detect();
+    };
+
+    // A stream that plays, its controls gone again before theater mode could come on by itself.
+    async function play(overrides = {}, switch_on = false) {
+      await configure();
+      vi.useFakeTimers();
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+      opened = openStreamPlayer(TestBed.inject(MatDialog), {url: 'https://youtu.be/abc'});
+      if (switch_on) posts.auto_theater.next(true);
+      detect();
+      created.next({stream: stream(overrides)});
+      detect();
+      paused = false;
+      const media = page().querySelector('video');
+      Object.defineProperty(media, 'paused', {configurable: true, get: () => paused});
+      vi.spyOn(media, 'load').mockImplementation(() => undefined);
+      vi.spyOn(media, 'pause').mockImplementation(() => undefined);
+      media.dispatchEvent(new Event('play'));
+      detect();
+    }
+
+    afterEach(() => {
+      opened.close();
+      wait(1000);
+      document.querySelectorAll('.test-backdrop').forEach(element => element.remove());
+      delete (window as {matchMedia?: unknown}).matchMedia;
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('fills the window with the stream, and names it below as the header is gone', async () => {
+      await play();
+      expect(inTheater()).toBe(false);
+      expect(page().querySelector('.stream-now')).toBeNull();
+
+      theaterButton().focus();
+      theaterButton().click();
+      detect();
+      expect(inTheater()).toBe(true);
+      expect(theaterButton().getAttribute('aria-pressed')).toBe('true');
+      // Focus left on the button would keep the controls over the picture.
+      expect(document.activeElement).toBe(document.querySelector('mat-dialog-container'));
+      expect(page().querySelector('.stream-now').textContent).toContain('A clip');
+      expect(page().querySelector('.stream-now .stream-uploader').textContent).toBe('Someone');
+
+      theaterButton().click();
+      detect();
+      expect(inTheater()).toBe(false);
+    });
+
+    it('is on the t key, with the focus in the dialog', async () => {
+      await play();
+      (document.querySelector('mat-dialog-container') as HTMLElement).focus();
+      press('t');
+      expect(inTheater()).toBe(true);
+      press('t');
+      expect(inTheater()).toBe(false);
+    });
+
+    it('goes back to the dialog on Escape, which closes it only from there', async () => {
+      await play();
+      theaterButton().click();
+      detect();
+      press('m');
+      expect(inTheater()).toBe(true);
+
+      escape();
+      expect(inTheater()).toBe(false);
+      expect(opened.getState()).toBe(MatDialogState.OPEN);
+
+      escape();
+      expect(opened.getState()).not.toBe(MatDialogState.OPEN);
+    });
+
+    it('is not offered for a stream of audio', async () => {
+      await play({type: 'audio'});
+      expect(theaterButton()).toBeNull();
+      press('t');
+      expect(inTheater()).toBe(false);
+    });
+
+    it('comes on by itself once the mouse is left alone, and goes as soon as it moves', async () => {
+      await play({}, true);
+      wait(AUTO_THEATER_REST_DELAY_MS - 1);
+      expect(inTheater()).toBe(false);
+      wait(1);
+      expect(inTheater()).toBe(true);
+
+      move(200, 150);
+      expect(inTheater()).toBe(false);
+      wait(AUTO_THEATER_REST_DELAY_MS);
+      expect(inTheater()).toBe(true);
+    });
+
+    it('stays on when the mouse moves after it was turned on by hand', async () => {
+      await play({}, true);
+      theaterButton().click();
+      move(200, 150);
+      expect(inTheater()).toBe(true);
+      // Left alone again, there is nothing to turn on.
+      wait(AUTO_THEATER_REST_DELAY_MS);
+      move(210, 150);
+      expect(inTheater()).toBe(true);
+    });
+
+    it('waits by itself while the stream is stopped or another dialog is open', async () => {
+      await play({}, true);
+      paused = true;
+      wait(20000);
+      expect(inTheater()).toBe(false);
+
+      paused = false;
+      const backdrop = document.createElement('div');
+      backdrop.className = 'cdk-overlay-backdrop test-backdrop';
+      document.body.appendChild(backdrop);
+      wait(20000);
+      expect(inTheater()).toBe(false);
+
+      backdrop.remove();
+      wait(AUTO_THEATER_RETRY_MS);
+      expect(inTheater()).toBe(true);
+    });
+
+    it('does not come on when the mouse moves while the page is being captured to fade', async () => {
+      let update: () => void;
+      const transition = {finished: Promise.resolve(), skipTransition: vi.fn()};
+      Object.defineProperty(document, 'startViewTransition', {configurable: true, value: (callback: () => void) => {
+        update = callback;
+        return transition;
+      }});
+      try {
+        await play({}, true);
+        wait(AUTO_THEATER_REST_DELAY_MS);
+        move(200, 150);
+        update();
+        detect();
+        expect(inTheater()).toBe(false);
+      } finally {
+        delete (document as {startViewTransition?: unknown}).startViewTransition;
+      }
+    });
+
+    it('does not come on by itself while the switch is off, or on a touch screen', async () => {
+      await play();
+      wait(20000);
+      expect(inTheater()).toBe(false);
+
+      Object.defineProperty(window, 'matchMedia', {configurable: true, value: (query: string) => ({matches: query === '(hover: none), (pointer: coarse)'})});
+      posts.auto_theater.next(true);
+      wait(20000);
+      expect(inTheater()).toBe(false);
+    });
   });
 
   it('opens over the page in the kit dialog panel', () => {

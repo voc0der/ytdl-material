@@ -296,6 +296,21 @@ app-player .player-page.theater-mode-active .player-toolbar-section mat-icon {
   color: inherit;
 }
 
+/* A stream plays in a dialog, which takes the whole window for theater mode. */
+.cdk-overlay-pane.stream-player-panel.theater-mode-active {
+  --mat-dialog-container-shape: 0;
+  height: 100%;
+  max-height: none !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+
+.stream-player-panel.theater-mode-active .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  background: #000 !important;
+  border: 0;
+  box-shadow: none;
+}
+
 /* Theater mode coming on by itself cross-fades in, slower than the browser's quick default, since
    nobody is waiting on it. Turning it off with the mouse stays immediate. */
 html.auto-theater-fade::view-transition-old(root),

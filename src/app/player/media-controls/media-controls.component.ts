@@ -1153,7 +1153,10 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
       this.setMenu(null);
       return;
     }
-    if (target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"]), .cdk-overlay-container')) return;
+    if (target?.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    // A menu or dialog over the page keeps its keys, unless the player is in there itself.
+    const overlay = target?.closest?.('.cdk-overlay-container');
+    if (overlay && !overlay.contains(this.host.nativeElement)) return;
     const on_button = !!target?.closest?.('button, a, [role="button"], [role="menuitemradio"]');
     const in_player = !!target && !!this.host.nativeElement.parentElement?.contains(target);
     const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;

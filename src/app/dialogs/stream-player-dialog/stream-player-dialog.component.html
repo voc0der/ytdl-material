@@ -23,19 +23,29 @@
     </div>
   } @else {
     <video #video class="stream-video" [attr.src]="src" [attr.poster]="poster" autoplay playsinline preload="auto"
-      (error)="onMediaError()"></video>
+      (play)="onPlay()" (error)="onMediaError()"></video>
     @if (state === 'loading') {
       <div class="stream-message" role="status">
         <mat-spinner [diameter]="40"></mat-spinner>
         <p i18n="A link is being looked up to stream it">Getting the stream…</p>
       </div>
     } @else {
-      <app-media-controls [media]="video" [timeline]="timeline"></app-media-controls>
+      <app-media-controls [media]="video" [timeline]="timeline" [theaterAvailable]="theaterAvailable" [theaterEnabled]="theater"
+        (toggleTheater)="toggleTheater()"></app-media-controls>
     }
   }
 </div>
 
 <footer class="stream-actions">
+  @if (theater) {
+    <!-- The header that says so is out of the way. -->
+    <div class="stream-now">
+      <span class="stream-title">{{title}}</span>
+      @if (uploader) {
+        <span class="stream-uploader">{{uploader}}</span>
+      }
+    </div>
+  }
   @if (stream?.is_live) {
     <span class="stream-note"><mat-icon>sensors</mat-icon><span i18n="A stream is live">Live</span></span>
   }

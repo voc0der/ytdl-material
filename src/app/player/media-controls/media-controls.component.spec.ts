@@ -827,6 +827,22 @@ describe('MediaControlsComponent', () => {
       key('k', document.body, {ctrlKey: true});
       expect(media.play).not.toHaveBeenCalled();
     });
+
+    it('leaves keys to a dialog over the page, but takes them in one it is in itself', () => {
+      const overlay = document.createElement('div');
+      overlay.className = 'cdk-overlay-container';
+      const dialog = overlay.appendChild(document.createElement('div'));
+      document.body.appendChild(overlay);
+      key('k', dialog);
+      expect(media.play).not.toHaveBeenCalled();
+
+      const page = host().parentElement;
+      dialog.appendChild(host());
+      key('k', dialog);
+      expect(media.play).toHaveBeenCalledTimes(1);
+      page.appendChild(host());
+      overlay.remove();
+    });
   });
 
   describe('casting', () => {

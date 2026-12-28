@@ -113,3 +113,66 @@
     padding: 12px;
   }
 }
+
+// Theater mode, laid out as the player's is: the picture over all of the window but a strip at the
+// bottom, where the footer shows while the controls do. The panel is widened in styles.scss.
+:host(.theater-mode-active) {
+  height: 100vh;
+  height: 100dvh;
+  background: #000;
+  color: #fff;
+
+  .dialog-header {
+    display: none;
+  }
+
+  .stream-stage {
+    flex: 1;
+    aspect-ratio: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .stream-actions {
+    box-sizing: border-box;
+    flex: 0 0 64px;
+    flex-wrap: nowrap;
+    padding: 0 24px;
+    transition: opacity 0.12s ease;
+  }
+
+  .stream-stage:has(app-media-controls:not(.controls-visible)) + .stream-actions:not(:hover, :has(:focus-visible)) {
+    opacity: 0;
+  }
+
+  .stream-note {
+    margin-right: 0;
+    color: inherit;
+  }
+
+  .stream-source {
+    border-color: rgba(255, 255, 255, 0.5);
+    color: inherit;
+  }
+}
+
+.stream-now {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  .stream-title {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22px;
+  }
+
+  .stream-uploader {
+    font-size: 13px;
+    line-height: 18px;
+    opacity: 0.7;
+  }
+}

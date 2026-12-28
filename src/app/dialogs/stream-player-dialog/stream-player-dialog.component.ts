@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogClose, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { FileType, RemoteStream } from 'api-types';
 import { PostsService } from 'app/posts.services';
 import { StreamDownloadsService } from 'app/stream-downloads.service';
+import { AutoTheaterWatch, TheaterFade, autoTheaterMayEnter, autoTheaterSupported } from 'app/player/auto-theater';
 import { MediaControlsComponent, MediaTimeline } from 'app/player/media-controls/media-controls.component';
 
 export interface StreamPlayerData {
@@ -22,6 +23,9 @@ export interface StreamPlayerData {
 }
 
 type StreamState = 'loading' | 'playing' | 'failed';
+
+// On the panel around the dialog, and on the dialog itself, while the stream fills the window.
+const THEATER_CLASS = 'theater-mode-active';
 
 /**
  * Plays a link without downloading it, over whatever page opened it, which stays as it was
@@ -43,7 +47,7 @@ export function openStreamPlayer(dialog: MatDialog, data: StreamPlayerData): Mat
   templateUrl: './stream-player-dialog.component.html',
   styleUrl: './stream-player-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'kit-dialog' },
+  host: { class: 'kit-dialog', '[class.theater-mode-active]': 'theater' },
   imports: [MatDialogTitle, MatDialogClose, MatIcon, MatProgressSpinner, MatTooltip, MediaControlsComponent]
 })
 export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
@@ -52,6 +56,8 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
   stream: RemoteStream | null = null;
   src: string | null = null;
   timeline: MediaTimeline | null = null;
+  // The stream fills the window, as it does in the player's theater mode.
+  theater = false;
 
   readonly closeLabel = $localize`Close`;
   readonly openSourceLabel = $localize`:Open the page a stream comes from:Open the original page`;
@@ -59,10 +65,22 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
   private readonly stoppedLabel = $localize`:A stream stopped while it played:The stream stopped. Try again to pick it up.`;
 
   @ViewChild('video') video?: ElementRef<HTMLVideoElement>;
+  @ViewChild(MediaControlsComponent) controls?: MediaControlsComponent;
   private lookup: Subscription | null = null;
+  // Theater mode came on by itself, so moving the mouse turns it off again.
+  private theater_auto = false;
+  private readonly theater_fade = new TheaterFade();
+  private readonly auto_theater: AutoTheaterWatch;
+  private readonly subscriptions = new Subscription();
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: StreamPlayerData, private postsService: PostsService,
-              public downloads: StreamDownloadsService, private cdr: ChangeDetectorRef) {}
+              public downloads: StreamDownloadsService, private cdr: ChangeDetectorRef, private zone: NgZone,
+              private host: ElementRef<HTMLElement>, private dialogRef: MatDialogRef<StreamPlayerDialogComponent>) {
+    this.auto_theater = new AutoTheaterWatch(zone, {
+      idle: () => this.onAutoTheaterIdle(),
+      moved: () => this.onAutoTheaterMoved()
+    });
+  }
 
   get title(): string {
     return this.stream?.title || this.data.title || this.data.url;
@@ -108,11 +126,29 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
     }
   }
 
+  // There is no picture to make larger in a stream of audio.
+  get theaterAvailable(): boolean {
+    return this.state === 'playing' && this.stream?.type !== FileType.AUDIO;
+  }
+
   ngOnInit(): void {
+    this.subscriptions.add(this.postsService.auto_theater.subscribe(enabled => {
+      if (enabled && autoTheaterSupported()) this.auto_theater.start();
+      else this.auto_theater.stop();
+    }));
+    // The dialog leaves Escape alone in theater mode, where it only goes back to the dialog.
+    this.subscriptions.add(this.dialogRef.keydownEvents().subscribe(event => {
+      if (event.key !== 'Escape' || !this.theater) return;
+      event.preventDefault();
+      this.setTheater(false);
+    }));
     this.start();
   }
 
   ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
+    this.auto_theater.stop();
+    this.theater_fade.skip();
     this.lookup?.unsubscribe();
     this.release();
   }
@@ -146,6 +182,15 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
     this.downloads.download(this.sourceURL, this.type, this.title);
   }
 
+  toggleTheater(): void {
+    this.setTheater(!this.theater);
+  }
+
+  // Theater mode coming on by itself waits as long after playback starts as after a move.
+  onPlay(): void {
+    this.auto_theater.reset();
+  }
+
   onMediaError(): void {
     // Firing with no source is the element being emptied, not the stream failing.
     if (this.state !== 'playing' || !this.src) return;
@@ -153,6 +198,46 @@ export class StreamPlayerDialogComponent implements OnInit, OnDestroy {
     this.error = this.stoppedLabel;
     this.release();
     this.cdr.markForCheck();
+  }
+
+  private setTheater(enabled: boolean): void {
+    // Turning it off cuts short a fade that was bringing it on.
+    if (!enabled) this.theater_fade.skip();
+    this.theater = enabled;
+    this.theater_auto = false;
+    this.dialogRef.disableClose = enabled;
+    if (enabled) {
+      this.dialogRef.addPanelClass(THEATER_CLASS);
+      // Focus left on a button would keep the controls over the picture, so the dialog has it, as it
+      // does when it opens.
+      this.host.nativeElement.closest<HTMLElement>('mat-dialog-container')?.focus();
+    } else {
+      this.dialogRef.removePanelClass(THEATER_CLASS);
+    }
+    this.cdr.markForCheck();
+  }
+
+  // The dialog's own backdrop is the one that may be there.
+  private canEnterAutoTheater(): boolean {
+    return !this.theater && this.theaterAvailable
+      && autoTheaterMayEnter(this.video?.nativeElement, this.controls?.controlsVisible, 1);
+  }
+
+  // False while something is in the way, to be asked again shortly.
+  private onAutoTheaterIdle(): boolean {
+    if (this.theater) return true;
+    if (!this.canEnterAutoTheater()) return false;
+    this.theater_fade.run(() => this.zone.run(() => {
+      if (!this.auto_theater.idle || !this.canEnterAutoTheater()) return;
+      this.setTheater(true);
+      this.theater_auto = true;
+      this.cdr.detectChanges();
+    }));
+    return true;
+  }
+
+  private onAutoTheaterMoved(): void {
+    if (this.theater_auto) this.zone.run(() => this.setTheater(false));
   }
 
   private load(start: number): void {
