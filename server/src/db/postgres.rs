@@ -534,6 +534,21 @@ mod tests {
     }
 
     #[test]
+    fn only_a_table_that_is_declared_is_asked() {
+        assert_eq!(Table::named("files; --").err().unwrap().message, "There is no table 'files; --'");
+    }
+
+    /// Which a server without TLS answers too, when it is only preferred.
+    #[tokio::test]
+    async fn a_connection_can_be_over_tls() {
+        let Ok(databases) = std::env::var("YTDL_TEST_DATABASES") else { return };
+        for address in databases.split_whitespace().filter(|address| address.starts_with("postgres")) {
+            let postgres = Postgres::connect(&format!("{address}?sslmode=prefer"), false).await.unwrap();
+            assert_eq!(postgres.count("files", &Filter::all()).await.unwrap(), 0);
+        }
+    }
+
+    #[test]
     fn values_are_only_ever_parameters() {
         let hostile = "'; DROP TABLE files; --";
         for filter in [
@@ -562,6 +577,10 @@ mod tests {
         for refused in ["mongodb://h/db", "nonsense", "postgres://u:secret@h/db?sslmode=maybe"] {
             assert!(!read(refused).unwrap_err().message.contains("secret"));
         }
+        assert_eq!(read("postgres://u:p@h/db?sslmode=no-verify").unwrap(), (SslMode::Require, true));
+        assert_eq!(read("postgres://u:p@h/db?sslmode=verify-ca").unwrap(), (SslMode::Require, true));
+        let (config, _) = read_connection_string("postgres://u@h/db?connect_timeout=3").unwrap();
+        assert_eq!(config.get_connect_timeout(), Some(&Duration::from_secs(3)));
         let (config, _) = read_connection_string("postgres://u:a%2Bb%20c@h:5433/db?application_name=my+app").unwrap();
         assert_eq!(config.get_password(), Some(&b"a+b c"[..]));
         assert_eq!(config.get_application_name(), Some("my app"));

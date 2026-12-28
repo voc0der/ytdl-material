@@ -126,6 +126,7 @@ mod tests {
             ("--dateafter tuesday", None),
             ("--dateafter 20261301", None),
             ("--dateafter now-99999999999days", None),
+            ("--dateafter now-4000000000days", None),
             ("--dateafter now-999999999years", None),
             ("", None),
         ] {

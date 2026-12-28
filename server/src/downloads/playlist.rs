@@ -246,4 +246,17 @@ mod tests {
         assert_eq!(select(arguments.clone(), &videos), ["-x", "--playlist-items", "1-3,5,9"]);
         assert_eq!(select(arguments.clone(), &[json!({})]), arguments);
     }
+
+    #[test]
+    fn what_is_no_address_can_still_be_told_to_be_a_playlist() {
+        assert!(is_playlist("youtube.com/watch?v=a&list=b") && is_playlist("example.com/playlist/5"));
+        assert!(!is_playlist("example.com/watch/5"));
+        let search = |link: &str| channel_search(&format!("https://www.youtube.com/{link}"));
+        assert_eq!(search("@name/search?query=a+b"), Some(("name".into(), "a b".into())));
+        for other in ["@name/videos?query=a", "@name/search?query=+", "some/name/search?query=a"] {
+            assert_eq!(search(other), None, "{other}");
+        }
+        assert_eq!(chunk_title("P", Some("1-20"), 0.0, 0.0), "P [1-20]");
+        assert_eq!(select(vec!["-x".into()], &[]), ["-x"]);
+    }
 }

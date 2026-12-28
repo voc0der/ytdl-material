@@ -242,4 +242,18 @@ mod tests {
         assert_eq!(audio_format(&info).as_deref(), Some("140"));
         assert_eq!(audio_format(&json!({})), None);
     }
+
+    #[test]
+    fn knows_the_rarer_names() {
+        let of =
+            |vcodec: &str, acodec: &str| Value::from(of_info(&json!({"vcodec": vcodec, "acodec": acodec})).unwrap());
+        assert_eq!(of("mp4v.20.9", "ac-3"), json!({"vcodec": "mpeg4", "acodec": "ac3"}));
+        assert_eq!(of("theora", "ec-3"), json!({"vcodec": "theora", "acodec": "eac3"}));
+        assert_eq!(of("dvh1.05", "dtsc"), json!({"vcodec": "hevc", "acodec": "dts"}));
+        assert_eq!(
+            ["h265", "av01", "vp9", "h264", "mpeg4"].map(sort_name),
+            [Some("h265"), Some("av01"), Some("vp9"), Some("h264"), None]
+        );
+        assert_eq!([Some("mpeg4"), Some("av1"), Some("h264"), None].map(label), ["MPEG-4", "AV1", "H.264", "no video"]);
+    }
 }

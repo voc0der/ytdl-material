@@ -786,4 +786,32 @@ mod tests {
         assert_eq!(identity(&known), Some(("some".into(), "5".into(), "I".into())));
         assert_eq!(identity(&json!({"url": "https://example.com/a"})), None);
     }
+
+    #[test]
+    fn a_playlist_that_is_not_split_is_one_too() {
+        let of = |options: Value| playlist_of(&json!({"url": "https://example.com/playlist/a", "options": options}));
+        assert_eq!(of(json!({"ui_uid": 5})).unwrap(), "playlist-ui:5");
+        assert_eq!(of(json!({})).unwrap(), "playlist-url:global:video:https://example.com/playlist/a");
+        assert_eq!(of(json!({"additionalArgs": "--no-playlist"})), None);
+    }
+
+    #[tokio::test]
+    async fn a_step_that_was_stopped_does_not_finish() {
+        let (queue, step) = (Queue::default(), Step::default());
+        assert!(step.finish(&queue).await.is_ok() && step.finishing.load(Ordering::SeqCst));
+        let step = Step::default();
+        step.work.stop();
+        assert!(matches!(step.finish(&queue).await, Err(Stop::Stopped)));
+        assert!(!step.finishing.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn a_step_says_why_it_did_not_come_to_its_end() {
+        assert_eq!(Stop::Stopped.failure(true), None);
+        assert_eq!(Stop::failed("join_only", "no").failure(true), Some(Failure::new("join_only", "no")));
+        let broken = |is_lookup| Stop::from(Error::new("no")).failure(is_lookup).unwrap();
+        let failure = Failure::new("info_retrieve_failed", "Unexpected error while getting download info: no");
+        assert_eq!(broken(true), failure);
+        assert_eq!(broken(false), Failure::new("unknown_error", "Unexpected error while downloading file: no"));
+    }
 }

@@ -128,11 +128,22 @@ pub async fn read(headers: &HeaderMap, mut body: Incoming) -> Result<Sent> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use http_body_util::{Empty, StreamBody};
+    use hyper::body::Frame;
     use serde_json::json;
+    use std::convert::Infallible;
 
     #[test]
     fn reads_a_query_as_express_does() {
         let query = parse_query("a=1&b=x+y%26z&a=2&c&=e&&d=%zz&a=3");
         assert_eq!(Value::Object(query), json!({"a": ["1", "2", "3"], "b": "x y&z", "c": "", "": "e", "d": "%zz"}));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_body_is_waited_for_only_so_long() {
+        let never = futures_util::stream::pending::<std::result::Result<Frame<Bytes>, Infallible>>();
+        let error = contents(StreamBody::new(never)).await.unwrap_err();
+        assert_eq!((error.status, error.message.as_str()), (408, "request timed out"));
+        assert!(contents(Empty::<Bytes>::new()).await.unwrap().is_empty());
     }
 }

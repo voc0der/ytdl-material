@@ -704,4 +704,13 @@ mod tests {
         assert_eq!(name_with_suffix("video/a.%(ext)s", " [x]"), "video/a [x].%(ext)s");
         assert_eq!(with_output_suffix(list("-f b -o v/a.mp4"), "-1").join(" "), "-f b -o v/a-1.mp4");
     }
+
+    #[test]
+    fn an_option_that_is_there_twice_is_replaced_once() {
+        let usual = list("-r 1M");
+        assert_eq!(inject(&usual, &list("-r 2M -r 3M")).join(" "), "-r 2M -r 3M");
+        assert_eq!(with_progress(YT_DLP, list("--quiet")).join(" "), "--quiet");
+        assert_eq!(with_progress(YT_DLP, list("-x")).join(" "), "-x --newline");
+        assert_eq!(with_output_suffix(list("-f b"), "-1").join(" "), "-f b");
+    }
 }

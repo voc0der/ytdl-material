@@ -230,6 +230,7 @@ impl Redis {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tokio::net::TcpListener;
 
     #[test]
     fn reads_an_address() {
@@ -261,5 +262,25 @@ mod tests {
         let redis = Redis::default();
         assert_eq!(redis.count("key", 1000).await, None);
         redis.forget("key").await;
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_server_that_says_nothing_is_not_waited_for() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        assert!(test(&format!("redis://127.0.0.1:{port}")).await.is_err());
+        // It is not connected yet while the encryption is not agreed on.
+        let error = test(&format!("rediss://127.0.0.1:{port}")).await.unwrap_err();
+        assert_eq!(error.message, format!("Could not connect to 127.0.0.1:{port}: It did not answer in time"));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_connection_that_cannot_be_made_is_tried_again() {
+        for address in ["redis://127.0.0.1:1", "http://cache"] {
+            let redis = Arc::new(Redis::default());
+            redis.clone().connect(address.into());
+            tokio::time::sleep(FIRST_RETRY_DELAY * 10).await;
+            assert!(redis.connection().is_none());
+        }
     }
 }

@@ -682,6 +682,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn says_now_and_then_how_far_it_is() {
+        let said = Mutex::new(Instant::now());
+        assert_eq!(percent_to_say(&said, Duration::from_secs(60), 0.5), None);
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 0.507), Some(50.0));
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 1.0), Some(99.0));
+        // One without a length is at no part of it.
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 5.0 / 0.0), None);
+    }
+
+    #[test]
     fn says_what_a_run_came_to() {
         let tally = Tally { discovered: 1, ..Default::default() };
         assert_eq!(summary(&tally, None), "Codec discovery recorded the codecs of 1 file.");

@@ -166,4 +166,29 @@ mod tests {
         let expected = ["10-a", "20-b"].map(|name| format!("started 80 {}\n", stage.join(name).display()));
         assert_eq!(lines, expected.concat());
     }
+
+    #[tokio::test]
+    async fn a_queue_ends_with_the_server_and_a_folder_that_cannot_be_read_holds_nothing() {
+        let dir = TempDir::new();
+        let ran = dir.path().join("ran");
+        let folder = dir.path().join(DOWNLOAD_FINISHED);
+        std::fs::create_dir(&folder).unwrap();
+        std::fs::write(folder.join("note"), "echo \"$YTDL_EVENT $NAME\" >> \"$RAN\"\nexit 3\n").unwrap();
+        std::fs::set_permissions(folder.join("note"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        let queue = Queue::start(dir.path().into());
+        for name in ["one", "two"] {
+            queue.0.send(vec![("NAME", name.into()), ("RAN", ran.to_string_lossy().into())]).unwrap();
+        }
+        let sender = queue.0.clone().downgrade();
+        drop(queue);
+        while sender.upgrade().is_some() || std::fs::read_to_string(&ran).unwrap_or_default().lines().count() < 2 {
+            tokio::time::sleep(std::time::Duration::from_millis(5)).await;
+        }
+        assert_eq!(std::fs::read_to_string(&ran).unwrap(), "download-finished one\ndownload-finished two\n");
+        // Let it hear that there is nobody left to send it anything.
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+
+        std::os::unix::fs::symlink("started.d", dir.path().join("started.d")).unwrap();
+        assert!(scripts(dir.path(), "started.d").is_empty() && scripts(dir.path(), "other.d").is_empty());
+    }
 }

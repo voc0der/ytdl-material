@@ -451,4 +451,61 @@ mod tests {
         }
         assert!(!app.join("public/gone.js").exists() && !app.join("server.new").exists());
     }
+
+    #[test]
+    fn what_was_replaced_is_put_back_when_the_rest_cannot_be() {
+        let dir = TempDir::new();
+        let (new, app) = (dir.path().join("new"), dir.path().join("app"));
+        for name in ["version.json", "public/index.html", &program_name()] {
+            write(new.join(name), "new");
+        }
+        write(app.join("version.json"), "old");
+        write(app.join("server"), "old");
+        // A link to nothing, which a folder cannot take the place of.
+        std::os::unix::fs::symlink("nowhere", app.join("public")).unwrap();
+        assert!(replace(&new, &dir.path().join("old"), &app, &app.join("server")).is_err());
+        let read = |name: &str| fs::read_to_string(app.join(name)).unwrap();
+        assert_eq!([read("version.json"), read("server")], ["old", "old"]);
+        assert_eq!(fs::read_link(app.join("public")).unwrap(), Path::new("nowhere"));
+    }
+
+    #[test]
+    fn a_folder_moves_to_another_disk() {
+        let (here, there) = (TempDir::new(), TempDir::new_in(Path::new("/dev/shm")));
+        write(here.path().join("public/a/b.js"), "b");
+        write(here.path().join("public/c.js"), "c");
+        rename(&here.path().join("public"), &there.path().join("public")).unwrap();
+        assert!(!here.path().join("public").exists());
+        assert_eq!(fs::read_to_string(there.path().join("public/a/b.js")).unwrap(), "b");
+        rename(&there.path().join("public/c.js"), &here.path().join("c.js")).unwrap();
+        assert_eq!(fs::read_to_string(here.path().join("c.js")).unwrap(), "c");
+    }
+
+    #[test]
+    fn a_backup_that_fails_leaves_nothing() {
+        let dir = TempDir::new();
+        let run = |command: &str| {
+            let done = std::process::Command::new("sh").args(["-c", command]).current_dir(dir.path()).status();
+            assert!(done.unwrap().success(), "{command}");
+        };
+        write(dir.path().join("appdata/db.json"), "{}");
+        // It is neither a file nor a folder, and reading it would never end.
+        run("mkfifo appdata/pipe");
+        back_up(dir.path(), &[]).unwrap();
+        assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
+        // A path that is too long to be opened.
+        let name = "a".repeat(250);
+        run(&format!("mkdir -p {}", vec![name; 17].join("/")));
+        let error = back_up(dir.path(), &[]).unwrap_err();
+        assert!(error.message.starts_with("the backup could not be made: "), "{error}");
+        assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn there_is_one_update_at_a_time() {
+        let updates = Updates { status: Mutex::new(Value::Null), program: None };
+        assert!(updates.begin() && !updates.begin());
+        updates.fail();
+        assert!(updates.status().is_true("error") && updates.begin());
+    }
 }

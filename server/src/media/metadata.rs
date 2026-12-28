@@ -144,4 +144,14 @@ mod tests {
         assert!(keep(&config, &file, "comments", Some(json!([1]))).is_err());
         assert!(!fs::read_to_string(dir.path().join("config.json")).unwrap().contains("comments"));
     }
+
+    #[test]
+    fn metadata_that_cannot_be_read_is_left_as_it_is() {
+        let dir = TempDir::new();
+        let (config, file, info) = library(&dir);
+        fs::create_dir(&info).unwrap();
+        let error = keep(&config, &file, "comments", Some(json!([1]))).unwrap_err();
+        assert_eq!(error.message, "Could not read the metadata sidecar; it was left unchanged.");
+        assert!(fs::metadata(&info).unwrap().is_dir());
+    }
 }

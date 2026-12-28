@@ -228,4 +228,18 @@ mod tests {
         }
         assert_eq!(fill(&json!(42), &values), "");
     }
+
+    #[test]
+    fn says_what_there_is_to_say() {
+        let mut message = message();
+        let address = Address::of("https://hooks.example/notify/key").unwrap();
+        let sent = address.payload(&message, false);
+        assert_eq!((sent.field("tag"), &sent["thumbnail"]), (None, &json!("https://a.example/1.jpg")));
+        message.thumbnail = None;
+        assert_eq!(payload(&message).field("thumbnail"), None);
+        // One whose original address was lost has the one it was downloaded from.
+        let notification = json!({"data": {"download_url": "https://a.example/2"}});
+        let values = values(Kind::DownloadComplete, &notification, &message, "https://b.example");
+        assert_eq!(values["video_url"], "https://a.example/2");
+    }
 }

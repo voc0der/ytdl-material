@@ -460,8 +460,63 @@ mod tests {
             let dir = TempDir::new();
             let local = Local::open(dir.path().join("local_db.json")).unwrap();
             compare_with(&local, &remote).await;
+            what_cannot_be_done_is_an_error(&remote).await;
+            through_the_server(kind, remote, local).await;
+            Remote::test(kind, connection_string).await.unwrap();
+            let remote = Remote::connect(kind, connection_string).await.unwrap();
             remote.replace_all(&json!({})).await.unwrap();
         }
+    }
+
+    async fn what_cannot_be_done_is_an_error(remote: &Remote) {
+        let refused = |tried: Result<()>| {
+            let message = tried.unwrap_err().message;
+            assert!(!message.is_empty() && !message.contains("db error"), "{message}");
+        };
+        remote.replace_all(&json!({"files": [{"uid": "a"}, {"uid": "b"}]})).await.unwrap();
+        let (one, both) = (Filter::by("uid", "a"), Filter::all().any_of("uid", ["a", "b"]));
+        let taken = json!({"uid": "b"});
+        refused(remote.insert("files", std::slice::from_ref(&taken)).await);
+        refused(remote.update("files", &one, &taken).await);
+        let by_key = json!({"a": taken});
+        refused(remote.update_by_key("files", "uid", by_key.as_object().unwrap()).await);
+        let pattern = Filter::all().when("title", Test::Matches("(".into()));
+        refused(remote.count("files", &pattern).await.map(drop));
+        assert_eq!(remote.count("files", &both).await.unwrap(), 2);
+    }
+
+    /// What a server does with the one it uses, for both that and its own.
+    async fn through_the_server(kind: Kind, remote: Remote, local: Local) {
+        let config: &'static Config = Box::leak(Box::new(Config::at("/nowhere")));
+        let db = Db { config, local, remote: RwLock::new(Some(Arc::new(remote))) };
+        assert!(db.remote().is_some_and(|remote| remote.kind() == kind));
+        db.adopt(Map::from_iter([("files".into(), json!([{"uid": "a"}, {"uid": "b"}]))])).await.unwrap();
+        db.note("files", &Filter::by("uid", "a"), json!({"n": 1})).await.unwrap();
+        db.remove("files", &Filter::by("uid", "b")).await.unwrap();
+        db.replace("files", &Filter::by("uid", "c"), json!({"uid": "c"})).await.unwrap();
+        let found = db.page("files", &Filter::all(), Some(&Sort::ascending("uid")), None).await.unwrap();
+        assert_eq!(found, [json!({"uid": "a", "n": 1}), json!({"uid": "c"})]);
+    }
+
+    #[tokio::test]
+    async fn a_database_is_named_by_its_connection_string() {
+        let kind = |text: &str| Kind::of_connection_string(text).map(Kind::name);
+        assert_eq!([kind("mongodb+srv://a/b"), kind(" PostgreSQL://a/b")], [Some("mongo"), Some("postgres")]);
+        assert_eq!([kind("mysql://a/b"), kind("a/b")], [None; 2]);
+        let error = Remote::connect(Kind::Mongo, " ").await.err().unwrap();
+        assert_eq!(error.message, "No MongoDB connection string has been configured");
+        assert!(Remote::test(Kind::Local, "").await.is_err());
+    }
+
+    #[test]
+    fn a_table_that_holds_something_else_is_empty() {
+        let dir = TempDir::new();
+        let path = dir.path().join("local_db.json");
+        std::fs::write(&path, r#"{"files": {"uid": "a"}}"#).unwrap();
+        let local = Local::open(&path).unwrap();
+        assert_eq!(local.count("files", &Filter::all()).unwrap(), 0);
+        local.insert("files", vec![json!({"uid": "b"})], None).unwrap();
+        assert_eq!(local.count("files", &Filter::all()).unwrap(), 1);
     }
 
     async fn compare_with(local: &Local, remote: &Remote) {

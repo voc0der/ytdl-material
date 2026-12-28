@@ -145,6 +145,8 @@ async fn rewrite(path: &str, copy: &str, muxer: &str, before: &[Stream]) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::TempDir;
+    use std::process::Command;
 
     #[test]
     fn squeezed_packets_are_found_in_each_stream() {
@@ -157,5 +159,52 @@ mod tests {
         assert_eq!(streams[0], Stream { packets: 8, runs: vec![(2, 3), (7, 7)] });
         assert_eq!(streams[0].squeezed(), 3);
         assert_eq!(streams[1], Stream { packets: 2, runs: vec![] });
+
+        let copy = |packets| vec![Stream { packets, runs: vec![] }, Stream { packets: 2, runs: vec![] }];
+        assert!(is_without_squeezed(&streams, copy(5)).is_ok());
+        assert!(is_without_squeezed(&streams, copy(8)).is_err());
+        assert!(is_without_squeezed(&streams, copy(5).drain(..1).collect()).is_err());
+    }
+
+    #[test]
+    fn knows_what_it_can_rewrite() {
+        assert_eq!(
+            ["a.MP4", "a.m4v", "a.mov", "a.webm", "a.mkv", "a"].map(muxer),
+            [Some("mp4"), Some("mp4"), Some("mov"), Some("webm"), None, None]
+        );
+        assert!(can_rewrite("a.mov") && !can_rewrite("a.mkv"));
+        assert_eq!(read_streams("format,1\nstream,x\nstream,0\n"), [Stream::default()]);
+    }
+
+    /// A second of sound that ffmpeg made, whose times are squeezed after half of it.
+    fn cut(dir: &TempDir, name: &str) -> String {
+        let path = dir.path().join(name).to_string_lossy().into_owned();
+        // Every packet of the second half comes one tick after the one before it.
+        let times = "if(lt(N\\,12)\\,N*1024\\,12*1024+N)";
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-f", "lavfi", "-i", "sine=duration=1:sample_rate=48000", "-ac", "1"])
+            .args(["-bsf:a", &format!("setts=ts={times}"), &path])
+            .status();
+        assert!(made.unwrap().success());
+        path
+    }
+
+    #[tokio::test]
+    async fn the_sound_that_cuts_left_is_dropped() {
+        let dir = TempDir::new();
+        for name in ["a.mp4", "a.webm"] {
+            let path = cut(&dir, name);
+            let before = streams(&path).await.unwrap();
+            // Where the copy would go is taken, so the file stays as it is.
+            let copy = format!("{path}{PART_SUFFIX}");
+            std::fs::create_dir(&copy).unwrap();
+            assert!(resync(&path).await.is_err(), "{before:?}");
+            assert_eq!(streams(&path).await.unwrap(), before);
+            std::fs::remove_dir(&copy).unwrap();
+
+            let dropped = resync(&path).await.unwrap();
+            assert!(dropped > 0 && streams(&path).await.unwrap()[0].packets == before[0].packets - dropped, "{name}");
+            assert_eq!(resync(&path).await.unwrap(), 0);
+        }
     }
 }

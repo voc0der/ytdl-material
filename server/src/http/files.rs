@@ -169,6 +169,7 @@ fn collapse_slashes(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::{TempDir, request};
 
     #[test]
     fn reads_ranges() {
@@ -191,5 +192,14 @@ mod tests {
         }
         assert_eq!(parse_range(Some("bytes=0-"), 0), Part::Beyond);
         assert_eq!(parse_range(None, 0), Part::Whole);
+    }
+
+    #[tokio::test]
+    async fn a_folder_is_not_sent() {
+        let dir = TempDir::new();
+        std::fs::write(dir.path().join("a.txt"), "a").unwrap();
+        let send = async |path: &Path| send_file(&request("/", &[]), path, HeaderMap::new()).await.unwrap().is_some();
+        assert!(send(&dir.path().join("a.txt")).await);
+        assert!(!send(dir.path()).await && !send(&dir.path().join("b.txt")).await);
     }
 }

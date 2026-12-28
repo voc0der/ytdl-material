@@ -231,6 +231,12 @@ mod tests {
     }
 
     #[test]
+    fn a_year_of_two_digits_is_of_the_last_hundred() {
+        let dates = ["1/2/69", "1/2/70", "1/2/1950"].map(|date| normalize_upload_date(date).unwrap());
+        assert_eq!(dates, ["2069-01-02", "1970-01-02", "1950-01-02"]);
+    }
+
+    #[test]
     fn a_null_finds_missing_and_null() {
         assert!(finds(Filter::by("sub_id", Value::Null), json!({})));
         assert!(finds(Filter::by("sub_id", Value::Null), json!({"sub_id": null})));

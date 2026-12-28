@@ -446,6 +446,7 @@ pub fn clip_of(info: &Value) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::TempDir;
 
     #[test]
     fn cuts_move_what_comes_after_them() {
@@ -502,5 +503,92 @@ mod tests {
         ] {
             assert_eq!(media_of(sidecar, Kind::Video).as_deref(), media, "{sidecar}");
         }
+    }
+
+    fn library(dir: &TempDir) -> (Config, String) {
+        let folder = dir.path().join("video").to_string_lossy().into_owned();
+        fs::create_dir(&folder).unwrap();
+        fs::write(dir.path().join("config.json"), "{}").unwrap();
+        let config = Config::at(dir.path().join("config.json"));
+        config.set_all(vec![("ytdl_video_folder_path".into(), folder.clone().into())]);
+        (config, folder)
+    }
+
+    #[test]
+    fn metadata_is_only_changed_in_the_media_folders() {
+        let dir = TempDir::new();
+        let (config, folder) = library(&dir);
+        let elsewhere = dir.path().join("a.webm").to_string_lossy().into_owned();
+        let inside = format!("{folder}/a.webm");
+        let names = |path: &str| [format!("{}.info.json", without_extension(path)), format!("{path}.info.json")];
+        for path in [&elsewhere, &inside] {
+            for name in names(path) {
+                fs::write(&name, "{}").unwrap();
+                fs::set_permissions(&name, fs::Permissions::from_mode(0o600)).unwrap();
+            }
+            open_permissions(&config, path, Kind::Video);
+        }
+        let mode = |name: &str| fs::metadata(name).unwrap().permissions().mode() & 0o777;
+        assert_eq!((mode(&names(&elsewhere)[0]), mode(&names(&inside)[0])), (0o600, 0o644));
+        for path in [&elsewhere, &inside] {
+            delete_info(&config, path, Kind::Video).unwrap();
+        }
+        assert!(exists(&names(&elsewhere)[0]) && !exists(&names(&inside)[0]));
+        // The likeliest is read, and every name there can be is looked at.
+        assert_eq!(info_path(&inside, Kind::Video).as_deref(), Some(names(&inside)[1].as_str()));
+    }
+
+    #[tokio::test]
+    async fn nothing_is_read_for_a_file_outside_the_media_folders() {
+        let dir = TempDir::new();
+        let (config, folder) = library(&dir);
+        let info = json!({"title": "a", "chapters": [{"title": "One", "start_time": 0, "end_time": 5}],
+            "ytdl_material": {"transcript": {"version": 1, "segments": [], "text": "words"}}});
+        let elsewhere = dir.path().join("a.mp4").to_string_lossy().into_owned();
+        let inside = format!("{folder}/a.mp4");
+        for path in [&elsewhere, &inside] {
+            fs::write(path, "video").unwrap();
+            let mut info = info.clone();
+            info["ytdl_material"]["transcript"]["source"] = version_of(&fs::metadata(path).unwrap());
+            fs::write(format!("{}.info.json", without_extension(path)), info.to_string()).unwrap();
+        }
+        let shown = async |path: &str| {
+            let file = json!({"uid": "u", "path": path, "isAudio": false});
+            let file = with_transcript(&config, with_chapters(&config, file));
+            with_subtitles(&config, file).await
+        };
+        let file = shown(&elsewhere).await;
+        assert_eq!((&file["chapters"], &file["subtitles"], file.get("transcript")), (&json!([]), &json!([]), None));
+        let file = shown(&inside).await;
+        assert_eq!(file["chapters"], json!([{"title": "One", "start_time": 0, "end_time": 5}]));
+        assert_eq!(file["transcript"]["text"], "words");
+        assert_eq!((file.get("duration"), file["transcript"].get("created_at")), (None, None));
+    }
+
+    #[tokio::test]
+    async fn a_track_without_a_name_is_called_by_its_language_or_number() {
+        let dir = TempDir::new();
+        let (config, folder) = library(&dir);
+        let words = dir.path().join("a.srt");
+        fs::write(&words, "1\n00:00:00,000 --> 00:00:01,000\nHello\n").unwrap();
+        let path = format!("{folder}/a.mkv");
+        let made = std::process::Command::new("ffmpeg")
+            .args(["-v", "error", "-f", "lavfi", "-i", "color=size=64x64:duration=1", "-i"])
+            .arg(&words)
+            .args(["-map", "0", "-map", "1", "-map", "1", "-metadata:s:s:1", "language=ger", "-c:s", "srt", &path])
+            .status();
+        assert!(made.unwrap().success());
+        let file = json!({"uid": "u", "path": path, "isAudio": false});
+        let shown = with_subtitles(&config, file.clone()).await;
+        let labels: Vec<_> = shown.list("subtitles").iter().map(|track| track.text("label").unwrap()).collect();
+        assert_eq!(labels.len(), 2, "{shown}");
+        assert_eq!(labels[0], "Subtitle 1");
+
+        // One that is not there is not left half made, and one of a file that is gone is not looked for.
+        let target = format!("{folder}/a.player-subtitles.9.vtt");
+        assert!(!extract_subtitle(&path, &target, 9).await && !Path::new(&target).exists());
+        let known = tracks(&file).await;
+        fs::remove_file(&path).unwrap();
+        assert_eq!(ensure_track(&config, &file, &known, 0).await, None);
     }
 }

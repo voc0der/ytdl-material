@@ -460,3 +460,17 @@ impl Asked {
 fn whole(bytes: Bytes) -> ByteStream {
     Full::new(bytes).map_err(|never| match never {}).boxed_unsync()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn listens_on_ipv4_alone_where_there_is_no_ipv6() {
+        // An address that is only for documentation, which no computer has.
+        let listener = listen("2001:db8::1".parse().unwrap(), 0).await.unwrap();
+        assert!(listener.local_addr().unwrap().is_ipv4());
+        let taken = listen(Ipv6Addr::UNSPECIFIED, listener.local_addr().unwrap().port()).await.unwrap_err();
+        assert!(taken.message.starts_with("Could not listen on port "), "{taken}");
+    }
+}

@@ -270,4 +270,20 @@ mod tests {
         assert!(!may("users/ann/../../secret", Some("ann")) && !may("videos/a.mp4", None));
         assert!(!is_servable(&config, &folder("video"), None) && !is_inside(&config, " ", None));
     }
+
+    #[test]
+    fn a_folder_is_searched_with_all_that_is_in_it() {
+        let dir = TempDir::new();
+        let at = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+        fs::create_dir_all(at("a/b")).unwrap();
+        for name in ["one.MP4", "a/two.mp4", "a/b/three.webm", "a/b/four.txt"] {
+            fs::write(at(name), "x").unwrap();
+        }
+        symlink(at("a"), at("link")).unwrap();
+        let mut found = find(&at(""), &[".mp4", ".webm"]);
+        found.sort();
+        assert_eq!(found.iter().map(|path| base_name(path)).collect::<Vec<_>>(), ["three.webm", "two.mp4", "one.MP4"]);
+        assert!(find(&at("no"), &[".mp4"]).is_empty() && keep_siblings(" ", [at("one.MP4")]).is_empty());
+        assert_eq!(keep_siblings(&at("one.MP4"), [at("one.jpg"), at("a/two.jpg")]), [at("one.jpg")]);
+    }
 }

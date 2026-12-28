@@ -118,3 +118,16 @@ impl From<tokio_postgres::Error> for Error {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn redis_is_quoted_without_what_its_crate_makes_of_it() {
+        let said = redis::parse_redis_value(b"-NOAUTH Authentication required.\r\n").unwrap();
+        assert_eq!(Error::from(said.extract_error().unwrap_err()).message, "NOAUTH Authentication required.");
+        let error = redis::RedisError::from(std::io::Error::other("it is gone"));
+        assert_eq!(Error::from(error).message, "it is gone");
+    }
+}

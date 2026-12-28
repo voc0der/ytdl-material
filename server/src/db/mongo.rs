@@ -308,6 +308,25 @@ mod tests {
     }
 
     #[test]
+    fn reads_what_other_programs_stored() {
+        let id = mongodb::bson::oid::ObjectId::from_bytes([1; 12]);
+        let date = mongodb::bson::DateTime::from_millis(1_766_700_000_000);
+        let decimal: mongodb::bson::Decimal128 = "1.50".parse().unwrap();
+        let stored = doc! {"id": id, "date": date, "decimal": decimal, "other": Bson::MaxKey};
+        let read = json!({"id": "01".repeat(12), "date": "2025-12-25T22:00:00Z", "decimal": "1.50", "other": null});
+        assert_eq!(to_record(stored), read);
+    }
+
+    #[test]
+    fn words_are_looked_up_in_the_index_of_text() {
+        let filter = Filter::all().when("title", Test::Words("cats dogs".into()));
+        assert_eq!(
+            conditions(&filter).unwrap().to_string(),
+            r#"{ "$and": [{ "$text": { "$search": "cats dogs" } }] }"#
+        );
+    }
+
+    #[test]
     fn uses_the_compressor_it_has() {
         let of = |settings: &str| with_known_compressors(&format!("mongodb://db:1/?{settings}"));
         assert_eq!(of("compressors=zstd,zlib&w=1"), "mongodb://db:1/?compressors=zlib&w=1");

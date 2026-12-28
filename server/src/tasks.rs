@@ -580,4 +580,13 @@ mod tests {
             assert_eq!(backup_name(name), None, "{name}");
         }
     }
+
+    #[test]
+    fn a_task_is_waited_for_and_told_of_unless_it_says_otherwise() {
+        let plain = task("key", "Title");
+        assert_eq!((plain.key, plain.title, plain.notifies), ("key", "Title", true));
+        assert!(!plain.confirmed && !plain.daily && !plain.background);
+        // Somebody has to hear of what waits to be confirmed.
+        assert!(TASKS.iter().all(|task| task.notifies || !task.confirmed));
+    }
 }

@@ -165,6 +165,7 @@ mod tests {
     use crate::testing::TempDir;
     use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
     use rustls::server::WebPkiClientVerifier;
+    use rustls::version::TLS12;
     use rustls::{ClientConnection, ServerConfig, ServerConnection};
 
     struct Authority {
@@ -279,5 +280,19 @@ mod tests {
         assert!(fails("/not/there.pem", &key).contains("/not/there.pem"));
         let error = fails(&certificate, &certificate);
         assert!(error.contains("client.pem") && error.contains("There is no private key in it"), "{error}");
+    }
+
+    #[test]
+    fn a_server_that_only_speaks_tls_1_2_is_checked_as_well() {
+        let (ours, theirs) = (Authority::new(), Authority::new());
+        let check = |check: Check, by: &Authority| {
+            let (certificate, key) = by.sign("db.example");
+            let chain = certificates(certificate.as_bytes()).unwrap();
+            let server = ServerConfig::builder_with_provider(crypto()).with_protocol_versions(&[&TLS12]).unwrap();
+            let server = server.with_no_client_auth().with_single_cert(chain, private_key(key.as_bytes()).unwrap());
+            connects(client(check, ours.roots(), None).unwrap(), server.unwrap(), "other.example")
+        };
+        assert!(check(Check::Nothing, &theirs) && check(Check::Authority, &ours));
+        assert!(!check(Check::Authority, &theirs) && !check(Check::Everything, &ours));
     }
 }

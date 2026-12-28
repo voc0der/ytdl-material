@@ -160,4 +160,13 @@ mod tests {
         assert_eq!(client("loopback, 10.0.0.0/8", "8.8.8.8, 9.9.9.9, 10.0.0.1"), "9.9.9.9");
         assert!(TrustProxy::parse("proxy.lan").is_err());
     }
+
+    #[test]
+    fn reads_every_way_to_name_a_proxy() {
+        let trusts =
+            |setting: &str, peer: &str| TrustProxy::parse(setting).unwrap().unwrap().trusts_peer(peer.parse().unwrap());
+        assert!(trusts("linklocal", "fe80::1") && !trusts("linklocal", "10.0.0.1"));
+        assert!(trusts("uniquelocal", "172.20.0.1") && trusts("true", "9.9.9.9") && !trusts("False", "127.0.0.1"));
+        assert!(trusts("2", "9.9.9.9") && !trusts("0", "9.9.9.9"));
+    }
 }

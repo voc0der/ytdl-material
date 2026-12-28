@@ -364,8 +364,34 @@ mod tests {
         for (name, size) in [("a.f1.mp4.part", 5), ("a.f2.m4a", 3), ("b.mp4", 9)] {
             std::fs::write(folder.path().join(name), vec![0; size]).unwrap();
         }
+        std::fs::create_dir(folder.path().join("a.frags")).unwrap();
         let file = folder.path().join("a").to_string_lossy().into_owned();
         let sizes = sizes(&[file.clone(), "missing/x".into()]);
         assert_eq!((sizes.total, sizes.each[&file]), (8.0, 8.0));
+    }
+
+    #[test]
+    fn what_yt_dlp_says_of_a_playlist_is_of_the_video_it_is_at() {
+        let video = |id: &str| json!({"id": id, "title": id});
+        let videos = ["a", "b", "c"].map(video);
+        let mut progress = Progress::of(&json!({
+            "uid": "u",
+            "files_to_check_for_progress": ["v/a", "v/b", "v/c"],
+            "playlist_item_progress": items(&videos, &[None, None, None]),
+        }));
+        let said = progress.on_line();
+        said("[download] Downloading item 2 of 3");
+        said("[download] 50.0% of x");
+        let shown = |changes: &Value| -> Vec<String> {
+            let items = changes["playlist_item_progress"].as_array().unwrap().iter();
+            items.map(|item| format!("{} {}", item["status"], item["percent_complete"])).collect()
+        };
+        let changes = progress.update(&Sizes::default()).unwrap();
+        assert_eq!(changes["percent_complete"], "50.00");
+        assert_eq!(shown(&changes), ["\"complete\" 100", "\"downloading\" 50", "\"pending\" 0"]);
+        // Nothing has changed since.
+        assert_eq!(progress.update(&Sizes::default()), None);
+        said("[download] Downloading item 3 of 3");
+        assert_eq!(shown(&progress.update(&Sizes::default()).unwrap())[0], "\"complete\" 100");
     }
 }

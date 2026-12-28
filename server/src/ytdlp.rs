@@ -621,4 +621,20 @@ mod tests {
         }
         panic!("the group outlived its leader");
     }
+
+    #[tokio::test(start_paused = true)]
+    async fn one_that_does_not_go_is_not_waited_for_for_ever() {
+        let process = Process::new(1);
+        // Nothing is signalled, and nothing says that it is gone.
+        *process.group.lock().unwrap() = None;
+        assert!(!process.kill().await);
+        process.ended();
+        assert!(process.kill().await);
+    }
+
+    #[test]
+    fn a_copy_that_is_not_there_keeps_its_permissions() {
+        narrow_permissions(Path::new("/dev/null/yt-dlp"));
+        narrow_permissions(Path::new("/nowhere/yt-dlp"));
+    }
 }

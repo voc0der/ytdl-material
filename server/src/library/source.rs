@@ -114,6 +114,7 @@ pub fn is_clip(file: &Value) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn reads_the_id_out_of_an_address() {
@@ -149,5 +150,14 @@ mod tests {
     fn a_snip_is_told_by_its_id() {
         assert!(is_clip(&json!({"source_id": "abc-snip-1-20"})) && is_clip(&json!({"clip": {}})));
         assert!(!is_clip(&json!({"source_id": "abc-snip-1-"})) && !is_clip(&json!({"clip": null})));
+    }
+
+    #[test]
+    fn metadata_without_an_id_goes_by_its_address() {
+        let of = |info: Value| Source::of_info(&info, Kind::Video).map(|source| (source.extractor, source.id));
+        let address = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+        assert_eq!(of(json!({"webpage_url": address, "id": " "})).unwrap().1, "dQw4w9WgXcQ");
+        assert_eq!(of(json!({"id": 5})).unwrap(), ("unknown".into(), "5".into()));
+        assert!(of(json!({"title": "a"})).is_none());
     }
 }
