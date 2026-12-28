@@ -140,7 +140,7 @@ async fn discord(app: &App, message: Arc<Message>) -> Result<()> {
     if let Some(picture) = message.picture() {
         embed["thumbnail"] = json!({"url": picture});
     }
-    let request = client::direct()
+    let request = client::client()
         .post(format!("https://discord.com/api/v10/webhooks/{id}/{token}"))
         .timeout(LIMIT)
         .json(&json!({
