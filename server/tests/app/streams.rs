@@ -1,11 +1,13 @@
 //! Playing without a session, without downloading, and what a player cannot decode.
 
+use crate::cleanup::known;
+use crate::gpu::Gpu;
 use crate::harness::{Answer, App, HERE, Sample, text};
 use crate::service::{Asked, Reply, Service};
 use crate::site::{self, watch};
 use serde_json::{Value, json};
 use std::process::Command;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 /// Serves the samples, and the parts of them that are asked for.
 fn media(asked: &Asked) -> Reply {
@@ -195,6 +197,83 @@ fn a_copy_is_made_for_a_player_that_cannot_decode_the_file() {
     app.post("/api/runTask").json(json!({"task_key": "delete_old_transcodes"})).expect(200);
     assert_eq!(app.root.list("appdata/transcodes").len(), 1);
     app.get(&path).expect(200);
+}
+
+#[test]
+fn a_copy_is_made_once_and_can_be_lost() {
+    let ffmpeg = Gpu::new(json!({"held": ["appdata/transcodes"]}));
+    let app = with_video(&[("FFMPEG_PATH", &ffmpeg.program())], "video");
+    let uid = import(&app, None);
+    let ask = || app.post("/api/createPlaybackLink").json(json!({"uid": uid, "transcode": true})).ok();
+    let path = text(&ask()["stream_path"]);
+    app.wait("it is being made", || ffmpeg.was_asked(&["appdata/transcodes"]));
+    assert_eq!(ask()["ready"], false);
+    assert_eq!(app.get(&path).expect(503).header("retry-after"), "10");
+    ffmpeg.set(json!({}));
+    app.wait("it is made", || app.get(&path).send().status == 200);
+    assert_eq!(ffmpeg.count(&["appdata/transcodes"]), 1);
+    let [copy] = &app.root.list("appdata/transcodes")[..] else { panic!("there is more than one") };
+    std::fs::remove_file(app.root.at("appdata/transcodes").join(copy)).unwrap();
+    assert_eq!(app.get(&path).expect(404).text(), "Transcoded copy not found");
+}
+
+#[test]
+fn copies_that_nobody_has_a_link_for_go_in_the_end() {
+    let app = App::start();
+    let task = "delete_old_transcodes";
+    assert_eq!(app.run(task, json!({}))["error"], Value::Null);
+    app.logged("Deleted 0 old playback transcodes, kept 0.");
+    let old = SystemTime::now() - Duration::from_secs(24 * 60 * 60);
+    for (name, is_old) in [("old.mp4", true), ("half.mp4.part", true), ("new.mp4", false), ("folder/file", false)] {
+        let path = app.root.write(&format!("appdata/transcodes/{name}"), "a copy");
+        if is_old {
+            std::fs::File::open(path).unwrap().set_modified(old).unwrap();
+        }
+    }
+    std::fs::File::open(app.root.at("appdata/transcodes/folder")).unwrap().set_modified(old).unwrap();
+    assert_eq!(app.run(task, json!({}))["error"], Value::Null);
+    app.logged("Could not delete the playback transcode 'folder'");
+    app.logged("Deleted 2 old playback transcodes, kept 2.");
+    assert_eq!(app.root.list("appdata/transcodes"), ["folder", "new.mp4"]);
+
+    std::fs::remove_dir_all(app.root.at("appdata/transcodes")).unwrap();
+    app.root.write("appdata/transcodes", "not a folder");
+    assert!(text(&app.run(task, json!({}))["error"]).contains("Not a directory"));
+}
+
+#[test]
+fn a_video_is_found_by_its_id_where_it_came_from() {
+    let app = App::with_library(&[], |root| {
+        let video = |name: &str, record| known(root, "video", name, record);
+        let link = "https://www.youtube.com/watch?v=aaaaaaaaaaa";
+        let from = |id: &str| json!({"url": "", "source_extractor": "Youtube", "source_id": id});
+        json!({"files": [
+            video("audio", json!({"url": link, "isAudio": true})),
+            video("clip", json!({"url": link, "clip": {"start": 1, "end": 2}})),
+            video("other", from("bbbbbbbbbbb")),
+            video("linked", json!({"url": link})),
+            video("noted", from("ccccccccccc")),
+        ]})
+    });
+    let find = |id: &str| app.post("/api/createPlaybackLink").json(json!({"youtube_id": id}));
+    assert_eq!(find("aaaaaaaaaaa").ok()["uid"], "linked");
+    assert_eq!(find("ccccccccccc").ok()["uid"], "noted");
+    find("ddddddddddd").expect(404);
+}
+
+#[test]
+fn there_are_only_so_many_links_at_once() {
+    let app = App::with_library(
+        &[("ytdl_trust_proxy", "loopback")],
+        |root| json!({"files": [known(root, "video", "one", json!({}))]}),
+    );
+    // More than one address may ask for in a minute.
+    let ask = |number: usize| {
+        let address = format!("203.0.113.{}", number / 250);
+        app.post("/api/createPlaybackLink").set("X-Forwarded-For", &address).json(json!({"uid": "one"}))
+    };
+    (0..1000).for_each(|number| drop(ask(number).expect(200)));
+    ask(1000).expect(503);
 }
 
 #[test]

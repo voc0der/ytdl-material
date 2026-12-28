@@ -1,6 +1,8 @@
 //! Who can read the comments of a file, and who can have them retrieved.
 
+use crate::downloads::Server;
 use crate::harness::{App, Sample, each, list, text};
+use crate::site;
 use serde_json::{Value, json};
 use std::thread::sleep;
 use std::time::Duration;
@@ -396,4 +398,146 @@ fn only_so_many_are_retrieved_at_once() {
     own.answers(json!({}));
     own.0.wait("they are retrieved", || names[..3].iter().all(|name| own.kept(name).len() == 2));
     assert_eq!(own.calls().len(), 3);
+}
+
+/// The addresses that a source of comments has been asked about, in their order.
+fn asked(server: &Server) -> Vec<String> {
+    let calls = site::calls(&server.0.root);
+    let calls = calls.iter().filter(|call| call.contains(&"--write-comments".into()));
+    calls.map(|call| call.last().unwrap().clone()).collect()
+}
+
+/// Downloads some videos while the comments of the first are withheld, so that the others wait.
+fn downloaded(ids: &[&str]) -> (Server, Vec<String>) {
+    let server = Server::start(&[
+        ("ytdl_enable_comments", "true"),
+        ("ytdl_auto_retrieve_comments", "true"),
+        ("ytdl_warn_on_duplicate", "true"),
+    ]);
+    let_go(&server, ids, Some(ids[0]));
+    let uids = ids.iter().map(|id| text(&server.fetch(&watch(id), json!({}))["file_uids"][0])).collect();
+    server.0.wait("the first is under way", || asked(&server) == [watch(ids[0])]);
+    (server, uids)
+}
+
+fn let_go(server: &Server, ids: &[&str], but: Option<&str>) {
+    let comment = json!([{"id": "c", "text": "A comment"}]);
+    let of = |id: &&str| (id.to_string(), json!({"comments": comment, "withheld": but == Some(id)}));
+    server.videos(ids.iter().map(of).collect());
+}
+
+const IDS: [&str; 4] = ["aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc", "ddddddddddd"];
+
+#[test]
+fn those_of_new_downloads_are_retrieved_one_after_the_other() {
+    let (server, uids) = downloaded(&IDS);
+    let count = |uid: &String| list(&server.post("getComments", json!({"uid": uid}))["comments"]).len();
+    // A player does not wait for its turn.
+    assert_eq!(server.post("retrieveComments", json!({"uid": uids[1]}))["success"], true);
+    server.0.wait("the second has them", || count(&uids[1]) == 1);
+    // One is replaced in the meantime, and keeps its place.
+    let skipped = server.fetch(&watch(IDS[2]), json!({}));
+    let again = json!({"download_uid": skipped["uid"], "action": "overwrite"});
+    let again = server.post("retryDuplicateDownload", again)["download"].take();
+    assert_eq!(server.ended(&text(&again["uid"]))["error"], Value::Null);
+    assert_eq!(uids.iter().map(count).collect::<Vec<_>>(), [0, 1, 0, 0]);
+    let_go(&server, &IDS, None);
+    server.0.wait("all have them", || uids.iter().all(|uid| count(uid) == 1));
+    assert_eq!(asked(&server), [IDS[0], IDS[1], IDS[2], IDS[3]].map(watch));
+}
+
+#[test]
+fn those_of_a_download_are_left_out_when_the_task_cannot_say_how_many() {
+    let (server, uids) = downloaded(&IDS[..2]);
+    server.0.post("/api/updateTaskOptions").json(json!({"task_key": TASK, "new_options": {"max_comments": 0}})).ok();
+    let_go(&server, &IDS, None);
+    server.0.logged(&format!("Could not retrieve the comments of file {}", uids[1]));
+    assert_eq!(asked(&server).len(), 1);
+}
+
+#[test]
+fn none_are_put_back_while_all_are_deleted() {
+    let (server, uids) = downloaded(&IDS[..3]);
+    let path = |uid: &String| text(&server.file(&json!(uid))["path"]);
+    std::fs::remove_file(path(&uids[2])).unwrap();
+    server.0.start_task(TASK, json!({"delete_all": true}));
+    server.0.wait("it has begun", || server.0.task(TASK)["running"] == true);
+    std::thread::sleep(Duration::from_millis(100));
+    assert_eq!(server.0.task(TASK)["running"], true);
+    let_go(&server, &IDS, None);
+    server.0.wait("it ends", || server.0.task(TASK)["running"] == false);
+    assert_eq!(server.0.task(TASK)["result"], json!({"deleted": 1, "failed": 0}));
+    assert_eq!(asked(&server).len(), 1);
+
+    std::fs::write(path(&uids[0]).replace(".mp4", ".info.json"), "{").unwrap();
+    let task = server.0.run(TASK, json!({"delete_all": true}));
+    assert_eq!(task["result"], json!({"deleted": 0, "failed": 1}));
+    assert!(text(&task["error"]).starts_with("The comments of 1 file(s) could not be deleted."), "{task}");
+}
+
+#[test]
+fn a_file_that_goes_or_cannot_be_read_gets_none() {
+    let own = Own::start(&["one", "two"], &[]);
+    own.answers(json!({watch("one"): "wait"}));
+    let uid = own.uid("one");
+    assert_eq!(own.post("/api/retrieveComments", json!({"uid": uid}))["success"], true);
+    own.0.wait("it is under way", || own.calls().len() == 1);
+    own.post("/api/deleteFile", json!({"uid": uid}));
+    own.answers(json!({}));
+    own.0.logged("The file changed while its comments were being retrieved.");
+
+    std::fs::write(own.0.root.at("video/two.info.json"), "{").unwrap();
+    assert_eq!(own.kept("two"), Vec::<String>::new());
+    assert_eq!(own.run(json!({})).0, result(0, 0, 2, 0, 0));
+}
+
+#[test]
+fn turning_them_off_ends_a_run() {
+    let own = Own::start(&["one", "two"], &[]);
+    own.answers([watch("one"), watch("two")].into_iter().map(|url| (url, json!("wait"))).collect());
+    own.0.start_task(TASK, json!({}));
+    own.0.wait("it is under way", || own.calls().len() == 1);
+    own.0.change("Extra", "enable_comments", json!(false));
+    own.answers(json!({}));
+    own.0.logged("Retrieve comments: 1 retrieved, 0 updated");
+    assert_eq!(own.calls().len(), 1);
+}
+
+#[test]
+fn a_synced_playlist_says_that_its_songs_have_none() {
+    let sync = |uid: &str, is_music: bool| json!({"uid": uid, "name": uid, "youtube_music": is_music, "tracks": []});
+    let id = "aaaaaaaaaaa";
+    let waiting = json!({"url": watch(id), "paused": true,
+        "options": {"playlistSync": {"sync_uid": "music", "source": "youtube"}}});
+    let server = Server::with(
+        &[("ytdl_enable_comments", "true"), ("ytdl_auto_retrieve_comments", "true")],
+        json!({
+            "playlists": [
+                {"id": "own", "name": "Own", "uids": []},
+                {"id": "spotify", "name": "S", "uids": [], "source_spotify_uid": "s"},
+                {"id": "music", "name": "M", "uids": [], "source_youtube_uid": "music"},
+                {"id": "videos", "name": "V", "uids": [], "source_youtube_uid": "videos"},
+            ],
+            "youtube_playlists": [sync("music", true), sync("videos", false)],
+            "download_queue": [crate::download_queue::stored("song", waiting)],
+        }),
+    );
+    let left_out = || {
+        ["own", "spotify", "music", "videos"]
+            .map(|id| server.post("getPlaylist", json!({"playlist_id": id}))["comments_excluded"].as_bool().unwrap())
+    };
+    let options = |options: Value| {
+        server.post("updateTaskOptions", json!({"task_key": TASK, "new_options": options}));
+    };
+    options(json!({"exclude_spotify": true}));
+    assert_eq!(left_out(), [false, true, false, false]);
+    options(json!({"exclude_youtube_music": true}));
+    assert_eq!(left_out(), [false, false, true, false]);
+
+    // Nor are they retrieved after a download.
+    server.press("resumeDownload", "song");
+    assert_eq!(server.ended("song")["error"], Value::Null);
+    server.fetch(&watch("bbbbbbbbbbb"), json!({}));
+    server.0.wait("those of the next are", || !asked(&server).is_empty());
+    assert_eq!(asked(&server), [watch("bbbbbbbbbbb")]);
 }
