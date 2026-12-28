@@ -244,9 +244,6 @@ struct Page {
 
 /// Reads this far down the comments of a file, and keeps the first page of them.
 async fn retrieve_page(app: &'static App, file: &Value, page: usize, options: &Options) -> Result<Page> {
-    if !is_supported(file) {
-        return Err(Error::new("Comments cannot be retrieved from this source."));
-    }
     // Read for the first page as well: if they could not be kept, the source is not asked.
     let kept = kept(app.config, file)?.filter(|_| page > 1);
     let size = kept.as_ref().and_then(|kept| js::finite(kept.field("max_comments")));
@@ -285,10 +282,8 @@ async fn retrieve_page(app: &'static App, file: &Value, page: usize, options: &O
     Ok(Page { available: true, comments, fetched_at, has_more: raw.len() >= most && most < MOST })
 }
 
-/// What became of a retrieval.
+/// What became of a retrieval, other than one that was no longer wanted when its turn came.
 enum Outcome {
-    /// It was no longer wanted when its turn came.
-    Dropped,
     Failed(String),
     Complete(Page),
 }
@@ -389,9 +384,8 @@ fn begin(
     ending
 }
 
-async fn end_of(mut ending: Ending) -> Arc<Outcome> {
-    let outcome = ending.wait_for(Option::is_some).await.ok().and_then(|outcome| outcome.clone());
-    outcome.unwrap_or_else(|| Arc::new(Outcome::Dropped))
+async fn end_of(mut ending: Ending) -> Option<Arc<Outcome>> {
+    ending.wait_for(Option::is_some).await.ok()?.clone()
 }
 
 /// Starts retrieving a page of a file's comments for the player, which then asks how it goes.
@@ -426,7 +420,6 @@ pub fn status(app: &App, uid: &str, page: Option<usize>) -> Option<Value> {
     let outcome = job.outcome.borrow().clone();
     Some(match outcome.as_deref() {
         None => json!({"status": "running", "error": null}),
-        Some(Outcome::Dropped) => json!({"status": "dropped", "error": null}),
         Some(Outcome::Failed(error)) => json!({"status": "failed", "error": error}),
         Some(Outcome::Complete(page)) => json!({
             "status": "complete",
@@ -484,9 +477,9 @@ async fn work_off(app: &'static App) {
             next
         };
         let key = key(&file, 1);
-        // Both are looked at now, as they may have changed since it was added.
-        let options = if are_enabled(app.config) { wanted(app, &sync).await } else { Ok(None) };
-        let options = options.unwrap_or_else(|error| {
+        // All of it is looked at now, as it may have changed since it was added.
+        let wanted = if are_enabled(app.config) { wanted(app, &key.0, &sync).await } else { Ok(None) };
+        let wanted = wanted.unwrap_or_else(|error| {
             log::warn(format!("Could not retrieve the comments of file {}: {error}", key.0));
             None
         });
@@ -496,10 +489,10 @@ async fn work_off(app: &'static App) {
             if !state.is_waiting(&key) {
                 continue;
             }
-            match options {
-                Some(options) => begin(app, &mut state, &file, 1, options, false),
+            match wanted {
+                Some((file, options)) => begin(app, &mut state, &file, 1, options, false),
                 None => {
-                    state.end(&key, Outcome::Dropped);
+                    state.jobs.remove(&key);
                     continue;
                 }
             }
@@ -508,15 +501,17 @@ async fn work_off(app: &'static App) {
     }
 }
 
-/// The options, unless they leave out what was downloaded for this playlist.
-async fn wanted(app: &App, sync: &Sync) -> Result<Option<Options>> {
+/// A file that is still there and the options, unless they leave out what was downloaded for this
+/// playlist.
+async fn wanted(app: &App, uid: &str, sync: &Sync) -> Result<Option<(Value, Options)>> {
     let options = Options::read(app).await?;
     let is_left_out = match &sync.youtube {
         _ if sync.spotify => options.exclude_spotify,
         Some(uid) => options.exclude_youtube_music && is_music_sync(app, uid).await?,
         None => false,
     };
-    Ok((!is_left_out).then_some(options))
+    let file = app.db.get("files", &Filter::by("uid", uid)).await?;
+    Ok(file.filter(|_| !is_left_out).map(|file| (file, options)))
 }
 
 async fn delete_all(app: &App) -> Result<()> {
@@ -528,7 +523,7 @@ async fn delete_all(app: &App) -> Result<()> {
         for (file, _) in std::mem::take(&mut state.waiting) {
             let key = key(&file, 1);
             if state.is_waiting(&key) {
-                state.end(&key, Outcome::Dropped);
+                state.jobs.remove(&key);
             }
         }
         state.jobs.values().filter(|job| job.is_open()).map(|job| job.outcome.subscribe()).collect()
@@ -600,11 +595,11 @@ pub async fn run(app: &'static App) -> Result<()> {
             continue;
         }
         let ending = begin(app, &mut app.comments.state(), &file, 1, options.clone(), false);
-        match end_of(ending).await.as_ref() {
-            Outcome::Complete(page) if page.comments.is_empty() => empty += 1,
-            Outcome::Complete(_) if had_any => updated += 1,
-            Outcome::Complete(_) => retrieved += 1,
-            Outcome::Failed(_) | Outcome::Dropped => failed += 1,
+        match end_of(ending).await.as_deref() {
+            Some(Outcome::Complete(page)) if page.comments.is_empty() => empty += 1,
+            Some(Outcome::Complete(_)) if had_any => updated += 1,
+            Some(Outcome::Complete(_)) => retrieved += 1,
+            Some(Outcome::Failed(_)) | None => failed += 1,
         }
     }
     let result =
