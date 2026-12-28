@@ -170,4 +170,10 @@ mod tests {
         assert_eq!(tables["roles"], json!([{"key": "admin", "permissions": ["settings"]}]));
         assert_eq!(tables["downloads"], json!([{"key": "session", "x": 1}]));
     }
+
+    #[test]
+    fn a_file_that_cannot_be_copied_is_said_so() {
+        let error = back_up("no-such-file.json", "no-such-file").unwrap_err();
+        assert!(error.message.starts_with("Could not write appdata/no-such-file."), "{error}");
+    }
 }

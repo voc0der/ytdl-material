@@ -19,12 +19,9 @@ use std::time::Instant;
 
 /// Where the files of a download go.
 fn folder(app: &App, download: &Value, kind: Kind) -> String {
-    let options = download.value("options");
-    match (options.filled("customFileFolderPath"), download.filled("user_uid")) {
-        (Some(folder), _) => folder.into(),
-        (None, Some(owner)) => paths::join(&app.config.text("ytdl_users_base_path"), &[owner, kind.name()]),
-        (None, None) => app.config.text(&format!("ytdl_{}_folder_path", kind.name())),
-    }
+    // Looking it up has put the folder of its user there.
+    let own = download.value("options").text("customFileFolderPath").filter(|own| !own.is_empty()).map(String::from);
+    own.unwrap_or_else(|| app.config.text(&format!("ytdl_{}_folder_path", kind.name())))
 }
 
 pub async fn run(app: &'static App, step: &Step, download: Value) -> std::result::Result<Done, Stop> {
@@ -61,7 +58,7 @@ pub async fn run(app: &'static App, step: &Step, download: Value) -> std::result
         return Err(Stop::failed("no_output", message));
     }
 
-    step.finish(app).await?;
+    step.finish(&app.queue).await?;
     let mut files: Vec<(&Value, Value)> = Vec::new();
     let mut paths = HashSet::new();
     let mut problem = None;
@@ -121,12 +118,8 @@ async fn keep(
     // Merging formats leaves this extension on at times.
     let misnamed = format!("{written}.webm");
     if !Path::new(written).exists() && Path::new(&misnamed).exists() {
-        match std::fs::rename(&misnamed, written) {
-            Ok(()) => log::info(format!("Renamed {name}.webm to {name}")),
-            Err(error) => {
-                log::error(format!("Failed to rename file {written} to its appropriate extension: {error}"));
-            }
-        }
+        log::info(format!("Taking {name}.webm for {name}"));
+        std::fs::rename(&misnamed, written)?;
     }
 
     // A clip goes by its own title and length, here and in what is beside it.
@@ -191,10 +184,9 @@ async fn keep(
             owner,
             subscription,
         };
-        if let Err(error) = archive::add(app, &item, video.value("title")).await {
-            // It is in the library all the same.
-            log::error(format!("Could not add '{path}' to the archive: {error}"));
-        }
+        // It is in the library all the same.
+        let added = archive::add(app, &item, video.value("title")).await;
+        added.unwrap_or_else(|error| log::error(format!("Could not add '{path}' to the archive: {error}")));
     }
     notifications::download_complete(app, &file, owner).await;
     app.hooks.download_finished(app, &file, download);

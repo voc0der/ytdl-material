@@ -2,6 +2,7 @@
 
 use crate::harness::{App, Folder, HERE, PAGE, Sample, each, list, text};
 use serde_json::{Value, json};
+use std::io::Write;
 use std::path::Path;
 
 const ORIGIN: &str = "access-control-allow-origin";
@@ -328,4 +329,70 @@ fn restarting_ends_it_for_whatever_keeps_it_running_to_start_it_again() {
     let mut app = App::start();
     assert_eq!(app.post("/api/restartServer").json(json!({})).ok(), json!({"success": true}));
     assert_eq!(app.ended().code(), Some(1));
+}
+
+#[test]
+fn what_a_body_says_about_itself_has_to_be_so() {
+    let app = App::start();
+    let sent = |headers: &str, body: &[u8]| {
+        let head = format!("POST /api/createCategory HTTP/1.1\r\nHost: a\r\nConnection: close\r\n{headers}\r\n");
+        let answer = app.raw([head.as_bytes(), body].concat());
+        answer.split(' ').nth(1).unwrap_or_default().to_owned()
+    };
+    let json = "Content-Type: application/json";
+    let form = "Content-Type: application/x-www-form-urlencoded";
+    let named = br#"{"name":"A"}"#;
+    assert_eq!(sent(&format!("{json}; charset=utf-8\r\nContent-Length: 12\r\n"), named), "200");
+    assert_eq!(sent(&format!("{json}; charset=latin1\r\nContent-Length: 12\r\n"), named), "415");
+    assert_eq!(sent(&format!("{json}\r\nContent-Encoding: pack\r\nContent-Length: 12\r\n"), named), "415");
+    // More than is read, both when it is said and when it turns out.
+    let large = vec![b' '; 100 * 1024 + 1];
+    assert_eq!(sent(&format!("{json}\r\nContent-Length: {}\r\n", large.len()), &large), "413");
+    let chunk = [b"a00000\r\n", vec![b' '; 0xa0_0000].as_slice(), b"\r\n"].concat();
+    let chunks = [chunk.repeat(6), b"0\r\n\r\n".to_vec()].concat();
+    assert_eq!(sent(&format!("{json}\r\nTransfer-Encoding: chunked\r\n"), &chunks), "413");
+    // Whoever asks can leave before the end.
+    let cut = format!("POST /api/createCategory HTTP/1.1\r\nHost: a\r\n{json}\r\nContent-Length: 20\r\n\r\n{{");
+    app.connect().write_all(cut.as_bytes()).unwrap();
+    let many = vec!["a=1"; 1001].join("&");
+    assert_eq!(sent(&format!("{form}\r\nContent-Length: {}\r\n", many.len()), many.as_bytes()), "413");
+    assert_eq!(sent(&format!("{json}\r\nContent-Length: 6\r\n"), b"\"text\""), "400");
+}
+
+#[test]
+fn an_upload_that_is_cut_off_is_refused() {
+    let app = App::start();
+    let upload = |body: &str, length: usize| {
+        app.raw(format!(
+            "POST /api/uploadCookies HTTP/1.1\r\nHost: a\r\nConnection: close\r\nContent-Length: {length}\r\n\
+             Content-Type: multipart/form-data; boundary=part\r\n\r\n{body}"
+        ))
+    };
+    let cut = "--part\r\nContent-Disposition: form-data; name=\"cookies\"; filename=\"a\"\r\n\r\n# Netsc";
+    let answer = upload(cut, cut.len());
+    assert!(answer.starts_with("HTTP/1.1 400") && answer.contains("The upload could not be read"), "{answer}");
+    let answer = upload("no part", 7);
+    assert!(answer.starts_with("HTTP/1.1 400"), "{answer}");
+    let sent = app.post("/api/uploadCookies").upload("cookies", "a", b"# Netscape HTTP Cookie File\n", &[("a", "b")]);
+    sent.expect(200);
+}
+
+#[test]
+fn what_a_browser_has_already_is_not_sent_again() {
+    let interface = Folder::with_page();
+    interface.write("public/script.js", "// a script\n".repeat(500));
+    let app = App::with(&[("YTDL_APP_DIR", interface.at("").to_str().unwrap())]);
+    let settings = app.get("/api/versionInfo").expect(200);
+    let tag = settings.header("etag").to_owned();
+    assert_eq!(app.get("/api/versionInfo").set("If-None-Match", &tag).expect(304).text(), "");
+
+    let script = app.get("/script.js").set("Accept-Encoding", "br, gzip").expect(200);
+    assert_eq!(script.header("content-encoding"), "br");
+    assert!(script.body.len() < 500);
+}
+
+#[test]
+fn a_path_that_cannot_be_read_is_refused() {
+    let app = App::start();
+    assert_eq!(app.get("/api/thumbnail/%ff").send().status, 400);
 }

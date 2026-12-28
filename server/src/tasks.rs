@@ -165,10 +165,10 @@ async fn run_on_time(app: &'static App, key: &str) -> Result<()> {
         log::verbose(format!("Skipping running task {key} as it is already in progress."));
         return Ok(());
     }
-    if js::get_path(&record, "schedule.type").and_then(Value::as_str) != Some("recurring") {
-        note(app, key, json!({"schedule": null})).await?;
-    }
-    run(app, key).await.map(|_| ())
+    let repeats = js::get_path(&record, "schedule.type").and_then(Value::as_str) == Some("recurring");
+    let noted = if repeats { Ok(()) } else { note(app, key, json!({"schedule": null})).await };
+    noted?;
+    run(app, key).await.map(drop)
 }
 
 /// Puts a stored schedule back, unless it was a single run whose time has gone by.
@@ -382,9 +382,7 @@ pub async fn confirm(app: &'static App, key: &str) -> Result<bool> {
         return Ok(false);
     }
     note(app, key, json!({"confirming": false, "last_confirmed": js::now_seconds(), "data": null})).await?;
-    if task.notifies {
-        notifications::task_finished(app, &record).await?;
-    }
+    notifications::task_finished(app, &record).await?;
     Ok(true)
 }
 
@@ -425,10 +423,10 @@ async fn execute(app: &'static App, key: &str) -> Result<Value> {
             Ok(found)
         }
         "delete_old_files" => find_old_files(app).await,
-        _ => match syncs::of_task(key) {
-            Some((source, sync)) => syncs::run(app, source, sync).await.map(|()| Value::Null),
-            None => Err(Error::new("There is no such task")),
-        },
+        _ => {
+            let (source, sync) = syncs::of_task(key).ok_or_else(|| Error::new("There is no such task"))?;
+            syncs::run(app, source, sync).await.map(|()| Value::Null)
+        }
     }
 }
 
@@ -581,5 +579,14 @@ mod tests {
         {
             assert_eq!(backup_name(name), None, "{name}");
         }
+    }
+
+    #[test]
+    fn a_task_is_waited_for_and_told_of_unless_it_says_otherwise() {
+        let plain = task("key", "Title");
+        assert_eq!((plain.key, plain.title, plain.notifies), ("key", "Title", true));
+        assert!(!plain.confirmed && !plain.daily && !plain.background);
+        // Somebody has to hear of what waits to be confirmed.
+        assert!(TASKS.iter().all(|task| task.notifies || !task.confirmed));
     }
 }

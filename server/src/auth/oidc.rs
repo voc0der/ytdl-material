@@ -671,6 +671,18 @@ mod tests {
     }
 
     #[test]
+    fn a_sign_in_that_took_too_long_is_forgotten() {
+        let provider = provider(json!({}));
+        let config = Config::at("/nowhere");
+        for _ in 0..2 {
+            provider.begin(&config, "/", None);
+        }
+        let long_ago = Instant::now().checked_sub(PENDING_FOR + Duration::from_secs(1)).unwrap();
+        provider.under_way().front_mut().unwrap().began = long_ago;
+        assert_eq!(provider.under_way().len(), 1);
+    }
+
+    #[test]
     fn a_callback_brings_a_code_and_nothing_else() {
         let supports = provider(json!({"authorization_response_iss_parameter_supported": true}));
         let provider = provider(json!({}));

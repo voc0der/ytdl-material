@@ -213,9 +213,8 @@ pub async fn refresh_audio_only(app: &App, removed: &[Value]) -> Result<()> {
 pub async fn sync_subscription(app: &App, id: &str, owner: Option<&str>, file: Option<&str>) {
     // One at a time, so that two files arriving together do not each make the playlist.
     let _turn = app.playlist_sync.lock().await;
-    if let Err(error) = sync(app, id, owner, file).await {
-        log::error(format!("Failed to sync the automatic playlist for subscription {id}: {error}"));
-    }
+    let synced = sync(app, id, owner, file).await;
+    synced.unwrap_or_else(|error| log::error(format!("Could not sync the playlists of subscription {id}: {error}")));
 }
 
 async fn sync(app: &App, id: &str, owner: Option<&str>, file: Option<&str>) -> Result<()> {
@@ -260,9 +259,9 @@ async fn sync(app: &App, id: &str, owner: Option<&str>, file: Option<&str>) -> R
 /// other files as well stays with those, as a playlist like any other.
 pub async fn release_subscription(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) {
     let _turn = app.playlist_sync.lock().await;
-    if let Err(error) = release(app, id, owner, gone).await {
-        log::error(format!("Failed to clean up automatic playlists for subscription {id}: {error}"));
-    }
+    let released = release(app, id, owner, gone).await;
+    released
+        .unwrap_or_else(|error| log::error(format!("Could not release the playlists of subscription {id}: {error}")));
 }
 
 async fn release(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) -> Result<()> {
@@ -277,13 +276,12 @@ async fn release(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) -> Re
             continue;
         }
         playlist["uids"] = uids_of(&members).into();
-        if update(app, &playlist, owner).await? {
-            let mut changes = json!({"source_sub_id": null});
-            if let Some(url) = members[0].field("thumbnailURL") {
-                changes["thumbnailURL"] = url.clone();
-            }
-            app.db.update("playlists", &filter, changes).await?;
+        update(app, &playlist, owner).await?;
+        let mut changes = json!({"source_sub_id": null});
+        if let Some(url) = members[0].field("thumbnailURL") {
+            changes["thumbnailURL"] = url.clone();
         }
+        app.db.update("playlists", &filter, changes).await?;
     }
     Ok(())
 }
@@ -330,11 +328,9 @@ async fn sync_channel_playlists(
             }
             None if !members.is_empty() => {
                 let title = Some(theirs.value("title")).filter(js::truthy).unwrap_or_else(|| their_id.clone());
-                if let Some(created) = create(app, title, members, owner).await? {
-                    let source = json!({"source_sub_id": id, "source_playlist_id": their_id});
-                    let filter = Filter::by("id", created.text("id").unwrap_or(""));
-                    app.db.update("playlists", &filter, source).await?;
-                }
+                let created = create(app, title, members, owner).await?.unwrap_or_default();
+                let source = json!({"source_sub_id": id, "source_playlist_id": their_id});
+                app.db.update("playlists", &Filter::by("id", created.value("id")), source).await?;
             }
             _ => {}
         }

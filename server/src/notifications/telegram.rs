@@ -81,9 +81,6 @@ fn text(message: &Message) -> String {
 pub async fn send(app: &App, message: &Message) {
     let Some(token) = token(app) else { return log::error("Telegram bot not found!") };
     let chat = app.config.get("ytdl_telegram_chat_id");
-    if !js::truthy(&chat) {
-        return log::error("Telegram chat ID required!");
-    }
     log::verbose("Sending notification to Telegram");
     if let Some(picture) = message.picture() {
         call(&token, "sendPhoto", json!({"chat_id": chat, "photo": picture})).await;

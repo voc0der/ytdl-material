@@ -1,6 +1,7 @@
 //! A web server of a test's own, for what the server asks others for.
 
-use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+use crate::harness::Folder;
+use rcgen::{BasicConstraints, Certificate, CertificateParams, IsCa, Issuer, KeyPair};
 use rustls::pki_types::PrivatePkcs8KeyDer;
 use rustls::{ServerConfig, ServerConnection, StreamOwned};
 use std::collections::HashMap;
@@ -24,10 +25,21 @@ impl Authority {
         Self { issuer: Issuer::new(about, key), pem }
     }
 
-    fn identity(&self, hosts: &[&str]) -> Arc<ServerConfig> {
+    fn signed(&self, hosts: &[&str]) -> (Certificate, KeyPair) {
         let key = KeyPair::generate().unwrap();
         let about = CertificateParams::new(hosts.iter().map(|host| (*host).into()).collect::<Vec<String>>()).unwrap();
-        let chain = vec![about.signed_by(&key, &self.issuer).unwrap().der().clone()];
+        (about.signed_by(&key, &self.issuer).unwrap(), key)
+    }
+
+    /// A certificate for these hosts and its key, as files hold them.
+    pub fn pair(&self, hosts: &[&str]) -> (String, String) {
+        let (certificate, key) = self.signed(hosts);
+        (certificate.pem(), key.serialize_pem())
+    }
+
+    fn identity(&self, hosts: &[&str]) -> Arc<ServerConfig> {
+        let (certificate, key) = self.signed(hosts);
+        let chain = vec![certificate.der().clone()];
         let crypto = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let builder = ServerConfig::builder_with_provider(crypto).with_safe_default_protocol_versions().unwrap();
         let key = PrivatePkcs8KeyDer::from(key.serialize_der()).into();
@@ -47,6 +59,9 @@ pub struct Asked {
 pub struct Service {
     pub url: String,
     asked: Arc<Mutex<Vec<Asked>>>,
+    /// Holds the certificate of who vouches for it. The server under test reads that when it first
+    /// needs it, so it has to be there for as long as the service is.
+    trusted: Option<Folder>,
 }
 
 /// The status, a header or none, and the body.
@@ -69,7 +84,9 @@ impl Service {
         hosts: &[&str],
         answer: impl Fn(&Asked) -> Reply + Send + Sync + 'static,
     ) -> Self {
-        Self::listen(Some(authority.identity(hosts)), answer)
+        let trusted = Folder::new();
+        trusted.write("authority.pem", &authority.pem);
+        Self { trusted: Some(trusted), ..Self::listen(Some(authority.identity(hosts)), answer) }
     }
 
     fn listen(tls: Option<Arc<ServerConfig>>, answer: impl Fn(&Asked) -> Reply + Send + Sync + 'static) -> Self {
@@ -99,12 +116,17 @@ impl Service {
                 });
             }
         });
-        Self { url, asked }
+        Self { url, asked, trusted: None }
     }
 
     /// Where it is reached as a proxy.
     pub fn proxy(&self) -> String {
         self.url.replace("https://localhost", "http://127.0.0.1")
+    }
+
+    /// What `NODE_EXTRA_CA_CERTS` is to be for one over TLS.
+    pub fn certificate(&self) -> String {
+        self.trusted.as_ref().unwrap().at("authority.pem").to_str().unwrap().into()
     }
 
     /// What it was asked for so far.

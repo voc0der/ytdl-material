@@ -151,3 +151,42 @@ impl Stretch<'_> {
         lines.join("\n")
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn prompt(speech: Option<Style>, words: Option<&str>, cues: Option<Style>) -> String {
+        Stretch { speech, words, cues, pictures: 2, previous: "" }.prompt()
+    }
+
+    #[test]
+    fn every_style_asks_for_something_else() {
+        let prompts: Vec<String> = Style::ALL
+            .into_iter()
+            .flat_map(|style| {
+                assert_eq!(Style::named(style.name()), Some(style));
+                [
+                    prompt(Some(style), None, None),
+                    prompt(Some(style), Some("Hello."), None),
+                    prompt(Some(style), None, Some(style)),
+                    prompt(None, None, Some(style)),
+                ]
+            })
+            .collect();
+        let different: std::collections::HashSet<_> = prompts.iter().collect();
+        assert_eq!(different.len(), Style::ALL.len() * 4);
+        assert_eq!(Style::named("loud"), None);
+    }
+
+    #[test]
+    fn says_what_there_is_of_the_stretch() {
+        let silent = prompt(None, None, Some(Style::Brief));
+        assert!(silent.starts_with("The 2 images are frames, in order, from a stretch of video."));
+        assert!(silent.ends_with("If nothing worth noting is shown, reply with nothing."));
+        let heard = prompt(Some(Style::Exact), Some(""), None);
+        assert!(heard.starts_with("Speech recognition heard nothing said") && heard.contains("nothing is said"));
+        let next = Stretch { speech: Some(Style::Novel), words: None, cues: None, pictures: 0, previous: "He left." };
+        assert!(next.prompt().contains("The text so far ends: \"He left.\" Carry on"));
+    }
+}

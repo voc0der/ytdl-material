@@ -165,4 +165,28 @@ mod tests {
         JsonFile::open(&path).unwrap().set("a", json!(1)).unwrap();
         assert_eq!(fs::read_to_string(&path).unwrap(), "{\n  \"a\": 1\n}\n");
     }
+
+    #[test]
+    fn writes_in_place_what_cannot_be_replaced() {
+        let dir = TempDir::new();
+        let path = dir.path().join("a.json");
+        // Where the new file would be made is taken by a folder.
+        fs::create_dir(dir.path().join(format!("a.json.{}.tmp", std::process::id()))).unwrap();
+        write_file(&path, "new").unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+    }
+
+    #[test]
+    fn a_change_that_cannot_be_written_is_undone() {
+        let dir = TempDir::new();
+        let path = dir.path().join("db/db.json");
+        let file = JsonFile::open(&path).unwrap();
+        file.set("a", json!(1)).unwrap();
+        fs::remove_dir_all(path.parent().unwrap()).unwrap();
+        assert!(file.set("a", json!(2)).unwrap_err().message.contains("could not be written"));
+        assert_eq!(file.get("a"), Value::Null);
+        // A folder is there but is no document.
+        assert!(JsonFile::open(dir.path()).err().unwrap().message.contains("cannot be read"));
+        assert!(JsonFile::open("").is_ok());
+    }
 }

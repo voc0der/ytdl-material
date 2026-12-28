@@ -20,7 +20,7 @@ use hyper_util::rt::{TokioIo, TokioTimer};
 use std::convert::Infallible;
 use std::fs::File;
 use std::io::{self, BufReader};
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::pin::pin;
 use std::sync::Arc;
 use std::time::Duration;
@@ -52,11 +52,12 @@ const PAGES: [&str; 10] = [
     "/tasks",
 ];
 
-async fn listen(port: u16) -> Result<TcpListener> {
-    // Every address of both families, or of IPv4 alone on a machine without IPv6.
-    let listener = match TcpListener::bind((std::net::Ipv6Addr::UNSPECIFIED, port)).await {
+/// On this address, which for every one of both families is that of IPv6, or on all of IPv4 on a
+/// machine without IPv6.
+async fn listen(address: Ipv6Addr, port: u16) -> Result<TcpListener> {
+    let listener = match TcpListener::bind((address, port)).await {
         Err(error) if error.kind() != io::ErrorKind::AddrInUse => {
-            TcpListener::bind((std::net::Ipv4Addr::UNSPECIFIED, port)).await
+            TcpListener::bind((Ipv4Addr::UNSPECIFIED, port)).await
         }
         result => result,
     };
@@ -95,14 +96,13 @@ pub async fn run(app: &'static App) -> Result<Ended> {
     let port = app.config.text("ytdl_port");
     let port = port.trim().parse().map_err(|_| Error::new(format!("The configured port '{port}' is not a port")))?;
     let tls = load_tls(app)?;
-    let listener = listen(port).await?;
+    let listener = listen(Ipv6Addr::UNSPECIFIED, port).await?;
     let port = listener.local_addr()?.port();
     let protocol = if tls.is_some() { "HTTPS" } else { "HTTP" };
     log::info(format!("ytdl-material {} started on {protocol} PORT {port}", *data::VERSION));
     // For whoever asked for any free port, and has to learn which one it was.
-    if let Some(path) = std::env::var_os("YTDL_PORT_FILE") {
-        crate::jsonfile::write_file(path.as_ref(), port.to_string())?;
-    }
+    let port_file = std::env::var_os("YTDL_PORT_FILE");
+    port_file.map(|path| crate::jsonfile::write_file(path.as_ref(), port.to_string())).transpose()?;
 
     tokio::spawn(hooks::started(app, port));
 
@@ -145,10 +145,8 @@ pub async fn run(app: &'static App) -> Result<Ended> {
 
 async fn stop_signal() {
     use tokio::signal::unix::{SignalKind, signal};
-    let (Ok(mut terminate), Ok(mut interrupt)) = (signal(SignalKind::terminate()), signal(SignalKind::interrupt()))
-    else {
-        return std::future::pending().await;
-    };
+    let [mut terminate, mut interrupt] = [SignalKind::terminate(), SignalKind::interrupt()]
+        .map(|kind| signal(kind).expect("every system has both of these signals"));
     tokio::select! {
         _ = terminate.recv() => {}
         _ = interrupt.recv() => {}
@@ -258,9 +256,7 @@ async fn answer(
                 header::ACCESS_CONTROL_ALLOW_HEADERS,
                 HeaderValue::from_static("Origin, X-Requested-With, Content-Type, Accept, Authorization"),
             );
-            if let Ok(origin) = app.origin().parse() {
-                headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
-            }
+            headers.extend(app.origin().parse().map(|origin| (header::ACCESS_CONTROL_ALLOW_ORIGIN, origin)));
             if request.method == Method::OPTIONS {
                 Response::status(200)
             } else {
@@ -291,11 +287,8 @@ async fn dispatch(app: &'static App, request: Request, headers: &mut HeaderMap) 
     // On a task of its own, which a client that goes away does not stop half way through a
     // change, and where a panic ends the request and not the connection.
     let answered = tokio::spawn(route.run(app, request)).await;
-    match answered {
-        Ok(Ok(response)) => response,
-        Ok(Err(error)) => Response::failure(&error),
-        Err(error) => Response::failure(&Error::new(format!("A request failed unexpectedly: {error}"))),
-    }
+    let answered = answered.map_err(|error| Error::from(error).context("A request failed unexpectedly"));
+    answered.flatten().unwrap_or_else(|error| Response::failure(&error))
 }
 
 /// The interface: its pages, and then its files.
@@ -466,4 +459,18 @@ impl Asked {
 
 fn whole(bytes: Bytes) -> ByteStream {
     Full::new(bytes).map_err(|never| match never {}).boxed_unsync()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn listens_on_ipv4_alone_where_there_is_no_ipv6() {
+        // An address that is only for documentation, which no computer has.
+        let listener = listen("2001:db8::1".parse().unwrap(), 0).await.unwrap();
+        assert!(listener.local_addr().unwrap().is_ipv4());
+        let taken = listen(Ipv6Addr::UNSPECIFIED, listener.local_addr().unwrap().port()).await.unwrap_err();
+        assert!(taken.message.starts_with("Could not listen on port "), "{taken}");
+    }
 }

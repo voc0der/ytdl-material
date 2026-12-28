@@ -140,7 +140,7 @@ async fn discord(app: &App, message: Arc<Message>) -> Result<()> {
     if let Some(picture) = message.picture() {
         embed["thumbnail"] = json!({"url": picture});
     }
-    let request = client::direct()
+    let request = client::client()
         .post(format!("https://discord.com/api/v10/webhooks/{id}/{token}"))
         .timeout(LIMIT)
         .json(&json!({
@@ -155,27 +155,26 @@ async fn discord(app: &App, message: Arc<Message>) -> Result<()> {
     let mut failures = 0;
     loop {
         let answer = request.try_clone().ok_or_else(|| Error::new("it cannot be sent twice"))?.send().await;
-        let may_retry = failures < DISCORD_RETRIES;
-        match answer {
-            Ok(answer) if answer.status().as_u16() == 429 => {
-                let pause = seconds(&answer, "Retry-After").unwrap_or(1.0);
-                if pause > LONGEST_PAUSE {
-                    return Err(why_refused(answer).await);
-                }
-                sleep(pause).await;
-            }
-            Ok(answer) if answer.status().is_server_error() && may_retry => failures += 1,
-            Ok(answer) if answer.status().is_success() => {
-                if answer.headers().get("X-RateLimit-Remaining").is_some_and(|left| left == "0") {
-                    sleep(seconds(&answer, "X-RateLimit-Reset-After").unwrap_or(0.0)).await;
-                }
-                return Ok(());
-            }
-            Ok(answer) => return Err(why_refused(answer).await),
-            // Of one that was lost on the way it is not known that it did not arrive.
-            Err(error) if error.is_timeout() && may_retry => failures += 1,
-            Err(error) => return Err(error.into()),
+        // Of one that was lost on the way it is not known that it did not arrive.
+        let is_their_fault =
+            answer.as_ref().map_or_else(|error| error.is_timeout(), |it| it.status().is_server_error());
+        if is_their_fault && failures < DISCORD_RETRIES {
+            failures += 1;
+            continue;
         }
+        let answer = answer?;
+        let pause = seconds(&answer, "Retry-After").unwrap_or(1.0);
+        if answer.status().as_u16() == 429 && pause <= LONGEST_PAUSE {
+            sleep(pause).await;
+            continue;
+        }
+        if !answer.status().is_success() {
+            return Err(why_refused(answer).await);
+        }
+        if answer.headers().get("X-RateLimit-Remaining").is_some_and(|left| left == "0") {
+            sleep(seconds(&answer, "X-RateLimit-Reset-After").unwrap_or(0.0)).await;
+        }
+        return Ok(());
     }
 }
 

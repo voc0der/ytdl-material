@@ -26,9 +26,7 @@ pub async fn create_defaults(app: &App) -> Result<Vec<Value>> {
     let categories: Vec<Value> = templates
         .map(|template| {
             let mut rules = template.value("rules");
-            if let Some(first) = rules.get_mut(0) {
-                first["preceding_operator"] = Value::Null;
-            }
+            rules[0]["preceding_operator"] = Value::Null;
             json!({
                 "name": template["name"],
                 "uid": js::uuid(),
@@ -175,9 +173,7 @@ pub async fn apply_to_all(app: &App) -> Result<()> {
             let category = categories.iter().find(|category| applies(&metadata, category));
             categorized += usize::from(category.is_some());
             let category = category.map(|category| json!({"name": category["name"], "uid": category["uid"]}));
-            if let Some(uid) = file.filled("uid") {
-                changes.insert(uid.into(), json!({"category": category}));
-            }
+            changes.insert(file.text("uid").unwrap_or("").into(), json!({"category": category}));
         }
     });
     if !changes.is_empty() {

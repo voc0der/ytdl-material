@@ -5,7 +5,7 @@ use crate::config::Config;
 use crate::data;
 use crate::js::{self, Fields};
 use crate::log;
-use crate::media::{codecs, paths};
+use crate::media::{Kind, codecs, paths};
 use crate::ytdlp::{self, COOKIES, YT_DLP};
 use serde_json::Value;
 use std::collections::HashSet;
@@ -436,7 +436,10 @@ fn folder(config: &Config, asked: &Asked) -> String {
     let key = if asked.kind == "audio" { "ytdl_audio_folder_path" } else { "ytdl_video_folder_path" };
     match (own, asked.owner.filter(|owner| !owner.is_empty())) {
         (Some(own), _) => own.into(),
-        (None, Some(owner)) => paths::join(&config.text("ytdl_users_base_path"), &[owner, &config.text(key)]),
+        (None, Some(owner)) => {
+            let folder = paths::join(&config.text("ytdl_users_base_path"), &[owner, Kind::named(asked.kind).name()]);
+            format!("{folder}/")
+        }
         (None, None) => config.text(key),
     }
 }
@@ -700,5 +703,14 @@ mod tests {
     fn a_suffix_goes_before_the_extension() {
         assert_eq!(name_with_suffix("video/a.%(ext)s", " [x]"), "video/a [x].%(ext)s");
         assert_eq!(with_output_suffix(list("-f b -o v/a.mp4"), "-1").join(" "), "-f b -o v/a-1.mp4");
+    }
+
+    #[test]
+    fn an_option_that_is_there_twice_is_replaced_once() {
+        let usual = list("-r 1M");
+        assert_eq!(inject(&usual, &list("-r 2M -r 3M")).join(" "), "-r 2M -r 3M");
+        assert_eq!(with_progress(YT_DLP, list("--quiet")).join(" "), "--quiet");
+        assert_eq!(with_progress(YT_DLP, list("-x")).join(" "), "-x --newline");
+        assert_eq!(with_output_suffix(list("-f b"), "-1").join(" "), "-f b");
     }
 }

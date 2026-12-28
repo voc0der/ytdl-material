@@ -1,9 +1,12 @@
 //! The controls of the database page: checking a connection string, and moving the library from the
 //! local database to another and back while the server keeps answering.
 
-use crate::harness::{App, sorted, text};
+use crate::harness::{App, Folder, HERE, sorted, text};
 use mongodb::bson::{Document, doc};
 use serde_json::{Value, json};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tokio::runtime::Runtime;
 
@@ -29,10 +32,15 @@ fn rename(app: &App, title: &str) {
 #[test]
 fn it_stays_with_the_database_it_has_when_there_is_no_other() {
     let nowhere = "mongodb://127.0.0.1:1/ytdl?serverSelectionTimeoutMS=200";
-    let env = [("ytdl_remote_db_type", "mongo"), ("ytdl_mongodb_connection_string", nowhere)];
+    let env = [
+        ("ytdl_remote_db_type", "mongo"),
+        ("ytdl_mongodb_connection_string", nowhere),
+        ("ytdl_db_migrate", "postgres"),
+    ];
     let app = App::prepared(&env, |root| {
         root.write_json("appdata/local_db.json", &files());
     });
+    app.logged("ytdl_db_migrate does nothing while the local DB is in use.");
     let current = || app.get("/api/getDBInfo").ok()["current_db_type"].take();
 
     let checked = app.post("/api/testConnectionString").json(json!({"connection_string": nowhere})).ok();
@@ -41,6 +49,11 @@ fn it_stays_with_the_database_it_has_when_there_is_no_other() {
     let error = "Failed to transfer DB as it cannot transition into its current status: Local DB";
     assert_eq!(to_itself, json!({"success": false, "error": error}));
     assert_eq!(app.post("/api/transferDB").json(json!({"local_to_remote": true})).ok()["success"], false);
+    app.post("/api/testConnectionString").json(json!({"connection_string": "mysql://a/b"})).ok();
+    // What is no backup is not restored.
+    app.root.write("appdata/db_backup/local_db.json.1700000000.bak", r#"{"other": []}"#);
+    let restored = app.post("/api/restoreDBBackup").json(json!({"file_name": "local_db.json.1700000000.bak"})).ok();
+    assert_eq!(restored["success"], false);
 
     assert_eq!(current(), "local");
     assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
@@ -122,6 +135,25 @@ fn about(address: &str) -> (&'static str, &'static str, &'static str) {
     }
 }
 
+/// A settings file in a folder of its own, with changes to what it says of the database.
+fn own_settings(change: impl FnOnce(&mut Value)) -> (Folder, String) {
+    let folder = Folder::new();
+    let settings = fs::read_to_string(Path::new(HERE).join("appdata/default.json")).unwrap();
+    let mut settings: Value = serde_json::from_str(&settings).unwrap();
+    change(&mut settings["YtdlMaterial"]["Database"]);
+    let path = folder.write_json("default.json", &settings);
+    (folder, path.to_str().unwrap().to_owned())
+}
+
+/// Keeps the settings in a folder from being changed, or lets them be again. Says whether it could:
+/// it does not keep the administrator of the system from anything.
+fn lock(folder: &Folder, on: bool) -> bool {
+    let mode = |name: &str, mode| fs::set_permissions(folder.at(name), PermissionsExt::from_mode(mode)).unwrap();
+    mode("default.json", if on { 0o444 } else { 0o644 });
+    mode("", if on { 0o555 } else { 0o755 });
+    !on || fs::File::options().append(true).open(folder.at("default.json")).is_err()
+}
+
 #[test]
 fn the_library_moves_to_another_database_and_back() {
     let Some(databases) = Databases::named() else { return };
@@ -142,11 +174,36 @@ fn the_library_moves_to_another_database_and_back() {
         assert_eq!(info["current_db_label"], label);
         assert_eq!(info["stats_by_table"]["files"]["records_count"], 2);
         assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+        for (search, found) in [("SECOND", 1), ("ir", usize::from(kind != "mongo"))] {
+            let listed = app.post("/api/getAllFiles").json(json!({"text_search": search})).ok();
+            assert_eq!(listed["file_count"], found, "{label}: {search}");
+        }
+
+        // A backup is one of the database in use, and goes back into it.
+        app.post("/api/runTask").json(json!({"task_key": "backup_local_db"})).expect(200);
+        rename(&app, "Renamed there");
+        let backups = app.post("/api/getDBBackups").json(json!({})).ok();
+        let restored = app.post("/api/restoreDBBackup").json(json!({"file_name": backups["db_backups"][0]["name"]}));
+        assert_eq!(restored.ok()["success"], true);
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
 
         rename(&app, "Renamed there");
         assert_eq!(move_to(false)["current_db_type"], "local");
         assert_eq!(titles(&app), ["first-file:First", "second-file:Renamed there"]);
         assert!(databases.clear(address) >= 2);
+
+        // Which one to use has to be saved, or the next start would go back to the other.
+        drop(app);
+        let (folder, settings) = own_settings(|_| ());
+        let app = App::with(&[("ytdl_remote_db_type", kind), (setting, address), ("YTDL_CONFIG_PATH", &settings)]);
+        if lock(&folder, true) {
+            let moved = app.post("/api/transferDB").json(json!({"local_to_remote": true})).ok();
+            lock(&folder, false);
+            assert_eq!(moved["success"], false);
+            app.logged("which database to use could not be saved");
+        }
+        drop(app);
+        databases.clear(address);
     }
 }
 
@@ -185,7 +242,7 @@ fn everything_is_copied_from_one_kind_of_database_to_the_other() {
         root.write_json("appdata/local_db.json", &files());
     });
     let (_, root) = app.stop();
-    std::fs::remove_file(root.at("appdata/local_db.json")).unwrap();
+    fs::remove_file(root.at("appdata/local_db.json")).unwrap();
 
     let app = start(root, &[("ytdl_db_migrate", "MongoDB")]).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(app.get("/api/getDBInfo").ok()["current_db_label"], "MongoDB");
@@ -203,8 +260,30 @@ fn everything_is_copied_from_one_kind_of_database_to_the_other() {
     fails(start(root, &[("ytdl_db_migrate", "postgres")]), "the PostgreSQL database already contains data");
     let without = [("ytdl_use_local_db", "false"), (about(mongo).1, mongo), ("ytdl_db_migrate", "postgres")];
     fails(App::try_start(&without, |_| ()), "requires both");
-    assert!(databases.clear(mongo) >= 2);
     assert!(databases.clear(postgres) >= 2);
+    // Settings that cannot be changed name the old one still.
+    let (folder, settings) = own_settings(|database| {
+        database["use_local_db"] = json!(false);
+        database["mongodb_connection_string"] = json!(mongo);
+        database["postgresdb_connection_string"] = json!(postgres);
+        database["db_migrate"] = json!("postgres");
+    });
+    if lock(&folder, true) {
+        let started = App::try_start(&[("YTDL_CONFIG_PATH", &settings)], |_| ());
+        lock(&folder, false);
+        fails(started, "is complete, but could not be saved in the settings");
+        assert!(databases.clear(postgres) >= 2);
+    }
+    // PostgreSQL has no text with this character in it.
+    databases.runtime.block_on(async {
+        let client = mongodb::Client::with_uri_str(mongo).await.unwrap();
+        let files = client.database("ytdl_material").collection::<Document>("files");
+        files.insert_one(doc! {"uid": "third-file", "title": "a\0b"}).await.unwrap();
+    });
+    let migrate = [&connections[..], &[("ytdl_db_migrate", "postgres")]].concat();
+    fails(App::try_start(&migrate, |_| ()), "failed, and left MongoDB as it was");
+    databases.clear(postgres);
+    assert!(databases.clear(mongo) >= 2);
 }
 
 #[test]

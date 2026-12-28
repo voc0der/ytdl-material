@@ -101,3 +101,15 @@ pub async fn get(url: &str) -> Result<Response> {
     }
     Err(Error::new(format!("HTTP {}", response.status().as_u16())))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn an_answer_is_read_up_to_a_size() {
+        let answer = |text: &'static str| Response::from(http::Response::new(text));
+        assert_eq!(read(answer("12345"), 5).await.unwrap(), b"12345");
+        assert_eq!(read(answer("123456"), 5).await.unwrap_err().message, "The answer is larger than 5 bytes");
+    }
+}

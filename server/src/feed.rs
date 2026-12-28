@@ -100,10 +100,35 @@ pub fn write(app: &App, files: &[Value]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn text_is_escaped_once() {
         assert_eq!(text("a & b &amp; <c>"), "a &amp; b &amp; &lt;c&gt;");
         assert_eq!(cdata("a]]>b"), "<![CDATA[a]]]]><![CDATA[>b]]>");
+    }
+
+    #[test]
+    fn an_item_has_what_is_known_of_the_file() {
+        let item = |file: Value| {
+            let mut writer = Writer(String::new());
+            writer.item("http://a.example:1", &file);
+            writer.0
+        };
+        let bare = item(json!({"uid": "a b"}));
+        assert!(bare.contains("<link>http://a.example:1/?uid=a%20b</link>") && !bare.contains("<title>"));
+        assert!(!bare.contains("pubDate") && !bare.contains("author") && !bare.contains("enclosure"));
+        let full = item(json!({"uid": "a", "share_id": "s", "title": "T", "description": "D", "uploader": "<U>",
+            "registered": 0, "thumbnailURL": "https://a.example/1.jpg?b&c"}));
+        for part in [
+            "?v=s</link>",
+            "<title><![CDATA[T]]></title>",
+            "<pubDate>Thu, 01 Jan 1970 00:00:00 GMT</pubDate>",
+            "<author>&lt;U&gt;</author>",
+            "<enclosure url=\"https://a.example/1.jpg?b&amp;c\" length=\"0\" type=\"image/jpg\"/>",
+        ] {
+            assert!(full.contains(part), "{part} in {full}");
+        }
+        assert!(!item(json!({"uid": "a", "thumbnailURL": "generated"})).contains("enclosure"));
     }
 }

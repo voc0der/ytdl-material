@@ -296,6 +296,23 @@ mod tests {
     }
 
     #[test]
+    fn certificates_are_given_as_they_are_in_the_files() {
+        let key = rcgen::KeyPair::generate().unwrap();
+        let certificate = rcgen::CertificateParams::new(vec!["a.test".into()]).unwrap().self_signed(&key).unwrap();
+        let (certificate, key) = (certificate.pem(), key.serialize_pem());
+        let with = |options: Value| Directory::from_settings(&settings(json!({"tlsOptions": options})));
+        let all = json!({"ca": [certificate, certificate], "cert": certificate, "key": key, "servername": "a.test"});
+        assert!(with(all).is_ok());
+        assert!(with(json!({"key": certificate})).is_err());
+    }
+
+    #[test]
+    fn a_search_goes_as_deep_as_the_settings_say() {
+        let scope = |name: &str| Directory::from_settings(&settings(json!({"searchScope": name}))).unwrap().scope;
+        assert!(matches!([scope("sub"), scope("one"), scope("base")], [Scope::Subtree, Scope::OneLevel, Scope::Base]));
+    }
+
+    #[test]
     fn an_attribute_with_two_values_is_none() {
         let attrs = [("UID", vec!["a"]), ("mail", vec!["a", "b"])];
         let attrs = attrs.map(|(name, values)| (name.to_string(), values.into_iter().map(String::from).collect()));

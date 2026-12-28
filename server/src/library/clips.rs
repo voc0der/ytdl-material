@@ -171,4 +171,11 @@ mod tests {
         });
         assert_eq!(js::stringify(&clip), js::stringify(&expected));
     }
+
+    #[test]
+    fn a_video_without_a_name_or_a_length_gives_its_clip_none() {
+        let clip = info(&json!({}), Range { start: 10.0, end: None }, Origin::Download);
+        assert_eq!(clip, json!({"ytdl_material": {"clip": {"start": 10, "end": null}}}));
+        assert_eq!(info(&Value::Null, Part::Length(1.0), Origin::Download), Value::Null);
+    }
 }

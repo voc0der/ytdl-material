@@ -73,23 +73,18 @@ fn follow(path: &Path, links: usize) -> PathBuf {
         if let Ok(found) = fs::canonicalize(candidate) {
             return with_missing(found, &missing);
         }
+        let folder = candidate.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
         if links < MOST_LINKS
-            && let Ok(target) = fs::read_link(candidate)
+            && let (Ok(target), Ok(folder)) = (fs::read_link(candidate), fs::canonicalize(folder))
         {
-            let folder = candidate.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
-            if let Ok(folder) = fs::canonicalize(folder) {
-                return follow(&with_missing(folder.join(target), &missing), links + 1);
-            }
+            return follow(&with_missing(folder.join(target), &missing), links + 1);
         }
         let mut parts = candidate.components();
         let Some(last) = parts.next_back() else { return resolve(path) };
         missing.push(last.as_os_str());
         candidate = parts.as_path();
         if candidate.as_os_str().is_empty() {
-            candidate = Path::new(if path.is_absolute() { "/" } else { "." });
-            if path.is_absolute() {
-                return resolve(path);
-            }
+            candidate = Path::new(".");
         }
     }
 }
@@ -274,5 +269,21 @@ mod tests {
         assert!(!may("users/bob/a.mp4", Some("..")) && !may("users/bob/a.mp4", Some("ann/../bob/..")));
         assert!(!may("users/ann/../../secret", Some("ann")) && !may("videos/a.mp4", None));
         assert!(!is_servable(&config, &folder("video"), None) && !is_inside(&config, " ", None));
+    }
+
+    #[test]
+    fn a_folder_is_searched_with_all_that_is_in_it() {
+        let dir = TempDir::new();
+        let at = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
+        fs::create_dir_all(at("a/b")).unwrap();
+        for name in ["one.MP4", "a/two.mp4", "a/b/three.webm", "a/b/four.txt"] {
+            fs::write(at(name), "x").unwrap();
+        }
+        symlink(at("a"), at("link")).unwrap();
+        let mut found = find(&at(""), &[".mp4", ".webm"]);
+        found.sort();
+        assert_eq!(found.iter().map(|path| base_name(path)).collect::<Vec<_>>(), ["three.webm", "two.mp4", "one.MP4"]);
+        assert!(find(&at("no"), &[".mp4"]).is_empty() && keep_siblings(" ", [at("one.MP4")]).is_empty());
+        assert_eq!(keep_siblings(&at("one.MP4"), [at("one.jpg"), at("a/two.jpg")]), [at("one.jpg")]);
     }
 }

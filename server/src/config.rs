@@ -320,12 +320,13 @@ impl Config {
 
     /// Saves the settings given as environment variables, under their key in either case.
     pub fn apply_environment(&self) {
+        self.apply(|key| env::var(key).or_else(|_| env::var(key.to_uppercase())).ok());
+    }
+
+    fn apply(&self, given: impl Fn(&str) -> Option<String>) {
         let items: Vec<_> = data::CONFIG_ITEMS
             .iter()
-            .filter_map(|(key, _)| {
-                let value = env::var(key).or_else(|_| env::var(key.to_uppercase())).ok()?;
-                Some((key.to_string(), Value::String(value)))
-            })
+            .filter_map(|(key, _)| Some((key.to_string(), Value::String(given(key)?))))
             .collect();
         if items.is_empty() {
             return;
@@ -476,5 +477,44 @@ mod tests {
         config.set("ytdl_multi_user_mode", json!(true));
         assert!(config.multi_user());
         assert_eq!(*seen.lock().unwrap(), ["ytdl_multi_user_mode"]);
+    }
+
+    #[test]
+    fn a_setting_that_is_gone_leaves_the_file() {
+        let dir = TempDir::new();
+        let old = json!({"YtdlMaterial": {
+            "Downloader": {"use_extractor_client_fallback": true},
+            "Advanced": {"allow_advanced_download": false},
+            "API": {"use_API_key": false},
+        }});
+        let config = config_with(&dir, &old);
+        config.initialize().unwrap();
+        let file = config.file().unwrap();
+        for item in RETIRED_ITEMS.iter().chain([&retired("YtdlMaterial.API.use_API_key")]) {
+            assert_eq!(js::get_path(&file, item.path), None, "{}", item.path);
+        }
+    }
+
+    #[test]
+    fn a_file_that_is_gone_is_told_of() {
+        assert!(Config::from_env().path.ends_with("default.json"));
+        let config = Config::at("not/there.json");
+        assert!(!config.set("ytdl_port", json!("1")));
+        config.apply(|_| None);
+        config.apply(|key| Some(key.to_string()));
+        assert!(!std::path::Path::new("not").exists());
+        // It is as if nothing had been set yet.
+        assert_eq!((config.get("ytdl_port"), config.get("ytdl_no_such_key")), (json!("17442"), Value::Null));
+    }
+
+    #[test]
+    fn reads_what_people_write() {
+        let bool = |value: Value| parse_bool(Some(&value), true);
+        assert_eq!([json!(" FALSE "), json!("maybe"), json!(0), json!(false)].map(bool), [false, true, true, false]);
+        assert_eq!(parse_list(&json!([" a", 1, ""])), ["a", "1"]);
+        assert_eq!((parse_list(&json!("a, b,")), parse_list(&json!(""))), (vec!["a".into(), "b".into()], vec![]));
+        let mut nothing = Value::Null;
+        object(&mut nothing).insert("a".into(), json!(1));
+        assert_eq!(nothing, json!({"a": 1}));
     }
 }

@@ -222,9 +222,6 @@ impl Archive {
             let mut read = 0;
             let mut file = File::open(&entry.path).await?;
             loop {
-                if sender.is_closed() {
-                    return Err(Halt::Gone);
-                }
                 let part = part_of(&mut file, entry.size - read).await?;
                 if part.is_empty() {
                     break;
@@ -392,5 +389,16 @@ mod tests {
         assert_eq!(at("1970-06-01T00:00:00Z"), (0, 33));
         assert_eq!(at("2200-06-01T00:00:00Z").1, 127 << 9 | 12 << 5 | 31);
         assert_eq!(at("2024-06-15T12:00:00Z").1, 44 << 9 | 6 << 5 | 15);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_file_that_is_gone_ends_the_archive() {
+        let dir = TempDir::new();
+        let path = dir.path().join("a.mp4").to_string_lossy().into_owned();
+        std::fs::write(&path, "contents").unwrap();
+        let archive = Archive::of(std::slice::from_ref(&path)).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let Body::Stream(_, stream) = archive.into_body() else { panic!("it is a stream") };
+        assert!(stream.collect().await.is_err());
     }
 }

@@ -129,8 +129,8 @@ impl Step {
     }
 
     /// Says that it is too late to stop, unless it was stopped already.
-    pub async fn finish(&self, app: &App) -> std::result::Result<(), Stop> {
-        let _state = app.queue.state.lock().await;
+    pub async fn finish(&self, queue: &Queue) -> std::result::Result<(), Stop> {
+        let _state = queue.state.lock().await;
         if self.is_stopped() {
             return Err(Stop::Stopped);
         }
@@ -152,21 +152,50 @@ impl Step {
     }
 }
 
+/// What went wrong with a download, and which kind of failure that is.
+#[derive(Debug, PartialEq)]
+pub struct Failure {
+    pub kind: &'static str,
+    pub message: String,
+}
+
+impl Failure {
+    pub fn new(kind: &'static str, message: impl Into<String>) -> Self {
+        Self { kind, message: message.into() }
+    }
+}
+
 /// Why a step did not come to its end.
 pub enum Stop {
     /// Somebody stopped it.
     Stopped,
-    Failed {
-        message: String,
-        kind: &'static str,
-    },
+    Failed(Failure),
     /// Nothing that was to be expected.
     Broken(Error),
 }
 
 impl Stop {
     pub fn failed(kind: &'static str, message: impl Into<String>) -> Self {
-        Self::Failed { message: message.into(), kind }
+        Failure::new(kind, message).into()
+    }
+
+    /// What went wrong, if anything did.
+    fn failure(self, is_lookup: bool) -> Option<Failure> {
+        let (what, kind) = match is_lookup {
+            true => ("getting download info", "info_retrieve_failed"),
+            false => ("downloading file", "unknown_error"),
+        };
+        match self {
+            Self::Stopped => None,
+            Self::Failed(failure) => Some(failure),
+            Self::Broken(error) => Some(Failure::new(kind, format!("Unexpected error while {what}: {error}"))),
+        }
+    }
+}
+
+impl From<Failure> for Stop {
+    fn from(failure: Failure) -> Self {
+        Self::Failed(failure)
     }
 }
 
@@ -381,17 +410,14 @@ async fn begin(app: &'static App, download: &Value) -> Result<()> {
     let index = js::numeric(download.field("step_index")).unwrap_or(0.0);
     let started = json!({"step_index": js::number(index + 1.0), "finished_step": false, "running": true});
     set(app, &uid, started).await?;
+    let Some(download) = app.db.get(TABLE, &Filter::by("uid", uid.as_str())).await? else { return Ok(()) };
     let step = Arc::new(Step::default());
     app.queue.steps.lock().unwrap_or_else(PoisonError::into_inner).insert(uid.clone(), step.clone());
     let is_lookup = index < 1.0;
     tokio::spawn(async move {
         // On a task of its own, so that one that panics is told of like any other failure.
         let running = step.clone();
-        let of = uid.clone();
         let work = tokio::spawn(async move {
-            let Some(download) = app.db.get(TABLE, &Filter::by("uid", of.as_str())).await? else {
-                return Err(Stop::Stopped);
-            };
             if is_lookup { info::run(app, &running, download).await } else { fetch::run(app, &running, download).await }
         });
         let result = work.await.unwrap_or_else(|error| Err(Stop::Broken(error.into())));
@@ -418,7 +444,6 @@ async fn end(
             return Ok(());
         }
         match result {
-            Err(Stop::Stopped) => return Ok(()),
             Ok(Done { mut changes, finished }) => {
                 changes["finished_step"] = true.into();
                 changes["running"] = false.into();
@@ -432,16 +457,8 @@ async fn end(
                     give_to_sync(app, uid.into());
                 }
             }
-            Err(Stop::Failed { message, kind }) => {
-                log::error(&message);
-                fail(app, uid, &message, Some(kind)).await?;
-            }
-            Err(Stop::Broken(error)) => {
-                let (what, kind) = match is_lookup {
-                    true => ("getting download info", "info_retrieve_failed"),
-                    false => ("downloading file", "unknown_error"),
-                };
-                let message = format!("Unexpected error while {what}: {error}");
+            Err(stop) => {
+                let Some(Failure { kind, message }) = stop.failure(is_lookup) else { return Ok(()) };
                 log::error(&message);
                 fail(app, uid, &message, Some(kind)).await?;
             }
@@ -453,9 +470,10 @@ async fn end(
 /// Gives what a download made to the synced playlist it is for, which is not waited for.
 fn give_to_sync(app: &'static App, uid: String) {
     tokio::spawn(async move {
-        if let Err(error) = syncs::download_finished(app, &uid).await {
-            log::error(format!("Could not give finished download {uid} to its synced playlist: {error}"));
-        }
+        let given = syncs::download_finished(app, &uid).await;
+        given.unwrap_or_else(|error| {
+            log::error(format!("Could not give download {uid} to its synced playlist: {error}"))
+        });
     });
 }
 
@@ -767,5 +785,33 @@ mod tests {
         let known = json!({"url": "https://example.com/a", "prefetched_info": [null, info]});
         assert_eq!(identity(&known), Some(("some".into(), "5".into(), "I".into())));
         assert_eq!(identity(&json!({"url": "https://example.com/a"})), None);
+    }
+
+    #[test]
+    fn a_playlist_that_is_not_split_is_one_too() {
+        let of = |options: Value| playlist_of(&json!({"url": "https://example.com/playlist/a", "options": options}));
+        assert_eq!(of(json!({"ui_uid": 5})).unwrap(), "playlist-ui:5");
+        assert_eq!(of(json!({})).unwrap(), "playlist-url:global:video:https://example.com/playlist/a");
+        assert_eq!(of(json!({"additionalArgs": "--no-playlist"})), None);
+    }
+
+    #[tokio::test]
+    async fn a_step_that_was_stopped_does_not_finish() {
+        let (queue, step) = (Queue::default(), Step::default());
+        assert!(step.finish(&queue).await.is_ok() && step.finishing.load(Ordering::SeqCst));
+        let step = Step::default();
+        step.work.stop();
+        assert!(matches!(step.finish(&queue).await, Err(Stop::Stopped)));
+        assert!(!step.finishing.load(Ordering::SeqCst));
+    }
+
+    #[test]
+    fn a_step_says_why_it_did_not_come_to_its_end() {
+        assert_eq!(Stop::Stopped.failure(true), None);
+        assert_eq!(Stop::failed("join_only", "no").failure(true), Some(Failure::new("join_only", "no")));
+        let broken = |is_lookup| Stop::from(Error::new("no")).failure(is_lookup).unwrap();
+        let failure = Failure::new("info_retrieve_failed", "Unexpected error while getting download info: no");
+        assert_eq!(broken(true), failure);
+        assert_eq!(broken(false), Failure::new("unknown_error", "Unexpected error while downloading file: no"));
     }
 }

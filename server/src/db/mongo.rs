@@ -228,9 +228,9 @@ impl Mongo {
             .return_document(ReturnDocument::After)
             .projection(doc! {"_id": 1})
             .await?;
-        if let Some(id) = placed.and_then(|placed| placed.get("_id").cloned()) {
-            collection.delete_many(doc! {"$and": [replaced, {"_id": {"$ne": id}}]}).await?;
-        }
+        let id = placed.and_then(|placed| placed.get("_id").cloned());
+        let id = id.ok_or_else(|| Error::new("The record could not be stored"))?;
+        collection.delete_many(doc! {"$and": [replaced, {"_id": {"$ne": id}}]}).await?;
         Ok(())
     }
 
@@ -305,6 +305,25 @@ mod tests {
         let record = json!({"n": 1_766_700_000_000_i64, "list": [1, null, {"deep": -3.25}], "on": true, "text": "é"});
         assert_eq!(to_record(to_document(&record)), record);
         assert_eq!(js::stringify(&to_record(doc! {"_id": 1, "n": 3.0, "big": 5_i64})), r#"{"n":3,"big":5}"#);
+    }
+
+    #[test]
+    fn reads_what_other_programs_stored() {
+        let id = mongodb::bson::oid::ObjectId::from_bytes([1; 12]);
+        let date = mongodb::bson::DateTime::from_millis(1_766_700_000_000);
+        let decimal: mongodb::bson::Decimal128 = "1.50".parse().unwrap();
+        let stored = doc! {"id": id, "date": date, "decimal": decimal, "other": Bson::MaxKey};
+        let read = json!({"id": "01".repeat(12), "date": "2025-12-25T22:00:00Z", "decimal": "1.50", "other": null});
+        assert_eq!(to_record(stored), read);
+    }
+
+    #[test]
+    fn words_are_looked_up_in_the_index_of_text() {
+        let filter = Filter::all().when("title", Test::Words("cats dogs".into()));
+        assert_eq!(
+            conditions(&filter).unwrap().to_string(),
+            r#"{ "$and": [{ "$text": { "$search": "cats dogs" } }] }"#
+        );
     }
 
     #[test]

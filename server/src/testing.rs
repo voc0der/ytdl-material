@@ -1,6 +1,35 @@
 //! Helpers for unit tests.
 
+use crate::http::Request;
+use http::{HeaderMap, HeaderName, HeaderValue, Method};
 use std::path::{Path, PathBuf};
+
+/// A request for a path, from this machine.
+pub fn request(path: &str, headers: &[(&'static str, &'static str)]) -> Request {
+    let headers = headers.iter().map(|(name, value)| (HeaderName::from_static(name), HeaderValue::from_static(value)));
+    Request {
+        method: Method::GET,
+        path: path.into(),
+        raw_query: String::new(),
+        query: Default::default(),
+        headers: headers.collect::<HeaderMap>(),
+        body: None,
+        upload: None,
+        secure: false,
+        peer: [127, 0, 0, 1].into(),
+        ip: "127.0.0.1".into(),
+        params: Vec::new(),
+        user: None,
+        actor: None,
+        permissions: None,
+        shared: false,
+        with_api_token: false,
+        with_admin_key: false,
+        signed_in_at: None,
+        library_owner: None,
+        playback: None,
+    }
+}
 
 /// A folder of a test's own, removed when it ends.
 pub struct TempDir(PathBuf);

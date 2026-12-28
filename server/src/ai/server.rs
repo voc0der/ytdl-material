@@ -178,4 +178,45 @@ mod tests {
     fn leaves_out_what_a_model_thought() {
         assert_eq!(THINKING.replace_all("<think>a\nb</think> c <THINK></THINK>d", ""), " c d");
     }
+
+    fn settings(url: &str) -> Settings {
+        Settings {
+            enabled: true,
+            base_url: url.into(),
+            model: "m".into(),
+            api_key: "secret".into(),
+            vision: false,
+            audio: false,
+            whisper_url: String::new(),
+        }
+    }
+
+    /// One that answers every request with these bytes and hangs up.
+    async fn server(answer: &'static str) -> Settings {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            while let Ok((mut stream, _)) = listener.accept().await {
+                let _ = stream.read(&mut [0; 4096]).await;
+                let _ = stream.write_all(answer.as_bytes()).await;
+            }
+        });
+        settings(&format!("http://127.0.0.1:{port}"))
+    }
+
+    #[tokio::test]
+    async fn says_why_there_is_no_answer() {
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+        let told = async |answer: &'static str| models(&server(answer).await).await.unwrap_err().message;
+        assert!(told("nonsense").await.starts_with("Could not reach the AI server at 127.0.0.1:"));
+        assert!(told("HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n{}").await.contains("stopped answering"));
+        assert!(told("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{}").await.contains("a list of models"));
+        let refused = told("HTTP/1.1 500 No\r\nContent-Length: 6\r\n\r\n\"busy\"").await;
+        assert!(refused.ends_with("answered HTTP 500: busy"), "{refused}");
+        assert!(told("HTTP/1.1 500 No\r\nContent-Length: 2\r\n\r\n{}").await.ends_with("answered HTTP 500."));
+        let nobody = models(&settings("http://127.0.0.1:9")).await.unwrap_err().message;
+        assert!(nobody.starts_with("Nothing is listening at 127.0.0.1:9."));
+        assert_eq!(hide("a key", ""), "a key");
+    }
 }

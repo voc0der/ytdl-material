@@ -73,9 +73,7 @@ pub fn client(check: Check, roots: RootCertStore, identity: Option<Identity>) ->
         check => {
             // Its signatures are checked whatever else is not. That needs an authority to be named.
             let known = if roots.is_empty() { Arc::new(usual_roots()) } else { roots.clone() };
-            let strict = WebPkiServerVerifier::builder_with_provider(known, crypto())
-                .build()
-                .map_err(|error| Error::new(format!("The certificate authority cannot be used: {error}")))?;
+            let strict = WebPkiServerVerifier::builder_with_provider(known, crypto()).build()?;
             builder.dangerous().with_custom_certificate_verifier(Arc::new(Relaxed { check, roots, strict }))
         }
     };
@@ -123,22 +121,19 @@ impl ServerCertVerifier for Relaxed {
         ocsp_response: &[u8],
         now: UnixTime,
     ) -> std::result::Result<ServerCertVerified, rustls::Error> {
-        let name = match &self.check {
-            Check::Nothing => return Ok(ServerCertVerified::assertion()),
-            Check::Authority => {
-                verify_server_cert_signed_by_trust_anchor(
-                    &ParsedCertificate::try_from(certificate)?,
-                    &self.roots,
-                    intermediates,
-                    now,
-                    crypto().signature_verification_algorithms.all,
-                )?;
-                return Ok(ServerCertVerified::assertion());
-            }
-            Check::Name(name) => name,
-            Check::Everything => server_name,
-        };
-        self.strict.verify_server_cert(certificate, intermediates, name, ocsp_response, now)
+        let name = if let Check::Name(name) = &self.check { name } else { server_name };
+        match self.check {
+            Check::Nothing => Ok(ServerCertVerified::assertion()),
+            Check::Authority => verify_server_cert_signed_by_trust_anchor(
+                &ParsedCertificate::try_from(certificate)?,
+                &self.roots,
+                intermediates,
+                now,
+                crypto().signature_verification_algorithms.all,
+            )
+            .map(|()| ServerCertVerified::assertion()),
+            _ => self.strict.verify_server_cert(certificate, intermediates, name, ocsp_response, now),
+        }
     }
 
     fn verify_tls12_signature(
@@ -170,6 +165,7 @@ mod tests {
     use crate::testing::TempDir;
     use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
     use rustls::server::WebPkiClientVerifier;
+    use rustls::version::TLS12;
     use rustls::{ClientConnection, ServerConfig, ServerConnection};
 
     struct Authority {
@@ -284,5 +280,19 @@ mod tests {
         assert!(fails("/not/there.pem", &key).contains("/not/there.pem"));
         let error = fails(&certificate, &certificate);
         assert!(error.contains("client.pem") && error.contains("There is no private key in it"), "{error}");
+    }
+
+    #[test]
+    fn a_server_that_only_speaks_tls_1_2_is_checked_as_well() {
+        let (ours, theirs) = (Authority::new(), Authority::new());
+        let check = |check: Check, by: &Authority| {
+            let (certificate, key) = by.sign("db.example");
+            let chain = certificates(certificate.as_bytes()).unwrap();
+            let server = ServerConfig::builder_with_provider(crypto()).with_protocol_versions(&[&TLS12]).unwrap();
+            let server = server.with_no_client_auth().with_single_cert(chain, private_key(key.as_bytes()).unwrap());
+            connects(client(check, ours.roots(), None).unwrap(), server.unwrap(), "other.example")
+        };
+        assert!(check(Check::Nothing, &theirs) && check(Check::Authority, &ours));
+        assert!(!check(Check::Authority, &theirs) && !check(Check::Everything, &ours));
     }
 }

@@ -10,7 +10,7 @@ use crate::error::{Error, Result};
 use crate::http::client;
 use crate::js::{self, Fields};
 use crate::library::trickplay;
-use crate::media::paths;
+use crate::media::{Unfinished, paths};
 use crate::{data, log};
 use ::zip::write::SimpleFileOptions;
 use ::zip::{CompressionMethod, DateTime, ZipArchive, ZipWriter};
@@ -244,15 +244,15 @@ fn back_up(folder: &Path, left_out: &[PathBuf]) -> Result<()> {
     let backups = folder.join(BACKUPS);
     fs::create_dir_all(&backups)?;
     let path = backups.join(format!("backup-{}.zip", js::now_ms()));
+    let mut unfinished = Unfinished(vec![path.to_string_lossy().into()]);
     log::info(format!("Backing up your non-video/audio files to {}.", path.display()));
     let written = (|| {
         let mut zip = ZipWriter::new(BufWriter::new(File::create(&path)?));
         add(&mut zip, folder, "", left_out)?;
-        Ok(zip.finish().map_err(unreadable)?.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?)
+        zip.finish().map_err(unreadable)?.into_inner().map_err(io::IntoInnerError::into_error)?.sync_all()?;
+        unfinished.keep();
+        Ok(())
     })();
-    if written.is_err() {
-        let _ = fs::remove_file(&path);
-    }
     written.map_err(|error: Error| error.context("the backup could not be made"))
 }
 
@@ -450,5 +450,62 @@ mod tests {
             assert_eq!(read(name), "new", "{name}");
         }
         assert!(!app.join("public/gone.js").exists() && !app.join("server.new").exists());
+    }
+
+    #[test]
+    fn what_was_replaced_is_put_back_when_the_rest_cannot_be() {
+        let dir = TempDir::new();
+        let (new, app) = (dir.path().join("new"), dir.path().join("app"));
+        for name in ["version.json", "public/index.html", &program_name()] {
+            write(new.join(name), "new");
+        }
+        write(app.join("version.json"), "old");
+        write(app.join("server"), "old");
+        // A link to nothing, which a folder cannot take the place of.
+        std::os::unix::fs::symlink("nowhere", app.join("public")).unwrap();
+        assert!(replace(&new, &dir.path().join("old"), &app, &app.join("server")).is_err());
+        let read = |name: &str| fs::read_to_string(app.join(name)).unwrap();
+        assert_eq!([read("version.json"), read("server")], ["old", "old"]);
+        assert_eq!(fs::read_link(app.join("public")).unwrap(), Path::new("nowhere"));
+    }
+
+    #[test]
+    fn a_folder_moves_to_another_disk() {
+        let (here, there) = (TempDir::new(), TempDir::new_in(Path::new("/dev/shm")));
+        write(here.path().join("public/a/b.js"), "b");
+        write(here.path().join("public/c.js"), "c");
+        rename(&here.path().join("public"), &there.path().join("public")).unwrap();
+        assert!(!here.path().join("public").exists());
+        assert_eq!(fs::read_to_string(there.path().join("public/a/b.js")).unwrap(), "b");
+        rename(&there.path().join("public/c.js"), &here.path().join("c.js")).unwrap();
+        assert_eq!(fs::read_to_string(here.path().join("c.js")).unwrap(), "c");
+    }
+
+    #[test]
+    fn a_backup_that_fails_leaves_nothing() {
+        let dir = TempDir::new();
+        write(dir.path().join("appdata/db.json"), "{}");
+        // It is neither a file nor a folder, and reading it would never end.
+        let pipe = std::process::Command::new("mkfifo").arg(dir.path().join("appdata/pipe")).status();
+        assert!(pipe.unwrap().success());
+        back_up(dir.path(), &[]).unwrap();
+        assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
+        // A path that is too long to be opened, which has to be put together from two that are not.
+        let half = vec!["a".repeat(250); 9].join("/");
+        for name in ["one", "other"] {
+            fs::create_dir_all(dir.path().join(name).join(&half)).unwrap();
+        }
+        fs::rename(dir.path().join("other"), dir.path().join("one").join(&half).join("other")).unwrap();
+        let error = back_up(dir.path(), &[]).unwrap_err();
+        assert!(error.message.starts_with("the backup could not be made: "), "{error}");
+        assert_eq!(fs::read_dir(dir.path().join(BACKUPS)).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn there_is_one_update_at_a_time() {
+        let updates = Updates { status: Mutex::new(Value::Null), program: None };
+        assert!(updates.begin() && !updates.begin());
+        updates.fail();
+        assert!(updates.status().is_true("error") && updates.begin());
     }
 }

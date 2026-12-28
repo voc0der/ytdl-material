@@ -340,3 +340,158 @@ fn guessing_a_password_is_stopped_while_open_sessions_go_on() {
     server.app.post("/api/auth/adminExists").json(json!({})).expect(200);
     server.post("alice", "/api/auth/jwtAuth", json!({}), 200);
 }
+
+#[test]
+fn a_change_to_an_account_that_makes_no_sense_is_refused() {
+    let server = server();
+    let register = |uid: &str, name: &str| {
+        let account = json!({"userid": uid, "username": name, "password": "password"});
+        server.post("admin", "/api/auth/register", account, 409);
+    };
+    register("carol", "alice");
+    server.app.logged("User name is already taken!");
+    register("carol", "");
+    server.app.logged("Username or userid is invalid.");
+
+    let update = |change: Value| {
+        text(&server.post("admin", "/api/updateUser", json!({"change_object": change}), 400).json()["error"])
+    };
+    assert_eq!(update(json!({"uid": "nobody", "name": "Nobody"})), "The account does not exist.");
+    for role in [json!("owner"), json!(1)] {
+        assert_eq!(update(json!({"uid": "bob", "role": role})), "Unknown role.");
+    }
+    for uid in ["../bob", "nobody"] {
+        assert_eq!(server.post("admin", "/api/deleteUser", json!({"uid": uid}), 200).json()["success"], false);
+    }
+    let users = server.post("admin", "/api/getUsers", json!({}), 200).json();
+    assert_eq!(sorted(each(&users["users"], "uid")), ["admin", "alice", "bob"]);
+}
+
+#[test]
+fn an_accounts_media_goes_with_it_when_it_is_in_the_folder_of_the_server() {
+    let env = [("ytdl_multi_user_mode", "true"), ("ytdl_users_base_path", "users/")];
+    let app = App::prepared(&env, |root| {
+        root.write("users/alice/video/clip.mp4", "hers");
+        root.write("users/bob/video/clip.mp4", "his");
+    });
+    let admin = app.join("admin");
+    for name in ["alice", "bob"] {
+        app.register(name);
+    }
+    let deleted = app.post("/api/deleteUser").jwt(&admin).json(json!({"uid": "alice"})).ok();
+    assert_eq!(deleted, json!({"success": true}));
+    assert_eq!(app.root.list("users"), ["bob"]);
+    // Nothing of it need be there.
+    std::fs::remove_dir_all(app.root.at("users/bob")).unwrap();
+    app.post("/api/deleteUser").jwt(&admin).json(json!({"uid": "bob"})).expect(200);
+}
+
+/// Changes the database of a server while it is stopped, as an older version may have left it.
+fn with_database(app: App, env: &[(&str, &str)], change: impl FnOnce(&mut Value)) -> App {
+    let mut database = app.database();
+    let (_, root) = app.stop();
+    change(&mut database);
+    root.write_json("appdata/local_db.json", &database);
+    App::start_in(root, env).unwrap_or_else(|error| panic!("{error}"))
+}
+
+fn named<'a>(records: &'a mut Value, field: &str, value: &str) -> &'a mut Value {
+    records.as_array_mut().unwrap().iter_mut().find(|record| record[field] == value).unwrap()
+}
+
+#[test]
+fn an_account_whose_role_is_missing_may_do_nothing() {
+    let env = [("ytdl_multi_user_mode", "true")];
+    let app = App::with(&env);
+    for name in ["admin", "alice", "bob"] {
+        app.register(name);
+    }
+    let app = with_database(app, &env, |database| {
+        let alice = named(&mut database["users"], "uid", "alice");
+        alice["role"] = json!("gone");
+        alice["permissions"] = json!(["filemanager"]);
+        alice["permission_overrides"] = json!(["filemanager"]);
+        // Accounts from an early version have none, and neither has a session in it.
+        let bob = named(&mut database["users"], "uid", "bob").as_object_mut().unwrap();
+        bob.remove("role");
+        bob.remove("session_epoch");
+    });
+    for (name, said) in [("alice", "Role gone does not exist!"), ("bob", "user bob has no role.")] {
+        let session = app.login(name);
+        app.post("/api/deleteFile").jwt(&session).json(json!({"uid": "a"})).expect(403);
+        app.logged(said);
+        app.logged(&format!("Refusing every permission for {name}"));
+    }
+}
+
+#[test]
+fn a_token_opens_nothing_once_its_account_or_kind_is_gone() {
+    let env = [("ytdl_multi_user_mode", "true")];
+    let app = App::with(&env);
+    let alice = app.join("alice");
+    let issue = |label: &str| app.post("/api/generateAPIToken").jwt(&alice).json(json!({"label": label}));
+    let mut tokens = Vec::new();
+    for number in 1..=10 {
+        let made = issue(&format!("Token {number}")).ok();
+        tokens.push((text(&made["id"]), text(&made["token"])));
+    }
+    let refused = issue("One more").expect(400).json();
+    assert_eq!(refused["error"], "You already have 10 tokens. Revoke one first.");
+    let listed = app.post("/api/listAPITokens").jwt(&alice).json(json!({})).ok();
+    assert_eq!(sorted(each(&listed["tokens"], "id")), sorted(tokens.iter().map(|(id, _)| id.clone()).collect()));
+    let revoke = |id: &str| app.post("/api/revokeAPIToken").jwt(&alice).json(json!({"token_id": id})).ok();
+    assert_eq!([revoke("other"), revoke(&tokens[9].0)], [json!({"success": false}), json!({"success": true})]);
+
+    let app = with_database(app, &env, |database| {
+        let records = &mut database["api_tokens"];
+        named(records, "id", &tokens[0].0)["type"] = json!("of a later version");
+        named(records, "id", &tokens[1].0)["user_uid"] = json!("nobody");
+        named(records, "id", &tokens[2].0)["type"] = Value::Null;
+    });
+    let status = |at: usize| app.get("/api/getMp4s").bearer(&tokens[at].1).send().status;
+    assert_eq!([status(0), status(1), status(2), status(9)], [401, 401, 200, 401]);
+    // One without an account is not kept.
+    let known = each(&app.database()["api_tokens"], "id");
+    assert!(known.contains(&tokens[0].0) && !known.contains(&tokens[1].0), "{known:?}");
+}
+
+#[test]
+fn a_library_is_named_by_an_account() {
+    let app = App::with(&[("ytdl_multi_user_mode", "true"), ("ytdl_admin_api_key", "the-key")]);
+    // The key is no account whose library could be shared.
+    app.post("/api/setLibrarySharing").bearer("the key").json(json!({"enabled": true})).expect(401);
+    let alice = app.join("alice");
+    let ask = |library: &str| app.post("/api/getAllFiles").query("library", library).json(json!({}));
+    ask("").jwt(&alice).expect(200);
+    ask("bob").jwt(&alice).expect(403);
+    ask("alice").jwt(&alice).expect(200);
+    ask("alice").query("library", "bob").jwt(&alice).expect(400);
+    // The key opens those of accounts that there are.
+    let videos = |library: &str| app.get("/api/getMp4s").query("library", library).bearer("the-key").send().status;
+    assert_eq!([videos("alice"), videos("nobody"), videos("../alice")], [200, 400, 400]);
+}
+
+#[test]
+fn a_token_works_while_the_database_cannot_be_written() {
+    let app = App::with(&[("ytdl_multi_user_mode", "true")]);
+    let alice = app.join("alice");
+    let token = text(&app.post("/api/generateAPIToken").jwt(&alice).json(json!({"label": "a"})).ok()["token"]);
+    app.break_database();
+    app.get("/api/getMp4s").bearer(&token).expect(200);
+    app.logged("Could not record last use of API token");
+    app.repair_database();
+}
+
+#[test]
+fn what_is_for_several_users_does_nothing_for_one() {
+    let app = App::start();
+    let refused = app.post("/api/revokeAPIToken").json(json!({"token_id": "a"})).expect(400).json();
+    assert!(text(&refused["error"]).contains("multi-user mode"));
+    assert_eq!(app.post("/api/getSharedLibraries").json(json!({})).ok(), json!({"libraries": []}));
+    app.post("/api/setLibrarySharing").json(json!({"enabled": true})).expect(400);
+    let header = app.post("/api/auth/header/login").json(json!({})).expect(404).json();
+    assert_eq!(header["error"], "Header sign-in is disabled.");
+    // The administrator can be given a password before there are to be more accounts.
+    let password = json!({"user_uid": "admin", "new_password": "new"});
+    assert_eq!(app.post("/api/auth/changePassword").json(password).ok(), json!({"success": true}));
+}

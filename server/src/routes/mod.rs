@@ -321,4 +321,10 @@ mod tests {
         assert_eq!(path(Method::GET, "/api/downloadFile"), None);
         assert_eq!(path(Method::POST, "/api/nothing"), None);
     }
+
+    #[test]
+    fn a_part_of_an_address_that_has_a_name_cannot_be_empty() {
+        assert_eq!(matches("/api/thumbnail/:uid", "/api/thumbnail/a"), Some(vec![("uid", "a".into())]));
+        assert!(matches("/api/thumbnail/:uid", "/api/thumbnail//").is_none());
+    }
 }

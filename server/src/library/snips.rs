@@ -58,9 +58,7 @@ pub fn start(app: &'static App, uid: &str, range: [Value; 2], owner: Option<&str
     let (uid, owner, job) = (uid.to_string(), owner.map(String::from), id.clone());
     tokio::spawn(async move {
         let on_percent = |percent| {
-            if let Some(job) = app.snips.jobs().get_mut(&job) {
-                job.percent = percent;
-            }
+            app.snips.jobs().entry(job.clone()).and_modify(|job| job.percent = percent);
         };
         let made = make(app, &uid, &range, owner.as_deref(), &on_percent).await.map_err(|error| {
             if error.exposed {
@@ -69,11 +67,11 @@ pub fn start(app: &'static App, uid: &str, range: [Value; 2], owner: Option<&str
             log::error(format!("A snip of file {uid} failed: {error}"));
             "Snip failed unexpectedly".into()
         });
-        if let Some(job) = app.snips.jobs().get_mut(&job) {
+        app.snips.jobs().entry(job).and_modify(|job| {
             job.ended = Some(Instant::now());
             job.percent = if made.is_ok() { 100.0 } else { job.percent };
             job.result = Some(made);
-        }
+        });
     });
     Ok(id)
 }
@@ -207,9 +205,8 @@ async fn make(
         category: category.unwrap_or_default(),
         replacing: None,
     };
-    let Some(clip) = import::register_download(app, &clip).await? else {
-        return refuse("Failed to register the snipped file");
-    };
+    let clip = import::register_download(app, &clip).await?;
+    let clip = clip.ok_or_else(|| Error::refused(200, "Failed to register the snipped file"))?;
     unfinished.keep();
     log::info(format!("Created snip '{}' from '{uid}'.", clip.text("uid").unwrap_or("")));
     Ok(clip)

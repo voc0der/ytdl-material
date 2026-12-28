@@ -86,11 +86,8 @@ fn validators(metadata: &Metadata) -> HeaderMap {
         .with(header::ACCEPT_RANGES, "bytes")
         .with(header::CACHE_CONTROL, "public, max-age=0")
         .headers;
-    if let Ok(modified) = metadata.modified()
-        && let Ok(value) = httpdate::fmt_http_date(modified).parse()
-    {
-        headers.insert(header::LAST_MODIFIED, value);
-    }
+    let modified = metadata.modified().ok().and_then(|modified| httpdate::fmt_http_date(modified).parse().ok());
+    headers.extend(modified.map(|modified| (header::LAST_MODIFIED, modified)));
     headers
 }
 
@@ -172,6 +169,7 @@ fn collapse_slashes(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::{TempDir, request};
 
     #[test]
     fn reads_ranges() {
@@ -194,5 +192,14 @@ mod tests {
         }
         assert_eq!(parse_range(Some("bytes=0-"), 0), Part::Beyond);
         assert_eq!(parse_range(None, 0), Part::Whole);
+    }
+
+    #[tokio::test]
+    async fn a_folder_is_not_sent() {
+        let dir = TempDir::new();
+        std::fs::write(dir.path().join("a.txt"), "a").unwrap();
+        let send = async |path: &Path| send_file(&request("/", &[]), path, HeaderMap::new()).await.unwrap().is_some();
+        assert!(send(&dir.path().join("a.txt")).await);
+        assert!(!send(dir.path()).await && !send(&dir.path().join("b.txt")).await);
     }
 }

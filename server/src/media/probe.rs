@@ -82,3 +82,18 @@ pub async fn ffmpeg_watched(arguments: &[&str], on_time: OnTime<'_>) -> Result<(
         Err(error) => Err(error.to_string()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    #[test]
+    fn a_failure_that_ffmpeg_says_nothing_of_has_its_code() {
+        let output =
+            |stderr: &str| Output { status: ExitStatus::from_raw(3 << 8), stdout: vec![], stderr: stderr.into() };
+        assert_eq!(reason(&output("\n")), "ffmpeg exited with code 3");
+        assert_eq!(reason(&output("set_mempolicy: no\n\n It broke \nand more")), "It broke");
+    }
+}

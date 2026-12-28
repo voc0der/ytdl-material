@@ -1,5 +1,7 @@
 //! The images along the seek bar: the task that makes them, and who is given them.
 
+use crate::cleanup::known;
+use crate::gpu::Gpu;
 use crate::harness::{Answer, App, Call, Folder, Sample, list, merge, text};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -342,4 +344,56 @@ fn while_it_is_off_it_is_neither_listed_run_nor_served() {
     assert_eq!(library.task(), None);
     assert_eq!(library.post("admin", "/api/runTask", json!({"task_key": TASK}))["success"], false);
     library.sheet_for("alice", &wanted, 404);
+}
+
+/// One person's library of two videos, with a program in the place of ffmpeg.
+fn own(ffmpeg: &Gpu) -> App {
+    let env = [("ytdl_enable_trickplay", "true"), ("FFMPEG_PATH", &ffmpeg.program())];
+    App::with_library(&env, |root| {
+        let video = |name: &str, registered| known(root, "video", name, json!({"registered": registered}));
+        // The newest is first.
+        json!({"files": [video("second", 1), video("first", 2)]})
+    })
+}
+
+#[test]
+fn a_video_that_ffmpeg_makes_nothing_of_fails_whichever_way_it_is_tried() {
+    let ffmpeg = Gpu::new(json!({"broken": [["tile=", "first"]]}));
+    let app = own(&ffmpeg);
+    let task = app.run(TASK, json!({}));
+    assert_eq!((&task["result"]["generated"], &task["result"]["failed"]), (&json!(1), &json!(1)), "{task}");
+    assert_eq!(ffmpeg.count(&["tile=", "first"]), 2);
+    app.logged("Could not make trickplay images");
+}
+
+#[test]
+fn a_video_that_changes_while_its_images_are_made_does_not_get_them() {
+    let elsewhere = Folder::new();
+    let ffmpeg = Gpu::new(json!({"held": ["tile="]}));
+    let app = own(&ffmpeg);
+    app.start_task(TASK, json!({}));
+    app.wait("the first is under way", || ffmpeg.was_asked(&["tile=", "first"]));
+    app.post("/api/deleteFile").json(json!({"uid": "first"})).expect(200);
+    app.root.add_sample("video", Sample::Video, "first", json!({}));
+    // The one after it is not one of the library's any more when its turn comes.
+    let second = app.root.at("video/second.mp4");
+    let moved = elsewhere.at("second.mp4");
+    std::fs::rename(&second, &moved).unwrap();
+    std::os::unix::fs::symlink(&moved, &second).unwrap();
+    ffmpeg.set(json!({}));
+    app.logged("the file changed while its images were being made");
+    app.logged("its path is not a regular file inside its owner's media folder");
+}
+
+#[test]
+fn turning_them_off_ends_a_run() {
+    let ffmpeg = Gpu::new(json!({"held": ["tile="]}));
+    let app = own(&ffmpeg);
+    app.start_task(TASK, json!({}));
+    app.wait("the first is under way", || ffmpeg.was_asked(&["tile=", "first"]));
+    app.change("Extra", "enable_trickplay", json!(false));
+    ffmpeg.set(json!({}));
+    app.wait("the first is done", || app.root.has(IMAGES) && app.root.list(IMAGES).len() == 1);
+    app.logged("Trickplay: made the images of 1 video(s)");
+    assert!(!ffmpeg.was_asked(&["tile=", "second"]));
 }

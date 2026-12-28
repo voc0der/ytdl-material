@@ -133,4 +133,14 @@ mod tests {
         let tls = rustls::Error::InvalidCertificate(rustls::CertificateError::UnknownIssuer);
         assert!(certificate_problem(&io::Error::other(tls)).unwrap().contains("UnknownIssuer"));
     }
+
+    #[test]
+    fn says_why_a_name_leads_nowhere() {
+        let told = |error: Unresolved| explain(&io::Error::other(error), "ai.lan:80", "ai.lan", "AI server").unwrap();
+        assert!(told(Unresolved::Unknown).starts_with("ai.lan could not be found. Check the address"));
+        assert!(told(Unresolved::Elsewhere("ai.lan".into())).contains("outside the local network"));
+        assert_eq!(Unresolved::Unknown.to_string(), "the name could not be found");
+        let far = explain(&io::Error::from(io::ErrorKind::HostUnreachable), "10.0.0.9:80", "10.0.0.9", "AI server");
+        assert_eq!(far.unwrap(), "10.0.0.9:80 cannot be reached from the app server.");
+    }
 }

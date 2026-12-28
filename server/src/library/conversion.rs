@@ -6,7 +6,6 @@ use super::import;
 use crate::app::App;
 use crate::db::Filter;
 use crate::downloads::create::is_allowed;
-use crate::downloads::queue::Stop;
 use crate::downloads::{args, choices, info};
 use crate::error::{Error, Result};
 use crate::js::{self, Fields};
@@ -400,11 +399,8 @@ impl Conversions {
         }
         self.wait_between_lookups().await;
         let found = info::look_up(app, url, &with_common(app, strings(&["--no-playlist"])), &Value::Null).await;
-        let found = found.map_err(|stop| match stop {
-            Stop::Failed { message, .. } => format!("its source could not be looked up: {}", complaint(&message)),
-            Stop::Broken(error) => error.to_string(),
-            Stop::Stopped => "it was stopped".into(),
-        })?;
+        let found =
+            found.map_err(|failure| format!("its source could not be looked up: {}", complaint(&failure.message)))?;
         let [info] = found.as_slice() else { return Err("its link is not of one video".into()) };
 
         let length = seconds(probed);
@@ -500,11 +496,10 @@ fn downloaded(folder: &str) -> Option<String> {
 /// had to be merged, has its streams copied into the right one.
 async fn put_in_container(from: &str, part: &str, container: &Container) -> std::result::Result<(), String> {
     if paths::extension(from).to_lowercase() == container.extension {
+        let moved = tokio::fs::rename(from, part).await;
         // The two are often on different disks, where a file cannot be renamed.
-        if tokio::fs::rename(from, part).await.is_ok() {
-            return Ok(());
-        }
-        return tokio::fs::copy(from, part).await.map(drop).map_err(|error| error.to_string());
+        let moved = if moved.is_ok() { moved } else { tokio::fs::copy(from, part).await.map(drop) };
+        return moved.map_err(|error| error.to_string());
     }
     let mut arguments = vec!["-y", "-i", from, "-map", "0", "-c", "copy", "-map_metadata", "0"];
     if container.is_mp4() {
@@ -527,12 +522,7 @@ fn no_room(source: &str) -> Option<String> {
     let mut disk = std::mem::MaybeUninit::<libc::statvfs>::uninit();
     // SAFETY: the path ends in a zero and `disk` has room for the answer, which is only read when
     // the call says it wrote one.
-    let disk = unsafe {
-        if libc::statvfs(folder.as_ptr(), disk.as_mut_ptr()) != 0 {
-            return None;
-        }
-        disk.assume_init()
-    };
+    let disk = unsafe { (libc::statvfs(folder.as_ptr(), disk.as_mut_ptr()) == 0).then(|| disk.assume_init()) }?;
     let (free, needed) = (disk.f_bavail as f64 * disk.f_frsize as f64, size * 1.5);
     let in_mib = |bytes: f64| bytes / 1024.0 / 1024.0;
     (free < needed).then(|| {
@@ -610,17 +600,21 @@ fn arguments(way: &Way, job: &Job, tracks: &[Option<String>], container: &Contai
     arguments
 }
 
+/// How far a conversion is, when it is some time since that was said.
+fn percent_to_say(said: &Mutex<Instant>, every: Duration, part: f64) -> Option<f64> {
+    let mut said = said.lock().expect("nothing panics while it is held");
+    (part.is_finite() && said.elapsed() >= every).then(|| {
+        *said = Instant::now();
+        (part * 100.0).floor().min(99.0)
+    })
+}
+
 async fn encode(app: &App, job: &Job, probed: &Probed, container: &Container) -> Result<()> {
     let (tracks, length) = (codecs::audio_tracks(&probed.streams), seconds(probed));
     let what = format!("Transcoding to {}", label(Some(job.codec)));
     let said = Mutex::new(Instant::now());
-    let on_time = |time: f64| {
-        let mut said = said.lock().expect("nothing panics while it is held");
-        if length > 0.0 && said.elapsed() >= PROGRESS_EVERY {
-            *said = Instant::now();
-            log::info(format!("{what} '{}': {:.0}%", job.source, (time / length * 100.0).floor().min(99.0)));
-        }
-    };
+    let say = |percent: f64| log::info(format!("{what} '{}': {percent:.0}%", job.source));
+    let on_time = |time: f64| percent_to_say(&said, PROGRESS_EVERY, time / length).into_iter().for_each(say);
     let encoding = Encoding {
         source: &job.source,
         target: &job.part,
@@ -656,9 +650,8 @@ async fn commit(app: &App, job: &Job) -> Result<()> {
     changes.insert("size".into(), fs::metadata(&job.part)?.len().into());
     changes.insert("codec_conversion_error".into(), Value::Null);
     let video = probed.as_ref().and_then(|probed| codecs::video_stream(&probed.streams));
-    if let Some(height) = video.and_then(|video| js::numeric(video.field("height"))).filter(|height| *height > 0.0) {
-        changes.insert("height".into(), js::number(height));
-    }
+    let height = video.and_then(|video| js::numeric(video.field("height"))).filter(|height| *height > 0.0);
+    changes.extend(height.map(|height| ("height".into(), js::number(height))));
     let moves = job.target != job.source;
     if moves {
         changes.insert("path".into(), job.target.as_str().into());
@@ -687,6 +680,16 @@ async fn commit(app: &App, job: &Job) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn says_now_and_then_how_far_it_is() {
+        let said = Mutex::new(Instant::now());
+        assert_eq!(percent_to_say(&said, Duration::from_secs(60), 0.5), None);
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 0.507), Some(50.0));
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 1.0), Some(99.0));
+        // One without a length is at no part of it.
+        assert_eq!(percent_to_say(&said, Duration::ZERO, 5.0 / 0.0), None);
+    }
 
     #[test]
     fn says_what_a_run_came_to() {
