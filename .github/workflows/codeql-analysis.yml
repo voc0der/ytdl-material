@@ -15,13 +15,13 @@ permissions:
 
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (${{ matrix.language }})
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        language: ['javascript']
+        language: ['javascript', 'rust']
 
     steps:
     - name: Checkout repository
@@ -33,9 +33,13 @@ jobs:
       uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
       with:
         languages: ${{ matrix.language }}
-
-    - name: Autobuild
-      uses: github/codeql-action/autobuild@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        build-mode: none
+        config: |
+          paths-ignore:
+            - server/tests
+      env:
+        # Leaves out the tests that are in the server's own files.
+        CODEQL_EXTRACTOR_RUST_OPTION_CARGO_CFG_OVERRIDES: '-test'
 
     # Waits until code scanning has processed the results, so the alerts below are current.
     - name: Perform CodeQL Analysis
