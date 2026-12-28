@@ -205,10 +205,11 @@ fn is_open_path(path: &str) -> bool {
 }
 
 /// The routes a share link reaches, matched whole.
-const SHARED_PATHS: [&str; 6] = [
+const SHARED_PATHS: [&str; 7] = [
     "/api/getFile",
     "/api/stream",
     "/api/streamSubtitle",
+    "/api/trickplay",
     "/api/getPlaylist",
     "/api/downloadFileFromServer",
     "/api/getComments",

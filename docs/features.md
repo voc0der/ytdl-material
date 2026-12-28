@@ -23,6 +23,7 @@
 - Mark files to [watch later](usage/library.md#watch-later) and find them on a page of their own.
 - Build playlists and continue playback through the player's Autoplay queue.
 - Use available chapters and subtitles, theater mode, and video blackout for listening.
+- Turn on [Trickplay](usage/player.md#previews-over-the-progress-bar) to see a picture of the video at the time you point at on the progress bar.
 - Save each video's [top comments](usage/player.md#comments) and read them under the player.
 - Cast from the player to a Chromecast or AirPlay device, with an H.264 copy made for devices that cannot play AV1.
 - Save a selected time range from a library item as a new snip, or crop a new download before it enters the library.

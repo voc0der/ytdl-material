@@ -37,6 +37,7 @@ const SHARED_LINK_PATHS = new Set([
     '/api/getFile',
     '/api/stream',
     '/api/streamSubtitle',
+    '/api/trickplay',
     '/api/getPlaylist',
     '/api/downloadFileFromServer',
     // Saved comments of a shared file, read only.

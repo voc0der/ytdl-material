@@ -21,6 +21,8 @@ const SPEED_HOLD_MOVE_TOLERANCE_PX = 10;
 const KNOB_RADIUS_PX = 10;
 // How far the right-click menu keeps from the edges of the player.
 const CONTEXT_MENU_MARGIN_PX = 8;
+// The most of the player's width, and of its height, the picture over the scrubber takes up.
+const PREVIEW_MAX_SHARE = 0.35;
 const SEEK_STEP_SECONDS = 5;
 const SEEK_JUMP_SECONDS = 10;
 const VOLUME_STEP = 0.05;
@@ -82,6 +84,33 @@ export interface MediaTimeline {
   offset: number;
   duration: number;
   seek(time: number): void;
+}
+
+/**
+ * Small pictures of the video, `interval` seconds apart from its start on, for showing what is
+ * where the scrubber is pointed at. `sheetURL` gives the image that holds up to `columns` times
+ * `rows` of them, each `width` by `height` pixels, by its number from 0.
+ */
+export interface TrickplayPreview {
+  interval: number;
+  count: number;
+  columns: number;
+  rows: number;
+  width: number;
+  height: number;
+  sheetURL(sheet: number): string;
+}
+
+// One picture of a sheet: the sheet's address and size, and where on it the picture is, in the
+// pixels it is shown at.
+interface ScrubPreview {
+  src: string;
+  width: number;
+  height: number;
+  sheet_width: number;
+  sheet_height: number;
+  left: number;
+  top: number;
 }
 
 interface Flash {
@@ -152,6 +181,8 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   @Input() chooseLink = false;
   // Null for anything the browser can seek in itself, which is everything but a remuxed stream.
   @Input() timeline: MediaTimeline | null = null;
+  // Null for a file without pictures to show over the scrubber.
+  @Input() trickplay: TrickplayPreview | null = null;
 
   @Output() toggleSubtitles = new EventEmitter<void>();
   @Output() toggleTheater = new EventEmitter<void>();
@@ -195,6 +226,11 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
   hover_time: number | null = null;
   hover_segment = -1;
   hover_left = 0;
+  scrub_preview: ScrubPreview | null = null;
+  // The sheet that arrived last, and the last that could not be had. A picture is shown once its
+  // sheet is here, so what the sheet before it has in that place never is.
+  loaded_sheet: string | null = null;
+  failed_sheet: string | null = null;
 
   menu: Menu | null = null;
   // The time the right-click menu copies a link at, taken when it opened.
@@ -259,6 +295,7 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     }
     if (changes['chapters']) this.buildSegments();
     if (changes['castSource']) this.onCastSourceChange();
+    if (changes['trickplay']) this.scrub_preview = null;
   }
 
   ngOnDestroy(): void {
@@ -676,17 +713,49 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     event.preventDefault();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
     this.scrubbing = true;
+    // A finger lands without having moved over the scrubber first.
+    this.pointTo(event.clientX);
     this.scrubTo(event.clientX);
   }
 
   onScrubberPointerMove(event: PointerEvent): void {
     if (this.duration <= 0) return;
-    const time = this.timeAt(event.clientX);
+    this.pointTo(event.clientX);
+    if (this.scrubbing) this.scrubTo(event.clientX);
+  }
+
+  // Shows what is where the scrubber is pointed at.
+  private pointTo(client_x: number): void {
+    const time = this.timeAt(client_x);
     this.hover_time = time;
     this.hover_segment = this.segmentAt(time);
+    this.scrub_preview = this.previewAt(time);
     this.hover_left = this.tooltipLeft(this.offsetOf(time));
     this.paintHover(time);
-    if (this.scrubbing) this.scrubTo(event.clientX);
+  }
+
+  // Only made on being pointed at, so no sheet is loaded for a video that is just played.
+  private previewAt(time: number): ScrubPreview | null {
+    const trickplay = this.trickplay;
+    if (!trickplay) return null;
+    const player = this.host.nativeElement;
+    const scale = Math.min(1, player.clientWidth * PREVIEW_MAX_SHARE / trickplay.width,
+      player.clientHeight * PREVIEW_MAX_SHARE / trickplay.height);
+    // Whole pixels, or the edge of the picture beside it shows.
+    const width = Math.round(trickplay.width * scale);
+    const height = Math.round(trickplay.height * scale);
+    const index = Math.min(Math.floor(time / trickplay.interval), trickplay.count - 1);
+    const per_sheet = trickplay.columns * trickplay.rows;
+    const place = index % per_sheet;
+    return {
+      src: trickplay.sheetURL(Math.floor(index / per_sheet)),
+      width,
+      height,
+      sheet_width: width * trickplay.columns,
+      sheet_height: height * trickplay.rows,
+      left: -(place % trickplay.columns) * width,
+      top: -Math.floor(place / trickplay.columns) * height
+    };
   }
 
   onScrubberPointerUp(event: PointerEvent): void {
@@ -710,10 +779,10 @@ export class MediaControlsComponent implements OnChanges, AfterViewChecked, OnDe
     this.onScrubberPointerLeave();
   }
 
-  // Keeps the tooltip inside the scrubber, using the width it had last time.
+  // Keeps the tooltip inside the scrubber, using the width it had last time, or its picture's.
   private tooltipLeft(offset: number): number {
     const width = this.scrubber?.nativeElement.clientWidth ?? 0;
-    const half = (this.scrubTooltip?.nativeElement.offsetWidth ?? 0) / 2;
+    const half = Math.max(this.scrubTooltip?.nativeElement.offsetWidth ?? 0, this.scrub_preview?.width ?? 0) / 2;
     if (width <= 0) return offset;
     return Math.min(Math.max(offset, half), Math.max(width - half, half));
   }

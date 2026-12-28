@@ -349,6 +349,10 @@
  ],
  [
   "GET",
+  "/api/trickplay"
+ ],
+ [
+  "GET",
   "/api/subscriptionArtwork/:sub_id"
  ],
  [

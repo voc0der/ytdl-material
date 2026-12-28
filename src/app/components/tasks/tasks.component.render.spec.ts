@@ -8,8 +8,8 @@ import { TasksComponent } from './tasks.component';
 import { PostsService } from 'app/posts.services';
 import { configureTestBed } from '../../../testing/test-bed';
 
-// The cards of synced playlists' tasks, as the page draws them.
-describe('TasksComponent cards of synced playlists', () => {
+// The cards as the page draws them.
+describe('TasksComponent cards', () => {
   let fixture: ComponentFixture<TasksComponent>;
 
   const task = (overrides: Partial<Task>): Task => ({
@@ -74,6 +74,24 @@ describe('TasksComponent cards of synced playlists', () => {
   it('says when YouTube listed only part of the playlist', () => {
     render({...youtube, result: {...youtube.result, complete: false}});
     expect(text(card('YouTube: Favorites'))).toContain('YouTube listed only part of the playlist, so nothing was removed.');
+  });
+
+  it('says what the last trickplay run made and deleted', () => {
+    const trickplay = (last_result?: object) => task({key: 'generate_trickplay', title: 'Trickplay', result: last_result as Task['result']});
+    render(trickplay());
+    expect(text(card('Trickplay'))).not.toContain('skipped ·');
+
+    render(trickplay({generated: 3, skipped: 12, failed: 1}));
+    expect(text(card('Trickplay'))).toContain('3 made · 12 skipped · 1 failed');
+    expect(text(card('Trickplay'))).not.toContain('Deleted');
+
+    render(trickplay({deleted: 15}));
+    expect(text(card('Trickplay'))).toContain('Deleted the images of 15 videos');
+    expect(text(card('Trickplay'))).not.toContain('made ·');
+
+    render(trickplay({deleted: 15, generated: 16, skipped: 0, failed: 0}));
+    expect(text(card('Trickplay'))).toContain('Deleted the images of 15 videos');
+    expect(text(card('Trickplay'))).toContain('16 made · 0 skipped · 0 failed');
   });
 
   it('opens a task\'s settings under its row, and leaves every card as it was', () => {

@@ -168,6 +168,14 @@ exports.CONFIG_ITEMS = {
         'key': 'ytdl_auto_retrieve_comments',
         'path': 'YtdlMaterial.Extra.auto_retrieve_comments'
     },
+    'ytdl_enable_trickplay': {
+        'key': 'ytdl_enable_trickplay',
+        'path': 'YtdlMaterial.Extra.enable_trickplay'
+    },
+    'ytdl_trickplay_quality': {
+        'key': 'ytdl_trickplay_quality',
+        'path': 'YtdlMaterial.Extra.trickplay_quality'
+    },
     'ytdl_allow_burn_links': {
         'key': 'ytdl_allow_burn_links',
         'path': 'YtdlMaterial.Extra.allow_burn_links'

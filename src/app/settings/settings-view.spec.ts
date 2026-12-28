@@ -268,6 +268,30 @@ describe('Settings page controls', () => {
     expect(toggle('settings-auto-comments').getAttribute('aria-checked')).toBe('true');
   });
 
+  it('asks for the quality of trickplay images once they are on, and keeps it from 1 to 10', async () => {
+    Object.assign(posts.config.Extra, {enable_trickplay: false, trickplay_quality: 7});
+    await render();
+    await switchTab('extra');
+    const quality = () => Array.from(root.querySelectorAll('.settings-row'))
+      .find(row => row.querySelector('.settings-row-title')?.textContent.trim() === 'Trickplay image quality')?.querySelector('input');
+    expect(quality()).toBeUndefined();
+
+    root.querySelector('#settings-trickplay').closest('.settings-row').querySelector<HTMLButtonElement>('button[role="switch"]').click();
+    await render();
+    expect(quality().value).toBe('7');
+
+    for (const [typed, kept] of [['9', 9], ['40', 10], ['-2', 1], ['3.6', 4], ['', 7]] as const) {
+      quality().value = typed;
+      quality().dispatchEvent(new Event('input'));
+      quality().dispatchEvent(new Event('change'));
+      await render();
+      expect(component.new_config.Extra.trickplay_quality, typed).toBe(kept);
+      expect(quality().value, typed).toBe(`${kept}`);
+    }
+    component.saveSettings();
+    expect(posts.setConfig.mock.lastCall[0].YtdlMaterial.Extra).toMatchObject({enable_trickplay: true, trickplay_quality: 7});
+  });
+
   it('checks a Whisper server once its address is saved, and shows what it runs', async () => {
     posts.config.Advanced.ai = { enabled: true, base_url: '', model: '', api_key: '', vision: false, audio: false, whisper_url: '' };
     await render();

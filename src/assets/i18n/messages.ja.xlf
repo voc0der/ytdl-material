@@ -113,6 +113,11 @@
         <target state="translated">未設定</target>
         <note priority="1" from="description">A setting with no value</note>
       </trans-unit>
+      <trans-unit id="80076643160263662" datatype="html">
+        <source>Redo all images</source>
+        <target state="translated">すべての画像を作り直す</target>
+        <note priority="1" from="description">Redo all trickplay images option</note>
+      </trans-unit>
       <trans-unit id="80148101580895457" datatype="html">
         <source>Nothing has been logged yet.</source>
         <target state="translated">まだ何も記録されていません。</target>
@@ -235,6 +240,11 @@
       <trans-unit id="8234307238313675888" datatype="html">
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">ダウンロードを消去できませんでした。詳しくはサーバーのログを確認してください。</target>
+      </trans-unit>
+      <trans-unit id="8247531555912064734" datatype="html">
+        <source>Shows small pictures of a video over the player&apos;s progress bar. The Trickplay task makes them.</source>
+        <target state="translated">プレーヤーの進行状況バーの上に動画の小さな画像を表示します。画像は Trickplay タスクが作成します。</target>
+        <note priority="1" from="description">Trickplay setting hint</note>
       </trans-unit>
       <trans-unit id="8250461910962221480" datatype="html">
         <source>1 reply</source>
@@ -455,6 +465,11 @@
         <source>Download without SponsorBlock</source>
         <target state="translated">SponsorBlock なしでダウンロード</target>
         <note priority="1" from="description">Main download button option without SponsorBlock</note>
+      </trans-unit>
+      <trans-unit id="3018450625096481207" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> made · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated">作成 <x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> 件 · スキップ <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> 件 · 失敗 <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> 件</target>
+        <note priority="1" from="description">Trickplay result</note>
       </trans-unit>
       <trans-unit id="3024429387570590252" datatype="html">
         <source>Share playlist</source>
@@ -1319,6 +1334,11 @@
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">ダウンロードの再開に失敗しました！ 詳しくはサーバーログをご覧ください。</target>
+      </trans-unit>
+      <trans-unit id="5725917383795277849" datatype="html">
+        <source>Delete all images</source>
+        <target state="translated">すべての画像を削除</target>
+        <note priority="1" from="description">Delete all trickplay images option</note>
       </trans-unit>
       <trans-unit id="5726395460989277726" datatype="html">
         <source>Template reference</source>
@@ -3314,6 +3334,11 @@
         <target state="translated">プロフィールで自分で言語を選んでいない人に使われます。</target>
         <note priority="1" from="description">Default language setting hint</note>
       </trans-unit>
+      <trans-unit id="2182987790595309882" datatype="html">
+        <source>The next run makes the images of every video again, at the quality set now. This then switches itself off.</source>
+        <target state="translated">次回の実行で、すべての動画の画像を現在の画質で作り直します。その後、このオプションは自動でオフになります。</target>
+        <note priority="1" from="description">Redo all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
         <target state="translated">URL をコピー</target>
@@ -4457,6 +4482,11 @@
         <target state="translated">ルールを削除</target>
         <note priority="1" from="description">Remove rule button</note>
       </trans-unit>
+      <trans-unit id="5640605849782189781" datatype="html">
+        <source>Warning: the next run deletes every trickplay image, and makes none unless Redo all images is on too. This then switches itself off.</source>
+        <target state="translated">警告: 次回の実行で Trickplay 画像がすべて削除され、「すべての画像を作り直す」もオンになっていない限り、新しい画像は作成されません。その後、このオプションは自動でオフになります。</target>
+        <note priority="1" from="description">Delete all trickplay images option hint</note>
+      </trans-unit>
       <trans-unit id="5648085678889244269" datatype="html">
         <source><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></source>
         <target state="translated"><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></target>
@@ -5218,6 +5248,11 @@
         <target state="translated">エクスポート</target>
         <note priority="1" from="description">Export archive button</note>
       </trans-unit>
+      <trans-unit id="7462406162025108677" datatype="html">
+        <source>Deleted the images of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> videos</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> 件の動画の画像を削除</target>
+        <note priority="1" from="description">Trickplay deletion result</note>
+      </trans-unit>
       <trans-unit id="7466856953916038997" datatype="html">
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">ユーザーとそのダウンロード済み動画の基本パス。</target>
@@ -5241,6 +5276,11 @@
       <trans-unit id="7486704562045924534" datatype="html">
         <source>Found <x id="new item count" equiv-text="refresh_status.new_items_count"/> new item(s). The app is creating download jobs now.</source>
         <target state="translated">新しい項目が <x id="new item count" equiv-text="refresh_status.new_items_count"/> 件見つかりました。ダウンロードジョブを作成しています。</target>
+      </trans-unit>
+      <trans-unit id="7491577116251492169" datatype="html">
+        <source>From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</source>
+        <target state="translated">1～10 で指定します。大きいほど鮮明になり、容量も増えます。作成済みの画像は、Trickplay タスクが作り直すまでそのままです。</target>
+        <note priority="1" from="description">Trickplay image quality setting hint</note>
       </trans-unit>
       <trans-unit id="7496031258609270314" datatype="html">
         <source>Identity provider</source>
@@ -5796,6 +5836,11 @@
         <target state="translated">サーバーを実行しているユーザー、つまり書き込んだファイルの所有者です。環境変数で設定します。変更は設定した場所で行ってください。</target>
         <note priority="1" from="description">Settings permissions hint</note>
       </trans-unit>
+      <trans-unit id="8414932350776289558" datatype="html">
+        <source>Trickplay</source>
+        <target state="translated">Trickplay</target>
+        <note priority="1" from="description">Trickplay setting</note>
+      </trans-unit>
       <trans-unit id="8420117768607305292" datatype="html">
         <source>Audio</source>
         <target state="translated">聴覚</target>
@@ -6289,6 +6334,11 @@
         <target state="translated">引数を追加</target>
         <note priority="1" from="description">Add arg card title</note>
       </trans-unit>
+      <trans-unit id="7067998025273082269" datatype="html">
+        <source>Trickplay image quality</source>
+        <target state="translated">Trickplay 画像の画質</target>
+        <note priority="1" from="description">Trickplay image quality setting</note>
+      </trans-unit>
       <trans-unit id="7073926841411199404" datatype="html">
         <source>to download the official ytdl-material Firefox extension manually.</source>
         <target state="translated">公式の ytdl-material Firefox 拡張機能を手動でダウンロードできます。</target>
@@ -6454,6 +6504,10 @@
         <source>Spotify playlist</source>
         <target state="translated">Spotify のプレイリスト</target>
         <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
+      </trans-unit>
+      <trans-unit id="1313449583965386551" datatype="html">
+        <source>Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.</source>
+        <target state="translated">プレーヤーが進行状況バーの上に表示する小さな画像を、動画ごとに作成します。作成済みの動画はスキップします。</target>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>

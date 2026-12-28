@@ -81,6 +81,12 @@ const YOUTUBE_TYPE_OPTIONS: PickerOption<string>[] = [
   {value: 'video', label: $localize`Video`, detail: $localize`Each video as it is`}
 ];
 
+// The options a run of the task switches off again.
+const ONE_TIME_OPTIONS: { [key in TaskType]?: string[] } = {
+  [TaskType.RETRIEVE_COMMENTS]: ['delete_all'],
+  [TaskType.GENERATE_TRICKPLAY]: ['redo_all', 'delete_all']
+};
+
 @Component({
   selector: 'app-task-settings',
   templateUrl: './task-settings.component.html',
@@ -124,20 +130,23 @@ export class TaskSettingsComponent implements OnChanges {
   // those would wipe what is being typed, so the panel only loads when it opens on a new task.
   ngOnChanges(): void {
     if (this.task?.key === this.loaded_key) {
-      this.syncDeleteAllSwitchedOff();
+      this.syncOneTimeOptions();
       return;
     }
     this.loaded_key = this.task?.key ?? null;
     this.readTask();
   }
 
-  // A run switches Delete all comments off. A panel left open must not save it back on.
-  private syncDeleteAllSwitchedOff(): void {
-    if (!this.hasCommentOptions || this.task.options?.['delete_all'] !== false) return;
+  // A panel left open must not save an option back on that a run has switched off since.
+  private syncOneTimeOptions(): void {
+    const one_time = ONE_TIME_OPTIONS[this.task?.key as TaskType];
+    if (!one_time) return;
     const saved = JSON.parse(this.saved_options);
-    if (saved['delete_all'] !== true) return;
-    this.saved_options = JSON.stringify({...saved, delete_all: false});
-    this.options = {...this.options, delete_all: false};
+    const switched_off = one_time.filter(option => saved[option] === true && this.task.options?.[option] === false);
+    if (switched_off.length === 0) return;
+    const off = Object.fromEntries(switched_off.map(option => [option, false]));
+    this.saved_options = JSON.stringify({...saved, ...off});
+    this.options = {...this.options, ...off};
   }
 
   get timeZone(): string | null {
@@ -167,6 +176,10 @@ export class TaskSettingsComponent implements OnChanges {
 
   get hasCommentOptions(): boolean {
     return this.task?.key === TaskType.RETRIEVE_COMMENTS;
+  }
+
+  get hasTrickplayOptions(): boolean {
+    return this.task?.key === TaskType.GENERATE_TRICKPLAY;
   }
 
   get commentLimitInvalid(): boolean {

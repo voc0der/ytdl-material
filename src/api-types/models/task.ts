@@ -26,12 +26,13 @@ export interface Task {
 };
 
   /**
-   * Counts from the last Auto-transcribe, Retrieve comments, Spotify playlist or YouTube playlist run.
+   * Counts from the last Auto-transcribe, Retrieve comments, Trickplay, Spotify playlist or YouTube playlist run.
    */
   result?: {
 'transcribed'?: number;
 'skipped'?: number;
 'failed'?: number;
+'generated'?: number;
 'retrieved'?: number;
 'updated'?: number;
 'empty'?: number;

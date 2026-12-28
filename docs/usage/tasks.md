@@ -23,6 +23,7 @@ Tasks are grouped under **Subscriptions and playlists**, **Library**, **Clean up
 | Codec discovery | Records the video and audio codec of files that have none; with a preferred codec set, converts other videos to it. See [codec discovery](#codec-discovery) |
 | Auto-transcribe | Has a Whisper server or the local AI model write up library audio and video in the style set in its options, with what is on screen when Vision is on, and saves it in metadata sidecars. Visible when AI integration is enabled; see [local AI transcription](#local-ai-transcription) |
 | Retrieve comments | Saves the top comments of library video and audio beside each file. Visible when comments are enabled; see [retrieve comments](#retrieve-comments) |
+| Trickplay | Makes the small pictures of each video that the player shows over its progress bar. Visible when Trickplay is on; see [Trickplay](#trickplay) |
 | Fix audio sync after SponsorBlock cuts | Puts the audio back in sync in videos where it runs late after a SponsorBlock cut, without re-encoding. New downloads are fixed as they finish; this fixes older ones. Only MP4, M4V, MOV and WebM files are rewritten |
 | Spotify: *playlist name* | One for each [synced Spotify playlist](downloads.md#sync-a-spotify-playlist): downloads the tracks that joined it and deletes what it downloaded for tracks that left. See [Spotify playlists](#spotify-playlists) |
 | YouTube: *playlist name* | One for each [synced YouTube playlist](downloads.md#sync-a-youtube-playlist): downloads the videos that joined it and deletes what it downloaded for videos that left. See [YouTube playlists](#youtube-playlists) |
@@ -147,6 +148,23 @@ Comments can be read from YouTube, SoundCloud, Bilibili, Instagram, Patreon, Rok
 They are saved in `ytdl_material.comments` in the file's `.info.json` sidecar, beside any transcript. If no sidecar exists, one is created. A retrieval that returns nothing, such as for a video that has since been removed or had comments turned off, leaves the saved comments as they are. Include media sidecars in backups to retain them. Turning comments off hides them and stops new retrievals; the saved ones stay.
 
 The card reports how many files were retrieved, updated, found without comments, skipped and failed. Removed and private videos are expected to fail; the task reports an error only when nothing could be retrieved at all.
+
+## Trickplay
+
+Available once **Trickplay** is on under **Settings → Extra → Interface**. It makes the [previews over the progress bar](player.md#previews-over-the-progress-bar) for every video in the library, the newest first, and keeps running after the Tasks page is closed. New downloads do not get theirs as they finish, so give the task a schedule to have it catch up with them. It has none until you do.
+
+Videos that already have their images are skipped, unless the video file has changed since. A picture is taken every 2 to 10 seconds, further apart the longer the video. Only the video's keyframes are decoded, so even a long video takes seconds, and a GPU does the decoding when [one is set up](../deployment/hardware.md#trickplay-images). Audio files get none.
+
+**Trickplay image quality**, beside the switch in Settings, goes from 1 to 10 and is 7 by default. Higher is sharper and takes more space. It applies to the images made from then on; those already made stay as they are until they are redone.
+
+Both of the task's options are for one run, and switch themselves off as it starts:
+
+- **Redo all images**: makes the images of every video again, such as after changing the quality. If that run is cut short, by a restart for example, the next one goes on from where it got to.
+- **Delete all images**: deletes every trickplay image, for every user, and makes none. With **Redo all images** on too, it deletes them first and then makes them again.
+
+The images are in `appdata/trickplay`, outside the media folders, and go when their video is deleted. Turning Trickplay off hides them and the task but leaves them on disk, so run the task with **Delete all images** first to get the space back. A backup can leave the folder out: the task makes the images again.
+
+The card reports how many videos had their images made, were skipped, and failed.
 
 ## Retention
 

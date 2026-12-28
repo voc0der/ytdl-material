@@ -40,6 +40,8 @@
  "ytdl_enable_comments": "YtdlMaterial.Extra.enable_comments",
  "ytdl_allow_interactive_comment_scroll": "YtdlMaterial.Extra.allow_interactive_comment_scroll",
  "ytdl_auto_retrieve_comments": "YtdlMaterial.Extra.auto_retrieve_comments",
+ "ytdl_enable_trickplay": "YtdlMaterial.Extra.enable_trickplay",
+ "ytdl_trickplay_quality": "YtdlMaterial.Extra.trickplay_quality",
  "ytdl_allow_burn_links": "YtdlMaterial.Extra.allow_burn_links",
  "ytdl_share_expiry_days": "YtdlMaterial.Extra.share_expiry_days",
  "ytdl_enable_documentation_api": "YtdlMaterial.API.enable_documentation_api",

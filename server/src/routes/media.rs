@@ -8,7 +8,7 @@ use crate::error::{Error, Result};
 use crate::http::{Request, Response, attachment, decode_component, files as sending};
 use crate::js::{self, Fields};
 use crate::library::copies::Copy;
-use crate::library::{files, playback, playlists, scoped};
+use crate::library::{files, playback, playlists, scoped, trickplay as images};
 use crate::media::{paths, sidecar};
 use crate::zip::Archive;
 use crate::{data, feed, log, subscriptions};
@@ -20,6 +20,7 @@ routes! {
     GET "/api/stream" Guard::STREAM.of_library() => stream;
     GET "/api/streamSubtitle" Guard::SHARED.of_library() => subtitle;
     GET "/api/thumbnail/:uid" Guard::SIGNED_IN.of_library() => thumbnail;
+    GET "/api/trickplay" Guard::SHARED.of_library() => trickplay;
     GET "/api/subscriptionArtwork/:sub_id" Guard::may("subscriptions") => artwork;
     POST "/api/downloadFileFromServer" Guard::SHARED => download;
     GET "/api/rss" Guard::SIGNED_IN => rss;
@@ -102,6 +103,18 @@ async fn subtitle(app: &'static App, request: Request) -> Result<Response> {
 async fn thumbnail(app: &'static App, request: Request) -> Result<Response> {
     let path = files::thumbnail(app, request.param("uid"), request.library_uid()).await?;
     picture(&request, path.as_deref().map(Path::new)).await
+}
+
+/// One sheet of a video's trickplay images, for whoever may watch it.
+async fn trickplay(app: &'static App, request: Request) -> Result<Response> {
+    // A share link has no account, and names the owner beside the file.
+    let owner = if request.user.is_some() { request.library_uid() } else { request.query.filled("uuid") };
+    if app.config.multi_user() && owner.is_none() {
+        return Ok(Response::status(404));
+    }
+    let file = files::get(app, request.query.text("uid").unwrap_or(""), owner).await?;
+    let path = file.and_then(|file| images::sheet(app, &file, request.query.text("sheet")?));
+    picture(&request, path.as_deref()).await
 }
 
 async fn artwork(app: &'static App, request: Request) -> Result<Response> {

@@ -41,6 +41,7 @@
                 <app-media-controls
                   [media]="media"
                   [chapters]="currentChapters"
+                  [trickplay]="currentItem?.trickplay ?? null"
                   [subtitlesAvailable]="canToggleSubtitles()"
                   [subtitlesEnabled]="subtitlesEnabled"
                   (toggleSubtitles)="toggleSubtitles()"

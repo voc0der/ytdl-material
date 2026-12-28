@@ -96,6 +96,31 @@ describe('TaskSettingsComponent', () => {
     expect(component.changed).toBe(false);
   });
 
+  it('offers to redo and to delete all trickplay images, neither of which a run leaves on', () => {
+    const options = {redo_all: false, delete_all: false, auto_confirm: false};
+    openOn(task({key: TaskType.GENERATE_TRICKPLAY, options}));
+    expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();
+    const toggle = (name: string): HTMLButtonElement => fixture.nativeElement.querySelector(`button[role="switch"][name="${name}"]`);
+    const warning = (): HTMLElement => fixture.nativeElement.querySelector('.hint-invalid');
+    expect(warning()).toBeNull();
+
+    toggle('redoAllTrickplay').click();
+    toggle('deleteAllTrickplay').click();
+    fixture.detectChanges();
+    expect(warning().textContent).toContain('Warning: the next run deletes every trickplay image');
+    saveButton().click();
+    expect(postsService.updateTaskOptions).toHaveBeenCalledWith(TaskType.GENERATE_TRICKPLAY, {...options, redo_all: true, delete_all: true});
+
+    // Left open while a run switches off the one that was saved. The other was not saved yet.
+    component.cancel();
+    openOn(task({key: TaskType.GENERATE_TRICKPLAY, options: {...options, redo_all: true}}));
+    component.setOption('delete_all', true);
+    component.task = task({key: TaskType.GENERATE_TRICKPLAY, options});
+    component.ngOnChanges();
+    expect(component.options).toEqual({...options, delete_all: true});
+    expect(component.changed).toBe(true);
+  });
+
   it('limits automatic transcription batches and hides irrelevant confirmation controls', () => {
     openOn(task({key: TaskType.AUTO_TRANSCRIBE, options: {max_files: 10}}));
     expect(fixture.nativeElement.querySelector('#task-auto-confirm-title')).toBeNull();

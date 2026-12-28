@@ -12,7 +12,7 @@ const POLICIES = Object.freeze({
 // Many reads use POST. Explicit capabilities keep a new endpoint from accidentally
 // granting writes or account administration to a shadow session.
 const READ_ROUTES = new Set([
-    'GET /api/getmp3s', 'GET /api/getmp4s', 'GET /api/stream', 'GET /api/streamsubtitle', 'GET /api/rss',
+    'GET /api/getmp3s', 'GET /api/getmp4s', 'GET /api/stream', 'GET /api/streamsubtitle', 'GET /api/trickplay', 'GET /api/rss',
     ...['getFile', 'getAllFiles', 'getDuplicateSummary', 'getDuplicates', 'getFullTwitchChat',
         'getAllCategories', 'getSubscription', 'getSubscriptions', 'getSubscriptionChecks', 'getPlaylist', 'getPlaylists',
         'getSnipStatus', 'getArchives', 'downloadArchive', 'downloadFileFromServer', 'downloads',

@@ -46,6 +46,8 @@
       "enable_comments": false,
       "allow_interactive_comment_scroll": false,
       "auto_retrieve_comments": true,
+      "enable_trickplay": false,
+      "trickplay_quality": 7,
       "allow_burn_links": false,
       "share_expiry_days": 0
     },

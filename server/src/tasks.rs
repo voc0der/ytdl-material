@@ -6,6 +6,7 @@ use crate::error::{Error, Result};
 use crate::js::{self, Fields};
 use crate::library::{
     archive, categories, comments, conversion, covers, delete, import, misnamed, playback, playlists, rebuild, shares,
+    trickplay,
 };
 use crate::schedule::Schedule;
 use crate::{ai, log, notifications, subscriptions, syncs, ytdlp};
@@ -32,7 +33,7 @@ const fn task(key: &'static str, title: &'static str) -> Task {
     Task { key, title, confirmed: false, notifies: true, daily: false, background: false }
 }
 
-const TASKS: [Task; 17] = [
+const TASKS: [Task; 18] = [
     Task { notifies: false, background: true, ..task("auto_transcribe", "Auto-transcribe") },
     task("backup_local_db", "Backup DB"),
     Task { confirmed: true, ..task("missing_files_check", "Missing files check") },
@@ -50,6 +51,7 @@ const TASKS: [Task; 17] = [
     Task { background: true, ..task(conversion::TASK, "Codec discovery") },
     Task { background: true, ..task("resync_cut_audio", "Fix audio sync after SponsorBlock cuts") },
     Task { notifies: false, background: true, ..task(comments::TASK, "Retrieve comments") },
+    Task { notifies: false, background: true, ..task(trickplay::TASK, "Trickplay") },
 ];
 
 fn default_options(key: &str) -> Map<String, Value> {
@@ -68,6 +70,7 @@ fn default_options(key: &str) -> Map<String, Value> {
             "exclude_spotify": false,
             "exclude_youtube_music": false,
         }),
+        trickplay::TASK => json!({"redo_all": false, "delete_all": false}),
         _ => json!({}),
     };
     let mut options = Map::from_iter([("auto_confirm".to_string(), Value::Bool(false))]);
@@ -254,6 +257,7 @@ fn is_available(app: &App, key: &str) -> bool {
     match key {
         "auto_transcribe" => app.config.is_on("ytdl_ai_enabled"),
         comments::TASK => comments::are_enabled(app.config),
+        trickplay::TASK => trickplay::are_enabled(app.config),
         _ => true,
     }
 }
@@ -400,6 +404,7 @@ async fn execute(app: &'static App, key: &str) -> Result<Value> {
         "delete_expired_links" => shares::remove_expired(app).await.map(|()| Value::Null),
         "generate_missing_thumbnails" => covers::generate_missing(app).await.map(|()| Value::Null),
         comments::TASK => comments::run(app).await.map(|()| Value::Null),
+        trickplay::TASK => trickplay::run(app).await.map(|()| Value::Null),
         // Finds nothing to confirm, as it is the update already.
         "youtubedl_update_check" => {
             ytdlp::check_for_update(app, &ytdlp::default_fork(app.config)).await.map(|()| Value::Null)

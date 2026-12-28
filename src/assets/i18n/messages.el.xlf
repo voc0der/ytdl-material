@@ -113,6 +113,11 @@
         <target state="translated">Δεν έχει οριστεί</target>
         <note priority="1" from="description">A setting with no value</note>
       </trans-unit>
+      <trans-unit id="80076643160263662" datatype="html">
+        <source>Redo all images</source>
+        <target state="translated">Εκ νέου δημιουργία όλων των εικόνων</target>
+        <note priority="1" from="description">Redo all trickplay images option</note>
+      </trans-unit>
       <trans-unit id="80148101580895457" datatype="html">
         <source>Nothing has been logged yet.</source>
         <target state="translated">Δεν έχει καταγραφεί τίποτα ακόμη.</target>
@@ -235,6 +240,11 @@
       <trans-unit id="8234307238313675888" datatype="html">
         <source>Failed to clear download! See server logs for more info.</source>
         <target state="translated">Αποτυχία εκκαθάρισης λήψης! Δείτε τα αρχεία καταγραφής του διακομιστή για περισσότερα.</target>
+      </trans-unit>
+      <trans-unit id="8247531555912064734" datatype="html">
+        <source>Shows small pictures of a video over the player&apos;s progress bar. The Trickplay task makes them.</source>
+        <target state="translated">Εμφανίζει μικρές εικόνες του βίντεο πάνω από τη γραμμή προόδου του προγράμματος αναπαραγωγής. Τις δημιουργεί η εργασία Trickplay.</target>
+        <note priority="1" from="description">Trickplay setting hint</note>
       </trans-unit>
       <trans-unit id="8250461910962221480" datatype="html">
         <source>1 reply</source>
@@ -455,6 +465,11 @@
         <source>Download without SponsorBlock</source>
         <target state="translated">Λήψη χωρίς SponsorBlock</target>
         <note priority="1" from="description">Main download button option without SponsorBlock</note>
+      </trans-unit>
+      <trans-unit id="3018450625096481207" datatype="html">
+        <source><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> made · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> skipped · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> failed</source>
+        <target state="translated"><x id="INTERPOLATION" equiv-text="{{task.result.generated}}"/> δημιουργήθηκαν · <x id="INTERPOLATION_1" equiv-text="{{task.result.skipped}}"/> παραλείφθηκαν · <x id="INTERPOLATION_2" equiv-text="{{task.result.failed}}"/> απέτυχαν</target>
+        <note priority="1" from="description">Trickplay result</note>
       </trans-unit>
       <trans-unit id="3024429387570590252" datatype="html">
         <source>Share playlist</source>
@@ -867,6 +882,11 @@
         <target state="translated">Με ποιον χρήστη εκτελείται ο διακομιστής, άρα σε ποιον ανήκουν τα αρχεία που γράφει. Ορίζεται με μεταβλητές περιβάλλοντος· αλλάξτε τες εκεί όπου τις ορίσατε.</target>
         <note priority="1" from="description">Settings permissions hint</note>
       </trans-unit>
+      <trans-unit id="8414932350776289558" datatype="html">
+        <source>Trickplay</source>
+        <target state="translated">Trickplay</target>
+        <note priority="1" from="description">Trickplay setting</note>
+      </trans-unit>
       <trans-unit id="8420117768607305292" datatype="html">
         <source>Audio</source>
         <target state="translated">Ακοή</target>
@@ -1186,6 +1206,11 @@
         <source>Add an arg</source>
         <target state="translated">Προσθήκη ορίσματος</target>
         <note priority="1" from="description">Add arg card title</note>
+      </trans-unit>
+      <trans-unit id="7067998025273082269" datatype="html">
+        <source>Trickplay image quality</source>
+        <target state="translated">Ποιότητα εικόνων Trickplay</target>
+        <note priority="1" from="description">Trickplay image quality setting</note>
       </trans-unit>
       <trans-unit id="7073926841411199404" datatype="html">
         <source>to download the official ytdl-material Firefox extension manually.</source>
@@ -1635,6 +1660,11 @@
       <trans-unit id="571023367671104036" datatype="html">
         <source>Failed to restart download! See server logs for more info.</source>
         <target state="translated">Αποτυχία επανεκκίνησης λήψης! Δείτε τα αρχεία καταγραφής του διακομιστή για περισσότερα.</target>
+      </trans-unit>
+      <trans-unit id="5725917383795277849" datatype="html">
+        <source>Delete all images</source>
+        <target state="translated">Διαγραφή όλων των εικόνων</target>
+        <note priority="1" from="description">Delete all trickplay images option</note>
       </trans-unit>
       <trans-unit id="5726395460989277726" datatype="html">
         <source>Template reference</source>
@@ -2283,6 +2313,10 @@
         <source>Spotify playlist</source>
         <target state="translated">Λίστα αναπαραγωγής Spotify</target>
         <note priority="1" from="description">Heading of the dialog for a pasted Spotify playlist, before it has been read</note>
+      </trans-unit>
+      <trans-unit id="1313449583965386551" datatype="html">
+        <source>Makes the small pictures of each video that the player shows over its progress bar. Videos that have theirs are skipped.</source>
+        <target state="translated">Δημιουργεί για κάθε βίντεο τις μικρές εικόνες που εμφανίζονται πάνω από τη γραμμή προόδου της αναπαραγωγής. Τα βίντεο που τις έχουν ήδη παραλείπονται.</target>
       </trans-unit>
       <trans-unit id="1317814792060529621" datatype="html">
         <source>Migration</source>
@@ -3719,6 +3753,11 @@
         <target state="translated">Εξαγωγή</target>
         <note priority="1" from="description">Export archive button</note>
       </trans-unit>
+      <trans-unit id="7462406162025108677" datatype="html">
+        <source>Deleted the images of <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> videos</source>
+        <target state="translated">Διαγράφηκαν οι εικόνες <x id="INTERPOLATION" equiv-text="{{task.result.deleted}}"/> βίντεο</target>
+        <note priority="1" from="description">Trickplay deletion result</note>
+      </trans-unit>
       <trans-unit id="7466856953916038997" datatype="html">
         <source>Base path for users and their downloaded videos.</source>
         <target state="translated">Βασική διαδρομή για τους χρήστες και τα βίντεο που έχουν λάβει.</target>
@@ -3742,6 +3781,11 @@
       <trans-unit id="7486704562045924534" datatype="html">
         <source>Found <x id="new item count" equiv-text="refresh_status.new_items_count"/> new item(s). The app is creating download jobs now.</source>
         <target state="translated">Βρέθηκαν <x id="new item count" equiv-text="refresh_status.new_items_count"/> νέα στοιχεία. Η εφαρμογή δημιουργεί τώρα τις λήψεις.</target>
+      </trans-unit>
+      <trans-unit id="7491577116251492169" datatype="html">
+        <source>From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</source>
+        <target state="translated">Από 1 έως 10. Οι μεγαλύτερες τιμές δίνουν πιο καθαρές εικόνες και πιάνουν περισσότερο χώρο. Οι εικόνες που υπάρχουν ήδη μένουν ως έχουν μέχρι να τις δημιουργήσει ξανά η εργασία Trickplay.</target>
+        <note priority="1" from="description">Trickplay image quality setting hint</note>
       </trans-unit>
       <trans-unit id="7496031258609270314" datatype="html">
         <source>Identity provider</source>
@@ -4604,6 +4648,11 @@
         <source>For anyone who has not picked a language themselves in their profile.</source>
         <target state="translated">Για όσους δεν έχουν επιλέξει γλώσσα οι ίδιοι στο προφίλ τους.</target>
         <note priority="1" from="description">Default language setting hint</note>
+      </trans-unit>
+      <trans-unit id="2182987790595309882" datatype="html">
+        <source>The next run makes the images of every video again, at the quality set now. This then switches itself off.</source>
+        <target state="translated">Η επόμενη εκτέλεση δημιουργεί ξανά τις εικόνες όλων των βίντεο, στην ποιότητα που έχει οριστεί τώρα. Έπειτα η επιλογή απενεργοποιείται μόνη της.</target>
+        <note priority="1" from="description">Redo all trickplay images option hint</note>
       </trans-unit>
       <trans-unit id="2184619916211262318" datatype="html">
         <source>Copy URL</source>
@@ -6370,6 +6419,11 @@
         <source>Remove rule</source>
         <target state="translated">Αφαίρεση κανόνα</target>
         <note priority="1" from="description">Remove rule button</note>
+      </trans-unit>
+      <trans-unit id="5640605849782189781" datatype="html">
+        <source>Warning: the next run deletes every trickplay image, and makes none unless Redo all images is on too. This then switches itself off.</source>
+        <target state="translated">Προσοχή: η επόμενη εκτέλεση διαγράφει όλες τις εικόνες Trickplay και δεν δημιουργεί καμία, εκτός αν είναι ενεργή και η επιλογή «Εκ νέου δημιουργία όλων των εικόνων». Έπειτα η επιλογή απενεργοποιείται μόνη της.</target>
+        <note priority="1" from="description">Delete all trickplay images option hint</note>
       </trans-unit>
       <trans-unit id="5648085678889244269" datatype="html">
         <source><x id="ICU" equiv-text="{duplicate_groups.length, plural, =1 {1 file downloaded more than once} other {{{duplicate_groups.length}} files downloaded more than once}}"/> · <x id="ICU_1" equiv-text="{extra_copy_count, plural, =1 {1 extra copy} other {{{extra_copy_count}} extra copies}}"/></source>

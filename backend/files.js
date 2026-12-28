@@ -7,6 +7,7 @@ const db_api = require('./db');
 const archive_api = require('./archive');
 const utils = require('./utils')
 const transcoding_api = require('./transcoding');
+const trickplay_api = require('./trickplay');
 const codecs = require('./codecs');
 const share_links = require('./share-links');
 const logger = require('./logger');
@@ -2556,6 +2557,7 @@ exports.deleteFileObject = async (file_obj, blacklistMode = false, {refresh_play
 
     if (file_obj.uid) {
         await db_api.removeRecord('files', {uid: file_obj.uid});
+        await trickplay_api.removeForFile(file_obj.uid);
         if (refresh_playlists) await exports.refreshAudioOnlyForFiles([file_obj.uid]);
     }
 

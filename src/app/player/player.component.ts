@@ -25,7 +25,9 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { SeeMoreComponent } from '../components/see-more/see-more.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ConcurrentStreamComponent } from '../components/concurrent-stream/concurrent-stream.component';
-import { CastRequest, CastSource, LinkRequest, MediaControlsComponent, TimeRange, attempt } from './media-controls/media-controls.component';
+import {
+  CastRequest, CastSource, LinkRequest, MediaControlsComponent, TimeRange, TrickplayPreview, attempt
+} from './media-controls/media-controls.component';
 import { AutoTheaterWatch, TheaterFade, autoTheaterMayEnter, autoTheaterSupported } from './auto-theater';
 import { TwitchChatComponent as TwitchChatComponent_1 } from '../components/twitch-chat/twitch-chat.component';
 import { VideoCommentsComponent } from '../components/video-comments/video-comments.component';
@@ -47,6 +49,7 @@ export interface IMedia {
   duration?: string;
   uploader?: string;
   vcodec?: string | null;
+  trickplay?: TrickplayPreview | null;
 }
 
 // A transcoding playback link answers 503 with Retry-After: 10 until its copy is made.
@@ -1512,9 +1515,17 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
       thumbnail: fileThumbnailURL(file_obj, this.baseStreamPath, this.postsService.isLoggedIn ? this.postsService.token : null, this.library),
       duration: formatDuration(file_obj.duration),
       uploader: file_obj.uploader || '',
-      vcodec: file_obj.vcodec ?? null
+      vcodec: file_obj.vcodec ?? null,
+      trickplay: this.createTrickplay(file_obj)
     };
     return mediaObject;
+  }
+
+  // What the controls show over the progress bar, once the Trickplay task has made it.
+  createTrickplay(file_obj: DatabaseFile): TrickplayPreview | null {
+    const trickplay = file_obj.trickplay;
+    if (!trickplay || !this.postsService.config?.Extra?.enable_trickplay) return null;
+    return {...trickplay, sheetURL: sheet => this.createTrickplayURL(file_obj.uid, trickplay.made_at, sheet)};
   }
 
   createStreamURL(file_obj: DatabaseFile): string {
@@ -1547,10 +1558,19 @@ export class PlayerComponent implements OnInit, AfterViewInit, AfterViewChecked,
   }
 
   createSubtitleTrackURL(uid: string, index = 0): string {
+    return this.createSidecarURL('streamSubtitle', uid, `index=${index}`);
+  }
+
+  createTrickplayURL(uid: string, made_at: number, sheet: number): string {
+    return this.createSidecarURL('trickplay', uid, `v=${made_at}&sheet=${sheet}`);
+  }
+
+  // The address of something that goes with a file, with whatever authorizes playing the file.
+  private createSidecarURL(endpoint: string, uid: string, query: string): string {
     const normalizedBaseStreamPath = this.baseStreamPath.endsWith('/')
       ? this.baseStreamPath.slice(0, -1)
       : this.baseStreamPath;
-    let fullLocation = `${normalizedBaseStreamPath}/streamSubtitle?uid=${encodeURIComponent(uid)}&index=${index}`;
+    let fullLocation = `${normalizedBaseStreamPath}/${endpoint}?uid=${encodeURIComponent(uid)}&${query}`;
 
     if (this.postsService.isLoggedIn) {
       fullLocation += `&jwt=${this.postsService.token}`;

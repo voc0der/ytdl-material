@@ -25,6 +25,12 @@ Public share links and temporary API playback links retain their existing access
 
 Autoplay preference is remembered in your browser. The separate **Force autoplay** setting applies to the Home download flow's autoplay choice. Browsers may still require a user gesture before playing with sound.
 
+### Previews over the progress bar
+
+With **Trickplay** on under **Settings → Extra → Interface**, pointing at the progress bar shows a small picture of the video at that time, over the time itself. On a touch screen it shows while you drag along the bar. The [Trickplay task](tasks.md#trickplay) makes the pictures, so a video has none until the task has run.
+
+They are loaded when you first point at the bar, not with the video. Whoever may watch a video sees them, through a share link or a shared library too. Pages of [links that work once](library.md#links-that-work-once) have none, and neither does a video on Android, as both use the browser's own controls.
+
 ## Cast to a TV
 
 On Android, videos use the browser's own playback controls. Tap the video to show them: **Cast** is in their **⋮** menu, listed once the browser has found a cast device on your network for the file.

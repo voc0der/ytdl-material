@@ -523,6 +523,25 @@
                 </div>
                 <div class="settings-row">
                   <span class="settings-row-text">
+                    <span class="settings-row-title" id="settings-trickplay" i18n="Trickplay setting">Trickplay</span>
+                    <span class="settings-row-hint" i18n="Trickplay setting hint">Shows small pictures of a video over the player's progress bar. The Trickplay task makes them.</span>
+                  </span>
+                  <mat-slide-toggle [(ngModel)]="new_config['Extra']['enable_trickplay']" aria-labelledby="settings-trickplay"></mat-slide-toggle>
+                </div>
+                @if (new_config['Extra']['enable_trickplay']) {
+                  <label class="settings-row settings-field-row">
+                    <span class="settings-row-text">
+                      <span class="settings-row-title" i18n="Trickplay image quality setting">Trickplay image quality</span>
+                      <span class="settings-row-hint" i18n="Trickplay image quality setting hint">From 1 to 10. Higher is sharper and takes more space. Images already made stay as they are until the Trickplay task redoes them.</span>
+                    </span>
+                    <span class="kit-field number-field">
+                      <input type="number" min="1" max="10" step="1" inputmode="numeric" [(ngModel)]="new_config['Extra']['trickplay_quality']"
+                        (change)="tidyTrickplayQuality()">
+                    </span>
+                  </label>
+                }
+                <div class="settings-row">
+                  <span class="settings-row-text">
                     <span class="settings-row-title" id="settings-enable-comments" i18n="Enable comments setting">Enable comments</span>
                     <span class="settings-row-hint" i18n="Enable comments setting hint">Shows saved comments below videos and audio, from sources that have them.</span>
                   </span>
