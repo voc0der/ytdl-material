@@ -137,6 +137,19 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn what_is_saved_has_to_be_of_the_right_kind() {
+        let with = |changes: Value| {
+            let mut settings = json!({"enabled": true, "base_url": "http://10.0.0.1", "model": "gemma", "api_key": ""});
+            settings.as_object_mut().unwrap().extend(changes.as_object().unwrap().clone());
+            validate(&settings)
+        };
+        assert_eq!(with(json!({"vision": true, "audio": false})), Ok(()));
+        assert_eq!(with(json!({"enabled": "yes"})).unwrap_err(), "AI enabled must be true or false.");
+        assert_eq!(with(json!({"audio": "yes"})).unwrap_err(), "Vision and Audio must be true or false.");
+        assert_eq!(with(json!({"enabled": false, "audio": "yes"})), Ok(()));
+    }
+
+    #[test]
     fn only_local_servers_are_accepted() {
         for (address, is_fine) in [
             ("http://192.168.1.10:8080", true),

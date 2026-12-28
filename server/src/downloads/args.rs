@@ -78,9 +78,8 @@ pub fn inject(original: &[String], new: &[String]) -> Vec<String> {
             continue;
         }
         if !argument.contains('=') && original.contains(argument) && !replaced.contains(&argument) {
-            if let Some(existing) = arguments.iter().position(|existing| existing == argument) {
-                arguments.drain(existing..(existing + 1 + count).min(arguments.len()));
-            }
+            let existing = arguments.iter().position(|existing| existing == argument).unwrap_or(arguments.len());
+            arguments.drain(existing..(existing + 1 + count).min(arguments.len()));
             replaced.push(argument);
         }
         arguments.push(argument.clone());
@@ -350,13 +349,6 @@ impl Wanted<'_> {
         if self.fork != YT_DLP || fields.is_empty() { Vec::new() } else { vec!["-S".into(), fields.join(",")] }
     }
 
-    fn audio_selector(&self) -> String {
-        match self.language {
-            Some(name) => format!("best[language={name}]/bestaudio[language={name}]/bestaudio/best"),
-            None => "bestaudio".into(),
-        }
-    }
-
     fn video_selector(&self, filter: &str) -> String {
         match self.language {
             Some(name) => format!(
@@ -376,10 +368,9 @@ impl Wanted<'_> {
         }
         if self.audio {
             let bitrate = vec!["--audio-quality".into(), self.bitrate.clone().unwrap_or_else(|| "0".into())];
-            if self.language.is_none() {
-                return Some(bitrate);
-            }
-            return Some([vec!["-f".into(), self.audio_selector()], self.sort(None), bitrate].concat());
+            let Some(name) = self.language else { return Some(bitrate) };
+            let selector = format!("best[language={name}]/bestaudio[language={name}]/bestaudio/best");
+            return Some([vec!["-f".into(), selector], self.sort(None), bitrate].concat());
         }
         let mut arguments = match &self.height {
             Some(height) if self.at_most && self.fork == YT_DLP && self.language.is_none() => {

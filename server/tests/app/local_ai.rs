@@ -1,6 +1,7 @@
 //! The AI and Whisper servers in the settings, who can use them, and transcribing a file.
 
 use crate::harness::{App, Call, Sample, each, text};
+use crate::service::{Authority, Service};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -126,6 +127,13 @@ fn only_an_administrator_saves_the_server_and_lists_its_models() {
     says(&server.admin("/api/setAIServer", json!({})).expect(400).json(), "Enter the AI server URL");
     let saved = server.saved();
     assert_eq!((&saved["base_url"], &saved["api_key"]), (&json!(base), &json!("wrong-key")));
+
+    // Nobody that the server knows vouches for this one.
+    let stranger = Service::secure(&Authority::new(), &["localhost"], |_| (200, None, vec![]));
+    server.admin("/api/setAIServer", json!({"base_url": stranger.url})).expect(200);
+    let refused = server.admin("/api/getAIModels", json!({})).expect(400).json();
+    says(&refused, "The certificate of localhost:");
+    says(&refused, " is not trusted (");
 }
 
 #[test]

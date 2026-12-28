@@ -60,8 +60,8 @@ pub async fn look_up_within(
 ) -> Result<Vec<Value>, Failure> {
     let (fork, arguments) = question(app, url, arguments, &Value::Null);
     let run = ytdlp::run_within(app, &fork, arguments, url, limit).await;
-    let late = || Failure::new("info_retrieve_failed", format!("{fork} took too long to look up {url}"));
-    answer(url, &fork, run.ok_or_else(late)?)
+    let run = run.ok_or_else(|| Failure::new("info_retrieve_failed", format!("{fork} took too long to read {url}")))?;
+    answer(url, &fork, run)
 }
 
 async fn ask(

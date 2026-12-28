@@ -341,12 +341,12 @@ fn choose<'a>(running: &[&Value], waiting: &[&'a Value], limits: &Limits) -> Vec
 /// Starts what may start, and says when to look again if nothing changes until then.
 async fn check(app: &'static App) -> Result<Duration> {
     let _state = app.queue.state.lock().await;
-    if app.queue.closed.load(Ordering::SeqCst) {
-        return Ok(IDLE);
-    }
+
     let fields: Vec<&str> = FIELDS.into_iter().chain([GROUP_LIMIT]).collect();
     let oldest = Sort::ascending("timestamp_start");
     let downloads = app.db.select(TABLE, &Filter::by("finished", false), &oldest, &fields).await?;
+    // None starts any more as the server is stopping.
+    let downloads = if app.queue.closed.load(Ordering::SeqCst) { Vec::new() } else { downloads };
     let now = js::now_ms();
     let retry_at = |download: &Value| js::numeric(download.field("retry_at")).unwrap_or(0.0) as i64;
     let is_waiting = |download: &&Value| {
@@ -723,6 +723,17 @@ pub async fn clear_finished(app: &App, filter: Filter) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_step_that_is_stopped_begins_anew() {
+        let back = |download: Value| step_back(&download, json!({"paused": true}));
+        let changes =
+            |index: Value| json!({"paused": true, "finished_step": true, "step_index": index, "running": false});
+        assert_eq!(back(json!({"running": true, "step_index": 2})), changes(json!(1)));
+        let first = json!({"paused": true, "finished_step": true, "running": false});
+        assert_eq!(back(json!({"running": true, "step_index": 0})), first);
+        assert_eq!(back(json!({"finished_step": true, "step_index": 1})), json!({"paused": true, "running": false}));
+    }
 
     fn download(uid: &str, options: Value) -> Value {
         json!({"uid": uid, "url": format!("https://example.com/{uid}"), "options": options})
