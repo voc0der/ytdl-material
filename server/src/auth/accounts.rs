@@ -139,7 +139,7 @@ pub async fn delete(app: &App, uid: &Value) -> Result<bool> {
             log::warn(format!("The media of the deleted account '{uid}' was left in {}.", folder.display()));
         }
     } else if folder.exists() {
-        tokio::fs::remove_dir_all(app.folder.join(&folder)).await?;
+        tokio::fs::remove_dir_all(&folder).await?;
     }
     app.db.remove("users", &filter).await?;
     subscriptions::stop_all_of(app, uid).await?;
