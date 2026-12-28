@@ -163,3 +163,126 @@ impl ServerCertVerifier for Relaxed {
         self.strict.supported_verify_schemes()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::testing::TempDir;
+    use rcgen::{BasicConstraints, CertificateParams, IsCa, Issuer, KeyPair};
+    use rustls::server::WebPkiClientVerifier;
+    use rustls::{ClientConnection, ServerConfig, ServerConnection};
+
+    struct Authority {
+        issuer: Issuer<'static, KeyPair>,
+        pem: String,
+    }
+
+    impl Authority {
+        fn new() -> Self {
+            let key = KeyPair::generate().unwrap();
+            let mut about = CertificateParams::new(Vec::new()).unwrap();
+            about.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+            let pem = about.self_signed(&key).unwrap().pem();
+            Self { issuer: Issuer::new(about, key), pem }
+        }
+
+        /// A certificate for a host and its key, as files have them.
+        fn sign(&self, host: &str) -> (String, String) {
+            let key = KeyPair::generate().unwrap();
+            let certificate = CertificateParams::new(vec![host.into()]).unwrap().signed_by(&key, &self.issuer);
+            (certificate.unwrap().pem(), key.serialize_pem())
+        }
+
+        fn roots(&self) -> RootCertStore {
+            roots(certificates(self.pem.as_bytes()).unwrap()).unwrap()
+        }
+
+        /// A server for a host. It wants its clients to have a certificate too when it is told so.
+        fn server(&self, host: &str, asks: bool) -> ServerConfig {
+            let (certificate, key) = self.sign(host);
+            let chain = certificates(certificate.as_bytes()).unwrap();
+            let builder = ServerConfig::builder_with_provider(crypto()).with_safe_default_protocol_versions().unwrap();
+            let builder = if asks {
+                let verifier = WebPkiClientVerifier::builder_with_provider(Arc::new(self.roots()), crypto());
+                builder.with_client_cert_verifier(verifier.build().unwrap())
+            } else {
+                builder.with_no_client_auth()
+            };
+            builder.with_single_cert(chain, private_key(key.as_bytes()).unwrap()).unwrap()
+        }
+    }
+
+    fn name(host: &str) -> ServerName<'static> {
+        ServerName::try_from(host.to_string()).unwrap()
+    }
+
+    /// Whether a client and a server come to terms, as they do over a connection to a host.
+    fn connects(client: ClientConfig, server: ServerConfig, host: &str) -> bool {
+        let mut client = ClientConnection::new(Arc::new(client), name(host)).unwrap();
+        let mut server = ServerConnection::new(Arc::new(server)).unwrap();
+        for _ in 0..10 {
+            let (mut asked, mut answered) = (Vec::new(), Vec::new());
+            while client.wants_write() {
+                client.write_tls(&mut asked).unwrap();
+            }
+            while !asked.is_empty() && server.read_tls(&mut &asked.split_off(0)[..]).unwrap() > 0 {}
+            if server.process_new_packets().is_err() {
+                return false;
+            }
+            while server.wants_write() {
+                server.write_tls(&mut answered).unwrap();
+            }
+            while !answered.is_empty() && client.read_tls(&mut &answered.split_off(0)[..]).unwrap() > 0 {}
+            if client.process_new_packets().is_err() {
+                return false;
+            }
+        }
+        !client.is_handshaking() && !server.is_handshaking()
+    }
+
+    #[test]
+    fn a_certificate_is_checked_as_much_as_is_asked() {
+        let (ours, theirs) = (Authority::new(), Authority::new());
+        let check = |check: Check, by: &Authority, host: &str| {
+            let client = client(check, ours.roots(), None).unwrap();
+            connects(client, by.server("db.example", false), host)
+        };
+        assert!(check(Check::Everything, &ours, "db.example"));
+        assert!(!check(Check::Everything, &ours, "other.example"));
+        assert!(!check(Check::Everything, &theirs, "db.example"));
+        // Who signed it, and not for whom.
+        assert!(check(Check::Authority, &ours, "other.example"));
+        assert!(!check(Check::Authority, &theirs, "db.example"));
+        // For the host that is named, and not the one that is connected to.
+        assert!(check(Check::Name(name("db.example")), &ours, "10.0.0.1"));
+        assert!(!check(Check::Name(name("other.example")), &ours, "db.example"));
+        assert!(!check(Check::Name(name("db.example")), &theirs, "db.example"));
+        assert!(check(Check::Nothing, &theirs, "other.example"));
+    }
+
+    #[test]
+    fn a_client_shows_the_certificate_its_files_hold() {
+        let (authority, dir) = (Authority::new(), TempDir::new());
+        let (certificate, key) = authority.sign("client.example");
+        let write = |name: &str, text: &str| {
+            let path = dir.path().join(name);
+            std::fs::write(&path, text).unwrap();
+            path.to_str().unwrap().to_string()
+        };
+        let root = write("root.pem", &authority.pem);
+        let (certificate, key) = (write("client.pem", &certificate), write("client.key", &key));
+        let with = |certificate: Option<&str>, key: Option<&str>| {
+            client_with_files(Check::Everything, Some(&root), certificate, key)
+        };
+        let shows = |client: ClientConfig| connects(client, authority.server("db.example", true), "db.example");
+        assert!(shows(with(Some(&certificate), Some(&key)).unwrap()));
+        assert!(!shows(with(None, None).unwrap()));
+        assert!(!shows(client_with_files(Check::Everything, Some("system"), Some(&certificate), Some(&key)).unwrap()));
+
+        // What is wrong with a file is said with its name.
+        let fails = |certificate: &str, key: &str| with(Some(certificate), Some(key)).err().unwrap().to_string();
+        assert!(fails("/not/there.pem", &key).contains("/not/there.pem"));
+        let error = fails(&certificate, &certificate);
+        assert!(error.contains("client.pem") && error.contains("There is no private key in it"), "{error}");
+    }
+}

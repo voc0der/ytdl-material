@@ -28,6 +28,9 @@ static CLIENT: LazyLock<Client> = LazyLock::new(|| {
         .unwrap()
 });
 
+/// The server under test.
+pub const PROGRAM: &str = env!("CARGO_BIN_EXE_ytdl-material");
+
 /// What stands in for the web interface, which is not there where only the server is built.
 pub const PAGE: &str = "<!doctype html><title>The web interface</title>";
 
@@ -164,11 +167,16 @@ impl App {
 
     /// Starts it in a folder that is there, such as one that another server ran in.
     pub fn start_in(root: Folder, env: &[(&str, &str)]) -> Result<Self, String> {
+        Self::start_program(Path::new(PROGRAM), root, env)
+    }
+
+    /// Starts a copy of the server, which can be replaced.
+    pub fn start_program(program: &Path, root: Folder, env: &[(&str, &str)]) -> Result<Self, String> {
         let port_file = root.at("port");
         let _ = fs::remove_file(&port_file);
         // Absolute, so that the paths in records are too.
         let media = |folder: &str| format!("{}/", root.at(folder).display());
-        let mut child = Command::new(env!("CARGO_BIN_EXE_ytdl-material"))
+        let mut child = Command::new(program)
             .current_dir(root.at(""))
             // It looks for a newer yt-dlp as it starts. A proxy that is not there keeps it, and
             // what it runs, from the network.
@@ -236,6 +244,15 @@ impl App {
             assert!(started.elapsed() < START_LIMIT, "The server did not end\n{}", self.output());
             thread::sleep(Duration::from_millis(10));
         }
+    }
+
+    /// Waits until it has started itself again, on a port that is new. `leave` has it do so.
+    pub fn started_again(&mut self, leave: impl FnOnce(&Self)) {
+        let port_file = self.root.at("port");
+        fs::remove_file(&port_file).unwrap();
+        leave(self);
+        self.wait("the server started again", || fs::read_to_string(&port_file).is_ok_and(|port| !port.is_empty()));
+        self.url = format!("http://127.0.0.1:{}", self.root.read("port").trim());
     }
 
     fn end(&mut self) -> ExitStatus {
