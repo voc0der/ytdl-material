@@ -7,7 +7,7 @@ use std::fs;
 /// What the program finds is in `site.json`, which is read at each call: `videos` by their id, and
 /// `playlists` by theirs, as lists of ids. A video can have `info` of its own, a `file` to be
 /// downloaded in place of the sample, a `lookup_error` or a `download_error`, and be `listed` in
-/// another way than it is found. One that is `held` is not finished until it no longer is, or
+/// another way than it is found. `listings` are whole answers for one address. A video that is `held` is not finished until it no longer is, or
 /// until the process is killed.
 const YT_DLP: &str = r#"#!/usr/bin/env python3
 import json, os, re, shutil, sys, time
@@ -41,6 +41,12 @@ def info_of(id):
     return video, info
 
 url = args[args.index('--') + 1]
+if '--flat-playlist' in args and (whole := site('listings', url)):
+    if ':' in (option('--playlist-items') or ''):
+        first, last = option('--playlist-items').split(':')
+        whole['entries'] = whole['entries'][int(first) - 1:int(last)]
+    print(json.dumps(whole))
+    sys.exit()
 query = parse_qs(urlparse(url).query)
 is_playlist = 'list' in query or '/playlist/' in url
 name = (query.get('list') or query.get('v') or [url.rsplit('/', 1)[1]])[0]
@@ -114,9 +120,18 @@ pub fn install(root: &Folder) {
 }
 
 /// Changes what the program finds. It is put in place whole, as it can be read at any time.
-pub fn set(root: &Folder, videos: Value, playlists: Value) {
-    let new = root.write_json(&format!("{BIN}/site.new"), &json!({"videos": videos, "playlists": playlists}));
+fn write(root: &Folder, site: Value) {
+    let new = root.write_json(&format!("{BIN}/site.new"), &site);
     fs::rename(new, root.at(&format!("{BIN}/site.json"))).unwrap();
+}
+
+pub fn set(root: &Folder, videos: Value, playlists: Value) {
+    write(root, json!({"videos": videos, "playlists": playlists}));
+}
+
+/// Has the program answer a listing of these addresses with these.
+pub fn set_listings(root: &Folder, listings: Value) {
+    write(root, json!({"listings": listings}));
 }
 
 /// The arguments of each call so far.

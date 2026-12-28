@@ -1,0 +1,209 @@
+//! Playing without a session, without downloading, and what a player cannot decode.
+
+use crate::harness::{Answer, App, HERE, Sample, text};
+use crate::service::{Asked, Reply, Service};
+use crate::site::{self, watch};
+use serde_json::{Value, json};
+use std::process::Command;
+use std::time::Duration;
+
+/// Serves the samples, and the parts of them that are asked for.
+fn media(asked: &Asked) -> Reply {
+    let path = format!("{HERE}/tests/samples{}", asked.path);
+    let Ok(content) = std::fs::read(path) else { return (403, None, b"no longer".to_vec()) };
+    let Some(range) = asked.headers.get("range") else { return (200, None, content) };
+    let (first, last) = range.strip_prefix("bytes=").unwrap().split_once('-').unwrap();
+    let (first, last) = (first.parse::<usize>().unwrap(), last.parse().unwrap_or(content.len() - 1));
+    if first >= content.len() {
+        return (416, Some(("Content-Range", format!("bytes */{}", content.len()))), vec![]);
+    }
+    let range = format!("bytes {first}-{last}/{}", content.len());
+    (206, Some(("Content-Range", range)), content[first..=last].to_vec())
+}
+
+/// The codecs of what a player was sent.
+fn codecs(app: &App, media: &[u8]) -> Vec<String> {
+    let path = app.root.write("sent.mp4", media);
+    let arguments = ["-v", "error", "-of", "csv=p=0", "-show_entries", "stream=codec_name"];
+    let output = Command::new("ffprobe").args(arguments).arg(path).output().unwrap();
+    String::from_utf8(output.stdout).unwrap().lines().map(|line| line.trim_end_matches(',').to_owned()).collect()
+}
+
+fn with_site(env: &[(&str, &str)], videos: Value) -> App {
+    App::prepared(env, |root| {
+        site::install(root);
+        site::set(root, videos, json!({"pair": ["one", "two"]}));
+    })
+}
+
+#[test]
+fn a_file_that_browsers_play_is_passed_on_as_it_is() {
+    let source = Service::start(media);
+    let info = |file: &str| {
+        json!({"info": {"url": format!("{}/{file}", source.url), "protocol": "http", "vcodec": "avc1", "acodec": "none",
+            "http_headers": {"Referer": "https://example.com/", "Cookie": "secret", "Range": "bytes=0-1"}}})
+    };
+    let app = with_site(&[], json!({"one": info("sample_mp4.mp4"), "gone": info("gone.mp4")}));
+    let open = |id: &str| app.post("/api/createStream").json(json!({"url": watch(id)})).ok()["stream"].take();
+    let stream = open("one");
+    let known = ["title", "uploader", "duration", "mode", "type", "is_live"].map(|name| stream[name].clone());
+    let expected = [json!("Video one"), json!("Somebody"), json!(1), json!("direct"), json!("video"), json!(false)];
+    assert_eq!(known, expected);
+
+    let sample = std::fs::read(format!("{HERE}/tests/samples/sample_mp4.mp4")).unwrap();
+    let get = |stream: &Value| app.get(&format!("/api/streamRemote/{}", text(&stream["id"])));
+    let whole = get(&stream).expect(200);
+    assert_eq!((whole.header("content-type"), &whole.body), ("video/mp4", &sample));
+    let part = get(&stream).set("Range", "bytes=10-19").expect(206);
+    assert_eq!((part.header("content-range"), &part.body[..]), ("bytes 10-19/2538", &sample[10..20]));
+    get(&stream).set("Range", "bytes=99999-").expect(416);
+    // The source is told what yt-dlp said to, and nothing that is of another connection.
+    let asked = source.asked();
+    assert_eq!(asked[0].headers["referer"], "https://example.com/");
+    assert!(!asked[0].headers.contains_key("cookie") && !asked[0].headers.contains_key("range"));
+
+    assert!(get(&open("gone")).expect(502).text().contains("Open it again"));
+    app.get("/api/streamRemote/nothing").expect(404);
+}
+
+#[test]
+fn video_and_audio_that_come_apart_are_put_together() {
+    let source = Service::start(media);
+    let part = |file: &str, vcodec: &str, acodec: &str, extension: &str| {
+        json!({"url": format!("{}/{file}", source.url), "protocol": "http", "vcodec": vcodec, "acodec": acodec,
+            "ext": extension})
+    };
+    let parts = json!([part("sample_mp4.mp4", "avc1", "none", "mp4"), part("sample_mp3.mp3", "none", "mp3", "mp3")]);
+    let app = with_site(&[], json!({"one": {"info": {"requested_formats": parts, "duration": 10}}}));
+    let stream = app.post("/api/createStream").json(json!({"url": watch("one"), "maxHeight": "720"})).ok();
+    assert_eq!(stream["stream"]["mode"], "remux");
+    let path = format!("/api/streamRemote/{}", text(&stream["stream"]["id"]));
+    let sent = app.get(&path).expect(200);
+    assert_eq!((sent.header("content-type"), sent.header("accept-ranges")), ("video/mp4", "none"));
+    assert_eq!(codecs(&app, &sent.body), ["h264", "mp3"]);
+    assert!(app.call("HEAD", &path).expect(200).body.is_empty());
+    let lookup = &site::calls(&app.root)[0];
+    assert!(lookup.contains(&"res:720,vcodec:h264,acodec:aac".into()), "{lookup:?}");
+}
+
+#[test]
+fn a_link_that_cannot_be_streamed_says_why() {
+    let held = chrono::Utc::now().timestamp() + 600;
+    let local = json!({"info": {"url": "file:///etc/passwd", "protocol": "file"}});
+    let held = json!({"info": {"url": "http://127.0.0.1:9/a.mp4", "protocol": "http", "available_at": held}});
+    let app = with_site(&[], json!({"gone": {"lookup_error": "Private video"}, "local": local, "held": held}));
+    let refused = |url: &str, status: u16| {
+        let answer = app.post("/api/createStream").json(json!({"url": url})).expect(status);
+        text(&answer.json()["error"])
+    };
+    assert!(refused("file:///etc/passwd", 400).contains("http or https"));
+    assert!(refused("ytsearch:a", 400).contains("http or https"));
+    assert!(refused(&watch("gone"), 422).contains("nothing to play"));
+    assert!(refused(&site::playlist("pair"), 422).contains("is a playlist"));
+    assert!(refused(&watch("local"), 422).contains("not served over HTTP"));
+    assert!(refused(&watch("held"), 503).contains("Download it instead"));
+}
+
+#[test]
+fn a_stream_is_only_for_who_opened_it() {
+    let source = Service::start(media);
+    let info = json!({"url": format!("{}/sample_mp4.mp4", source.url), "protocol": "http"});
+    let app = with_site(&[("ytdl_multi_user_mode", "true")], json!({"one": {"info": info}}));
+    let [admin, alice] = ["admin", "alice"].map(|name| app.join(name));
+    let stream = app.post("/api/createStream").jwt(&alice).json(json!({"url": watch("one")})).ok();
+    let path = format!("/api/streamRemote/{}", text(&stream["stream"]["id"]));
+    app.get(&path).jwt(&alice).expect(200);
+    app.get(&path).jwt(&admin).expect(404);
+}
+
+/// A server with one video, in a codec that some players cannot decode.
+fn with_video(env: &[(&str, &str)], folder: &str) -> App {
+    App::prepared(env, |root| {
+        let made = Command::new("ffmpeg")
+            .args(["-v", "error", "-f", "lavfi", "-i", "testsrc=duration=1:size=320x180:rate=10", "-pix_fmt"])
+            .args(["yuv420p", "-c:v", "libvpx-vp9", "-cpu-used", "8"])
+            .arg(root.write(&format!("{folder}/.keep"), "").with_file_name("film.mp4"))
+            .status();
+        assert!(made.unwrap().success());
+        let info = json!({"id": "aaaaaaaaaaa", "webpage_url": "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+            "extractor": "youtube", "title": "Film", "duration": 1});
+        root.write_json(&format!("{folder}/film.info.json"), &info);
+    })
+}
+
+fn import(app: &App, session: Option<&str>) -> String {
+    let run = app.post("/api/runTask").json(json!({"task_key": "missing_db_records"}));
+    match session {
+        Some(session) => run.jwt(session).expect(200),
+        None => run.expect(200),
+    };
+    text(&app.database()["files"][0]["uid"])
+}
+
+#[test]
+fn a_link_for_a_player_plays_one_file_and_nothing_else() {
+    let app = with_video(&[("ytdl_multi_user_mode", "true")], "users/alice/video");
+    let [admin, alice] = ["admin", "alice"].map(|name| app.join(name));
+    let uid = import(&app, Some(&admin));
+    let ask = |session: &str, body: Value| app.post("/api/createPlaybackLink").jwt(session).json(body);
+    let link = ask(&alice, json!({"uid": uid})).ok();
+    let path = text(&link["stream_path"]);
+    let played = app.get(&path).expect(200);
+    assert_eq!(played.body, std::fs::read(app.root.at("users/alice/video/film.mp4")).unwrap());
+    assert_eq!(
+        (played.header("cache-control"), played.header("referrer-policy")),
+        ("private, no-store", "no-referrer")
+    );
+    let hour = Duration::from_secs(60 * 60).as_millis() as i64;
+    let left = link["expires_at"].as_i64().unwrap() - chrono::Utc::now().timestamp_millis();
+    assert!((5 * hour..=6 * hour).contains(&left), "{left}");
+
+    // By its id on the site it is from, too.
+    assert_eq!(ask(&alice, json!({"youtube_id": "aaaaaaaaaaa"})).ok()["uid"], json!(uid));
+    ask(&alice, json!({"youtube_id": "bbbbbbbbbbb"})).expect(404);
+    ask(&alice, json!({"youtube_id": "short"})).expect(400);
+    ask(&alice, json!({"uid": uid, "transcode": "yes"})).expect(400);
+    ask(&admin, json!({"uid": uid})).expect(404);
+
+    let token = path.split("playback_token=").nth(1).unwrap();
+    app.get("/api/stream").query("uid", "another").query("playback_token", token).expect(403);
+    app.get("/api/getMp4s").query("playback_token", token).expect(401);
+    app.get("/api/stream").query("uid", &uid).query("playback_token", "guess").expect(401);
+    app.post("/api/deleteFile").jwt(&alice).json(json!({"uid": uid, "blacklistMode": false})).expect(200);
+    app.get(&path).expect(404);
+}
+
+#[test]
+fn a_copy_is_made_for_a_player_that_cannot_decode_the_file() {
+    let app = with_video(&[], "video");
+    let uid = import(&app, None);
+    let ask = || app.post("/api/createPlaybackLink").json(json!({"uid": uid, "transcode": true})).ok();
+    let link = ask();
+    assert_eq!((&link["transcode"], &link["ready"]), (&json!(true), &json!(false)));
+    let path = text(&link["stream_path"]);
+    let mut played: Option<Answer> = None;
+    app.wait("the copy is made", || {
+        let answer = app.get(&path).send();
+        assert!([200, 503].contains(&answer.status), "{}", answer.text());
+        let is_ready = answer.status == 200;
+        played = Some(answer);
+        is_ready
+    });
+    assert_eq!(codecs(&app, &played.unwrap().body), ["h264"]);
+    // The next link has it at once, and it stays for as long as there is a link for it.
+    assert_eq!(ask()["ready"], true);
+    app.post("/api/runTask").json(json!({"task_key": "delete_old_transcodes"})).expect(200);
+    assert_eq!(app.root.list("appdata/transcodes").len(), 1);
+    app.get(&path).expect(200);
+}
+
+#[test]
+fn a_copy_that_cannot_be_made_is_given_up_on() {
+    let app = App::prepared(&[], |root| {
+        root.add_sample("video", Sample::Video, "broken", json!({}));
+        root.write("video/broken.mp4", "not a video");
+    });
+    let uid = import(&app, None);
+    let link = app.post("/api/createPlaybackLink").json(json!({"uid": uid, "transcode": true})).ok();
+    app.wait("the copy is given up on", || app.get(&text(&link["stream_path"])).send().status == 500);
+}
