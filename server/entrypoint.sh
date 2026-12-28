@@ -110,7 +110,7 @@ try:
     if mode is not None:
         sys.stdout.write(str(mode).strip().lower())
 except (AttributeError, OSError, TypeError, ValueError):
-    # The backend will report malformed config with its normal startup diagnostics.
+    # The server will report malformed config with its normal startup diagnostics.
     pass
 PY
 }
@@ -212,7 +212,7 @@ has_supplementary_groups() {
 
 # Scripts mounted at hooks/init.d, in name order (the image sets no locale, so byte order),
 # as whoever the container started as: root by default, which is what installing a package
-# needs. hooks.js runs the other stages from the backend. A failing script stops the
+# needs. The server runs the other stages. A failing script stops the
 # container starting, since what comes after it may depend on it.
 run_init_hooks() {
     local hooks_dir="hooks/init.d"

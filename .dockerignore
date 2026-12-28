@@ -4,8 +4,10 @@ site
 docs
 .cache
 .venv-docs
-backend/test
+# An older checkout can still have data here.
+backend
 server/target
+server/tests
 server/README.md
 docker-utils/container-repro.sh
 
@@ -17,23 +19,13 @@ video
 subscriptions
 users
 
-# Local development state. The backend stage copies all of backend/, so anything a dev
-# checkout accumulates there (dependencies, coverage, a previous frontend build, the local
-# database, cookies, downloads) would otherwise end up in a locally built image. Tracked
-# placeholders are re-included so the result matches a clean checkout.
-backend/node_modules
-backend/public
-backend/coverage
-backend/coverage-run.log
-backend/users
-backend/db.json
-backend/*.exe
-backend/appdata/*
-!backend/appdata/default.json
-backend/audio/*
-!backend/audio/.gitignore
-backend/video/*
-!backend/video/.gitignore
-backend/subscriptions/*
-!backend/subscriptions/channels/.gitignore
-!backend/subscriptions/playlists/.gitignore
+# What a checkout collects where the server is run: a build of the web interface, its data, and
+# downloads.
+server/public
+server/users
+server/db.json
+server/appdata/*
+!server/appdata/default.json
+server/audio
+server/video
+server/subscriptions

@@ -175,7 +175,7 @@ pub fn unique(paths: impl IntoIterator<Item = String>) -> Vec<String> {
 }
 
 /// Every file below a folder whose name ends in one of the extensions, given with their dots.
-/// Folders behind links are left out, as they were by the Node server.
+/// Folders behind links are left out.
 pub fn find(folder: &str, extensions: &[&str]) -> Vec<String> {
     let mut found = Vec::new();
     let mut folders = vec![PathBuf::from(folder)];
@@ -202,7 +202,7 @@ mod tests {
     use std::os::unix::fs::symlink;
 
     #[test]
-    fn names_are_taken_apart_as_node_does() {
+    fn names_are_taken_apart() {
         for (path, expected) in [
             ("/a/b.mp4", ".mp4"),
             ("/a.b/c", ""),

@@ -1,2 +1,1 @@
 FROM voc0der/ytdl-material:latest
-CMD [ "npm", "start" ]

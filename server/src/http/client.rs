@@ -27,7 +27,7 @@ static CLIENT: LazyLock<Client> =
     LazyLock::new(|| builder().read_timeout(SILENCE_TIMEOUT).build().expect("the client's settings are valid"));
 
 /// Asks the server it is told to and no other: it follows no redirect, which could take a secret
-/// elsewhere, and uses no proxy, as the Node server does not here either.
+/// elsewhere, and uses no proxy.
 static PROVIDER: LazyLock<Client> = LazyLock::new(|| {
     let builder = builder().timeout(PROVIDER_TIMEOUT).redirect(Policy::none()).no_proxy();
     builder.build().expect("the client's settings are valid")

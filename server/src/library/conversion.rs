@@ -59,7 +59,7 @@ struct Job {
 impl Job {
     fn write_down(&self) -> Result<()> {
         fs::create_dir_all(WORK)?;
-        // The names are those the Node server uses, so either can clean up after the other.
+        // A release before 1.5.0 may have left one behind, with the same names in it.
         let job = json!({
             "uid": self.uid,
             "codec": self.codec,

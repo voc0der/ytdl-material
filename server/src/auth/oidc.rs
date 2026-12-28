@@ -123,8 +123,8 @@ async fn answer(response: Response) -> Result<Value> {
 /// What a JSON Web Token says.
 ///
 /// Its signature is not checked. The token was fetched from the provider itself over a connection
-/// that was, which OpenID Connect allows in its place (Core 3.1.3.7), and the Node server does the
-/// same. No token may be read here that came any other way.
+/// that was, which OpenID Connect allows in its place (Core 3.1.3.7). No token may be read here that
+/// came any other way.
 fn read_token(token: &str, algorithms: &[Value]) -> Result<Value> {
     let parts: Vec<_> = token.split('.').collect();
     let [header, payload, _] = parts[..] else { return Err(Error::new("The provider's token is not a signed one")) };

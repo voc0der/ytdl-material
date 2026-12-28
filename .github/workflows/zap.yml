@@ -7,7 +7,7 @@ name: ZAP
 on:
   pull_request:
     branches: [main]
-    paths: ['backend/**', 'server/**', 'src/**', 'Dockerfile', 'docker-utils/**', 'package.json', 'package-lock.json', 'angular.json', 'dev/zap/**', '.github/workflows/zap.yml']
+    paths: ['server/**', 'src/**', 'Dockerfile', 'docker-utils/**', 'package.json', 'package-lock.json', 'angular.json', 'dev/zap/**', '.github/workflows/zap.yml']
   workflow_dispatch:
 
 permissions:

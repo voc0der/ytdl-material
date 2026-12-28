@@ -99,9 +99,6 @@ async fn restore_backup(app: &'static App, request: Request) -> Result<Response>
 
 async fn restart(app: &'static App, _: Request) -> Result<Response> {
     log::info("Restarting server...");
-    // Only the Node server looks for this. It cannot be written by a user the folder is not of, such
-    // as the one a container is told to run as, which is no reason not to restart.
-    let _ = fs::write("restart_general.json", "internal use only");
     // The answer to this request is still sent: a stop lets those under way finish.
     app.restart.notify_one();
     Ok(success(true))

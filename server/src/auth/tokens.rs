@@ -22,14 +22,14 @@ fn hash(token: &str) -> String {
     Sha256::digest(token).iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-/// A secret of 256 random bits, with a prefix that names it wherever it turns up.
-fn generate(prefix: &str) -> String {
-    format!("{prefix}{}", URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>()))
+/// 256 random bits as text.
+pub fn random_text() -> String {
+    URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>())
 }
 
-/// 32 random bytes, for a link that is good for one file.
-pub fn random_text() -> String {
-    generate("")
+/// A secret with a prefix that names it wherever it turns up.
+fn generate(prefix: &str) -> String {
+    prefix.to_string() + &random_text()
 }
 
 fn is_generated(token: &str, prefix: &str) -> bool {

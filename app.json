@@ -4,5 +4,5 @@
     "repository": "https://github.com/voc0der/ytdl-material",
     "stack": "container",
     "logo": "https://raw.githubusercontent.com/voc0der/ytdl-material/main/docs/images/logo.png",
-    "keywords": ["youtube-dl", "ytdl-material", "nodejs"]
+    "keywords": ["youtube-dl", "ytdl-material", "rust"]
   }

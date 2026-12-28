@@ -1,5 +1,5 @@
-//! The MongoDB database. Each table is a collection with a document per record, in the types the
-//! Node server's driver gives them.
+//! The MongoDB database. Each table is a collection with a document per record, in the types that
+//! MongoDB's JavaScript driver gives them, which wrote the databases of releases before 1.5.0.
 
 use super::filter::{Filter, Sort, Test, project};
 use crate::error::{Error, Result};
@@ -36,7 +36,7 @@ fn to_bson(value: &Value) -> Bson {
     }
 }
 
-/// What the Node server sends of a value, including the types only other programs store.
+/// What a client is sent of a value, including the types only other programs store.
 fn to_json(value: Bson) -> Value {
     match value {
         Bson::Boolean(value) => value.into(),

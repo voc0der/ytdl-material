@@ -184,7 +184,7 @@ async fn serve(
     }
 }
 
-/// Everything ahead of the routes, in the order the Node server has it.
+/// Everything ahead of the routes.
 async fn answer(
     app: &'static App,
     peer: IpAddr,

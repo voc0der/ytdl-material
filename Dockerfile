@@ -119,16 +119,14 @@ COPY --from=utils [ "/ffmpeg/bin/", "/usr/local/bin/" ]
 COPY --from=utils [ "/ffmpeg/lib/", "/usr/local/lib/" ]
 COPY --chown=$UID:$GID --from=utils [ "/usr/local/bin/TwitchDownloaderCLI", "/usr/local/bin/TwitchDownloaderCLI"]
 # Only CI's builds have a version.json, and the pattern lets the others do without.
-COPY --chown=$UID:$GID [ "Public API v1.yaml", "backend/entrypoint.sh", "backend/version.jso[n]", "/app/" ]
-COPY --chown=$UID:$GID [ "backend/fix-scripts/", "/app/fix-scripts/" ]
-COPY --chown=$UID:$GID [ "backend/appdata/", "/app/appdata/" ]
-COPY --chown=$UID:$GID [ "backend/audio/", "/app/audio/" ]
-COPY --chown=$UID:$GID [ "backend/video/", "/app/video/" ]
-COPY --chown=$UID:$GID [ "backend/subscriptions/", "/app/subscriptions/" ]
-COPY --chown=$UID:$GID --from=frontend [ "/build/backend/public/", "/app/public/" ]
+COPY --chown=$UID:$GID [ "Public API v1.yaml", "server/entrypoint.sh", "server/version.jso[n]", "/app/" ]
+COPY --chown=$UID:$GID [ "server/fix-scripts/", "/app/fix-scripts/" ]
+COPY --chown=$UID:$GID [ "server/appdata/", "/app/appdata/" ]
+COPY --chown=$UID:$GID --from=frontend [ "/build/server/public/", "/app/public/" ]
 COPY --chown=$UID:$GID --from=server [ "/ytdl-material", "/app/ytdl-material" ]
 # Running the server also proves that it is for this machine and finds its libraries.
-RUN chmod +x /app/fix-scripts/*.sh && \
+RUN install -d -o "$UID" -g "$GID" audio video subscriptions/channels subscriptions/playlists && \
+    chmod +x /app/fix-scripts/*.sh && \
     /app/ytdl-material --version
 
 # Restart in Settings has to work without a process manager.

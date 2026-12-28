@@ -41,7 +41,7 @@ jobs:
         with:
           name: "version.json"
           json: '{"type": "autobuild", "tag": "N/A", "commit": "${{ steps.vars.outputs.sha_short }}", "date": "${{ steps.date.outputs.date }}"}'
-          dir: 'backend/'
+          dir: 'server/'
       - name: build
         run: npm run build
       - name: setup docker build
@@ -65,7 +65,7 @@ jobs:
         run: |
           release=build/ytdl-material
           mkdir -p "$release"/{audio,bin,subscriptions,users,video}
-          cp -r backend/appdata backend/public backend/version.json 'Public API v1.yaml' LICENSE.md NOTICE "$release"
+          cp -r server/appdata server/public server/version.json 'Public API v1.yaml' LICENSE.md NOTICE "$release"
           install -m 755 program/linux_amd64/ytdl-material "$release/bin/ytdl-material-linux-x86_64"
           install -m 755 program/linux_arm64/ytdl-material "$release/bin/ytdl-material-linux-aarch64"
           cd build

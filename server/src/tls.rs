@@ -12,7 +12,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 /// Certificates to trust besides the usual ones, for an install behind a proxy that signs its
-/// own. The variable is the one the Node server takes them from.
+/// own. Installs from before 1.5.0 name them in this variable.
 const EXTRA_CERTIFICATES: &str = "NODE_EXTRA_CA_CERTS";
 
 /// The cryptography of every TLS connection.

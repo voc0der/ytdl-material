@@ -1,7 +1,8 @@
 //! The parts of JavaScript's behavior that stored data and responses depend on.
 //!
-//! Both servers read and write the same files and answer the same clients, and the library
-//! hash is a digest of JSON text, so numbers and text have to come out as Node writes them.
+//! Releases before 1.5.0 were written in it. Their files are read and written on, their clients are
+//! answered the same, and the library hash is a digest of JSON text, so numbers and text have to
+//! come out as JavaScript writes them.
 
 use serde::Serialize;
 use serde_json::ser::Formatter;

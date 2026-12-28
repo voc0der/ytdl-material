@@ -45,7 +45,7 @@ type VersionInfoWithDownloader = {
   downloader_info?: Record<string, DownloaderVersionInfo>;
 };
 
-// Keep in sync with YTDLP_UPDATE_CHANNELS in backend/youtube-dl.js.
+// Keep in sync with CHANNELS in server/src/ytdlp.rs.
 const YTDLP_UPDATE_CHANNELS = ['stable', 'nightly', 'master'];
 
 @Component({
@@ -514,7 +514,7 @@ export class SettingsComponent implements OnInit {
     if (fork === 'yt-dlp') this.new_config['Advanced']['ytdlp_update_channel'] = channel || 'stable';
   }
 
-  // Mirrors getYtDlpUpdateChannel in backend/youtube-dl.js: blank means stable, values are
+  // Reads the setting as server/src/ytdlp.rs does: blank means stable, values are
   // trimmed and lowercased (env vars such as 'NIGHTLY' are valid), anything else is null.
   private normalizeYtdlpChannel(channel: string): string | null {
     const normalized = (channel ?? '').trim().toLowerCase();
