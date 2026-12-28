@@ -7,7 +7,11 @@ pub struct TempDir(PathBuf);
 
 impl TempDir {
     pub fn new() -> Self {
-        let path = std::env::temp_dir().join(format!("ytdl-rust-{}", crate::js::uuid()));
+        Self::new_in(&std::env::temp_dir())
+    }
+
+    pub fn new_in(folder: &Path) -> Self {
+        let path = folder.join(format!("ytdl-rust-{}", crate::js::uuid()));
         std::fs::create_dir_all(&path).unwrap();
         // Resolved, as paths are compared with what the system resolves them to.
         Self(path.canonicalize().unwrap())

@@ -17,6 +17,8 @@ mod log;
 mod media;
 mod migration;
 mod notifications;
+#[cfg(test)]
+mod properties;
 mod redis;
 mod remote;
 mod routes;

@@ -1,0 +1,32 @@
+//! What the running server answers. Every test starts the real program, in a folder of its own.
+
+mod accounts;
+mod admin_api_key;
+mod bulk_downloads;
+mod burn_links;
+mod comments;
+mod cookie_diagnostics;
+mod database;
+mod default_language;
+mod download_queue;
+mod duplicate_redownload;
+mod environment;
+mod harness;
+mod header_auth;
+mod ldap;
+mod library;
+mod library_hash;
+mod local_ai;
+mod log_level;
+mod migrations;
+mod played_notifications;
+mod requests;
+mod rss_feed;
+mod sessions;
+mod shadow;
+mod share_access;
+mod startup;
+mod subscription_checks;
+mod subscriptions;
+mod tasks;
+mod trickplay;

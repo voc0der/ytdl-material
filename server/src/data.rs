@@ -1,4 +1,5 @@
-//! Values both servers share, written from the Node backend by tools/export-constants.mjs.
+//! The files of `data`, which are built into the program: the config and its defaults, the tables
+//! of the database, and lists that more than one part of the server goes by.
 
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
@@ -19,9 +20,6 @@ embedded!(CONFIG_ITEM_PATHS, "config-items.json");
 embedded!(CONSTANTS, "constants.json");
 embedded!(MIME, "mime-types.json");
 embedded!(COMPRESSIBLE, "compressible-types.json");
-// Every route of the Node server.
-#[cfg(test)]
-embedded!(ROUTES, "routes.json");
 
 fn constant_list(name: &str) -> Vec<&'static str> {
     CONSTANTS[name].as_array().into_iter().flatten().filter_map(Value::as_str).collect()

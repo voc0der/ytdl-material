@@ -1,18 +1,10 @@
-# The Rust server
+# The server
 
-The server of every image and release since 1.5.0. It answers the same API as the Node server in
-`backend/` that it replaces, reads the same config file and databases, and serves the same frontend
-build.
-
-**Never run both on the same `appdata` at once.** Each keeps the local database in memory and
-writes all of it, so one would undo what the other did. Stop one, then start the other. Back up
-`appdata` before moving a library to it.
-
-Everything the Node server does is here: accounts and every way to sign in, the library, streaming
-and playback copies, sharing, downloads, subscriptions, synced playlists, Discover, search and
-remote streams, transcription and AI, notifications and Telegram, every task, the updater, the
-local database, PostgreSQL and MongoDB with the move between them, and Redis for the rate limits.
-yt-dlp, ffmpeg, Deno and TwitchDownloaderCLI are still programs of their own.
+Everything of ytdl-material but the web interface, in Rust: accounts and every way to sign in, the
+library, streaming and playback copies, sharing, downloads, subscriptions, synced playlists,
+Discover, search and remote streams, transcription and AI, notifications and Telegram, every task,
+the updater, the local database, PostgreSQL and MongoDB with the move between them, and Redis for
+the rate limits. yt-dlp, ffmpeg, Deno and TwitchDownloaderCLI are programs of their own.
 
 ## Building and running
 
@@ -20,13 +12,14 @@ It needs a stable Rust toolchain, a C compiler, and `ffmpeg` on the path. Build 
 (see [DEVELOPMENT.md](../DEVELOPMENT.md)), then:
 
 ```bash
-cd server && cargo build --release
-cd ../backend && ../server/target/release/ytdl-material
+cd server
+cargo run --release
 ```
 
-Relative paths in the config start at the folder it is run from, as they do with `node app.js`.
-The settings are the ones in `appdata/default.json` and the same `ytdl_*` variables. Three more
-variables are only for this server:
+Relative paths in the config start at the folder it is run from. The settings are the ones in
+`appdata/default.json` and the
+[`ytdl_*` variables](https://voc0der.github.io/ytdl-material/reference/environment/). Three more
+variables are for whatever starts it:
 
 | Variable | Meaning |
 | --- | --- |
@@ -36,7 +29,7 @@ variables are only for this server:
 
 ### The Docker image
 
-The [Dockerfile](../Dockerfile) builds the image, which has no Node, npm or pm2:
+The [Dockerfile](../Dockerfile) builds the image:
 
 ```bash
 docker buildx build --load -t ytdl-material:local .
@@ -58,41 +51,48 @@ Dockerfile's `program` target. [install-and-build.md](../install-and-build.md) s
 ```bash
 cd server
 cargo test
-cargo clippy --all-targets
+cargo clippy --all-targets -- -D warnings
 cargo fmt --check
-node tools/export-constants.mjs --check
 ```
 
-`data/` is written from the Node backend by `tools/export-constants.mjs`. Run it without `--check`
-after changing a config item, a permission, a table or a route there.
+The [Rust server workflow](../.github/workflows/server.yml) runs these on amd64 and arm64, for
+every pull request that changes this folder.
 
-The Node backend's HTTP tests run against this server too. Any suite that starts the app through
-`startApp()` can be pointed at it:
+| Where | What |
+| --- | --- |
+| `src/` | Tests of one module, beside what they test |
+| `src/properties/` | What has to hold for whatever a request or a stored record says, on generated inputs ([more](../CONTRIBUTING.md#fuzz-tests)) |
+| `tests/app/` | The running server: each test starts it in a folder of its own and sends it requests |
+| `tests/image.rs` | The image's `entrypoint.sh` and the Dockerfile |
 
-```bash
-cd backend
-YTDL_TEST_SERVER=../server/target/debug/ytdl-material npx mocha --exit test/app-library.test.js
-```
+Tests stay off the network: the server they start is given a proxy that is not there, so it finds
+no newer yt-dlp. Requests the server makes follow `HTTPS_PROXY` and `NO_PROXY`.
 
-Tests that load a module into the Node process first (`preload`) are skipped: they are wrapped in
-`needsAppJs()`. The [Rust server workflow](../.github/workflows/server.yml) runs all of this on
-amd64 and arm64, for every pull request that changes this folder or `backend/`.
+Three things are only tested where there is something to test them with:
 
-`cargo test` tries the databases on a server only when it is told of some. Each has to be empty,
-and is emptied again:
+- **PostgreSQL and MongoDB**, on the databases in `YTDL_TEST_DATABASES`. Each has to be empty, and is
+  emptied again:
 
-```bash
-YTDL_TEST_DATABASES="mongodb://127.0.0.1:27017 postgresql://user:password@127.0.0.1/empty" cargo test db::
-```
+  ```bash
+  YTDL_TEST_DATABASES="mongodb://127.0.0.1:27017/ytdl postgres://user:password@127.0.0.1/ytdl" cargo test
+  ```
 
-The server looks for a newer yt-dlp as it starts. `startApp()` gives it a proxy that is not there,
-so that tests stay off the network. Requests the server makes follow `HTTPS_PROXY` and `NO_PROXY`.
+- **LDAP**, once [dev/ldap/ldap-server.sh](../DEVELOPMENT.md#a-local-ldap-server) has started one.
+- **Archives over 4 GiB**, with
+  [a folder that has room](../DEVELOPMENT.md#zips-over-4-gib).
 
-## Where it differs on purpose
+The files in `data/` are built into the program: settings and their defaults, database tables, and
+lists such as the languages of the interface. After changing a setting there, run
+`node dev/docs/config-reference.mjs` to update its documentation.
+
+## Where it differs from 1.4.5 and earlier
+
+Those releases ran on a Node.js server. This one has the same API, config file and databases, and
+does these things differently.
 
 - It stops when PostgreSQL or MongoDB cannot be reached, or when the local database file is
-  damaged. The Node server goes on with the local database, or an empty one.
-- An id sent as an object, such as `{"$ne": null}`, matches nothing. The Node server's local
+  damaged. The old server went on with the local database, or an empty one.
+- An id sent as an object, such as `{"$ne": null}`, matches nothing. The old server's local
   database and MongoDB read some of these as a query.
 - With MongoDB, answers leave out its internal `_id`. Files that are equal in what they are sorted
   by keep their order, so that no page repeats or skips any.
@@ -100,51 +100,51 @@ so that tests stay off the network. Requests the server makes follow `HTTPS_PROX
   passed over. The certificate of a private authority is named with `tlsCAFile` there, as its driver
   does not read `NODE_EXTRA_CA_CERTS`.
 - Redis has a second to answer. After that, requests are counted in memory until it is back. The
-  Node server waits without end when Redis hangs, and stops when Redis refuses its script.
+  old server waited without end when Redis hung, and stopped when Redis refused its script.
 - `updateCategories` and `createPlaylist` refuse a list that is not one, and `deleteCategory`
   without a uid removes nothing.
-- Session tokens count only when signed with HS256, which is what both servers sign with.
+- Session tokens count only when signed with HS256, which is what the server signs with.
 - A damaged `.info.json` is logged and passed over.
 
 Signing in:
 
 - An identity provider that does not name its sign-in or token address stops the server from
-  starting. On the Node server every sign-in fails.
+  starting. On the old server every sign-in failed.
 - A claim whose own name has dots in it can be named in the settings.
 - LDAP with StartTLS works with options for TLS, such as the certificate of an authority. On the
-  Node server every sign-in then fails.
+  old server every sign-in then failed.
 - Of LDAP's `tlsOptions`, `ca`, `cert`, `key`, `servername` and `rejectUnauthorized` are read. Any
   other is refused at the sign-in, because it could be asking for a stricter check.
 - `searchAttributes` is not needed. The directory is only asked for what a sign-in uses.
 - A directory has 10 seconds to accept a connection and 30 for each answer, unless
-  `connectTimeout` and `timeout` say otherwise. The Node server waits without end.
+  `connectTimeout` and `timeout` say otherwise. The old server waited without end.
 - `NODE_TLS_REJECT_UNAUTHORIZED` has no effect. Name the authority in `NODE_EXTRA_CA_CERTS`.
 
 Downloading:
 
 - Pausing or cancelling also stops a lookup, and clearing or restarting a download that runs stops
-  it. The Node server leaves yt-dlp running. Once files are being added to the library it is too
+  it. The old server left yt-dlp running. Once files are being added to the library it is too
   late, and both buttons say so.
 - The queue acts when something changes, rather than once a second. How far a download is is kept
   in memory, and only written when a step ends, unless the database is PostgreSQL.
 - When the last part of a playlist to end fails, the playlist is still made of the others.
-- A playlist of which there is one file leads to that file. Node stores the file's name as the id
-  of a playlist.
+- A playlist of which there is one file leads to that file. The old server stored the file's name
+  as the id of a playlist.
 - A download that ends without a file in the library stays failed.
 - Crop settings that leave nothing out do not encode the file again, and a file yt-dlp lists twice
   is cropped once.
 - An NFO file leaves out what is not known, instead of saying "undefined".
-- A limit on downloads at once that is left blank is no limit. The Node server then starts none.
+- A limit on downloads at once that is left blank is no limit. The old server then started none.
 - The task that updates yt-dlp says when it failed.
 
 Subscriptions:
 
 - What a check is doing is kept in memory, and written when it starts and when it ends.
-- Stopping the server stops the checks. The Node server leaves their yt-dlp running.
+- Stopping the server stops the checks. The old server left their yt-dlp running.
 - Changing the name of a subscription, or whether it has a folder of its own, moves its thumbnails'
   paths and its saved chats along. If one file cannot be moved, all of them stay where they were.
 - An availability filter written `availability==public` finds the videos that are public. On the
-  Node server it finds none.
+  old server it found none.
 - A download of an archived video is taken out of the queue when the archive is read in, rather
   than when somebody looks at the subscription.
 - The scheduled check passes over the subscriptions of accounts that were deleted.
@@ -153,7 +153,7 @@ Subscriptions:
 
 Files of the library:
 
-- A zip is sent as it is made. The Node server first writes all of it to `appdata`. Of two files
+- A zip is sent as it is made. The old server first wrote all of it to `appdata`. Of two files
   with the same name the second gets " (2)", and a file that is listed twice is in it once.
 - Cover art that cannot be made leaves the art there was in place.
 - The chat of a subscription's recording is kept beside it, and is deleted along with it.
@@ -167,9 +167,9 @@ Synced playlists:
   that ends meanwhile has nothing to be merged into.
 - The videos whose link is known are queued in one go. A playlist of 5,000 is queued in seconds.
 - A playlist that was renamed where it is from, and is pasted again, is renamed in the library too.
-  On the Node server only a scheduled run does that.
-- A track that leaves while its file is being added to the library goes with the next run. The Node
-  server leaves its file behind.
+  On the old server only a scheduled run did that.
+- A track that leaves while its file is being added to the library goes with the next run. The old
+  server left its file behind.
 - Stopping a sync that is running ends the run without an error.
 
 Discover, search and remote streams:
@@ -179,11 +179,11 @@ Discover, search and remote streams:
 Playback, conversion and tasks:
 
 - A crop or clip that is encoded on a graphics card has the same quality settings as a conversion.
-  The Node server leaves NVENC at 2 Mbit/s.
-- A transcript stays valid when its file is converted. The Node server writes it again.
+  The old server left NVENC at 2 Mbit/s.
+- A transcript stays valid when its file is converted. The old server wrote it again.
 - Stopping the server ends its ffmpeg, and leaves no unfinished files.
 - `rebuild_database` gives an account it makes again a random password, with a warning that it has
-  to be set. The Node server's is "password". It makes no account for an empty folder, and says so
+  to be set. The old server's was "password". It makes no account for an empty folder, and says so
   when the `admin` account is missing instead of making one. Subscriptions are restored without
   the state of the check they were backed up in.
 
