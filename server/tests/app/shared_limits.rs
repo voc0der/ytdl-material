@@ -17,6 +17,8 @@ struct State {
     signed_in: Vec<String>,
     connections: Vec<TcpStream>,
     refuses: bool,
+    /// It takes commands, and answers none.
+    is_silent: bool,
 }
 
 #[derive(Clone, Default)]
@@ -49,6 +51,7 @@ impl Redis {
     fn answer(&self, command: &[String]) -> String {
         let mut state = self.0.lock().unwrap();
         match command[0].to_uppercase().as_str() {
+            "EVALSHA" if state.is_silent => return String::new(),
             "AUTH" => state.signed_in = command[1..].to_vec(),
             "SELECT" | "CLIENT" => {}
             "PING" => return "+PONG\r\n".into(),
@@ -141,6 +144,25 @@ fn servers_count_together_and_alone_when_it_is_away() {
     first.logged("The connection to Redis was lost.");
     first.wait("it is back", || first.output().matches("Redis-backed rate limiting enabled.").count() == 2);
     assert_eq!(remaining(first), "298");
+}
+
+#[test]
+fn one_that_gives_no_answer_is_not_waited_for_again() {
+    let (redis, address) = Redis::start();
+    let app = App::with(&[("ytdl_redis_connection_string", &address), ("ytdl_multi_user_mode", "true")]);
+    app.logged("Redis-backed rate limiting enabled.");
+    let alice = app.join("alice");
+    // A password that was right is forgotten, and with it the tries before.
+    let change = |current: &str| {
+        let body = json!({"new_password": "alice-password", "current_password": current});
+        app.post("/api/auth/changePassword").jwt(&alice).json(body).send().status
+    };
+    assert_eq!([change("wrong"), change("alice-password")], [403, 200]);
+    assert!(!redis.change(|state| state.counts.keys().any(|key| key.ends_with(":alice"))));
+
+    redis.change(|state| state.is_silent = true);
+    app.post("/api/auth/login").json(json!({"username": "alice", "password": "alice-password"})).expect(200);
+    app.logged("The connection to Redis was lost.");
 }
 
 #[test]

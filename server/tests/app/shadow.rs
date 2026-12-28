@@ -364,3 +364,18 @@ fn it_is_kept_when_signing_in_by_header_brings_the_role_up_to_date() {
     assert_eq!((&own["user"]["uid"], &own["user"]["role"]), (&json!("alice"), &json!("admin")));
     assert_eq!(sign_in("alice", "admin")["user"]["uid"], "alice");
 }
+
+#[test]
+fn an_assignment_to_nobody_opens_nothing() {
+    let server = server();
+    server.assign("full");
+    let Server { app, tokens, .. } = server;
+    let mut database = app.database();
+    let (_, root) = app.stop();
+    let alice = database["users"].as_array_mut().unwrap().iter_mut().find(|user| user["uid"] == "alice").unwrap();
+    alice["shadow"]["target_uid"] = Value::Null;
+    root.write_json("appdata/local_db.json", &database);
+    let app = App::start_in(root, &[("ytdl_multi_user_mode", "true")]).unwrap_or_else(|error| panic!("{error}"));
+    let refused = app.get("/api/getMp4s").jwt(&tokens["alice"]).expect(403).json();
+    assert!(text(&refused["error"]).starts_with("The shadow target is unavailable"), "{refused}");
+}
