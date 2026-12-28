@@ -455,6 +455,21 @@ describe('UnifiedFileCardComponent', () => {
       expect(component.file_length).toBe('1:02:05');
     });
 
+    it('offers Watch later right above Add to playlist, and to take the file out again once it is there', () => {
+      const file = {uid: 'f1', title: 'A video', isAudio: false, duration: 5, watch_later: false};
+      setUpFileCard(file);
+      const emitted: unknown[] = [];
+      component.toggleWatchLater.subscribe(value => emitted.push(value));
+      const labels = () => openActionMenu().map(button => button.textContent.replace(button.querySelector('mat-icon')?.textContent, '').trim());
+
+      expect(labels().slice(2, 4)).toEqual(['Watch later', 'Add to playlist']);
+      choose('Watch later');
+      expect(emitted).toEqual([file]);
+
+      setUpFileCard({...file, watch_later: true});
+      expect(labels().slice(2, 4)).toEqual(['Remove from Watch later', 'Add to playlist']);
+    });
+
     it('adds a file to a playlist, and edits a playlist', () => {
       const file = {uid: 'f1', title: 'A video', isAudio: false, duration: 5};
       setUpFileCard(file);

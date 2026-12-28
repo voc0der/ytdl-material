@@ -1228,6 +1228,11 @@
         <target state="translated">உங்கள் பதிவிறக்க வேகத்தைக் குறிப்பிட்ட அளவுக்குக் கட்டுப்படுத்தும். எ.கா: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">பின்னர் பார்க்க எதுவும் இல்லை</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">அடுத்து</target>
@@ -1863,6 +1868,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">மெட்டாடேட்டா ஸ்கேன் முடிந்தது. பயன்பாடு இப்போது பதிவிறக்கப் பணிகளைத் தயாரிக்கிறது.</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">&apos;பின்னர் பார்&apos; பட்டியலைப் புதுப்பிக்க முடியவில்லை. மீண்டும் முயலவும்.</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
@@ -3223,6 +3232,11 @@
         <target state="translated">நகர்த்து</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">பின்னர் பார்</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">வரிசைப்படுத்து</target>
@@ -4422,6 +4436,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">1 முதல் 10000 வரையிலான முழு எண்ணாக இருக்க வேண்டும்.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">ஒரு கோப்பை இங்கே வைத்திருக்க, உங்கள் நூலகத்தில் அதன் மெனுவைத் திறந்து &apos;பின்னர் பார்&apos; என்பதைத் தேர்ந்தெடுக்கவும்.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>
@@ -5721,6 +5740,11 @@
       <trans-unit id="2734512985872312443" datatype="html" xml:space="preserve">
         <source>Failed to get file information from the server.</source>
         <target state="translated">சேவையகத்திலிருந்து கோப்பு தகவல்களைப் பெறுவதில் தோல்வி.</target>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">&apos;பின்னர் பார்&apos; பட்டியலிலிருந்து நீக்கு</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>

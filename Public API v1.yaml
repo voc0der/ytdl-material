@@ -3658,6 +3658,10 @@ components:
           type: boolean
           description: If set to true, only gets favorites
           default: false
+        watch_later_filter:
+          type: boolean
+          description: If set to true, only gets files marked to watch later
+          default: false
         category_filter_uids:
           type: array
           description: If set, only gets files in one of these categories
@@ -5196,6 +5200,9 @@ components:
               default:
                 type: boolean
         favorite:
+          type: boolean
+        watch_later:
+          description: Whether the file is marked to watch later. Left out until it is marked for the first time.
           type: boolean
     Playlist:
       required:

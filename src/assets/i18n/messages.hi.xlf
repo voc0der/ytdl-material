@@ -1228,6 +1228,11 @@
         <target state="translated">आपके डाउनलोड की गति निर्दिष्ट मान तक सीमित करता है। जैसे: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">बाद में देखने के लिए कुछ नहीं है</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">अगला</target>
@@ -1863,6 +1868,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">मेटाडेटा स्कैन पूरा हुआ। ऐप अब डाउनलोड तैयार कर रहा है।</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">&apos;बाद में देखें&apos; अपडेट नहीं हो सका। कृपया फिर से कोशिश करें।</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
@@ -3223,6 +3232,11 @@
         <target state="translated">आगे-पीछे करें</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">बाद में देखें</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">क्रमबद्ध करें</target>
@@ -4422,6 +4436,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">1 से 10000 तक की पूर्ण संख्या होनी चाहिए।</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">किसी फ़ाइल को यहाँ रखने के लिए, अपनी लाइब्रेरी में उसका मेनू खोलें और &apos;बाद में देखें&apos; चुनें।</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>
@@ -5721,6 +5740,11 @@
       <trans-unit id="2734512985872312443" datatype="html" xml:space="preserve">
         <source>Failed to get file information from the server.</source>
         <target state="translated">सर्वर से फ़ाइल जानकारी प्राप्त करने में विफल।</target>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">&apos;बाद में देखें&apos; से हटाएँ</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>

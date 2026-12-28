@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, DefaultUrlSerializer, provideRouter, Router, UrlSerializer } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { AppComponent } from './app.component';
 import { PostsService } from './posts.services';
@@ -173,6 +173,75 @@ describe('AppComponent Live link', () => {
     postsService[name] = value;
     fixture.detectChanges();
     expect(paths()).not.toContain('/live');
+  });
+});
+
+describe('AppComponent Watch later link', () => {
+  let fixture: ComponentFixture<AppComponent>;
+  let postsService: any;
+  let count: number;
+
+  const paths = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('a.navigation-link')).map(link => link.getAttribute('href'));
+
+  beforeEach(async () => {
+    await configureTestBed({
+      imports: [AppComponent],
+      providers: [
+        provideRouter([]),
+        {provide: Router, useClass: Router},
+        {provide: UrlSerializer, useClass: DefaultUrlSerializer},
+        {provide: ActivatedRoute, useFactory: () => inject(Router).routerState.root}
+      ]
+    }).compileComponents();
+
+    count = 0;
+    postsService = TestBed.inject(PostsService);
+    Object.assign(postsService, {
+      hasPermission: () => true, subscriptions: [], user: null, viewed_library: null, isLoggedIn: false,
+      files_changed: new Subject<boolean>(), getAllFiles: vi.fn(() => of({files: [], file_count: count}))
+    });
+    fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+  });
+
+  const filesChanged = (now: number) => {
+    count = now;
+    postsService.files_changed.next(true);
+    fixture.detectChanges();
+  };
+
+  it('is under Home while there is something to watch later', () => {
+    expect(paths()).not.toContain('/watch-later');
+    filesChanged(2);
+    expect(postsService.getAllFiles).toHaveBeenLastCalledWith(null, [0, 1], null, undefined, false, null, false, null, null, true);
+    expect(paths().slice(0, 2)).toEqual(['/', '/watch-later']);
+    filesChanged(0);
+    expect(paths()).not.toContain('/watch-later');
+  });
+
+  it('is left out in a library somebody shared', () => {
+    filesChanged(2);
+    postsService.viewed_library = {uid: 'bob', name: 'Bob'};
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(paths()).not.toContain('/watch-later');
+  });
+
+  it('keeps the last count when the server cannot be asked', () => {
+    filesChanged(2);
+    postsService.getAllFiles.mockReturnValue(throwError(() => new Error('offline')));
+    filesChanged(0);
+    expect(paths()).toContain('/watch-later');
+  });
+
+  it.each([
+    ['without the permission it takes', () => { postsService.hasPermission = () => false; }],
+    ['before signing in', () => { postsService.config = {...postsService.config, Advanced: {multi_user_mode: true}}; }]
+  ])('asks for nothing %s', (_when, set_up) => {
+    set_up();
+    filesChanged(2);
+    expect(postsService.getAllFiles).not.toHaveBeenCalled();
+    expect(paths()).not.toContain('/watch-later');
   });
 });
 

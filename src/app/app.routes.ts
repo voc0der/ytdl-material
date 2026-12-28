@@ -8,6 +8,7 @@ import { SubscriptionComponent } from './subscription/subscription/subscription.
 import { PostsService } from './posts.services';
 import { LoginComponent } from './components/login/login.component';
 import { LiveComponent } from './components/live/live.component';
+import { WatchLaterComponent } from './components/watch-later/watch-later.component';
 import { DownloadsComponent } from './components/downloads/downloads.component';
 import { DuplicatesComponent } from './components/duplicates/duplicates.component';
 import { SettingsComponent } from './settings/settings.component';
@@ -20,6 +21,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', component: MainComponent, canActivate: [PostsService] },
   { path: 'subscriptions', component: SubscriptionsComponent, canActivate: [PostsService] },
   { path: 'live', component: LiveComponent, canActivate: [PostsService] },
+  { path: 'watch-later', component: WatchLaterComponent, canActivate: [PostsService] },
   { path: 'subscription', component: SubscriptionComponent, canActivate: [PostsService] },
   { path: 'settings', component: SettingsComponent, canActivate: [PostsService] },
   { path: 'login', component: LoginComponent },

@@ -126,7 +126,7 @@ describe('MediaLibraryComponent', () => {
 
     component.getAllFiles();
 
-    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 12], null, 'both', false, null, false, [], null);
+    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 12], null, 'both', false, null, false, [], null, false);
     expect(component.paged_data.length).toBe(2);
     expect(component.file_count).toBe(40);
   });
@@ -152,7 +152,7 @@ describe('MediaLibraryComponent', () => {
 
     component.loadMoreAutoFiles();
 
-    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [2, 14], null, 'both', false, null, false, [], null);
+    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [2, 14], null, 'both', false, null, false, [], null, false);
     expect(component.paged_data.map(file => file.uid)).toEqual(['file-1', 'file-2', 'file-3']);
   });
 
@@ -185,7 +185,7 @@ describe('MediaLibraryComponent', () => {
 
     component.getAllFiles();
 
-    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 10], null, 'both', true, null, false, ['cat-music'], null);
+    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 10], null, 'both', true, null, false, ['cat-music'], null, false);
   });
 
   it('should expose only categories marked as library filters', () => {
@@ -738,7 +738,7 @@ describe('MediaLibraryComponent', () => {
 
     component.loadMoreAutoFiles();
 
-    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [24, 48], null, 'both', false, 'network-chuck', false, [], null);
+    expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [24, 48], null, 'both', false, 'network-chuck', false, [], null, false);
   });
 
   describe('list layout', () => {
@@ -1104,7 +1104,7 @@ describe('MediaLibraryComponent', () => {
   });
 
   it('should capture the visible anchor from rendered card positions', () => {
-    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl));
+    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl), {refresh: () => undefined} as any);
     manualComponent.autoPaginationEnabled = true;
     manualComponent.normal_files_received = true;
     manualComponent.paged_data = Array.from({ length: 4 }, (_, index) => ({
@@ -1145,7 +1145,7 @@ describe('MediaLibraryComponent', () => {
   });
 
   it('should correct restored scroll using the rendered anchor element position', () => {
-    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl));
+    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl), {refresh: () => undefined} as any);
     manualComponent.autoPaginationEnabled = true;
     manualComponent.normal_files_received = true;
     manualComponent.file_count = 4;
@@ -1193,7 +1193,7 @@ describe('MediaLibraryComponent', () => {
   });
 
   it('should keep the clicked file uid as the anchor when the rendered lookup misses', () => {
-    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl));
+    const manualComponent = new MediaLibraryComponent(postsServiceStub, routerStub, dialogStub, TestBed.inject(NgZone), navigationStateService, TestBed.inject(MatBottomSheet), TestBed.inject(MatPaginatorIntl), {refresh: () => undefined} as any);
     manualComponent.autoPaginationEnabled = true;
     manualComponent.normal_files_received = true;
     manualComponent.paged_data = Array.from({ length: 4 }, (_, index) => ({
@@ -1611,7 +1611,7 @@ describe('MediaLibraryComponent', () => {
       fixture.detectChanges();
 
       expect(component.pageSize).toBe(100);
-      expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 100], null, 'both', false, null, false, [], null);
+      expect(postsServiceStub.getAllFiles).toHaveBeenCalledWith({ by: 'registered', order: -1 }, [0, 100], null, 'both', false, null, false, [], null, false);
     });
 
     it('starts unfiltered when the stored filters cannot be read', () => {

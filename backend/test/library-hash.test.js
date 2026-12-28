@@ -57,9 +57,10 @@ describe('Library hash', function() {
         assert(await changes(() => db_api.removeRecord('users', {uid: owner})));
     });
 
-    it('stays put for view counts, favorites and subscription refreshes', async function() {
+    it('stays put for view counts, favorites, Watch later and subscription refreshes', async function() {
         assert(!await changes(() => db_api.updateRecord('files', {uid: file_uid}, {local_view_count: 7})));
         assert(!await changes(() => db_api.updateRecord('files', {uid: file_uid}, {favorite: true})));
+        assert(!await changes(() => db_api.updateRecord('files', {uid: file_uid}, {watch_later: true})));
         assert(!await changes(() => db_api.updateRecord('subscriptions', {id: sub_id}, {downloading: true, refresh_status: {state: 'checking'}})));
         assert(!await changes(() => db_api.updateRecord('users', {uid: owner}, {permissions: ['filemanager']})));
     });

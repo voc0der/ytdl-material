@@ -16,7 +16,7 @@ export const PLAYER_QUEUE_STATE = 'playerQueue';
 const NEW_TAB_QUEUE = 'playerQueueForNewTab';
 export const PLAYER_QUEUE_PARAMS = [
   'queue_sort_by', 'queue_sort_order', 'queue_file_type_filter', 'queue_favorite_filter',
-  'queue_category_filter_uids', 'queue_search', 'queue_sub_id'
+  'queue_watch_later_filter', 'queue_category_filter_uids', 'queue_search', 'queue_sub_id'
 ] as const;
 
 export function playerLink(record: DatabaseFile | Playlist, playlist = false, params: Record<string, string> = {}) {

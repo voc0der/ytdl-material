@@ -20,6 +20,7 @@
 - Turn on [Discover](usage/discover.md) to browse popular, recommended and searched YouTube videos and channels beside your library, stream any of them, and download them with one press.
 - Turn on [Live](usage/discover.md#live) to browse YouTube's most watched live streams and play them in place.
 - Sort by upload date or when an item entered the library.
+- Mark files to [watch later](usage/library.md#watch-later) and find them on a page of their own.
 - Build playlists and continue playback through the player's Autoplay queue.
 - Use available chapters and subtitles, theater mode, and video blackout for listening.
 - Save each video's [top comments](usage/player.md#comments) and read them under the player.

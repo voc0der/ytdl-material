@@ -1666,6 +1666,11 @@
         <target state="translated">Posició</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">Veure més tard</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">Ordena</target>
@@ -2033,6 +2038,11 @@
         <target state="translated">Ha de ser un nombre enter de l&apos;1 al 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">Per desar un fitxer aquí, obre&apos;n el menú a la biblioteca i selecciona Veure més tard.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
+      </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>
         <target state="translated">Enllaç normal</target>
@@ -2336,6 +2346,11 @@
         <source>Rate limits your downloads to the specified amount. Ex: 200K</source>
         <target state="translated">Limita la velocitat de les baixades al valor indicat. P. ex.: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
+      </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">No hi ha res per veure més tard</target>
+        <note priority="1" from="description">Empty Watch later title</note>
       </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
@@ -5073,6 +5088,11 @@
         <source>Failed to get file information from the server.</source>
         <target state="translated">No s&apos;ha pogut obtenir informació del fitxer del servidor.</target>
       </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">Treu de Veure més tard</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
+      </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>
         <target state="translated">Ombra (accés complet) · <x id="PH" equiv-text="target"/></target>
@@ -5784,6 +5804,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">L&apos;escaneig de metadades ha acabat. L&apos;aplicació està preparant les baixades.</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">No s&apos;ha pogut actualitzar Veure més tard. Torna-ho a provar.</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>

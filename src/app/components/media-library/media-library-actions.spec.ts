@@ -37,6 +37,8 @@ describe('Media library actions', () => {
       downloadPlaylistFromServer: vi.fn(),
       files_changed: new Subject<boolean>(),
       playlists_changed: new Subject<boolean>(),
+      hasPermission: () => true,
+      isShadowReadOnly: false,
       categories_changed: new Subject<boolean>(),
       library_changed: new Subject<void>(),
       openSnackBar: vi.fn()
@@ -235,6 +237,82 @@ describe('Media library actions', () => {
       component.toggleFavorite(item);
       expect(item.favorite).toBe(false);
       expect(posts.updateFile.mock.calls).toEqual([['clip', { favorite: true }], ['clip', { favorite: false }]]);
+    });
+
+    // What the side menu goes by. The library itself asks for its files with other arguments.
+    const counts = () => posts.getAllFiles.mock.calls.filter(call => call[9] === true && call[1]?.[1] === 1).length;
+
+    it('marks a file to watch later and takes the mark away, and has them counted each time', () => {
+      const item = { ...file } as DatabaseFile;
+      component.toggleWatchLater(item);
+      expect(item.watch_later).toBe(true);
+      component.toggleWatchLater(item);
+      expect(item.watch_later).toBe(false);
+      expect(posts.updateFile.mock.calls).toEqual([['clip', { watch_later: true }], ['clip', { watch_later: false }]]);
+      expect(counts()).toBe(2);
+    });
+
+    it.each(['refused', 'error'])('puts the mark back when the server %s', outcome => {
+      posts.updateFile.mockReturnValue(outcome === 'error' ? throwError(() => new Error('offline')) : of({ success: false }));
+      const item = { ...file } as DatabaseFile;
+      component.toggleWatchLater(item);
+      expect(item.watch_later).toBe(false);
+      expect(posts.openSnackBar).toHaveBeenCalledWith('Could not update Watch later. Please try again.');
+      expect(counts()).toBe(0);
+    });
+
+    it('has them counted again when one of them is deleted', () => {
+      const marked = { ...file, watch_later: true } as DatabaseFile;
+      component.paged_data = [marked, { ...file, uid: 'other' }];
+      component.deleteNormalFile(marked);
+      expect(counts()).toBe(1);
+      component.deleteNormalFile(component.paged_data[0] ?? { ...file, uid: 'other' });
+      expect(counts()).toBe(1);
+    });
+  });
+
+  describe('the Watch later page', () => {
+    const marked = { ...file, watch_later: true } as DatabaseFile;
+
+    beforeEach(() => {
+      localStorage.setItem(component.libraryTabStorageKey, '1');
+      posts.initialized = true;
+      posts.config.Downloader = { use_youtubedl_archive: false };
+      posts.theme = { ghost_primary: '#000', ghost_secondary: '#111' };
+      posts.viewedLibraryUid = 'bob';
+      posts.hasPermission = () => true;
+      posts.getAllFiles.mockReturnValue(of({ files: [marked], file_count: 1 }));
+      fixture = TestBed.createComponent(MediaLibraryComponent);
+      component = fixture.componentInstance;
+      component.watchLater = true;
+      fixture.detectChanges();
+    });
+
+    const text = () => fixture.nativeElement.textContent;
+
+    it('lists your own marked files under its title, with no tabs', () => {
+      const [, , , , , , , , library, watch_later] = posts.getAllFiles.mock.calls[0];
+      expect([library, watch_later]).toEqual([null, true]);
+      expect(fixture.nativeElement.querySelector('h1.page-title').textContent).toBe('Watch later');
+      expect(fixture.nativeElement.querySelector('.library-switcher')).toBeNull();
+      expect(text()).toContain('Road trip');
+      // The queue the player goes on with is this list.
+      expect(component.getPlayerQueueParams().queue_watch_later_filter).toBe('true');
+    });
+
+    it('drops a file whose mark is taken away, and says how to add one when none is left', () => {
+      posts.getAllFiles.mockReturnValue(of({ files: [], file_count: 0 }));
+      component.toggleWatchLater(component.paged_data[0]);
+      fixture.detectChanges();
+      expect(posts.updateFile).toHaveBeenCalledWith('clip', { watch_later: false });
+      expect(component.paged_data).toEqual([]);
+      expect(text()).toContain('Nothing to watch later');
+    });
+
+    it('is not reloaded when another library is opened', () => {
+      posts.getAllFiles.mockClear();
+      posts.library_changed.next();
+      expect(posts.getAllFiles).not.toHaveBeenCalled();
     });
   });
 

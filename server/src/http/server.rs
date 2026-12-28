@@ -39,8 +39,18 @@ const SHUTDOWN_GRACE: Duration = Duration::from_secs(5);
 const COMPRESS_FROM: u64 = 1024;
 
 /// The pages of the interface, which its own router tells apart.
-const PAGES: [&str; 9] =
-    ["/", "/downloads", "/subscriptions", "/subscription", "/live", "/settings", "/login", "/duplicates", "/tasks"];
+const PAGES: [&str; 10] = [
+    "/",
+    "/downloads",
+    "/watch-later",
+    "/subscriptions",
+    "/subscription",
+    "/live",
+    "/settings",
+    "/login",
+    "/duplicates",
+    "/tasks",
+];
 
 async fn listen(port: u16) -> Result<TcpListener> {
     // Every address of both families, or of IPv4 alone on a machine without IPv6.

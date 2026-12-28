@@ -466,6 +466,11 @@
         <target state="translated">Ogranicza szybkość pobierania do podanej wartości. Np. 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">Nic do obejrzenia później</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">Następne</target>
@@ -1119,6 +1124,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">Skanowanie metadanych zakończone. Aplikacja przygotowuje teraz zadania pobierania.</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">Nie udało się zaktualizować listy Do obejrzenia. Spróbuj ponownie.</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>
@@ -2478,6 +2487,11 @@
         <source>Seek</source>
         <target state="translated">Przewijanie</target>
         <note priority="1" from="description">Seek bar label</note>
+      </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">Do obejrzenia</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
       </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
@@ -3946,6 +3960,11 @@
       <trans-unit id="2734512985872312443" datatype="html">
         <source>Failed to get file information from the server.</source>
         <target state="translated">Nie udało się uzyskać informacji o pliku z serwera.</target>
+      </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">Usuń z listy Do obejrzenia</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
       </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>
@@ -6306,6 +6325,11 @@
         <source>Has to be a whole number from 1 to 10000.</source>
         <target state="translated">Musi to być liczba całkowita od 1 do 10000.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
+      </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">Aby zachować tu plik, otwórz jego menu w bibliotece i wybierz Do obejrzenia.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
       </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>

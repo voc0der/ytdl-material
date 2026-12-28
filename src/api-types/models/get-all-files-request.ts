@@ -32,4 +32,9 @@ export interface GetAllFilesRequest {
    * Filter files by title
    */
   text_search?: string;
+
+  /**
+   * If set to true, only gets files marked to watch later
+   */
+  watch_later_filter?: boolean;
 }

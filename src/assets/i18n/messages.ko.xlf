@@ -27,6 +27,11 @@
         <target state="translated">다운로드 속도를 지정한 값으로 제한합니다. 예: 200K</target>
         <note priority="1" from="description">Download rate limit input hint</note>
       </trans-unit>
+      <trans-unit id="3036648338622127067" datatype="html">
+        <source>Nothing to watch later</source>
+        <target state="translated">나중에 볼 항목이 없습니다</target>
+        <note priority="1" from="description">Empty Watch later title</note>
+      </trans-unit>
       <trans-unit id="3039383571884742514" datatype="html">
         <source>Up next</source>
         <target state="translated">다음 순서</target>
@@ -2605,6 +2610,11 @@
         <target state="translated">1에서 10000 사이의 정수여야 합니다.</target>
         <note priority="1" from="description">Max comments per video invalid hint</note>
       </trans-unit>
+      <trans-unit id="7574058144366592806" datatype="html">
+        <source>To keep a file here, open its menu in your library and select Watch later.</source>
+        <target state="translated">파일을 여기에 보관하려면 라이브러리에서 파일의 메뉴를 열고 나중에 보기를 선택하세요.</target>
+        <note priority="1" from="description">Empty Watch later text</note>
+      </trans-unit>
       <trans-unit id="7582678508903975638" datatype="html">
         <source>Regular link</source>
         <target state="translated">일반 링크</target>
@@ -3206,6 +3216,11 @@
         <source>Failed to get file information from the server.</source>
         <target state="translated">서버에서 파일 정보를 가져오지 못했습니다.</target>
       </trans-unit>
+      <trans-unit id="2735571276042621262" datatype="html">
+        <source>Remove from Watch later</source>
+        <target state="translated">나중에 보기에서 제거</target>
+        <note priority="1" from="description">Remove from Watch later menu item</note>
+      </trans-unit>
       <trans-unit id="2741978587628149987" datatype="html">
         <source>Shadow (full access) · <x id="PH" equiv-text="target"/></source>
         <target state="translated">섀도(전체 액세스) · <x id="PH" equiv-text="target"/></target>
@@ -3559,6 +3574,11 @@
         <target state="translated">탐색</target>
         <note priority="1" from="description">Seek bar label</note>
       </trans-unit>
+      <trans-unit id="5142526394575287245" datatype="html">
+        <source>Watch later</source>
+        <target state="translated">나중에 보기</target>
+        <note priority="1" from="description">Watch later menu item, page title and navigation link</note>
+      </trans-unit>
       <trans-unit id="5146398958364876914" datatype="html">
         <source>Sort</source>
         <target state="translated">정렬</target>
@@ -3771,6 +3791,10 @@
       <trans-unit id="5352551108588238140" datatype="html">
         <source>The metadata scan finished. The app is preparing download jobs now.</source>
         <target state="translated">메타데이터 검사가 끝났습니다. 다운로드 작업을 준비하고 있습니다.</target>
+      </trans-unit>
+      <trans-unit id="5363408549235478645" datatype="html">
+        <source>Could not update Watch later. Please try again.</source>
+        <target state="translated">나중에 보기를 업데이트하지 못했습니다. 다시 시도하세요.</target>
       </trans-unit>
       <trans-unit id="5364524242393276144" datatype="html">
         <source>Rename clips</source>

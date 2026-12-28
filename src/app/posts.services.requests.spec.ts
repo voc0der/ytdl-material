@@ -46,7 +46,7 @@ const REQUESTS: ExpectedRequest[] = [
   {call: 'getMp4s', send: s => s.getMp4s(), method: 'GET', url: 'getMp4s'},
   {call: 'getFile', send: s => s.getFile('file-1', 'owner-1'), method: 'POST', url: 'getFile', body: {uid: 'file-1', uuid: 'owner-1'}},
   {call: 'getAllFiles', send: s => s.getAllFiles({by: 'registered', order: -1}, [0, 10], 'cats'), method: 'POST', url: 'getAllFiles',
-    body: {sort: {by: 'registered', order: -1}, range: [0, 10], text_search: 'cats', file_type_filter: 'both', favorite_filter: false, sub_id: null,
+    body: {sort: {by: 'registered', order: -1}, range: [0, 10], text_search: 'cats', file_type_filter: 'both', favorite_filter: false, watch_later_filter: false, sub_id: null,
       include_chapters: false, category_filter_uids: null}},
   {call: 'updateFile', send: s => s.updateFile('file-1', {title: 'New'}), method: 'POST', url: 'updateFile', body: {uid: 'file-1', change_obj: {title: 'New'}}},
   {call: 'deleteFile', send: s => s.deleteFile('file-1', true), method: 'POST', url: 'deleteFile', body: {uid: 'file-1', blacklistMode: true}},
