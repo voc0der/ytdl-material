@@ -33,7 +33,7 @@ Use a published version tag or recorded image digest when you need to reproduce 
 - Deleting an account deletes its media when the users folder is a relative path, such as the default `users/`. 1.4.5 left the files on disk.
 - The server stops when PostgreSQL or MongoDB cannot be reached, instead of going on with the local database. Keep a restart policy such as `restart: always`, so that it tries again.
 - A [hook](hooks.md) that uses `node`, `npm` or `pm2` has to install it.
-- To go back, change the tag to `v1.4.5` and recreate the container.
+- To go back, change the tag to `v1.4.5`, give the variables their old names, and recreate the container.
 
 The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-from-145-and-earlier).
 
