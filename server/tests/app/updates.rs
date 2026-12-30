@@ -133,6 +133,20 @@ fn the_latest_release_takes_the_place_of_the_server() {
 }
 
 #[test]
+fn one_update_is_made_at_a_time() {
+    let turn = Arc::new(Mutex::new(()));
+    let kept = turn.clone();
+    let installed = install(move |_| kept.lock().map(|_| None).unwrap());
+    let held = turn.lock().unwrap();
+    installed.update(json!({}));
+    installed.app.wait("the release is asked for", || !installed.github.asked().is_empty());
+    installed.update(json!({}));
+    installed.app.logged("An update is under way already.");
+    drop(held);
+    installed.fails(json!({"tag": "v96.0.0"}), "404");
+}
+
+#[test]
 fn an_update_that_cannot_be_used_changes_nothing() {
     let broken = release("#!/bin/sh\necho 'made for another computer' >&2\nexit 1\n");
     let installed = install(move |asked| match asked.path.as_str() {
@@ -215,4 +229,79 @@ fn yt_dlp_is_fetched_and_kept_up_to_date() {
     let app = start(root, "stable");
     app.logged("Failed to check yt-dlp version for an update");
     assert!(app.root.read(binary).contains("echo 2026.12.28.1"));
+}
+
+#[test]
+fn yt_dlp_is_fetched_when_a_download_needs_it() {
+    let authority = Authority::new();
+    // Nothing is answered for as long as this is locked.
+    let is_up = Arc::new(Mutex::new(false));
+    let up = is_up.clone();
+    let github =
+        Service::secure(&authority, &HOSTS, move |asked| match (*up.lock().unwrap(), asked.headers["host"].as_str()) {
+            (false, _) => (503, None, vec![]),
+            (true, "api.github.com") => json(200, &json!({"tag_name": "2026.12.20"})),
+            (true, _) => (200, None, b"#!/bin/sh\nexec sleep 60\n".to_vec()),
+        });
+    let proxy = github.proxy();
+    let start = |env: &[(&str, &str)]| {
+        let env = [&[("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", "appdata/authority.pem")], env].concat();
+        App::prepared(&env, |root| {
+            root.write("appdata/authority.pem", &authority.pem);
+            root.write_json("appdata/youtube-dl.json", &json!({"yt-dlp": "2026.01.01"}));
+        })
+    };
+    start(&[("ytdl_default_downloader", "other")]).logged("Unsupported downloader fork: other");
+
+    let app = start(&[("ytdl_logger_level", "debug")]);
+    app.logged("Could not update yt-dlp: could not fetch version");
+    let (mut answer, before) = (is_up.lock().unwrap(), github.asked().len());
+    *answer = true;
+    let download =
+        app.post("/api/downloadFile").json(json!({"url": crate::site::watch("one")})).ok()["download"].take();
+    app.wait("yt-dlp is asked for", || github.asked().len() > before);
+    // Another one finds it there once it has waited for it.
+    app.post("/api/downloadFile").json(json!({"url": crate::site::watch("two")})).ok();
+    let uid = json!({"download_uid": download["uid"]});
+    let post =
+        |route: &str, body: serde_json::Value| app.post(&format!("/api/{route}")).json(body).ok()["success"].take();
+    std::thread::scope(|scope| {
+        // The task waits for that, and its schedule for the task.
+        scope.spawn(|| post("runTask", json!({"task_key": "youtubedl_update_check"})));
+        app.wait("the task runs", || app.task("youtubedl_update_check")["running"] == true);
+        let soon = json!({"type": "timestamp", "data": {"timestamp": chrono::Utc::now().timestamp_millis() + 100}});
+        assert_eq!(
+            post("updateTaskSchedule", json!({"task_key": "youtubedl_update_check", "new_schedule": soon})),
+            true
+        );
+        app.logged("Skipping running task youtubedl_update_check as it is already in progress.");
+        // Nobody waits for the download any more once yt-dlp is there.
+        assert_eq!(post("cancelDownload", uid.clone()), true);
+        drop(answer);
+    });
+    app.logged("yt-dlp args:");
+    app.wait("the task ends", || app.task("youtubedl_update_check")["running"] == false);
+    assert_eq!(app.task("youtubedl_update_check")["error"], serde_json::Value::Null);
+    assert_eq!(app.root.read_json("appdata/youtube-dl.json")["yt-dlp"]["version"], "2026.12.20");
+    let cancelled = app.post("/api/download").json(uid).ok()["download"].take();
+    assert_eq!((&cancelled["cancelled"], &cancelled["running"]), (&json!(true), &json!(false)), "{cancelled}");
+
+    // One that comes as the server stops is not run any more.
+    *is_up.lock().unwrap() = false;
+    let mut app = start(&[]);
+    app.logged("Could not update yt-dlp: could not fetch version");
+    let (mut answer, before) = (is_up.lock().unwrap(), github.asked().len());
+    *answer = true;
+    let request = json!({"url": crate::site::watch("one")}).to_string();
+    let mut asking = app.connect();
+    let head = "POST /api/getFileFormats HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n";
+    write!(asking, "{head}Content-Length: {}\r\n\r\n{request}", request.len()).unwrap();
+    app.wait("yt-dlp is asked for", || github.asked().len() > before);
+    // SAFETY: the server has not been waited for, so the id is still its own.
+    unsafe { libc::kill(app.pid(), libc::SIGTERM) };
+    app.logged("Stopping.");
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    drop(answer);
+    assert!(app.ended().success());
+    assert!(app.output().contains("The server is stopping."), "{}", app.output());
 }

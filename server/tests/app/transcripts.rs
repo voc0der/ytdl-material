@@ -63,21 +63,30 @@ fn film(path: &std::path::Path, with_picture: bool) {
 struct Server {
     app: App,
     model: Service,
-    /// What the model answers next, or a status it fails with.
-    says: Arc<Mutex<Result<&'static str, u16>>>,
+    /// What the model answers next, or a status it fails with. It does not answer for as long as
+    /// this is locked.
+    says: Arc<Mutex<Result<String, u16>>>,
 }
 
 impl Server {
     fn start() -> Self {
-        let says = Arc::new(Mutex::new(Ok("What the model wrote.")));
+        Self::with(&[])
+    }
+
+    /// Has these videos of a moment beside the film.
+    fn with(others: &[&str]) -> Self {
+        let says = Arc::new(Mutex::new(Ok("What the model wrote.".to_string())));
         let kept = says.clone();
-        let model = Service::start(move |_| match *kept.lock().unwrap() {
+        let model = Service::start(move |_| match &*kept.lock().unwrap() {
             Ok(text) => json(200, &json!({"choices": [{"message": {"role": "assistant", "content": text}}]})),
-            Err(status) => json(status, &json!({"error": {"message": "Out of memory"}})),
+            Err(status) => json(*status, &json!({"error": {"message": "Out of memory"}})),
         });
-        let app = App::prepared(&[], |root| {
+        let app = App::prepared(&[("ytdl_logger_level", "debug")], |root| {
             let path = root.add_sample("video", Sample::Video, "film", json!({"id": "film", "title": "Film"}));
             film(&path, true);
+            for name in others {
+                root.add_sample("video", Sample::Video, name, json!({"id": name, "title": name}));
+            }
         });
         app.post("/api/runTask").json(json!({"task_key": "missing_db_records"})).expect(200);
         Self { app, model, says }
@@ -115,7 +124,24 @@ impl Server {
     }
 
     fn uid(&self) -> String {
-        each(&self.app.get("/api/getMp4s").ok()["mp4s"], "uid").remove(0)
+        self.uid_of("Film")
+    }
+
+    fn uid_of(&self, title: &str) -> String {
+        let files = self.app.get("/api/getMp4s").ok()["mp4s"].take();
+        text(&list(&files).iter().find(|file| file["title"] == title).unwrap()["uid"])
+    }
+
+    /// Asks for one file, and gives why not when that is refused.
+    fn ask(&self, uid: &str) -> Option<String> {
+        self.post("/api/transcribeFile", json!({"uid": uid}))["error"].as_str().map(String::from)
+    }
+
+    /// Waits for the end of what was asked for, and gives why it failed.
+    fn why(&self, uid: &str) -> String {
+        let status = || self.post("/api/getTranscriptionStatus", json!({"uid": uid}));
+        self.app.wait("it ends", || status()["status"] != "transcribing");
+        status()["error"].as_str().unwrap_or("").into()
     }
 
     fn transcript(&self) -> Value {
@@ -141,6 +167,7 @@ fn whisper_writes_down_what_is_said_and_leaves_silence_out() {
     server.set(json!({"whisper_url": whisper()}));
     let one = |transcribed: u32, skipped: u32| json!({"transcribed": transcribed, "skipped": skipped, "failed": 0});
     assert_eq!(server.run(), (one(1, 0), String::new()));
+    server.app.logged("ms answered.");
 
     let transcript = server.transcript();
     assert_eq!(transcript["text"], "30 seconds of words\n\n5 seconds of words");
@@ -210,6 +237,16 @@ fn a_file_that_fails_is_told_of_and_keeps_what_it_had() {
     assert_eq!(status()["status"], "failed");
     assert!(text(&status()["error"]).contains("500"), "{}", status());
 
+    // Once it works, it is no longer one that failed.
+    let failed_at = || server.app.database()["files"][0]["transcription_failed_at"].take();
+    assert!(failed_at().is_number());
+    *server.says.lock().unwrap() = Ok("Once upon a time.".into());
+    assert_eq!(server.run().0, json!({"transcribed": 1, "skipped": 0, "failed": 0}));
+    assert_eq!(failed_at(), Value::Null);
+    *server.says.lock().unwrap() = Ok("x".repeat(2 << 20));
+    assert_eq!(server.ask(&uid), None);
+    assert_eq!(server.why(&uid), "The transcript exceeds the storage limit.");
+
     // A server that is not there fails the run, and not each file.
     server.set(json!({"whisper_url": "tcp://127.0.0.1:1"}));
     server.options(json!({"max_files": 5, "audio_style": "exact", "vision_style": "off"}));
@@ -265,4 +302,79 @@ fn a_run_ends_as_the_settings_change() {
     assert!(text(&task()["error"]).contains("stopped because AI settings changed"), "{}", task());
     drop(sender);
     assert_eq!(server.transcript(), Value::Null);
+}
+
+#[test]
+fn so_many_files_are_written_up_at_once() {
+    let others = ["a", "b", "c", "d"];
+    let server = Server::with(&others);
+    server.set(json!({"model": "gemma", "vision": true}));
+    server.options(json!({"max_files": 5, "audio_style": "exact", "vision_style": "brief"}));
+    let uids = others.map(|title| server.uid_of(title));
+    let asked = |count: usize| server.app.wait("the model is asked", || server.model.asked().len() == count);
+    let answer = server.says.lock().unwrap();
+    for uid in &uids[..3] {
+        assert_eq!(server.ask(uid), None);
+    }
+    asked(3);
+    let refused = server.ask(&uids[3]).unwrap();
+    assert!(refused.starts_with("Too many files are being transcribed at once."), "{refused}");
+    // The task leaves those that somebody asked for.
+    server.app.start_task("auto_transcribe", json!({"max_files": 1, "audio_style": "exact", "vision_style": "brief"}));
+    asked(4);
+    drop(answer);
+    let mut task = Value::Null;
+    server.app.wait("the run ends", || {
+        task = server.app.task("auto_transcribe");
+        task["running"] == false
+    });
+    // One is as many as it is to do.
+    assert_eq!((&task["result"]["transcribed"], &task["error"]), (&json!(1), &Value::Null), "{task}");
+    for uid in &uids[..3] {
+        assert_eq!(server.why(uid), "");
+    }
+    let (result, _) = server.run();
+    assert_eq!((&result["transcribed"], &result["failed"]), (&json!(1), &json!(0)));
+}
+
+#[test]
+fn a_file_that_changes_meanwhile_is_left_alone() {
+    let server = Server::with(&["a"]);
+    let settings = json!({"model": "gemma", "vision": true});
+    server.set(settings.clone());
+    server.options(json!({"max_files": 5, "audio_style": "exact", "vision_style": "brief"}));
+    let (uid, path) = (server.uid_of("a"), server.app.root.at("video/a.mp4"));
+    let asked_and = |change: &dyn Fn()| {
+        let (answer, before) = (server.says.lock().unwrap(), server.model.asked().len());
+        assert_eq!(server.ask(&uid), None);
+        server.app.wait("the model is asked", || server.model.asked().len() > before);
+        change();
+        drop(answer);
+        server.why(&uid)
+    };
+    let why = asked_and(&|| film(&path, false));
+    assert_eq!(why, "Media changed during transcription; the result was discarded.");
+
+    // What it is by now has only sound, which nothing hears.
+    server.ask(&uid);
+    assert!(server.why(&uid).starts_with("Nothing can hear this file's sound, and it has no picture"));
+    let words = server.app.root.write("words.srt", "1\n00:00:00,000 --> 00:00:01,000\nHello\n");
+    let mut made = Command::new("ffmpeg");
+    made.args(["-loglevel", "error", "-y", "-i"]).arg(&words).args(["-c:s", "mov_text"]).arg(&path);
+    assert!(made.status().unwrap().success());
+    server.ask(&uid);
+    assert_eq!(server.why(&uid), "This file has no sound, and no picture to describe.");
+
+    // Changing the settings ends what somebody asked for, too.
+    film(&path, true);
+    let why = asked_and(&|| server.set(json!({"model": "other", "vision": true})));
+    assert_eq!(why, "Transcription stopped because AI settings changed.");
+    server.set(settings);
+    // It leads out of the library.
+    let why = asked_and(&|| {
+        let elsewhere = server.app.root.at("elsewhere.mp4");
+        std::fs::rename(&path, &elsewhere).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, &path).unwrap();
+    });
+    assert_eq!(why, "Media is no longer available.");
 }

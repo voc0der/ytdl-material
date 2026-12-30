@@ -339,9 +339,7 @@ impl Open {
                     kept.push(track);
                     continue;
                 }
-                if !is_under_way {
-                    settle(&mut track, download.as_ref());
-                }
+                settle(&mut track, download.as_ref());
             }
             removed += 1;
             let file = track.filled("file_uid").filter(|uid| track.is_truthy("downloaded") && !wanted.contains(*uid));
@@ -575,9 +573,8 @@ async fn wait(app: &'static App, source: Source, uid: &str, kind: Kind, searches
             (look.waiting, again)
         };
         if !again.is_empty() {
-            if !searches.look_for(app, source, uid, again, kind).await? {
-                return Ok(false);
-            }
+            // The sync can be gone after that, which the next look finds.
+            searches.look_for(app, source, uid, again, kind).await?;
             continue;
         }
         if !waiting {
@@ -668,11 +665,9 @@ pub async fn download_finished(app: &'static App, uid: &str) -> Result<()> {
     let Some(download) = app.db.get(TABLE, &Filter::by("uid", uid)).await? else { return Ok(()) };
     let mark = download.value("options").value("playlistSync");
     let source = SOURCES.into_iter().find(|source| Some(source.key()) == mark.text("source"));
-    let (Some(source), Some(sync)) = (source, mark.filled("sync_uid")) else { return Ok(()) };
     let has_file = download.list("file_uids").first().is_some_and(js::truthy);
-    if !download.is_truthy("finished") || download.is_truthy("error") || !has_file {
-        return Ok(());
-    }
+    let is_done = download.is_truthy("finished") && !download.is_truthy("error") && has_file;
+    let (Some(source), Some(sync), true) = (source, mark.filled("sync_uid"), is_done) else { return Ok(()) };
     let Some(mut sync) = Open::of(app, source, sync).await? else { return Ok(()) };
     // It is of no use to a sync that has changed to the other kind since.
     let is_wanted = kind_named(download.text("type")) == Some(sync.kind);

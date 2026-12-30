@@ -51,6 +51,7 @@ mod spotify;
 mod startup;
 mod streams;
 mod subscription_checks;
+mod subscription_troubles;
 mod subscriptions;
 mod tasks;
 mod transcripts;

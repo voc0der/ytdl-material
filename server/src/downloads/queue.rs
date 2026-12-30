@@ -726,6 +726,17 @@ pub async fn clear_finished(app: &App, filter: Filter) -> Result<()> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_step_that_is_stopped_begins_anew() {
+        let back = |download: Value| step_back(&download, json!({"paused": true}));
+        let changes =
+            |index: Value| json!({"paused": true, "finished_step": true, "step_index": index, "running": false});
+        assert_eq!(back(json!({"running": true, "step_index": 2})), changes(json!(1)));
+        let first = json!({"paused": true, "finished_step": true, "running": false});
+        assert_eq!(back(json!({"running": true, "step_index": 0})), first);
+        assert_eq!(back(json!({"finished_step": true, "step_index": 1})), json!({"paused": true, "running": false}));
+    }
+
     fn download(uid: &str, options: Value) -> Value {
         json!({"uid": uid, "url": format!("https://example.com/{uid}"), "options": options})
     }

@@ -172,6 +172,11 @@ impl Stoppable {
         *self.stopped.borrow()
     }
 
+    /// Fails once it is stopped.
+    pub fn go_on(&self) -> std::result::Result<(), Stopped> {
+        if self.is_stopped() { Err(Stopped) } else { Ok(()) }
+    }
+
     /// Stops it, and gives the process that may still have to end.
     pub fn stop(&self) -> Option<Arc<Process>> {
         self.stopped.send_replace(true);
@@ -186,21 +191,17 @@ impl Stoppable {
         urls: &[&str],
         listener: Listener,
     ) -> std::result::Result<Run, Stopped> {
-        if self.is_stopped() {
-            return Err(Stopped);
-        }
+        self.go_on()?;
         let running = start(app, fork, arguments, urls, listener).await;
         let process = running.process.clone();
         *self.process.lock().unwrap_or_else(PoisonError::into_inner) = process.clone();
         // Stopped before there was a process to stop.
-        if self.is_stopped()
-            && let Some(process) = process
-        {
+        if let (Err(Stopped), Some(process)) = (self.go_on(), process) {
             process.kill().await;
         }
         let run = running.wait().await;
         self.process.lock().unwrap_or_else(PoisonError::into_inner).take();
-        if self.is_stopped() { Err(Stopped) } else { Ok(run) }
+        self.go_on().map(|()| run)
     }
 
     /// Waits for something else than yt-dlp, but no longer than until it is stopped.
@@ -221,6 +222,16 @@ pub struct Running {
 impl Running {
     pub async fn wait(self) -> Run {
         self.result.await.unwrap_or_else(|error| Run::not_started(error.to_string()))
+    }
+
+    /// Stops it when it takes longer than this, and gives None then.
+    async fn wait_within(self, limit: Duration) -> Option<Run> {
+        let process = self.process.clone();
+        let run = tokio::time::timeout(limit, self.wait()).await.ok();
+        if let (None, Some(process)) = (&run, process) {
+            process.kill().await;
+        }
+        run
     }
 }
 
@@ -402,13 +413,7 @@ pub async fn run_within(
     url: &str,
     limit: Duration,
 ) -> Option<Run> {
-    let running = start(app, fork, arguments, &[url], Listener::default()).await;
-    let process = running.process.clone();
-    let run = tokio::time::timeout(limit, running.wait()).await.ok();
-    if let (None, Some(process)) = (&run, process) {
-        process.kill().await;
-    }
-    run
+    start(app, fork, arguments, &[url], Listener::default()).await.wait_within(limit).await
 }
 
 /// Which version each copy is, as it was noted when it was fetched.
@@ -509,10 +514,9 @@ async fn fetch(repository: &str, fork: &str) -> Result<()> {
         file.sync_all().await?;
         drop(file);
         let mode = tokio::fs::metadata(&temporary).await?.permissions().mode() & 0o777;
-        if mode & 0o700 != 0o700 {
-            // Some network shares refuse this, and give their files a mode of their own anyway.
-            let _ = tokio::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(mode | 0o700)).await;
-        }
+        // The umask can have left it less. Some network shares refuse this, and give their files a
+        // mode of their own anyway.
+        let _ = tokio::fs::set_permissions(&temporary, std::fs::Permissions::from_mode(mode | 0o700)).await;
         Ok(tokio::fs::rename(&temporary, &target).await?)
     };
     let written = write.await;
@@ -590,6 +594,26 @@ mod tests {
         let output = read_output(text.as_bytes(), Listener { line: None, item: Some(item) }).await;
         assert_eq!(received.iter().collect::<Vec<_>>(), [json!({"id": 1}), json!({"id": 2})]);
         assert!(output.items.is_empty() && !output.broken);
+    }
+
+    #[tokio::test]
+    async fn one_that_takes_too_long_is_stopped() {
+        let running = |seconds: &str| {
+            let mut child = tokio::process::Command::new("sleep").arg(seconds).process_group(0).spawn().unwrap();
+            let process = Arc::new(Process::new(child.id().unwrap() as i32));
+            let watched = process.clone();
+            let result = tokio::spawn(async move {
+                let status = child.wait().await.unwrap();
+                watched.ended();
+                Run::not_started(status.to_string())
+            });
+            Running { process: Some(process), result }
+        };
+        assert!(running("0").wait_within(Duration::from_secs(60)).await.is_some());
+        let endless = running("600");
+        let process = endless.process.clone().unwrap();
+        assert!(endless.wait_within(Duration::from_millis(1)).await.is_none());
+        assert!(process.group.lock().unwrap().is_none());
     }
 
     #[test]

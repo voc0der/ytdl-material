@@ -102,6 +102,16 @@ fn the_last_part_to_go_lets_the_others_be_put_together() {
 }
 
 #[test]
+fn parts_of_one_video_lead_to_that_video() {
+    let done = json!({"finished": true, "file_uids": ["a"]});
+    let queue = [part("first", 1, done.clone()), part("second", 2, done), part("last", 3, json!({"paused": true}))];
+    let server = Server::with(&[QUEUE_ONLY], json!({"download_queue": queue, "files": [file("a")]}));
+    assert_eq!(server.press("cancelDownload", "last")["success"], true);
+    assert_eq!(server.download("first")["container"]["uid"], "a");
+    assert_eq!(server.0.database()["playlists"], json!([]));
+}
+
+#[test]
 fn a_playlist_with_a_file_that_is_gone_is_left_as_it_is() {
     let done = json!({"finished": true, "file_uids": ["a", "gone"], "playlist_batch_finalized": true,
         "playlist_batch_container_id": "p"});

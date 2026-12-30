@@ -154,6 +154,16 @@ pub async fn chat(settings: &Settings, messages: Value, temperature: f64) -> Res
 mod tests {
     use super::*;
 
+    #[tokio::test]
+    async fn says_when_nothing_answers() {
+        let silent = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = Url::parse(&format!("http://{}/v1", silent.local_addr().unwrap())).unwrap();
+        let client = client::builder().no_proxy().timeout(Duration::from_millis(1)).build().unwrap();
+        let error = client.get(url.clone()).send().await.unwrap_err();
+        let at = silent.local_addr().unwrap();
+        assert_eq!(explain(error, &url, ""), format!("The AI server at {at} did not answer in time."));
+    }
+
     #[test]
     fn passes_on_what_the_server_says() {
         let said = |body: &str| reason(body.as_bytes());

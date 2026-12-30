@@ -459,6 +459,11 @@ fn those_of_a_download_are_left_out_when_the_task_cannot_say_how_many() {
 fn none_are_put_back_while_all_are_deleted() {
     let (server, uids) = downloaded(&IDS[..3]);
     let path = |uid: &String| text(&server.file(&json!(uid))["path"]);
+    // One that waits for its turn has them already, as a player did not.
+    assert_eq!(server.post("retrieveComments", json!({"uid": uids[1]}))["success"], true);
+    server
+        .0
+        .wait("the second has them", || server.post("getComments", json!({"uid": uids[1]}))["comments"] != json!([]));
     std::fs::remove_file(path(&uids[2])).unwrap();
     server.0.start_task(TASK, json!({"delete_all": true}));
     server.0.wait("it has begun", || server.0.task(TASK)["running"] == true);
@@ -466,8 +471,8 @@ fn none_are_put_back_while_all_are_deleted() {
     assert_eq!(server.0.task(TASK)["running"], true);
     let_go(&server, &IDS, None);
     server.0.wait("it ends", || server.0.task(TASK)["running"] == false);
-    assert_eq!(server.0.task(TASK)["result"], json!({"deleted": 1, "failed": 0}));
-    assert_eq!(asked(&server).len(), 1);
+    assert_eq!(server.0.task(TASK)["result"], json!({"deleted": 2, "failed": 0}));
+    assert_eq!(asked(&server).len(), 2);
 
     std::fs::write(path(&uids[0]).replace(".mp4", ".info.json"), "{").unwrap();
     let task = server.0.run(TASK, json!({"delete_all": true}));

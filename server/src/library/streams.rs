@@ -39,3 +39,26 @@ pub fn set(uid: &str, request: &Value) -> Value {
     }
     stream
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn only_so_many_are_kept() {
+        let now = js::now_ms() / 1000;
+        let at = |time: i64| json!({"unix_timestamp": time, "playing": true, "other": 1});
+        assert_eq!(set("old", &at(now - 60)), json!({"unix_timestamp": now - 60, "playing": true}));
+        for number in 1..MOST {
+            set(&number.to_string(), &at(now));
+        }
+        // The one that fell silent makes room for one more.
+        set("new", &at(now));
+        assert!(get("old").is_none() && get("new").is_some());
+        set("another", &at(now));
+        assert!(get("another").is_none());
+        set("new", &at(now - 60));
+        assert!(get("new").is_none());
+    }
+}

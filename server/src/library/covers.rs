@@ -37,7 +37,7 @@ async fn write_source_picture(app: &'static App, file: &Value, target: &str) -> 
     if url.is_empty() {
         return false;
     }
-    let Ok(videos) = downloads::look_up_within(app, url, &["--skip-download".into()], LOOKUP_TIMEOUT).await else {
+    let Some(videos) = downloads::look_up_within(app, url, &["--skip-download".into()], LOOKUP_TIMEOUT).await else {
         return false;
     };
     let picture = videos.first().and_then(|video| video.text("thumbnail")).map(js::trim).unwrap_or("");

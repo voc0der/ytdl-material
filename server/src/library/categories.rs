@@ -192,6 +192,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn what_is_missing_is_looked_for_under_its_other_name() {
+        let metadata = json!({"path": "video/a.mp4", "uid": "u", "url": "https://a.example", "heatmap": {"value": 1}});
+        assert_eq!(property(&metadata, "_filename"), Some(&json!("video/a.mp4")));
+        assert_eq!(property(&metadata, "id"), Some(&json!("u")));
+        assert_eq!(property(&metadata, "webpage_url"), Some(&json!("https://a.example")));
+        assert_eq!(texts(property(&metadata, "heatmap")), [r#"{"value":1}"#]);
+        assert!(texts(property(&metadata, "fulltitle")).is_empty());
+    }
+
+    #[test]
     fn rules_are_read_in_order() {
         let rule = |operator: &str, comparator: &str, property: &str, value: &str| json!({"preceding_operator": operator, "comparator": comparator, "property": property, "value": value});
         let metadata = json!({"title": "Big News", "tags": ["one", "Two"], "uploader": "Ann"});

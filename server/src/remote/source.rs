@@ -185,6 +185,8 @@ mod tests {
         };
         assert_eq!(one(json!({})).unwrap(), (true, "video/mp4".into()));
         assert_eq!(one(json!({"vcodec": "none", "ext": "mp3"})).unwrap(), (true, "audio/mpeg".into()));
+        assert_eq!(one(json!({"vcodec": "none", "ext": "oga"})).unwrap(), (true, "audio/ogg".into()));
+        assert_eq!(one(json!({"ext": "webm"})).unwrap(), (true, "video/webm".into()));
         for change in [json!({"protocol": "m3u8_native"}), json!({"ext": "mkv"}), json!({"is_live": true})] {
             assert_eq!(one(change).unwrap(), (false, "video/mp4".into()));
         }
@@ -203,6 +205,9 @@ mod tests {
         assert!(arguments.contains("-ss 12.5 -headers User-Agent: agent\r\n -i https://media.example/v"));
         assert!(arguments.contains("-map 0:v:0? -map 1:a:0? -c copy") && arguments.matches("-ss").count() == 2);
         assert!(!source.remux(0.0).contains(&"-ss".into()));
+        let audio = json!({"url": "https://media.example/a", "protocol": "m3u8", "ext": "m4a", "vcodec": "none"});
+        assert!(Source::of(&audio).unwrap().remux(0.0).join(" ").contains("-frag_duration 1000000"));
+        assert!(!source.remux(0.0).contains(&"-frag_duration".into()));
     }
 
     #[test]

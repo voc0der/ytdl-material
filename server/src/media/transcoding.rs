@@ -369,3 +369,15 @@ pub async fn run_flight_test(app: &App) {
         ),
     });
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The clock runs ahead for as long as there is nothing to do but wait.
+    #[tokio::test(start_paused = true)]
+    async fn a_flight_test_does_not_go_on_without_an_end() {
+        let endless = ["-v", "error", "-re", "-f", "lavfi", "-i", "anullsrc", "-f", "null", "-"];
+        assert_eq!(attempt(&endless).await.unwrap_err(), "Flight test timed out after 30 seconds");
+    }
+}

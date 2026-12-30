@@ -9,6 +9,7 @@ use super::{QUESTION_LIMIT, WORK_LIMIT};
 use crate::error::Result;
 use crate::js::{self, Fields};
 use crate::log;
+use futures_util::FutureExt;
 use serde_json::{Map, Value, json};
 use std::io;
 use std::time::{Duration, Instant};
@@ -152,10 +153,7 @@ impl Whisper {
         let (from, mut to) = stream.split();
         // It can answer before it has heard everything, to say what is wrong. What that does to
         // the rest is of no interest.
-        let send = async {
-            let _ = to.write_all(events).await;
-            std::future::pending::<()>().await;
-        };
+        let send = to.write_all(events).then(|_| std::future::pending::<()>());
         let mut from = BufReader::new(from);
         tokio::select! {
             answer = read_answer(&mut from, wanted) => answer,

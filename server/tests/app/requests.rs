@@ -396,3 +396,91 @@ fn a_path_that_cannot_be_read_is_refused() {
     let app = App::start();
     assert_eq!(app.get("/api/thumbnail/%ff").send().status, 400);
 }
+
+#[test]
+fn what_cannot_be_done_with_the_log_is_said() {
+    let app = App::start();
+    let log = app.root.at("appdata/logs/combined.log");
+    std::fs::remove_file(&log).unwrap();
+    std::fs::create_dir(&log).unwrap();
+    assert_eq!(app.post("/api/logs").json(json!({})).ok(), json!({"logs": null, "success": false}));
+    app.logged("Failed to find logs file at the expected location");
+    assert_eq!(app.post("/api/clearAllLogs").json(json!({})).ok()["success"], false);
+    app.logged("Could not clear appdata/logs/combined.log");
+}
+
+#[test]
+fn a_setting_that_is_none_does_no_harm() {
+    let app = App::start();
+    app.change("Advanced", "logger_level", json!("loud"));
+    app.logged("loud is not a valid logger level! Choose one of the following: ");
+    app.get("/api/config").ok();
+
+    // Nor do settings without those of accounts, or a file without what the environment sets.
+    let mut config = app.get("/api/config").ok()["config_file"].take();
+    let accounts = config["YtdlMaterial"].as_object_mut().unwrap().remove("Users").unwrap();
+    let save = |config: &Value| app.post("/api/setConfig").json(json!({"new_config_file": config})).ok();
+    assert_eq!(save(&config)["success"], true);
+    // What is sent of header sign-in is not taken, also when somebody took it out of the file.
+    let accounts_of = || app.root.read_json("appdata/default.json")["YtdlMaterial"]["Users"].take();
+    let mut file = app.root.read_json("appdata/default.json");
+    file["YtdlMaterial"]["Users"].as_object_mut().unwrap().remove("header_auth");
+    app.root.write_json("appdata/default.json", &file);
+    config["YtdlMaterial"]["Users"] = accounts;
+    config["YtdlMaterial"]["Users"]["header_auth"] = json!({"enabled": true});
+    assert_eq!(save(&config)["success"], true);
+    assert!(accounts_of()["header_auth"].is_null(), "{}", accounts_of());
+    let (_, root) = app.stop();
+    let mut config = root.read_json("appdata/default.json");
+    config["YtdlMaterial"]["Users"].as_object_mut().unwrap().remove("header_auth");
+    root.write_json("appdata/default.json", &config);
+    let app = App::start_in(root, &[]).unwrap_or_else(|error| panic!("{error}"));
+    app.break_database();
+    app.change("Extra", "file_manager_enabled", json!(false));
+    app.repair_database();
+    assert_eq!(app.root.read_json("appdata/default.json")["YtdlMaterial"]["Extra"]["file_manager_enabled"], false);
+}
+
+#[test]
+fn a_body_of_nothing_is_one_without_fields() {
+    let app = App::start();
+    let sent = app.post("/api/getMp4s").set("Content-Type", "application/json").body("\u{feff}").send();
+    assert_ne!(sent.status, 400);
+}
+
+#[test]
+fn connections_are_taken_again_once_there_is_room() {
+    let app = App::start();
+    let limit = |most: &str| {
+        let set = std::process::Command::new("prlimit").arg(format!("--pid={}", app.pid())).arg(most).status();
+        assert!(set.unwrap().success());
+    };
+    limit("--nofile=3:4096");
+    let waiting = std::thread::scope(|scope| {
+        let waiting = scope.spawn(|| app.get("/api/config").send().status);
+        app.logged("Could not accept a connection: ");
+        limit("--nofile=1024:4096");
+        waiting.join().unwrap()
+    });
+    assert_eq!(waiting, 200);
+}
+
+#[test]
+fn a_page_with_nothing_to_show_says_why_not() {
+    let env = [("ytdl_multi_user_mode", "true"), ("ytdl_allow_burn_links", "true")];
+    let app = App::with(&env);
+    let admin = app.join("admin");
+    let post = |route: &str, body: Value| app.post(route).jwt(&admin).json(body);
+    post("/api/createBurnLink", json!({})).expect(400);
+    // Nobody is signed in, and no owner is named.
+    app.post("/api/getComments").json(json!({"uid": "a"})).expect(401);
+
+    let (app, video, _) = with_files();
+    assert_eq!(app.post("/api/getPlaylists").json(json!({"include_categories": true})).ok()["playlists"], json!([]));
+    let status = app.post("/api/getCommentRetrievalStatus").json(json!({"uid": video["uid"]})).ok();
+    assert_eq!(status["error"], "File could not be found");
+    let chat = |sub: Value| app.post("/api/getFullTwitchChat").json(json!({"id": "a", "type": "video", "sub": sub}));
+    assert_eq!(chat(json!({"name": "S"})).ok()["chat"], Value::Null);
+    chat(json!({"isPlaylist": true})).expect(500);
+    app.logged("The request has no sub.name");
+}

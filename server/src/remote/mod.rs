@@ -90,6 +90,18 @@ impl Remote {
         sessions.insert(session.id.clone(), session);
     }
 
+    /// The stream somebody opened. Somebody else's is answered as one that does not exist.
+    fn open(&self, id: &str, owner: Option<&str>) -> Result<Arc<Session>> {
+        let mut sessions = self.sessions();
+        let session = sessions.get(id).filter(|session| session.owner.as_deref() == owner).cloned();
+        let session = session.ok_or_else(|| Error::refused(404, "Stream not found. Open it again."))?;
+        if session.is_over() {
+            sessions.remove(id);
+            return Err(Error::refused(410, "The stream has expired. Open it again."));
+        }
+        Ok(session)
+    }
+
     /// Stops them all, as the server is stopping.
     pub fn close(&self) {
         self.sessions().clear();
@@ -222,5 +234,15 @@ mod tests {
         assert_eq!(sessions.len(), MOST_OF_ONE_OWNER + 1);
         assert!(sessions.contains_key("other") && !sessions.contains_key("over"));
         assert!(!sessions.contains_key("a2") && sessions.contains_key("a3"));
+    }
+
+    #[test]
+    fn one_is_open_to_its_owner_until_it_is_over() {
+        let (remote, now) = (Remote::default(), js::now_ms());
+        remote.keep(session("new", Some("a"), now));
+        remote.keep(session("old", None, now - LIFETIME_MS));
+        let status = |id: &str, owner: Option<&str>| remote.open(id, owner).map_err(|refusal| refusal.status).err();
+        assert_eq!([status("new", Some("a")), status("new", None), status("none", None)], [None, Some(404), Some(404)]);
+        assert_eq!([status("old", None), status("old", None)], [Some(410), Some(404)]);
     }
 }
