@@ -73,9 +73,6 @@ fn is_playable(app: &App, file: &Value) -> bool {
 /// Makes a link, for a file named by its uid or by its id on the site it came from.
 pub async fn create(app: &'static App, request: &Request) -> Result<Response> {
     let (multi_user, owner) = (app.config.multi_user(), request.user_uid());
-    // Everyone has files of their own there, and no other.
-    let is_known = !multi_user || owner.is_some();
-    let Some(()) = is_known.then_some(()) else { return Ok(Response::status(401).uncached()) };
     let nothing = Value::Null;
     let body = request.body().unwrap_or(&nothing);
     let file = match (body.field("uid"), body.field("youtube_id")) {
@@ -88,7 +85,7 @@ pub async fn create(app: &'static App, request: &Request) -> Result<Response> {
         Some(Value::Bool(transcode)) => *transcode,
         Some(_) => return Ok(Response::status(400).uncached()),
     };
-    let is_callers = |file: &Value| !multi_user || file.text("user_uid") == owner;
+    let is_callers = |file: &Value| !multi_user || (owner.is_some() && file.text("user_uid") == owner);
     let Some(file) = file.filter(|file| is_callers(file) && is_playable(app, file)) else {
         return Ok(Response::status(404).uncached());
     };

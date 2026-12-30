@@ -51,17 +51,12 @@ pub async fn look_up(
     answer(url, &fork, ytdlp::run(app, &fork, arguments, url).await)
 }
 
-/// The same, for something that can do without. It is given up on after a while.
-pub async fn look_up_within(
-    app: &'static App,
-    url: &str,
-    arguments: &[String],
-    limit: Duration,
-) -> Result<Vec<Value>, Failure> {
+/// The same, for something that can do without. It is given up on after a while, which gives None
+/// like any other failure.
+pub async fn look_up_within(app: &'static App, url: &str, arguments: &[String], limit: Duration) -> Option<Vec<Value>> {
     let (fork, arguments) = question(app, url, arguments, &Value::Null);
-    let run = ytdlp::run_within(app, &fork, arguments, url, limit).await;
-    let run = run.ok_or_else(|| Failure::new("info_retrieve_failed", format!("{fork} took too long to read {url}")))?;
-    answer(url, &fork, run)
+    let run = ytdlp::run_within(app, &fork, arguments, url, limit).await?;
+    answer(url, &fork, run).ok()
 }
 
 async fn ask(
