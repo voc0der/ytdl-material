@@ -182,3 +182,31 @@ fn a_view_is_counted_for_who_was_sent_a_playlist() {
     let share = json!({"uid": "nothing"});
     assert_eq!(app.post("/api/enableSharing").jwt(&alice).json(share).ok()["success"], false);
 }
+
+#[test]
+fn a_backup_does_not_bring_back_a_link_that_was_deleted() {
+    let app = server();
+    let addresses = || each(&app.database()["burn_links"], "slug");
+    for _ in 0..2 {
+        post(&app, "createBurnLink", json!({"uid": "film"}));
+    }
+    app.run("backup_local_db", json!({}));
+    let backups = post(&app, "getDBBackups", json!({}));
+    let slugs = addresses();
+    let links = post(&app, "getSharedLinks", json!({}))["links"].take();
+    let first = list(&links).iter().find(|link| link.to_string().contains(&slugs[0])).unwrap().clone();
+    assert_eq!(post(&app, "deleteSharedLink", first)["success"], true);
+    let restored = post(&app, "restoreDBBackup", json!({"file_name": backups["db_backups"][0]["name"]}));
+    assert_eq!(restored["success"], true);
+    assert_eq!(addresses(), slugs[1..]);
+}
+
+#[test]
+fn a_limit_that_cannot_be_applied_is_told_of() {
+    let app = server();
+    post(&app, "enableSharing", json!({"uid": "film", "is_playlist": false}));
+    app.break_database();
+    app.change("Extra", "share_expiry_days", json!(1));
+    app.logged("Could not apply the shared link expiry: ");
+    app.repair_database();
+}

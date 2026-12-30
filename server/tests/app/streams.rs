@@ -132,13 +132,15 @@ fn a_source_that_fails_is_told_of() {
         crate::harness::merge(&mut info, more);
         json!({ "info": info })
     };
-    let soon = chrono::Utc::now().timestamp() + 1;
+    let app = with_site(&[], json!({}));
+    // Not before it is running, as that can take as long.
+    let soon = chrono::Utc::now().timestamp() + 2;
     let videos = json!({
         "failing": info(format!("{}/a.mp4", service.url), json!({"available_at": soon})),
         "nowhere": info("http://127.0.0.1:9/a.mp4".into(), json!({})),
         "short": info(short, json!({})),
     });
-    let app = with_site(&[], videos);
+    site::set(&app.root, videos, json!({}));
     let open = |id: &str| {
         let stream = app.post("/api/createStream").json(json!({"url": watch(id)})).ok();
         format!("/api/streamRemote/{}", text(&stream["stream"]["id"]))

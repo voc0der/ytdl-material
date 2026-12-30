@@ -416,7 +416,20 @@ fn a_setting_that_is_none_does_no_harm() {
     app.logged("loud is not a valid logger level! Choose one of the following: ");
     app.get("/api/config").ok();
 
-    // Nor does a file without what the environment sets.
+    // Nor do settings without those of accounts, or a file without what the environment sets.
+    let mut config = app.get("/api/config").ok()["config_file"].take();
+    let accounts = config["YtdlMaterial"].as_object_mut().unwrap().remove("Users").unwrap();
+    let save = |config: &Value| app.post("/api/setConfig").json(json!({"new_config_file": config})).ok();
+    assert_eq!(save(&config)["success"], true);
+    // What is sent of header sign-in is not taken, also when somebody took it out of the file.
+    let accounts_of = || app.root.read_json("appdata/default.json")["YtdlMaterial"]["Users"].take();
+    let mut file = app.root.read_json("appdata/default.json");
+    file["YtdlMaterial"]["Users"].as_object_mut().unwrap().remove("header_auth");
+    app.root.write_json("appdata/default.json", &file);
+    config["YtdlMaterial"]["Users"] = accounts;
+    config["YtdlMaterial"]["Users"]["header_auth"] = json!({"enabled": true});
+    assert_eq!(save(&config)["success"], true);
+    assert!(accounts_of()["header_auth"].is_null(), "{}", accounts_of());
     let (_, root) = app.stop();
     let mut config = root.read_json("appdata/default.json");
     config["YtdlMaterial"]["Users"].as_object_mut().unwrap().remove("header_auth");
@@ -463,6 +476,7 @@ fn a_page_with_nothing_to_show_says_why_not() {
     app.post("/api/getComments").json(json!({"uid": "a"})).expect(401);
 
     let (app, video, _) = with_files();
+    assert_eq!(app.post("/api/getPlaylists").json(json!({"include_categories": true})).ok()["playlists"], json!([]));
     let status = app.post("/api/getCommentRetrievalStatus").json(json!({"uid": video["uid"]})).ok();
     assert_eq!(status["error"], "File could not be found");
     let chat = |sub: Value| app.post("/api/getFullTwitchChat").json(json!({"id": "a", "type": "video", "sub": sub}));

@@ -371,3 +371,13 @@ fn what_nobody_owns_is_given_to_an_account() {
         fails(App::try_start(&[multi_user, ("ytdl_oidc_migrate_videos", to)], |_| ()), why);
     }
 }
+
+#[test]
+fn a_blank_subject_ties_no_account_to_it() {
+    let provider = Provider::start();
+    let app = provider.app(&[]);
+    for _ in 0..2 {
+        let answer = provider.sign_in(&app, json!({"sub": " ", "preferred_username": "zoe"}));
+        assert_eq!(who(&app, &session(&answer))["uid"], "zoe");
+    }
+}
