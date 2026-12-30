@@ -18,12 +18,21 @@ Use a published version tag or recorded image digest when you need to reproduce 
 
 ### From 1.4.5 or earlier
 
-Since 1.5.0 the app runs on a new server, written in Rust. It uses the same settings, volumes and databases as the Node.js server before it.
+1.5.0 uses your settings, volumes and databases as they are.
 
-- Back up `appdata` first, and never run both servers on the same `appdata` at once.
+- Back up `appdata` first, and never run both versions on the same `appdata` at once.
+- The container does not start while one of the variables below is set. Its log says what to change. This check goes away in 1.6.0, and the variables are then ignored.
+
+    | Variable | What to do |
+    | --- | --- |
+    | `NODE_EXTRA_CA_CERTS` | Rename it to `ytdl_ca_cert` |
+    | `NODE_TLS_REJECT_UNAUTHORIZED`, `NODE_USE_SYSTEM_CA` | Remove it, and name the certificate file of a private authority in `ytdl_ca_cert`. No variable turns certificate checks off |
+    | `NODE_DEBUG`, `NODE_ENV`, `NODE_NO_WARNINGS`, `NODE_OPTIONS`, `NODE_PATH`, `NODE_USE_ENV_PROXY` | Remove it |
+
+- If **JavaScript runtimes** in the settings, or `ytdl_js_runtimes`, is `node`, empty it. yt-dlp then uses Deno, which is in the image.
+- Deleting an account deletes its media when the users folder is a relative path, such as the default `users/`. 1.4.5 left the files on disk.
 - The server stops when PostgreSQL or MongoDB cannot be reached, instead of going on with the local database. Keep a restart policy such as `restart: always`, so that it tries again.
-- The image no longer has Node.js, npm or pm2. A [hook](hooks.md) that uses one of them has to install it.
-- `NODE_TLS_REJECT_UNAUTHORIZED` has no effect. Name a private certificate authority in `NODE_EXTRA_CA_CERTS`.
+- A [hook](hooks.md) that uses `node`, `npm` or `pm2` has to install it.
 - To go back, change the tag to `v1.4.5` and recreate the container.
 
 The other differences are listed in the [server's README](https://github.com/voc0der/ytdl-material/blob/main/server/README.md#where-it-differs-from-145-and-earlier).

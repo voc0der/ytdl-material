@@ -115,6 +115,38 @@ except (AttributeError, OSError, TypeError, ValueError):
 PY
 }
 
+# Variables that did something up to 1.4.5 and do nothing now. Starting with one could mean going on
+# without the certificates it names, so it has to be renamed or removed first. These are listed by
+# name because others that begin with NODE_ are not the user's: Kubernetes sets some, and a tool that
+# recreates a container can carry NODE_VERSION over from the old image.
+# Remove this check in 1.6.0.
+refuse_old_variables() {
+    local found=""
+    local name
+
+    for name in NODE_DEBUG NODE_ENV NODE_EXTRA_CA_CERTS NODE_NO_WARNINGS NODE_OPTIONS NODE_PATH \
+        NODE_TLS_REJECT_UNAUTHORIZED NODE_USE_ENV_PROXY NODE_USE_SYSTEM_CA; do
+        [ -n "${!name:-}" ] || continue
+        found="true"
+        case "$name" in
+            NODE_EXTRA_CA_CERTS)
+                echo "[entrypoint] WARNING: $name is now called ytdl_ca_cert. Rename it."
+                ;;
+            NODE_TLS_REJECT_UNAUTHORIZED|NODE_USE_SYSTEM_CA)
+                echo "[entrypoint] WARNING: $name has no effect any more. Remove it. To trust a private certificate authority, name its certificate file in ytdl_ca_cert."
+                ;;
+            *)
+                echo "[entrypoint] WARNING: $name has no effect any more. Remove it."
+                ;;
+        esac
+    done
+
+    if [ -n "$found" ]; then
+        echo "[entrypoint] ERROR: The container is not starting until the variables above are changed. This check goes away in 1.6.0."
+        exit 1
+    fi
+}
+
 package_is_installed() {
     dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'
 }
@@ -233,6 +265,8 @@ run_init_hooks() {
         fi
     done
 }
+
+refuse_old_variables
 
 runtime_uid="$(resolve_runtime_env 1000 ytdl_uid uid UID)"
 runtime_gid="$(resolve_runtime_env 1000 ytdl_gid gid GID)"

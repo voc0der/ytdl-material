@@ -56,7 +56,7 @@ impl Server {
         let listed = playlist.clone();
         let spotify = Service::secure(&authority, &["open.spotify.com"], move |asked| page(&listed, asked));
         let (proxy, certificate) = (spotify.proxy(), spotify.certificate());
-        let env = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.as_str())];
+        let env = [("HTTPS_PROXY", proxy.as_str()), ("ytdl_ca_cert", certificate.as_str())];
         let app = App::prepared(&env, |root| {
             site::install(root);
             site::write(root, json!({"videos": videos, "listings": searches}));
@@ -229,7 +229,7 @@ fn a_page_that_cannot_be_read_is_told_of() {
             _ => (200, None, format!(r#"<script id="__NEXT_DATA__" type="application/json">{data}</script>"#).into()),
         }
     });
-    let env = [("HTTPS_PROXY", spotify.proxy()), ("NODE_EXTRA_CA_CERTS", spotify.certificate())];
+    let env = [("HTTPS_PROXY", spotify.proxy()), ("ytdl_ca_cert", spotify.certificate())];
     let env = env.each_ref().map(|(name, value)| (*name, value.as_str()));
     let app = App::with(&[&env[..], &[("ytdl_logger_level", "verbose")]].concat());
     let read = |id: String| {

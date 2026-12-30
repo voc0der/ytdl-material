@@ -98,9 +98,9 @@ does these things differently.
   by keep their order, so that no page repeats or skips any.
 - MongoDB messages are only compressed with zlib. Other compressors in the connection string are
   passed over. The certificate of a private authority is named with `tlsCAFile` there, as its driver
-  does not read `NODE_EXTRA_CA_CERTS`.
-- Redis has a second to answer. After that, requests are counted in memory until it is back. The
-  old server waited without end when Redis hung, and stopped when Redis refused its script.
+  does not read `ytdl_ca_cert`.
+- Redis has a second to answer. After that, requests are counted in memory until it is back. 1.4.5
+  waited without end when Redis hung, and stopped when Redis refused its script.
 - `updateCategories` and `createPlaylist` refuse a list that is not one, and `deleteCategory`
   without a uid removes nothing.
 - Session tokens count only when signed with HS256, which is what the server signs with.
@@ -117,8 +117,10 @@ Signing in:
   other is refused at the sign-in, because it could be asking for a stricter check.
 - `searchAttributes` is not needed. The directory is only asked for what a sign-in uses.
 - A directory has 10 seconds to accept a connection and 30 for each answer, unless
-  `connectTimeout` and `timeout` say otherwise. The old server waited without end.
-- `NODE_TLS_REJECT_UNAUTHORIZED` has no effect. Name the authority in `NODE_EXTRA_CA_CERTS`.
+  `connectTimeout` and `timeout` say otherwise. 1.4.5 waited without end.
+- No variable turns certificate checks off. The file with the certificate of a private authority is
+  named in `ytdl_ca_cert`. The image does not start with the variables that did these things before
+  1.5.0, and says what to change. That check goes away in 1.6.0.
 
 Downloading:
 

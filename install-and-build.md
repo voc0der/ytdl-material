@@ -47,12 +47,13 @@ If you want your instance available outside your network, set up a [reverse prox
 
 ### Move an install from 1.4.5 or earlier
 
-Releases up to 1.4.5 ran on Node.js. To move to a newer one:
+The releases since 1.5.0 have a program for your machine in them. To move to one:
 
-1. Stop the old server, and make a copy of its folder.
+1. Stop the server, and make a copy of its folder.
 2. Unpack the new release into a new folder.
 3. Replace its `appdata`, `audio`, `video`, `subscriptions` and `users` folders with the ones from the old folder.
-4. Start the new server as above. It does not need Node.js, npm or pm2.
+4. If you set `NODE_EXTRA_CA_CERTS` for it, rename that to `ytdl_ca_cert`.
+5. Start the new one as above.
 
 Later releases can be installed from the settings.
 

@@ -32,7 +32,7 @@ impl Receiver {
             if answers.len() > 1 { answers.pop_front().unwrap() } else { answers[0].clone() }
         });
         let (proxy, certificate) = (service.proxy(), service.certificate());
-        let own = [("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", certificate.as_str())];
+        let own = [("HTTPS_PROXY", proxy.as_str()), ("ytdl_ca_cert", certificate.as_str())];
         Self::with(service, &[&own, settings].concat())
     }
 

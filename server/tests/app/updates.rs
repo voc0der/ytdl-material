@@ -59,7 +59,7 @@ fn install(answer: impl Fn(&Asked) -> Option<Reply> + Send + Sync + 'static) -> 
     let (proxy, place) = (github.proxy(), folder.at(""));
     let env = [
         ("HTTPS_PROXY", proxy.as_str()),
-        ("NODE_EXTRA_CA_CERTS", certificate.to_str().unwrap()),
+        ("ytdl_ca_cert", certificate.to_str().unwrap()),
         ("YTDL_APP_DIR", place.to_str().unwrap()),
         ("YTDL_RESTART_IN_PLACE", "true"),
     ];
@@ -184,11 +184,8 @@ fn yt_dlp_is_fetched_and_kept_up_to_date() {
     let start = |root: Folder, channel: &str| {
         let certificate = root.write("authority.pem", &authority.pem);
         let (proxy, certificate) = (github.proxy(), certificate.to_str().unwrap().to_owned());
-        let env = [
-            ("HTTPS_PROXY", proxy.as_str()),
-            ("NODE_EXTRA_CA_CERTS", &certificate),
-            ("ytdl_ytdlp_update_channel", channel),
-        ];
+        let env =
+            [("HTTPS_PROXY", proxy.as_str()), ("ytdl_ca_cert", &certificate), ("ytdl_ytdlp_update_channel", channel)];
         App::start_in(root, &env).unwrap_or_else(|error| panic!("{error}"))
     };
     let binary = "appdata/bin/yt-dlp";
@@ -245,7 +242,7 @@ fn yt_dlp_is_fetched_when_a_download_needs_it() {
         });
     let proxy = github.proxy();
     let start = |env: &[(&str, &str)]| {
-        let env = [&[("HTTPS_PROXY", proxy.as_str()), ("NODE_EXTRA_CA_CERTS", "appdata/authority.pem")], env].concat();
+        let env = [&[("HTTPS_PROXY", proxy.as_str()), ("ytdl_ca_cert", "appdata/authority.pem")], env].concat();
         App::prepared(&env, |root| {
             root.write("appdata/authority.pem", &authority.pem);
             root.write_json("appdata/youtube-dl.json", &json!({"yt-dlp": "2026.01.01"}));

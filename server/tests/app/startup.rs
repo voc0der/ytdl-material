@@ -107,7 +107,7 @@ fn what_it_can_do_without_does_not_keep_it_from_starting() {
             ("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN", "app.example"),
             ("USING_HEROKU", "true"),
             ("PORT", "0"),
-            ("NODE_EXTRA_CA_CERTS", "/nowhere"),
+            ("YTDL_CA_CERT", "/nowhere"),
             ("YTDL_APP_DIR", empty.at("").to_str().unwrap()),
             ("ytdl_enable_documentation_api", "true"),
             ("ytdl_log_level", "loud"),
@@ -120,6 +120,7 @@ fn what_it_can_do_without_does_not_keep_it_from_starting() {
     let origin = "access-control-allow-origin";
     assert_eq!(app.get("/api/versionInfo").expect(200).header(origin), "https://brave-fox-4200.app.example");
     app.logged("OpenAPI spec not found. Checked: ");
+    app.logged("The certificates of YTDL_CA_CERT cannot be read: /nowhere");
     app.get("/docs").expect(404);
 }
 

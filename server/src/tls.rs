@@ -1,5 +1,6 @@
 //! Encrypted connections to other servers, and whose certificates are believed.
 
+use crate::app::environment;
 use crate::error::{Error, Result};
 use crate::log;
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
@@ -10,10 +11,6 @@ use rustls::server::ParsedCertificate;
 use rustls::{ClientConfig, DigitallySignedStruct, RootCertStore, SignatureScheme};
 use std::path::Path;
 use std::sync::Arc;
-
-/// Certificates to trust besides the usual ones, for an install behind a proxy that signs its
-/// own. Installs from before 1.5.0 name them in this variable.
-const EXTRA_CERTIFICATES: &str = "NODE_EXTRA_CA_CERTS";
 
 /// The cryptography of every TLS connection.
 pub fn crypto() -> Arc<CryptoProvider> {
@@ -55,12 +52,14 @@ pub fn roots(certificates: Vec<CertificateDer<'static>>) -> Result<RootCertStore
     Ok(roots)
 }
 
+/// The authorities that browsers trust too, and those in the file that `ytdl_ca_cert` names, for an
+/// install behind a proxy that signs its own certificates.
 pub fn usual_roots() -> RootCertStore {
     let mut usual = RootCertStore { roots: webpki_roots::TLS_SERVER_ROOTS.to_vec() };
-    let Some(path) = std::env::var_os(EXTRA_CERTIFICATES).filter(|path| !path.is_empty()) else { return usual };
+    let Some((name, path)) = environment("ytdl_ca_cert").filter(|(_, path)| !path.is_empty()) else { return usual };
     match read(path).and_then(|pem| roots(certificates(&pem)?)) {
         Ok(extra) => usual.roots.extend(extra.roots),
-        Err(error) => log::warn(format!("The certificates of {EXTRA_CERTIFICATES} cannot be read: {error}")),
+        Err(error) => log::warn(format!("The certificates of {name} cannot be read: {error}")),
     }
     usual
 }

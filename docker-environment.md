@@ -95,7 +95,8 @@ When using env-managed Docker setups with `write_ytdl_config='true'`, you can cl
 
 * `ytdl_ssl_cert_path` and `ytdl_ssl_key_path`: enable HTTPS by pointing to mounted cert/key files
 * `ytdl_reverse_proxy_whitelist`: comma-separated CIDR ranges allowed to connect (reverse proxy IPs, not client IPs)
-* `ytdl_trust_proxy`: override Express `trust proxy` directly (for example `true`, `false`, `1`, or a comma-separated list)
+* `ytdl_trust_proxy`: the proxies to take a visitor's address from (for example `true`, `false`, `1`, or a comma-separated list)
+* `ytdl_ca_cert`: a PEM file with the certificate of a private authority to trust besides the public ones, for example the one behind your identity provider
 
 ## Download and Playlist Variables
 
@@ -111,7 +112,7 @@ When using env-managed Docker setups with `write_ytdl_config='true'`, you can cl
 ```
 
 Anything you set there takes precedence and is never overwritten. See [HTTP 403 while downloading](https://voc0der.github.io/ytdl-material/reference/troubleshooting/#http-403-while-downloading) before pinning a client.
-* `ytdl_js_runtimes`: pin the JavaScript runtime yt-dlp uses to solve YouTube's JS challenge, passed through as `--js-runtimes` (for example `deno` or `node`). Leave empty to let yt-dlp auto-detect an installed runtime, which is the default and is recommended. Pinning a runtime that is not installed causes downloads to fail with `unable to download video data: HTTP Error 403: Forbidden`; run `yt-dlp -v` and check the `JS Challenge Providers` line to see which runtimes are actually available (default empty)
+* `ytdl_js_runtimes`: pin the JavaScript runtime yt-dlp uses to solve YouTube's JS challenge, passed through as `--js-runtimes` (for example `deno`, the one in the image). Leave empty to let yt-dlp auto-detect an installed runtime, which is the default and is recommended. Pinning a runtime that is not installed causes downloads to fail with `unable to download video data: HTTP Error 403: Forbidden`; run `yt-dlp -v` and check the `JS Challenge Providers` line to see which runtimes are actually available (default empty)
 * `ytdl_ytdlp_update_channel`: which yt-dlp release channel to download and auto-update from. One of `'stable'` (default), `'nightly'`, or `'master'`. Also selectable in Settings under the Advanced tab. Only affects the `yt-dlp` downloader. This is separate from the ytdl-material image tag: `voc0der/ytdl-material:latest` still downloads stable yt-dlp unless this is set. An unrecognized value is rejected and the update is skipped, leaving the existing binary in place. Restart the container after changing it.
 
 ## Hardware Acceleration (Transcoding)

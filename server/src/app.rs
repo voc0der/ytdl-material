@@ -79,7 +79,7 @@ struct Live {
 }
 
 /// A variable of the install, in either of the cases it is written in.
-fn environment(name: &'static str) -> Option<(String, String)> {
+pub fn environment(name: &'static str) -> Option<(String, String)> {
     [name.to_string(), name.to_uppercase()].into_iter().find_map(|name| {
         let value = std::env::var(&name).ok()?;
         Some((name, value))

@@ -134,7 +134,7 @@ fn popular_is_read_from_the_api_with_a_key() {
         }
     });
     let (proxy, certificate) = (api.proxy(), api.certificate());
-    let env = [&ON[..], &[("HTTPS_PROXY", &proxy), ("NODE_EXTRA_CA_CERTS", &certificate)]].concat();
+    let env = [&ON[..], &[("HTTPS_PROXY", &proxy), ("ytdl_ca_cert", &certificate)]].concat();
     let app = App::prepared(&env, |root| {
         site::install(root);
         site::set_listings(root, json!({CHART: {"title": "Chart", "entries": [video(3)]}}));
