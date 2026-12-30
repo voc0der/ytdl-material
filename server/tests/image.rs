@@ -159,6 +159,36 @@ fn started_as_root_it_becomes_the_user_it_is_told_to() {
 }
 
 #[test]
+fn variables_of_old_versions_have_to_be_changed_first() {
+    let renamed = "NODE_EXTRA_CA_CERTS is now called ytdl_ca_cert. Rename it.";
+    let gone = "has no effect any more. Remove it.";
+    let authority = "name its certificate file in ytdl_ca_cert.";
+    for (name, told) in [
+        ("NODE_EXTRA_CA_CERTS", renamed),
+        ("NODE_TLS_REJECT_UNAUTHORIZED", authority),
+        ("NODE_USE_SYSTEM_CA", authority),
+        ("NODE_OPTIONS", gone),
+        ("NODE_ENV", gone),
+    ] {
+        // Nothing runs before it, such as a hook that installs something at each start.
+        let started = Container::new().set(name, "0").hook("only", 0o755).start();
+        assert_eq!((started.ok, started.calls.as_str()), (false, ""), "{name}");
+        assert!(started.output.contains(&format!("WARNING: {name} ")), "{}", started.output);
+        assert!(started.output.contains(told), "{}", started.output);
+        assert!(started.output.contains("This check goes away in 1.6.0."), "{}", started.output);
+    }
+    // All of them at once, for a user who starts it by hand.
+    let both =
+        Container::new().user("1234", "2345", "").set("NODE_ENV", "production").set("NODE_EXTRA_CA_CERTS", "/ca");
+    let both = both.start();
+    assert!(!both.ok && both.output.contains(renamed) && both.output.contains("NODE_ENV has no effect"));
+
+    // One that is empty is as good as removed, and others with such a name are not ours.
+    let fine = Container::new().set("NODE_EXTRA_CA_CERTS", "").set("NODE_VERSION", "26").set("NODE_NAME", "worker-1");
+    assert_eq!(fine.set("ytdl_ca_cert", "/ca").calls(), "gosu 1000:1000 server --run\n");
+}
+
+#[test]
 fn started_as_a_user_it_stays_that_user() {
     let user = || Container::new().user("1234", "2345", "");
     assert_eq!(user().calls(), "server --run\n");

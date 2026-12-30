@@ -30,6 +30,7 @@ The first seven options are consumed directly by startup/runtime code rather tha
 | `ytdl_port` | `17442` | Backend listening port |
 | `ytdl_admin_api_key` | Unset | Server-wide Bearer key. Takes precedence over a [key generated in Settings](../integrations/api.md#server-admin-key). |
 | `ytdl_ssl_cert_path`, `ytdl_ssl_key_path` | Unset | Mounted files for direct HTTPS |
+| `ytdl_ca_cert` | Unset | Mounted PEM file with the certificate of a private authority. The app trusts it besides the public ones when it connects to other servers, such as an identity provider. MongoDB takes `tlsCAFile` in its connection string instead |
 | `ytdl_reverse_proxy_whitelist` | Unset | Allowed proxy peers, comma-separated IPs/CIDRs |
 | `ytdl_use_local_db` | `true` | Compose overrides it to `false` |
 | `ytdl_remote_db_type` | Empty | Explicit `postgres` or `mongo` |

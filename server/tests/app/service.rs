@@ -124,7 +124,7 @@ impl Service {
         self.url.replace("https://localhost", "http://127.0.0.1")
     }
 
-    /// What `NODE_EXTRA_CA_CERTS` is to be for one over TLS.
+    /// What `ytdl_ca_cert` is to be for one over TLS.
     pub fn certificate(&self) -> String {
         self.trusted.as_ref().unwrap().at("authority.pem").to_str().unwrap().into()
     }

@@ -71,7 +71,7 @@ fn a_request_that_did_not_come_through_a_listed_proxy_is_turned_away() {
 fn the_listed_proxies_are_trusted_to_say_who_the_client_is() {
     let app = App::with(&[("ytdl_reverse_proxy_whitelist", "127.0.0.1/32, ::1")]);
     clients_are_told_apart(&app);
-    app.logged("trust proxy configured from reverse proxy whitelist");
+    app.logged("Trusted proxies configured from the reverse proxy whitelist.");
 
     // An entry that is not an address is warned about, and the rest still count.
     let app = App::with(&[("ytdl_reverse_proxy_whitelist", "127.0.0.1, nginx-proxy, ::1")]);

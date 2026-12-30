@@ -47,7 +47,7 @@ impl Provider {
     fn try_app(&self, env: &[(&str, &str)], prepare: impl FnOnce(&Folder)) -> Result<App, String> {
         let certificate = self.service.certificate();
         let mut all = vec![
-            ("NODE_EXTRA_CA_CERTS", certificate.as_str()),
+            ("ytdl_ca_cert", certificate.as_str()),
             ("ytdl_multi_user_mode", "true"),
             ("ytdl_url", "http://media.example"),
             ("ytdl_oidc_enabled", "true"),
@@ -297,7 +297,7 @@ fn only_those_who_may_get_an_account() {
     // Closed to anybody new, it is still open to those with an account.
     let certificate = root.write("authority.pem", &provider.authority.pem);
     let env = [
-        ("NODE_EXTRA_CA_CERTS", certificate.to_str().unwrap()),
+        ("ytdl_ca_cert", certificate.to_str().unwrap()),
         ("ytdl_oidc_auto_register", "false"),
         ("ytdl_oidc_allowed_groups", ""),
     ];
@@ -318,7 +318,7 @@ fn a_provider_that_cannot_be_used_keeps_the_server_from_starting() {
     fails(&[("ytdl_oidc_client_secret", " ")], "one or more required settings are missing");
     fails(&[("ytdl_oidc_issuer_url", "somewhere")], "issuer_url is not a valid URL");
     fails(&[("ytdl_oidc_issuer_url", "http://localhost")], "is not an https address");
-    fails(&[("NODE_EXTRA_CA_CERTS", "")], "The provider cannot be asked about itself");
+    fails(&[("ytdl_ca_cert", "")], "The provider cannot be asked about itself");
     let says = |metadata: Value| provider.says.lock().unwrap().metadata = metadata;
     says(json!({"issuer": "https://another.example"}));
     fails(&[], "as its issuer, and not");
