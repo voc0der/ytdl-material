@@ -211,7 +211,7 @@ impl Response {
         self
     }
 
-    /// Leads to an address, with a line that says so in the form the client likes, as Express does.
+    /// Leads to an address, with a line that says so in the form the client likes.
     pub fn redirect(request: &Request, status: u16, location: &str) -> Self {
         let response = Self::empty(status);
         let name = response.status.canonical_reason().unwrap_or("");
@@ -279,7 +279,7 @@ pub fn escape(text: &str) -> String {
     escaped
 }
 
-/// The weak ETag Express gives a body.
+/// The weak ETag of a body.
 fn etag_of(body: &[u8]) -> String {
     let digest = base64::engine::general_purpose::STANDARD.encode(sha1::Sha1::digest(body));
     format!("W/\"{:x}-{}\"", body.len(), &digest[..27])
@@ -399,7 +399,7 @@ mod tests {
     }
 
     #[test]
-    fn tags_match_express() {
+    fn a_tag_is_made_of_the_length_and_the_hash() {
         assert_eq!(etag_of(b""), "W/\"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk\"");
     }
 

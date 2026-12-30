@@ -79,7 +79,7 @@ A successful DB-to-DB migration clears the config setting automatically, but you
 
 ## Redis Variables
 
-Redis is optional. It is only used for shared Express rate-limiter state.
+Redis is optional. It is only used to share the rate limits.
 
 * `ytdl_redis_connection_string`: optional Redis connection string (`redis://` or `rediss://`). With `rediss://`, the same `sslrootcert`, `sslcert` and `sslkey` parameters as PostgreSQL name the CA, client certificate and key files
 

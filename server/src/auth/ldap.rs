@@ -55,8 +55,8 @@ fn milliseconds(settings: &Value, name: &str, fallback: Duration) -> Duration {
     configured.map_or(fallback, |time| Duration::from_millis(time as u64))
 }
 
-/// Reads the `tlsOptions` of the config, which are those of Node's `tls.connect`. One that is not
-/// known here could be asking for a stricter check, so it is refused rather than passed over.
+/// Reads the `tlsOptions` of the config. One that is not known here could be asking for a stricter
+/// check, so it is refused rather than passed over.
 fn tls_config(options: &Value) -> Result<rustls::ClientConfig> {
     let pem = |value: &Value| -> Vec<u8> {
         let parts = value.as_array().map_or(std::slice::from_ref(value), Vec::as_slice);
