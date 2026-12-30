@@ -59,6 +59,10 @@ fn cover_art_is_the_picture_of_the_source_or_else_a_frame() {
 /// A clip from before those were marked: it is a second long, and its metadata is of a minute.
 fn old_clip(root: &Folder, uid: &str, name: &str) -> Value {
     let info = json!({"id": name, "title": name, "webpage_url": watch(name), "extractor": "generic", "duration": 60});
+    old_clip_of(root, uid, name, info)
+}
+
+fn old_clip_of(root: &Folder, uid: &str, name: &str, info: Value) -> Value {
     let path = root.add_sample("video", Sample::Video, name, info);
     root.write(&format!("video/{name}.nfo"), "beside it");
     json!({"uid": uid, "id": name, "title": name, "path": path, "url": watch(name), "isAudio": false, "duration": 1,
@@ -79,7 +83,7 @@ fn an_old_clip_gets_the_name_of_one() {
             // One was listed with its clip, and the other much later.
             "archives": [listed("ranged", 1_790_000_010), listed("other", 1_795_000_000)],
         });
-        root.write("video/other [clip 0m01s long].mp4", "in the way");
+        root.write("video/other [clip 00.01 long].mp4", "in the way");
         root.write_json("appdata/local_db.json", &database);
     });
     let options = json!({"task_key": "duplicate_files_check", "new_options": {"rename_clips": true}});
@@ -103,6 +107,7 @@ fn an_old_clip_gets_the_name_of_one() {
         assert!(app.root.read_json(&format!("video/{id}.info.json"))["ytdl_material"]["clip"].is_object());
     }
     assert_eq!((&ranged["clip"]["start"], &ranged["clip"]["end"]), (&json!(5), &json!(6)));
+    assert_eq!(other["id"], "other [clip 00.01 long] (2)");
     assert!(!app.root.has("video/ranged.mp4"));
     // The video can be downloaded now, but for one that was put on the list by itself.
     let left: Vec<_> = list(&database["archives"]).iter().map(|item| text(&item["id"])).collect();
@@ -194,4 +199,21 @@ fn sound_that_cuts_left_behind_is_dropped() {
     // The others are as they were, and no copy is left.
     assert!(read("uncut") == uncut && read("right") == right);
     assert!(!app.root.list("video").iter().any(|name| name.contains("part")));
+}
+
+#[test]
+fn an_old_clip_whose_source_is_not_known_gets_the_name_of_one_too() {
+    let app = App::prepared(&[], |root| {
+        let info = json!({"id": null, "title": "clip", "webpage_url": null, "duration": 60});
+        let mut clip = old_clip_of(root, "clip", "clip", info);
+        clip["source_id"] = json!("as it was");
+        root.write_json("appdata/local_db.json", &json!({ "files": [clip] }));
+    });
+    let options = json!({"task_key": "duplicate_files_check", "new_options": {"rename_clips": true}});
+    app.post("/api/updateTaskOptions").json(options).expect(200);
+    run(&app, "duplicate_files_check");
+    app.post("/api/confirmTask").json(json!({"task_key": "duplicate_files_check"})).expect(200);
+    let clip = app.database()["files"][0].take();
+    let known = ["id", "source_id"].map(|name| text(&clip[name]));
+    assert_eq!(known, ["clip [clip 00.01 long]", "as it was"], "{}", app.output());
 }

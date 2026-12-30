@@ -356,10 +356,11 @@ pub async fn start(
     if !binary.exists() {
         fetch_missing(app, fork).await;
     }
-    let is_closed = app.processes.closed.load(Ordering::SeqCst);
-    if is_closed || !binary.exists() {
-        let missing = format!("Could not find path for {fork} at {}", binary.display());
-        return failed(if is_closed { "The server is stopping.".into() } else { missing });
+    if !binary.exists() {
+        return failed(format!("Could not find path for {fork} at {}", binary.display()));
+    }
+    if app.processes.closed.load(Ordering::SeqCst) {
+        return failed("The server is stopping.".into());
     }
     let arguments = with_runtime(app.config, fork, arguments);
     log::debug(|| format!("{fork} args: {}", args::redact(&arguments).join(" ")));

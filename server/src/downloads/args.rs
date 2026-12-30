@@ -78,8 +78,9 @@ pub fn inject(original: &[String], new: &[String]) -> Vec<String> {
             continue;
         }
         if !argument.contains('=') && original.contains(argument) && !replaced.contains(&argument) {
-            let existing = arguments.iter().position(|existing| existing == argument).unwrap_or(arguments.len());
-            arguments.drain(existing..(existing + 1 + count).min(arguments.len()));
+            if let Some(existing) = arguments.iter().position(|existing| existing == argument) {
+                arguments.drain(existing..(existing + 1 + count).min(arguments.len()));
+            }
             replaced.push(argument);
         }
         arguments.push(argument.clone());
@@ -700,6 +701,9 @@ mod tests {
     fn an_option_that_is_there_twice_is_replaced_once() {
         let usual = list("-r 1M");
         assert_eq!(inject(&usual, &list("-r 2M -r 3M")).join(" "), "-r 2M -r 3M");
+        // One can have gone already, as what read like the value of another.
+        let usual = list("-r --retries 5");
+        assert_eq!(inject(&usual, &list("-r 2M --retries 9")).join(" "), "5 -r 2M --retries 9");
         assert_eq!(with_progress(YT_DLP, list("--quiet")).join(" "), "--quiet");
         assert_eq!(with_progress(YT_DLP, list("-x")).join(" "), "-x --newline");
         assert_eq!(with_output_suffix(list("-f b"), "-1").join(" "), "-f b");

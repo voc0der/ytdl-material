@@ -260,6 +260,8 @@ fn yt_dlp_is_fetched_when_a_download_needs_it() {
     let download =
         app.post("/api/downloadFile").json(json!({"url": crate::site::watch("one")})).ok()["download"].take();
     app.wait("yt-dlp is asked for", || github.asked().len() > before);
+    // Another one finds it there once it has waited for it.
+    app.post("/api/downloadFile").json(json!({"url": crate::site::watch("two")})).ok();
     let uid = json!({"download_uid": download["uid"]});
     let post =
         |route: &str, body: serde_json::Value| app.post(&format!("/api/{route}")).json(body).ok()["success"].take();
@@ -283,4 +285,23 @@ fn yt_dlp_is_fetched_when_a_download_needs_it() {
     assert_eq!(app.root.read_json("appdata/youtube-dl.json")["yt-dlp"]["version"], "2026.12.20");
     let cancelled = app.post("/api/download").json(uid).ok()["download"].take();
     assert_eq!((&cancelled["cancelled"], &cancelled["running"]), (&json!(true), &json!(false)), "{cancelled}");
+
+    // One that comes as the server stops is not run any more.
+    *is_up.lock().unwrap() = false;
+    let mut app = start(&[]);
+    app.logged("Could not update yt-dlp: could not fetch version");
+    let (mut answer, before) = (is_up.lock().unwrap(), github.asked().len());
+    *answer = true;
+    let request = json!({"url": crate::site::watch("one")}).to_string();
+    let mut asking = app.connect();
+    let head = "POST /api/getFileFormats HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\n";
+    write!(asking, "{head}Content-Length: {}\r\n\r\n{request}", request.len()).unwrap();
+    app.wait("yt-dlp is asked for", || github.asked().len() > before);
+    // SAFETY: the server has not been waited for, so the id is still its own.
+    unsafe { libc::kill(app.pid(), libc::SIGTERM) };
+    app.logged("Stopping.");
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    drop(answer);
+    assert!(app.ended().success());
+    assert!(app.output().contains("The server is stopping."), "{}", app.output());
 }

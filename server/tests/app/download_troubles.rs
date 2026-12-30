@@ -150,12 +150,16 @@ fn yt_dlp_is_run_the_way_the_settings_say() {
         ("ytdl_custom_args", "--no-mtime"),
         ("ytdl_logger_level", "debug"),
     ];
-    let server = Server(App::prepared(&env, |root| {
-        site::install(root);
-        std::fs::rename(root.at("appdata/bin/yt-dlp"), root.at("appdata/bin/real")).unwrap();
+    let start = |env: &[(&str, &str)]| {
         let program = "#!/bin/sh\necho \"$PYTHONPATH\" > appdata/python\nexec appdata/bin/real \"$@\"\n";
-        root.write_program("appdata/bin/yt-dlp", program);
-    }));
+        Server(with_program(env, json!({}), program))
+    };
+    let mut alone = env;
+    alone[3].1 = "";
+    let server = start(&alone);
+    server.fetch(&watch("one"), json!({}));
+    assert_eq!(server.0.root.read("appdata/python"), "/opt/impersonation\n");
+    let server = start(&env);
     server.fetch(&watch("one"), json!({}));
     assert_eq!(server.0.root.read("appdata/python"), "/opt/impersonation:/opt/others\n");
     let last = site::calls(&server.0.root).pop().unwrap();
@@ -184,4 +188,54 @@ fn a_clip_can_go_to_the_end_and_needs_ffmpeg() {
     let ((whole, server), (cut, _)) = (length(&[("FFMPEG_PATH", "/nowhere/ffmpeg")]), length(&[]));
     server.0.logged("No such file or directory");
     assert!(cut < whole, "{cut} {whole}");
+
+    // Nor does it matter that nobody knows how long the video is.
+    let server = Server::start(&[]);
+    server.videos(json!({"one": {"info": {"duration": null}}}));
+    let download = server.fetch(&watch("one"), options);
+    assert!(server.file(&download["file_uids"][0])["duration"].as_f64().unwrap() < whole);
+}
+
+/// A server whose yt-dlp is this script, which has the usual one beside it as `real`.
+fn with_program(env: &[(&str, &str)], videos: Value, program: &str) -> App {
+    App::prepared(env, |root| {
+        site::install(root);
+        site::set(root, videos, json!({}));
+        std::fs::rename(root.at("appdata/bin/yt-dlp"), root.at("appdata/bin/real")).unwrap();
+        root.write_program("appdata/bin/yt-dlp", program);
+    })
+}
+
+#[test]
+fn a_clip_that_cannot_take_the_place_of_its_video_is_told_of() {
+    let tools = Folder::new();
+    // What it makes is fine, but there is a folder where it is to go by then.
+    let program = tools.write_program(
+        "ffmpeg",
+        "#!/bin/sh\nfor last; do :; done\ncase \"$last\" in *.cropped.*) ;; *) exec ffmpeg \"$@\";; esac\n\
+         video=${last%.cropped.*}\ncp \"$video\" \"$last\" && rm \"$video\" && mkdir \"$video\"\n",
+    );
+    let server = Server::start(&[("FFMPEG_PATH", program.to_str().unwrap())]);
+    server.ended(&server.queue(&watch("one"), json!({"cropFileSettings": {"cropFileEnd": 0.4}})));
+    server.0.logged("Could not replace '");
+    assert_eq!(server.0.root.list("video").iter().filter(|name| name.contains(".cropped.")).count(), 0);
+}
+
+#[test]
+fn nothing_starts_any_more_while_the_server_stops() {
+    let held = json!({"held": true});
+    // One of them takes its time to end.
+    let program = "#!/bin/sh\ncase \"$*\" in *slow*) trap 'sleep 0.5; exit 1' TERM; appdata/bin/real \"$@\"; exit;; esac\n\
+                   exec appdata/bin/real \"$@\"\n";
+    let app = with_program(&[("ytdl_max_concurrent_downloads", "2")], json!({"slow": held, "quick": held}), program);
+    let server = Server(app);
+    let uids = ["slow", "quick", "next"].map(|id| server.queue(&watch(id), json!({})));
+    for uid in &uids[..2] {
+        server.until(uid, "under way", |download| download["percent_complete"].is_string());
+    }
+    let (status, root) = server.0.stop();
+    assert!(status.success());
+    let next = site::calls(&root).iter().any(|call| call.contains(&watch("next")));
+    let queue = root.read_json("appdata/local_db.json")["download_queue"].take();
+    assert!(!next && list(&queue).iter().all(|download| download["finished"] == false), "{queue}");
 }

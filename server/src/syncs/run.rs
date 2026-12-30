@@ -589,8 +589,9 @@ async fn wait(app: &'static App, source: Source, uid: &str, kind: Kind, searches
 /// Syncs a playlist once. What it fails with is shown with its task.
 pub async fn run(app: &'static App, source: Source, uid: &str) -> Result<()> {
     let label = source.label();
-    let sync = source.find(app, uid).await?;
-    let sync = sync.ok_or_else(|| Error::new(format!("This {label} playlist is no longer synced.")))?;
+    let Some(sync) = source.find(app, uid).await? else {
+        return Err(Error::new(format!("This {label} playlist is no longer synced.")));
+    };
     let owner = sync.filled("user_uid").filter(|_| app.config.multi_user());
     if let Some(owner) = owner
         && app.db.get("users", &Filter::by("uid", owner)).await?.is_none()

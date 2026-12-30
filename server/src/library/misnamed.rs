@@ -116,8 +116,9 @@ pub async fn rename(app: &App, uid: &str) -> Result<Option<bool>> {
         "clip": sidecar::clip_of(&info),
         "source_metadata_checked": true,
     });
-    let source = Source::of_info(&info, kind).map(|source| source.fields()).unwrap_or_default();
-    changes.as_object_mut().expect("it is one").extend(source.as_object().cloned().unwrap_or_default());
+    if let Some(Value::Object(fields)) = Source::of_info(&info, kind).map(|source| source.fields()) {
+        changes.as_object_mut().expect("it is one").extend(fields);
+    }
     if file.filled("thumbnailPath").is_some_and(|picture| beside.contains(&paths::comparable(picture))) {
         changes["thumbnailPath"] = sidecar::thumbnail(&stored).into();
     }

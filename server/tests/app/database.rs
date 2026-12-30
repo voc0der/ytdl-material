@@ -2,6 +2,7 @@
 //! local database to another and back while the server keeps answering.
 
 use crate::harness::{App, Folder, HERE, sorted, text};
+use crate::site::{self, watch};
 use mongodb::bson::{Document, doc};
 use serde_json::{Value, json};
 use std::fs;
@@ -113,6 +114,37 @@ impl Databases {
     /// Empties one, and gives how many records it held.
     fn clear(&self, address: &str) -> u64 {
         self.runtime.block_on(records(address, true))
+    }
+
+    /// Runs statements on PostgreSQL, past the server.
+    fn execute(&self, address: &str, statements: &str) {
+        self.runtime.block_on(async {
+            let (client, connection) = tokio_postgres::connect(address, tokio_postgres::NoTls).await.unwrap();
+            tokio::spawn(connection);
+            client.batch_execute(statements).await.unwrap();
+        });
+    }
+
+    /// Has PostgreSQL refuse to change a table's records, all or some, until this is dropped.
+    fn refuse<'a>(&'a self, address: &'a str, table: &str, some: &str) -> Refusal<'a> {
+        let refusal = Refusal(self, address);
+        self.execute(
+            address,
+            &format!(
+                "CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS \
+                 $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$; \
+                 CREATE TRIGGER refuse BEFORE UPDATE ON {table} FOR EACH ROW {some} EXECUTE FUNCTION refuse()"
+            ),
+        );
+        refusal
+    }
+}
+
+struct Refusal<'a>(&'a Databases, &'a str);
+
+impl Drop for Refusal<'_> {
+    fn drop(&mut self) {
+        self.0.execute(self.1, "DROP FUNCTION IF EXISTS refuse() CASCADE");
     }
 }
 
@@ -296,4 +328,73 @@ fn it_does_not_start_without_the_database_it_is_set_to() {
         root.write_json("appdata/local_db.json", &files());
     });
     assert!(error.err().unwrap().contains("Startup failed"));
+}
+
+#[test]
+fn changes_that_the_database_refuses_are_told_of() {
+    let Some(databases) = Databases::named() else { return };
+    let Some(address) = databases.addresses.iter().find(|address| about(address).0 == "postgres") else { return };
+    let (kind, setting, _) = about(address);
+    let env = [("ytdl_use_local_db", "false"), ("ytdl_remote_db_type", kind), (setting, address)];
+    let songs = |held: bool| json!({"one": {"held": held}, "aaaaaaaaaaa": {"held": held}});
+    let list = json!({"PLaaaaaaaaaa": ["aaaaaaaaaaa"]});
+    let app = App::prepared(&env, |root| {
+        site::install(root);
+        site::set(root, songs(true), list.clone());
+        let file = |uid: &str, of: Value| json!({"uid": uid, "title": uid, "path": format!("video/{uid}.mp4"), "isAudio": false, "sub_id": of});
+        let database = json!({
+            "files": [file("of-it", json!("s")), file("own", Value::Null)],
+            "subscriptions": [{"id": "s", "name": "Channel", "url": "https://example.com/c", "type": "video",
+                "paused": true}],
+            "playlists": [{"id": "p", "name": "Channel", "uids": ["of-it", "own"], "source_sub_id": "s"}],
+        });
+        root.write_json("appdata/local_db.json", &database);
+    });
+    let post = |route: &str, body: Value| app.post(&format!("/api/{route}")).json(body).ok();
+
+    // How far a download is may be lost.
+    let some = "WHEN (NEW.doc ->> 'finished' = 'false' AND NEW.doc -> 'percent_complete' IS DISTINCT FROM \
+                OLD.doc -> 'percent_complete')";
+    let refusal = databases.refuse(address, "download_queue", some);
+    let uid = post("downloadFile", json!({"url": watch("one")}))["download"]["uid"].take();
+    app.logged(&format!("Could not note how far download {} is: ", text(&uid)));
+    site::set(&app.root, songs(false), list.clone());
+    let download = || post("download", json!({"download_uid": uid}))["download"].take();
+    app.wait("it ends", || download()["finished"] == true);
+    assert_eq!(download()["error"], Value::Null);
+    drop(refusal);
+
+    // A synced playlist gets what it can the next time.
+    site::set(&app.root, songs(true), list.clone());
+    let link = "https://www.youtube.com/playlist?list=PLaaaaaaaaaa";
+    let task = post("syncYouTubePlaylist", json!({"url": link, "type": "video"}))["task_key"].take();
+    let state = || post("getTask", json!({"task_key": task}))["task"].take();
+    let is_fetched = |call: &Vec<String>| {
+        call.iter().any(|argument| argument.contains("aaaaaaaaaaa")) && !call.contains(&"--dump-json".into())
+    };
+    app.wait("its song is downloaded", || site::calls(&app.root).iter().any(is_fetched));
+    let refusal = databases.refuse(address, "youtube_playlists", "");
+    site::set(&app.root, songs(false), list);
+    app.logged("Could not give download ");
+    app.wait("the sync ends", || state()["running"] == false);
+    drop(refusal);
+    let run = |task: &Value| {
+        let before = state()["last_ran"].take();
+        assert_eq!(post("runTask", json!({"task_key": task}))["success"], true);
+        app.wait("the sync ends", || state()["running"] == false && state()["last_ran"] != before);
+        state()["error"].take()
+    };
+    assert_eq!(run(&task), Value::Null);
+    databases.execute(address, "TRUNCATE youtube_playlists");
+    assert!(text(&run(&task)).contains("playlist is no longer synced."));
+
+    // A subscription ends, whatever becomes of its playlist.
+    let refusal = databases.refuse(address, "playlists", "");
+    app.post("/api/unsubscribe").json(json!({"sub_id": "s", "deleteMode": false})).send();
+    app.logged("Could not release the playlists of subscription s: ");
+    assert_eq!(post("getSubscriptions", json!({}))["subscriptions"], json!([]));
+    drop(refusal);
+
+    drop(app);
+    databases.clear(address);
 }

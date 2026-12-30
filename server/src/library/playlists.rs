@@ -260,7 +260,8 @@ async fn sync(app: &App, id: &str, owner: Option<&str>, file: Option<&str>) -> R
 pub async fn release_subscription(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) {
     let _turn = app.playlist_sync.lock().await;
     let released = release(app, id, owner, gone).await;
-    released.unwrap_or_else(|error| log::error(format!("Could not release playlists of subscription {id}: {error}")));
+    released
+        .unwrap_or_else(|error| log::error(format!("Could not release the playlists of subscription {id}: {error}")));
 }
 
 async fn release(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) -> Result<()> {
@@ -276,8 +277,10 @@ async fn release(app: &App, id: &str, owner: Option<&str>, gone: &[Value]) -> Re
         }
         playlist["uids"] = uids_of(&members).into();
         update(app, &playlist, owner).await?;
-        let picture = members[0].field("thumbnailURL").or(playlist.field("thumbnailURL"));
-        let changes = json!({"source_sub_id": null, "thumbnailURL": picture});
+        let mut changes = json!({"source_sub_id": null});
+        if let Some(url) = members[0].field("thumbnailURL") {
+            changes["thumbnailURL"] = url.clone();
+        }
         app.db.update("playlists", &filter, changes).await?;
     }
     Ok(())

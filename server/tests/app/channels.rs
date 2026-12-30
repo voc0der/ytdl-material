@@ -186,7 +186,9 @@ fn it_keeps_a_playlist_of_what_was_downloaded() {
 fn a_playlist_with_other_files_in_it_outlives_the_subscription() {
     let server = Server::start(json!({}));
     let id = server.subscribe(json!({"autoCreatePlaylist": true}));
-    server.0.root.add_sample("video", Sample::Video, "own", upload("own", 1));
+    let mut own = upload("own", 1);
+    own["thumbnail"] = json!("https://example.com/own.jpg");
+    server.0.root.add_sample("video", Sample::Video, "own", own);
     server.add_files(&[upload("a", 1)]);
     let files = server.0.get("/api/getMp4s").ok()["mp4s"].take();
     let mut playlist = server.post("getPlaylists", json!({}))["playlists"][0].take();
@@ -196,8 +198,24 @@ fn a_playlist_with_other_files_in_it_outlives_the_subscription() {
 
     assert_eq!(server.post("unsubscribe", json!({"sub_id": id, "deleteMode": false}))["success"], true);
     assert_eq!(server.playlists(), [("Somebody".into(), titles(&["own"]))]);
-    let playlist = server.post("getPlaylists", json!({}))["playlists"][0].take();
-    assert_eq!(playlist["source_sub_id"], Value::Null);
+    let playlist = server.0.database()["playlists"][0].take();
+    let expected = (&Value::Null, &json!("https://example.com/own.jpg"));
+    assert_eq!((&playlist["source_sub_id"], &playlist["thumbnailURL"]), expected);
+}
+
+#[test]
+fn a_playlist_keeps_its_picture_when_nothing_is_known_of_another() {
+    let subscription = json!({"id": "s", "name": "Somebody", "url": CHANNEL, "type": "video", "paused": true});
+    let file = |uid: &str, of: Value| json!({"uid": uid, "title": uid, "isAudio": false, "sub_id": of});
+    let playlist = json!({"id": "p", "name": "Somebody", "uids": ["a", "own"], "source_sub_id": "s",
+        "thumbnailURL": "https://example.com/a.jpg"});
+    let database = json!({"subscriptions": [subscription], "playlists": [playlist],
+        "files": [file("a", json!("s")), file("own", Value::Null)]});
+    let app = App::with_library(&[], |_| database);
+    app.post("/api/unsubscribe").json(json!({"sub_id": "s", "deleteMode": false})).expect(200);
+    let left = app.database()["playlists"][0].take();
+    assert_eq!((&left["uids"], &left["source_sub_id"]), (&json!(["own"]), &Value::Null));
+    assert_eq!(left["thumbnailURL"], "https://example.com/a.jpg");
 }
 
 #[test]

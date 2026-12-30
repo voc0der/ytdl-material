@@ -100,7 +100,8 @@ impl Progress {
             let Some(changes) = self.update(&sizes) else { continue };
             let filter = Filter::by("uid", self.uid.as_str()).and("finished", false);
             let noted = app.db.note(TABLE, &filter, changes).await;
-            noted.unwrap_or_else(|error| log::warn(format!("Could not note how far a download is: {error}")));
+            noted
+                .unwrap_or_else(|error| log::warn(format!("Could not note how far download {} is: {error}", self.uid)));
         }
     }
 

@@ -544,10 +544,11 @@ async fn mismatch(path: &str, codec: &str, original: &Probed) -> Option<String> 
         return Some(format!("came out as {}", label(found.text("vcodec"))));
     }
     let (length, expected) = (seconds(&probed), seconds(original));
-    let is_off = expected > 0.0 && !codecs::durations_match(length, expected);
-    let off = is_off.then(|| format!("runs {length:.0}s where the original runs {expected:.0}s"));
+    if expected > 0.0 && !codecs::durations_match(length, expected) {
+        return Some(format!("runs {length:.0}s where the original runs {expected:.0}s"));
+    }
     let lost_audio = !codecs::audio_tracks(&original.streams).is_empty() && found.text("acodec").is_none();
-    off.or_else(|| lost_audio.then(|| "has no audio".into()))
+    lost_audio.then(|| "has no audio".into())
 }
 
 /// What encodes to a codec without a GPU. The result takes the place of the original, so these
@@ -599,22 +600,24 @@ fn arguments(way: &Way, job: &Job, tracks: &[Option<String>], container: &Contai
     arguments
 }
 
-/// How far a conversion is, when it is some time since that was said.
-fn percent_to_say(said: &Mutex<Instant>, every: Duration, part: f64) -> Option<f64> {
+/// Says how far a conversion is, in percent, when it is some time since that was said.
+fn say_progress(said: &Mutex<Instant>, every: Duration, what: &str, part: f64) -> Option<f64> {
     let mut said = said.lock().expect("nothing panics while it is held");
-    (part.is_finite() && said.elapsed() >= every).then(|| {
-        *said = Instant::now();
-        (part * 100.0).floor().min(99.0)
-    })
+    if !part.is_finite() || said.elapsed() < every {
+        return None;
+    }
+    *said = Instant::now();
+    let percent = (part * 100.0).floor().min(99.0);
+    log::info(format!("{what}: {percent:.0}%"));
+    Some(percent)
 }
 
 async fn encode(app: &App, job: &Job, probed: &Probed, container: &Container) -> Result<()> {
     let (tracks, length) = (codecs::audio_tracks(&probed.streams), seconds(probed));
-    let what = format!("Transcoding to {} '{}'", label(Some(job.codec)), job.source);
-    let said = Mutex::new(Instant::now());
+    let what = format!("Transcoding to {}", label(Some(job.codec)));
+    let (said, of_it) = (Mutex::new(Instant::now()), format!("{what} '{}'", job.source));
     let on_time = |time: f64| {
-        let due = percent_to_say(&said, PROGRESS_EVERY, time / length);
-        due.into_iter().for_each(|percent| log::info(format!("{what}: {percent:.0}%")));
+        say_progress(&said, PROGRESS_EVERY, &of_it, time / length);
     };
     let encoding = Encoding {
         source: &job.source,
@@ -685,11 +688,41 @@ mod tests {
     #[test]
     fn says_now_and_then_how_far_it_is() {
         let said = Mutex::new(Instant::now());
-        assert_eq!(percent_to_say(&said, Duration::from_secs(60), 0.5), None);
-        assert_eq!(percent_to_say(&said, Duration::ZERO, 0.507), Some(50.0));
-        assert_eq!(percent_to_say(&said, Duration::ZERO, 1.0), Some(99.0));
+        let say = |every: Duration, part: f64| say_progress(&said, every, "Transcoding", part);
+        assert_eq!(say(Duration::from_secs(60), 0.5), None);
+        assert_eq!(say(Duration::ZERO, 0.507), Some(50.0));
+        assert_eq!(say(Duration::ZERO, 1.0), Some(99.0));
         // One without a length is at no part of it.
-        assert_eq!(percent_to_say(&said, Duration::ZERO, 5.0 / 0.0), None);
+        assert_eq!(say(Duration::ZERO, 5.0 / 0.0), None);
+    }
+
+    #[tokio::test]
+    async fn a_result_has_to_be_like_its_original() {
+        let dir = crate::testing::TempDir::new();
+        let film = |name: &str, seconds: u32, more: &[&str]| {
+            let path = dir.path().join(name).to_string_lossy().into_owned();
+            let picture = format!("testsrc=duration={seconds}:size=64x36:rate=5");
+            let sound = format!("sine=duration={seconds}");
+            let made = std::process::Command::new("ffmpeg")
+                .args(["-v", "error", "-f", "lavfi", "-i", &picture, "-f", "lavfi", "-i", &sound])
+                .args(["-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"])
+                .args(more)
+                .arg(&path)
+                .status();
+            assert!(made.unwrap().success(), "{name}");
+            path
+        };
+        let whole = film("whole.mp4", 6, &[]);
+        let original = probe::probe(&whole).await.unwrap();
+        for (path, codec, wrong) in [
+            (whole, "h264", None),
+            (dir.path().join("none.mp4").to_string_lossy().into_owned(), "h264", Some("could not be read back")),
+            (film("other.mp4", 6, &[]), "hevc", Some("came out as H.264")),
+            (film("short.mp4", 1, &[]), "h264", Some("runs 1s where the original runs 6s")),
+            (film("silent.mp4", 6, &["-an"]), "h264", Some("has no audio")),
+        ] {
+            assert_eq!(mismatch(&path, codec, &original).await.as_deref(), wrong, "{path}");
+        }
     }
 
     #[test]

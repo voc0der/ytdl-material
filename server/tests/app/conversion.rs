@@ -493,4 +493,12 @@ fn a_stop_is_only_cleaned_up_after_where_the_conversion_was() {
     let app = App::start_in(root, &[]).unwrap();
     app.wait("it is cleaned up after", || !app.root.has("appdata/codec-work/job.json"));
     assert_eq!(app.root.list("video"), ["film.mp4", "other.mp4"]);
+
+    // It starts all the same when the part cannot be deleted, and tries again the next time.
+    let (_, root) = app.stop();
+    root.write("video/film.mp4.codec-part/a", "in the way");
+    root.write_json("appdata/codec-work/job.json", &job);
+    let app = App::start_in(root, &[]).unwrap();
+    app.logged("Could not clean up a codec conversion that was cut off: ");
+    assert!(app.root.has("appdata/codec-work/job.json"));
 }

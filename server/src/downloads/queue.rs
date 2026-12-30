@@ -341,12 +341,12 @@ fn choose<'a>(running: &[&Value], waiting: &[&'a Value], limits: &Limits) -> Vec
 /// Starts what may start, and says when to look again if nothing changes until then.
 async fn check(app: &'static App) -> Result<Duration> {
     let _state = app.queue.state.lock().await;
-
+    if app.queue.closed.load(Ordering::SeqCst) {
+        return Ok(IDLE);
+    }
     let fields: Vec<&str> = FIELDS.into_iter().chain([GROUP_LIMIT]).collect();
     let oldest = Sort::ascending("timestamp_start");
     let downloads = app.db.select(TABLE, &Filter::by("finished", false), &oldest, &fields).await?;
-    // None starts any more as the server is stopping.
-    let downloads = if app.queue.closed.load(Ordering::SeqCst) { Vec::new() } else { downloads };
     let now = js::now_ms();
     let retry_at = |download: &Value| js::numeric(download.field("retry_at")).unwrap_or(0.0) as i64;
     let is_waiting = |download: &&Value| {
@@ -471,7 +471,9 @@ async fn end(
 fn give_to_sync(app: &'static App, uid: String) {
     tokio::spawn(async move {
         let given = syncs::download_finished(app, &uid).await;
-        given.unwrap_or_else(|error| log::error(format!("Could not give download {uid} to its playlist: {error}")));
+        given.unwrap_or_else(|error| {
+            log::error(format!("Could not give download {uid} to its synced playlist: {error}"))
+        });
     });
 }
 
