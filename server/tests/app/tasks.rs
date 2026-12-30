@@ -249,3 +249,31 @@ fn each_keeps_its_options_and_what_it_found_until_all_are_reset() {
     assert_ne!(tasks.task("delete_old_files")["options"], options);
     assert!(each(&tasks.post("/api/getTasks", json!({}))["tasks"], "key").contains(&"backup_local_db".to_owned()));
 }
+
+#[test]
+fn a_start_takes_up_the_schedules_there_are() {
+    let (_, root) = App::start().stop();
+    let mut database = root.read_json("appdata/local_db.json");
+    let gone_by = json!({"type": "timestamp", "data": {"timestamp": now() - 1000}});
+    for task in database["tasks"].as_array_mut().unwrap() {
+        task["schedule"] = match text(&task["key"]).as_str() {
+            "backup_local_db" => gone_by.clone(),
+            "missing_files_check" => json!({"type": "now and then"}),
+            _ => Value::Null,
+        };
+    }
+    root.write_json("appdata/local_db.json", &database);
+    let app = App::start_in(root, &[("ytdl_logger_level", "debug")]).unwrap_or_else(|error| panic!("{error}"));
+    app.logged("Failed to schedule job 'missing_files_check'");
+    app.logged("as it is not scheduled.");
+    let tasks = Tasks(app);
+    assert_eq!(tasks.task("backup_local_db")["schedule"], Value::Null);
+    // It found nothing that could be confirmed.
+    assert_eq!(tasks.post("/api/confirmTask", json!({"task_key": "missing_files_check"})), json!({"success": false}));
+
+    let soon = json!({"type": "timestamp", "data": {"timestamp": now() + 1500}});
+    assert_eq!(tasks.schedule("backup_local_db", soon)["success"], true);
+    tasks.0.break_database();
+    tasks.0.logged("Scheduled task 'backup_local_db' failed");
+    tasks.0.repair_database();
+}

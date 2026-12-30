@@ -58,9 +58,7 @@ pub fn start(app: &'static App, uid: &str, range: [Value; 2], owner: Option<&str
     let (uid, owner, job) = (uid.to_string(), owner.map(String::from), id.clone());
     tokio::spawn(async move {
         let on_percent = |percent| {
-            if let Some(job) = app.snips.jobs().get_mut(&job) {
-                job.percent = percent;
-            }
+            app.snips.jobs().entry(job.clone()).and_modify(|job| job.percent = percent);
         };
         let made = make(app, &uid, &range, owner.as_deref(), &on_percent).await.map_err(|error| {
             if error.exposed {
@@ -69,11 +67,11 @@ pub fn start(app: &'static App, uid: &str, range: [Value; 2], owner: Option<&str
             log::error(format!("A snip of file {uid} failed: {error}"));
             "Snip failed unexpectedly".into()
         });
-        if let Some(job) = app.snips.jobs().get_mut(&job) {
+        app.snips.jobs().entry(job).and_modify(|job| {
             job.ended = Some(Instant::now());
             job.percent = if made.is_ok() { 100.0 } else { job.percent };
             job.result = Some(made);
-        }
+        });
     });
     Ok(id)
 }
@@ -207,9 +205,8 @@ async fn make(
         category: category.unwrap_or_default(),
         replacing: None,
     };
-    let Some(clip) = import::register_download(app, &clip).await? else {
-        return refuse("Failed to register the snipped file");
-    };
+    let clip = import::register_download(app, &clip).await?;
+    let clip = clip.ok_or_else(|| Error::refused(200, "Failed to register the snipped file"))?;
     unfinished.keep();
     log::info(format!("Created snip '{}' from '{uid}'.", clip.text("uid").unwrap_or("")));
     Ok(clip)
@@ -235,6 +232,17 @@ mod tests {
             assert!(read(start.clone(), end.clone()).is_err(), "{start} {end}");
         }
         assert!(read_range(&[json!(60), json!(65)], None).is_ok());
+    }
+
+    #[test]
+    fn there_are_only_so_many_names_for_a_range() {
+        let folder = TempDir::new();
+        let source = folder.path().join("a.mp4").to_string_lossy().into_owned();
+        let range = Range { start: 1.0, end: Some(2.0) };
+        for _ in 1..MOST_OF_A_NAME {
+            claim(&source, range).unwrap();
+        }
+        assert_eq!(claim(&source, range).unwrap_err().message, "Could not find a free filename for the snip");
     }
 
     #[test]

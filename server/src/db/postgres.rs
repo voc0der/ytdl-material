@@ -7,7 +7,7 @@ use super::filter::{Filter, Sort, Test};
 use crate::error::{Error, Result};
 use crate::js::{self, Fields};
 use crate::tls::{self, Check};
-use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, RecyclingMethod, Runtime};
+use deadpool_postgres::{Manager, ManagerConfig, Object, Pool, PoolError, RecyclingMethod, Runtime};
 use rustls::ClientConfig;
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -301,11 +301,11 @@ impl Postgres {
     }
 
     async fn client(&self) -> Result<Object> {
-        self.pool.get().await.map_err(|error| match error {
-            // Its own text says no more than that something failed.
-            deadpool_postgres::PoolError::Backend(error) => Error::from(error),
-            error => Error::from(error),
-        })
+        // The text of the pool says no more than that something failed.
+        self.pool
+            .get()
+            .await
+            .map_err(|error| if let PoolError::Backend(error) = error { error.into() } else { error.into() })
     }
 
     async fn run(&self, statement: &str, params: &Params) -> Result<()> {
@@ -534,6 +534,21 @@ mod tests {
     }
 
     #[test]
+    fn only_a_table_that_is_declared_is_asked() {
+        assert_eq!(Table::named("files; --").err().unwrap().message, "There is no table 'files; --'");
+    }
+
+    /// Which a server without TLS answers too, when it is only preferred.
+    #[tokio::test]
+    async fn a_connection_can_be_over_tls() {
+        let Ok(databases) = std::env::var("YTDL_TEST_DATABASES") else { return };
+        for address in databases.split_whitespace().filter(|address| address.starts_with("postgres")) {
+            // It has answered something by then.
+            Postgres::connect(&format!("{address}?sslmode=prefer"), false).await.unwrap();
+        }
+    }
+
+    #[test]
     fn values_are_only_ever_parameters() {
         let hostile = "'; DROP TABLE files; --";
         for filter in [
@@ -562,6 +577,10 @@ mod tests {
         for refused in ["mongodb://h/db", "nonsense", "postgres://u:secret@h/db?sslmode=maybe"] {
             assert!(!read(refused).unwrap_err().message.contains("secret"));
         }
+        assert_eq!(read("postgres://u:p@h/db?sslmode=no-verify").unwrap(), (SslMode::Require, true));
+        assert_eq!(read("postgres://u:p@h/db?sslmode=verify-ca").unwrap(), (SslMode::Require, true));
+        let (config, _) = read_connection_string("postgres://u@h/db?connect_timeout=3").unwrap();
+        assert_eq!(config.get_connect_timeout(), Some(&Duration::from_secs(3)));
         let (config, _) = read_connection_string("postgres://u:a%2Bb%20c@h:5433/db?application_name=my+app").unwrap();
         assert_eq!(config.get_password(), Some(&b"a+b c"[..]));
         assert_eq!(config.get_application_name(), Some("my app"));

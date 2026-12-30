@@ -202,9 +202,7 @@ impl Finds<'_> {
             found.push((url, described(entry)));
         }
         self.known = Some(known);
-        if self.check.work.is_stopped() {
-            return Err(Halt::Stopped);
-        }
+        self.check.work.go_on()?;
         let options = options(self.app, self.subscription);
         let kind = self.subscription.field("type").filter(|kind| js::truthy(kind)).cloned();
         let kind = kind.unwrap_or_else(|| "video".into());

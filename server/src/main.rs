@@ -33,11 +33,14 @@ mod update;
 mod ytdlp;
 mod zip;
 
+use crate::error::{Error, Result};
 use crate::http::server::Ended;
+use serde_json::Value;
 use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};
 use std::time::Duration;
+use tokio::runtime::Runtime;
 
 fn main() -> ExitCode {
     if std::env::args_os().nth(1).is_some_and(|argument| argument == "--version") {
@@ -49,21 +52,7 @@ fn main() -> ExitCode {
     // Before there is a second thread: the umask is the whole process's.
     let process = app::set_up_process();
     log::init();
-    let runtime = match tokio::runtime::Runtime::new() {
-        Ok(runtime) => runtime,
-        Err(error) => {
-            log::error(format!("Startup failed: {error}"));
-            return ExitCode::FAILURE;
-        }
-    };
-    let ran = runtime.block_on(async {
-        let app = app::App::start(process).await.map_err(|error| error.context("Startup failed"))?;
-        http::server::run(app).await
-    });
-    // Ends what is still at work, and with it the programs that were started for it. A thread
-    // that is busy, as with a scan of the library, does not hold up a stop for longer than this.
-    runtime.shutdown_timeout(Duration::from_secs(2));
-    match ran {
+    match run(process) {
         Ok(Ended::Stopped) => ExitCode::SUCCESS,
         Ok(Ended::ToRestart) => start_again(program),
         Err(error) => {
@@ -71,6 +60,19 @@ fn main() -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn run(process: Value) -> Result<Ended> {
+    let failed = |error: Error| error.context("Startup failed");
+    let runtime = Runtime::new().map_err(|error| failed(error.into()))?;
+    let ended = runtime.block_on(async {
+        let app = app::App::start(process).await.map_err(failed)?;
+        http::server::run(app).await
+    });
+    // Ends what is still at work, and with it the programs that were started for it. A thread
+    // that is busy, as with a scan of the library, does not hold up a stop for longer than this.
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    ended
 }
 
 /// The process manager starts a server again that did not end well. Where there is none, as in the

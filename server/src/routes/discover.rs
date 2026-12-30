@@ -84,3 +84,15 @@ async fn browse(app: &'static App, request: Request) -> Result<Response> {
     }
     Ok(answer(discover::discover(app, body, request.user_uid()).await, "Discover failed."))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_refusal_is_told_in_its_own_words() {
+        let status = |error: Error| answer(Err(error), "Discover failed.").status;
+        assert_eq!(status(Error::refused(409, "It needs cookies.")), 409);
+        assert_eq!(status(Error::new("the disk is full")), 500);
+    }
+}

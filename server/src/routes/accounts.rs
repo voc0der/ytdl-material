@@ -271,9 +271,6 @@ async fn set_library_sharing(app: &'static App, request: Request) -> Result<Resp
         return Ok(Response::refusal(400, "enabled must be true or false"));
     };
     let account = Filter::by("uid", caller(&request)?);
-    if app.db.get("users", &account).await?.is_none() {
-        return Ok(success(false));
-    }
     app.db.update("users", &account, json!({"library_shared": enabled})).await?;
     Ok(success(true))
 }

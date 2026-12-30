@@ -84,4 +84,14 @@ mod tests {
         write(path, Some("x"), Some("y")).unwrap();
         assert!(fs::read(path).unwrap().ends_with(b"TPE1\x00\x00\x00\x05\x00\x00\x01\xFF\xFEy\x00sound"));
     }
+
+    #[test]
+    fn a_file_that_cannot_be_replaced_stays_as_it_is() {
+        let dir = TempDir::new();
+        let path = dir.path().join("a.mp3").to_string_lossy().into_owned();
+        fs::write(&path, "sound").unwrap();
+        fs::create_dir(format!("{path}.tagged")).unwrap();
+        assert!(write(&path, Some("Title"), None).is_err());
+        assert_eq!(fs::read(&path).unwrap(), b"sound");
+    }
 }

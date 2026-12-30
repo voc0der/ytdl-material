@@ -62,4 +62,12 @@ mod tests {
         );
         assert!(of(&json!({})).contains("<premiered>N/A</premiered>\n  <plot>\n\n</plot>"));
     }
+
+    #[test]
+    fn a_list_is_an_element_for_each() {
+        assert_eq!(
+            element("genre", Some(&json!(["A & B", null, "C"]))),
+            "  <genre>A &amp; B</genre>\n  <genre>C</genre>\n"
+        );
+    }
 }

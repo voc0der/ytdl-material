@@ -45,10 +45,9 @@ impl Provider {
     }
 
     fn try_app(&self, env: &[(&str, &str)], prepare: impl FnOnce(&Folder)) -> Result<App, String> {
-        let certificates = Folder::new();
-        let path = certificates.write("authority.pem", &self.authority.pem);
+        let certificate = self.service.certificate();
         let mut all = vec![
-            ("NODE_EXTRA_CA_CERTS", path.to_str().unwrap()),
+            ("ytdl_ca_cert", certificate.as_str()),
             ("ytdl_multi_user_mode", "true"),
             ("ytdl_url", "http://media.example"),
             ("ytdl_oidc_enabled", "true"),
@@ -204,6 +203,37 @@ fn what_the_provider_says_elsewhere_adds_to_the_token() {
 }
 
 #[test]
+fn what_it_says_elsewhere_can_be_a_token_too() {
+    let provider = Provider::start();
+    provider.says.lock().unwrap().metadata = json!({"userinfo_signing_alg_values_supported": ["RS256"]});
+    // Its address can be that of what it says of itself.
+    let issuer = format!("{}/.well-known/openid-configuration", provider.service.url);
+    let app = provider.app(&[("ytdl_oidc_issuer_url", &issuer)]);
+    let role = |more: Value| {
+        let mut claims = json!({"sub": "7", "groups": "admin"});
+        merge(&mut claims, more);
+        let answer = (200, Some(("Content-Type", "application/jwt; charset=utf-8".into())), token(&claims).into());
+        provider.says.lock().unwrap().userinfo = Some(answer);
+        let own = json!({"sub": "7", "preferred_username": "carol"});
+        text(&who(&app, &session(&provider.sign_in(&app, own)))["role"])
+    };
+    assert_eq!(role(json!({})), "admin");
+    assert_eq!(role(json!({"iss": provider.service.url, "aud": CLIENT})), "admin");
+    assert_eq!(role(json!({"iss": "https://another.example"})), "user");
+    assert_eq!(role(json!({"aud": "another"})), "user");
+}
+
+#[test]
+fn a_name_that_somebody_goes_by_is_not_given_to_another() {
+    let provider = Provider::start();
+    let app = provider.app(&[("ytdl_oidc_username_claim", "login")]);
+    let status = |claims: Value| provider.sign_in(&app, claims).status;
+    assert_eq!(status(json!({"login": "erin", "preferred_username": "Erin"})), 302);
+    assert_eq!(status(json!({"sub": "2", "login": "erin2", "preferred_username": "Erin"})), 403);
+    app.logged("a different account is already named \"Erin\"");
+}
+
+#[test]
 fn a_sign_in_that_is_not_in_order_is_refused() {
     let provider = Provider::start();
     let app = provider.app(&[]);
@@ -212,10 +242,19 @@ fn a_sign_in_that_is_not_in_order_is_refused() {
     };
     callback(&[("code", "c")]).expect(401);
     callback(&[("code", "c"), ("state", "made up")]).expect(401);
+    callback(&[("code", "c"), ("state", "made up"), ("state", "again")]).expect(401);
+    // Without a word of the page that asked, the browser is sent back all the same.
+    let begun = app.get("/api/auth/oidc/login").expect(302);
+    let asked = pairs(Url::parse(begun.header("location")).unwrap().query().unwrap());
+    provider.say(&asked["nonce"], json!({"preferred_username": "alice"}));
+    let answer = callback(&[("code", "c"), ("state", &asked["state"])]).expect(302);
+    assert!(!answer.header("location").contains("handoff"), "{}", answer.header("location"));
+
+    let asked_before = provider.service.asked().len();
     let state = &begin(&app)["state"];
     callback(&[("error", "access_denied"), ("error_description", "Not today"), ("state", state)]).expect(401);
     app.logged("Not today");
-    assert!(!provider.service.asked().iter().any(|asked| asked.path == "/token"));
+    assert_eq!(provider.service.asked().len(), asked_before);
 
     let refused = |claims: Value| assert_eq!(provider.sign_in(&app, claims).status, 401);
     refused(json!({"nonce": "another"}));
@@ -226,6 +265,7 @@ fn a_sign_in_that_is_not_in_order_is_refused() {
         json(400, &json!({"error": "invalid_grant", "error_description": "Used already"})),
         json(200, &json!({"token_type": "Bearer", "access_token": "a"})),
         json(200, &json!({"token_type": "mac", "access_token": "a", "id_token": "b"})),
+        json(200, &json!({"token_type": "Bearer", "access_token": "a", "id_token": "a.b.c"})),
         (200, None, b"[]".to_vec()),
     ];
     for refusal in refusals {
@@ -234,14 +274,17 @@ fn a_sign_in_that_is_not_in_order_is_refused() {
     }
     app.logged("Used already");
     let (_, root) = app.stop();
-    assert_eq!(accounts(&root), Vec::<String>::new());
+    assert_eq!(accounts(&root), ["alice"]);
 }
 
 #[test]
 fn only_those_who_may_get_an_account() {
     let provider = Provider::start();
-    let app = provider.app(&[("ytdl_oidc_allowed_groups", "family, friends")]);
+    let app = provider.app(&[("ytdl_oidc_allowed_groups", "family, friends, 7")]);
     let status = |claims: Value| provider.sign_in(&app, claims).status;
+    // Where groups have numbers, one alone need not be in a list.
+    assert_eq!(status(json!({"preferred_username": "dave", "groups": 8})), 403);
+    assert_eq!(status(json!({"preferred_username": "dave", "groups": 7})), 302);
     assert_eq!(status(json!({"preferred_username": "dave"})), 403);
     assert_eq!(status(json!({"preferred_username": "dave", "groups": ["work"]})), 403);
     assert_eq!(status(json!({"preferred_username": "dave", "groups": ["Friends"]})), 302);
@@ -254,7 +297,7 @@ fn only_those_who_may_get_an_account() {
     // Closed to anybody new, it is still open to those with an account.
     let certificate = root.write("authority.pem", &provider.authority.pem);
     let env = [
-        ("NODE_EXTRA_CA_CERTS", certificate.to_str().unwrap()),
+        ("ytdl_ca_cert", certificate.to_str().unwrap()),
         ("ytdl_oidc_auto_register", "false"),
         ("ytdl_oidc_allowed_groups", ""),
     ];
@@ -275,7 +318,7 @@ fn a_provider_that_cannot_be_used_keeps_the_server_from_starting() {
     fails(&[("ytdl_oidc_client_secret", " ")], "one or more required settings are missing");
     fails(&[("ytdl_oidc_issuer_url", "somewhere")], "issuer_url is not a valid URL");
     fails(&[("ytdl_oidc_issuer_url", "http://localhost")], "is not an https address");
-    fails(&[("NODE_EXTRA_CA_CERTS", "")], "The provider cannot be asked about itself");
+    fails(&[("ytdl_ca_cert", "")], "The provider cannot be asked about itself");
     let says = |metadata: Value| provider.says.lock().unwrap().metadata = metadata;
     says(json!({"issuer": "https://another.example"}));
     fails(&[], "as its issuer, and not");
@@ -326,5 +369,15 @@ fn what_nobody_owns_is_given_to_an_account() {
     fails(App::start_in(root, &env), "No unassigned videos/files or playlists exist");
     for (to, why) in [("nobody", "no such user exists"), ("../alice", "must be a valid uid")] {
         fails(App::try_start(&[multi_user, ("ytdl_oidc_migrate_videos", to)], |_| ()), why);
+    }
+}
+
+#[test]
+fn a_blank_subject_ties_no_account_to_it() {
+    let provider = Provider::start();
+    let app = provider.app(&[]);
+    for _ in 0..2 {
+        let answer = provider.sign_in(&app, json!({"sub": " ", "preferred_username": "zoe"}));
+        assert_eq!(who(&app, &session(&answer))["uid"], "zoe");
     }
 }

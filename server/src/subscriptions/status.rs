@@ -164,6 +164,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_check_whose_videos_were_all_passed_over_is_complete() {
+        for (stored, ended) in [(json!(1234), Some(1234)), (Value::Null, None)] {
+            let queued = json!({"phase": "queued", "queued_count": 2, "skipped_count": 2, "completed_at": stored});
+            let mut status = Status::read(Some(&queued));
+            status.settle(1);
+            assert_eq!(status.phase, Phase::Queued);
+            status.settle(0);
+            assert_eq!(status.phase, Phase::Complete);
+            assert!(status.completed_at.is_some_and(|at| ended.is_none_or(|ended| at == ended)));
+        }
+    }
+
+    #[test]
     fn what_is_stored_reads_as_it_always_has() {
         let stored =
             json!({"active": true, "phase": "x", "discovered_count": 3.7, "total_count": "9", "started_at": null});

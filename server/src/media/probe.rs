@@ -76,9 +76,21 @@ pub async fn ffmpeg_watched(arguments: &[&str], on_time: OnTime<'_>) -> Result<(
         let (output, ()) = tokio::join!(child.wait_with_output(), watch);
         output as io::Result<Output>
     };
-    match run.await {
-        Ok(output) if output.status.success() => Ok(()),
-        Ok(output) => Err(reason(&output)),
-        Err(error) => Err(error.to_string()),
+    let output = run.await.map_err(|error| error.to_string())?;
+    if output.status.success() { Ok(()) } else { Err(reason(&output)) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    #[test]
+    fn a_failure_that_ffmpeg_says_nothing_of_has_its_code() {
+        let output =
+            |stderr: &str| Output { status: ExitStatus::from_raw(3 << 8), stdout: vec![], stderr: stderr.into() };
+        assert_eq!(reason(&output("\n")), "ffmpeg exited with code 3");
+        assert_eq!(reason(&output("set_mempolicy: no\n\n It broke \nand more")), "It broke");
     }
 }

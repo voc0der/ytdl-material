@@ -189,9 +189,8 @@ pub async fn download_complete(app: &'static App, file: &Value, owner: Option<&s
     }
     let names =
         [("file_uid", "uid"), ("file_title", "title"), ("file_thumbnail", "thumbnailURL"), ("original_url", "url")];
-    if let Err(error) = send(app, Kind::DownloadComplete, renamed(file, &names).into(), owner).await {
-        log::error(format!("Could not send the notification of a finished download: {error}"));
-    }
+    let sent = send(app, Kind::DownloadComplete, renamed(file, &names).into(), owner).await;
+    sent.unwrap_or_else(|error| log::error(format!("Could not send the notification of a finished download: {error}")));
 }
 
 pub async fn download_failed(app: &'static App, download: &Value, message: &str, kind: Option<&str>) {
@@ -201,9 +200,8 @@ pub async fn download_failed(app: &'static App, download: &Value, message: &str,
     let mut data = renamed(download, &[("download_uid", "uid"), ("download_url", "url")]);
     data.insert("download_error_message".into(), message.into());
     data.insert("download_error_type".into(), kind.into());
-    if let Err(error) = send(app, Kind::DownloadFailed, data.into(), download.text("user_uid")).await {
-        log::error(format!("Could not send the notification of a failed download: {error}"));
-    }
+    let sent = send(app, Kind::DownloadFailed, data.into(), download.text("user_uid")).await;
+    sent.unwrap_or_else(|error| log::error(format!("Could not send the notification of a failed download: {error}")));
 }
 
 #[cfg(test)]

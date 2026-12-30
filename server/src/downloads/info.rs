@@ -2,7 +2,7 @@
 //! is downloaded and under which names.
 
 use super::args::{self, Asked};
-use super::queue::{Done, Step, Stop};
+use super::queue::{Done, Failure, Step, Stop};
 use super::{TABLE, batch, choices, playlist, progress, size};
 use crate::app::App;
 use crate::db::{Filter, Sort};
@@ -30,34 +30,33 @@ fn question(app: &App, url: &str, arguments: &[String], options: &Value) -> (Str
     (choices::fork(app.config, options), args::with_cookies(arguments))
 }
 
-fn answer(url: &str, fork: &str, run: Run) -> Result<Vec<Value>, Stop> {
+fn answer(url: &str, fork: &str, run: Run) -> Result<Vec<Value>, Failure> {
     if run.found().is_some() {
         return Ok(run.items.unwrap_or_default());
     }
     let problem = run.problem(&format!("{fork} returned no JSON output and did not provide stderr."));
     let kind = if problem.contains(MEMBERS_ONLY) { "join_only" } else { "info_retrieve_failed" };
     let message = format!("Error while retrieving info on video with URL {url} with the following message: {problem}");
-    Err(Stop::failed(kind, message))
+    Err(Failure::new(kind, message))
 }
 
 /// The videos a link is of, each as yt-dlp describes it, for a download with these arguments.
-pub async fn look_up(app: &'static App, url: &str, arguments: &[String], options: &Value) -> Result<Vec<Value>, Stop> {
+pub async fn look_up(
+    app: &'static App,
+    url: &str,
+    arguments: &[String],
+    options: &Value,
+) -> Result<Vec<Value>, Failure> {
     let (fork, arguments) = question(app, url, arguments, options);
     answer(url, &fork, ytdlp::run(app, &fork, arguments, url).await)
 }
 
-/// The same, for something that can do without. It is given up on after a while.
-pub async fn look_up_within(
-    app: &'static App,
-    url: &str,
-    arguments: &[String],
-    limit: Duration,
-) -> Result<Vec<Value>, Stop> {
+/// The same, for something that can do without. It is given up on after a while, which gives None
+/// like any other failure.
+pub async fn look_up_within(app: &'static App, url: &str, arguments: &[String], limit: Duration) -> Option<Vec<Value>> {
     let (fork, arguments) = question(app, url, arguments, &Value::Null);
-    match ytdlp::run_within(app, &fork, arguments, url, limit).await {
-        Some(run) => answer(url, &fork, run),
-        None => Err(Stop::failed("info_retrieve_failed", format!("{fork} took too long to look up {url}"))),
-    }
+    let run = ytdlp::run_within(app, &fork, arguments, url, limit).await?;
+    answer(url, &fork, run).ok()
 }
 
 async fn ask(
@@ -68,7 +67,7 @@ async fn ask(
     options: &Value,
 ) -> Result<Vec<Value>, Stop> {
     let (fork, arguments) = question(app, url, arguments, options);
-    answer(url, &fork, step.run(app, &fork, arguments, url, None).await?)
+    Ok(answer(url, &fork, step.run(app, &fork, arguments, url, None).await?)?)
 }
 
 fn with_file(mut videos: Vec<Value>) -> Vec<Value> {
@@ -217,7 +216,7 @@ pub async fn run(app: &'static App, step: &Step, download: Value) -> Result<Done
     });
     let wanted = unknown(&videos, &known);
     if wanted.is_empty() {
-        step.finish(app).await?;
+        step.finish(&app.queue).await?;
         let uids: Vec<Value> = known_uids.into_iter().cloned().collect();
         changes["container"] = container(app, &title, &uids, &options, owner).await?;
         changes["file_uids"] = uids.into();
@@ -269,7 +268,6 @@ pub async fn container(
 ) -> crate::error::Result<Value> {
     let is_part = options.is_truthy("playlistBatchId") && options.is_truthy("playlistChunkRange");
     let made = match uids {
-        [] => None,
         [uid] => files::get(app, uid.as_str().unwrap_or(""), owner).await?,
         _ if is_part => None,
         _ => playlists::create(app, title.into(), uids.to_vec(), owner).await?,

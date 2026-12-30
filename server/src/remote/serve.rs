@@ -32,15 +32,10 @@ static ADDRESS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"https?://\S+").u
 
 pub async fn serve(app: &'static App, request: Request) -> Result<Response> {
     let plain = |status, text: &str| Ok(Response::text(text.to_string()).with_status(status));
-    let session = app.remote.sessions().get(request.param("id")).cloned();
-    // Somebody else's is answered as one that does not exist.
-    let Some(session) = session.filter(|session| session.owner.as_deref() == request.user_uid()) else {
-        return plain(404, "Stream not found. Open it again.");
+    let session = match app.remote.open(request.param("id"), request.user_uid()) {
+        Ok(session) => session,
+        Err(refusal) => return plain(refusal.status, &refusal.message),
     };
-    if session.is_over() {
-        app.remote.sessions().remove(&session.id);
-        return plain(410, "The stream has expired. Open it again.");
-    }
     if !session.source.is_direct {
         return remux(app, &request, &session);
     }

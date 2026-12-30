@@ -1,6 +1,7 @@
 //! Finding videos on the Discover and Live pages.
 
 use crate::harness::{App, each, list, text};
+use crate::service::{self, Authority, Service};
 use crate::site;
 use serde_json::{Value, json};
 
@@ -75,18 +76,21 @@ fn a_channel_lists_its_uploads() {
     let uploads = "https://www.youtube.com/@somebody/videos";
     let mut untold = video(2);
     untold.as_object_mut().unwrap().remove("channel");
+    let told = json!({"id": id(3), "ie_key": "Youtube", "title": "A guest", "channel": "Somebody else",
+        "channel_url": "https://www.youtube.com/channel/UCbbbbbbbbbbbbbbbbbbbbbb"});
     let listing = json!({"title": "Somebody - Videos", "channel_id": CHANNEL_ID, "channel_follower_count": 7,
         "thumbnails": [{"url": "https://example.com/banner.jpg", "width": 1000, "height": 200},
             {"url": "https://example.com/avatar.jpg", "width": 100, "height": 100}],
-        "entries": [untold, channel()]});
+        "entries": [untold, told, channel()]});
     let app = start(json!({uploads: listing}));
     let page = browse(&app, json!({"feed": "channel", "channel": "https://www.youtube.com/@somebody"}));
     let address = format!("https://www.youtube.com/channel/{CHANNEL_ID}");
     let expected = json!({"title": "Somebody", "url": address, "follower_count": 7,
         "thumbnail": "https://example.com/avatar.jpg"});
     assert_eq!(page["channel"], expected);
-    let [item] = list(&page["items"]).as_slice() else { panic!("{page}") };
+    let [item, guest] = list(&page["items"]).as_slice() else { panic!("{page}") };
     assert_eq!((&item["uploader"], &item["channel_url"]), (&json!("Somebody"), &json!(address)));
+    assert_eq!(guest["uploader"], "Somebody else");
 }
 
 #[test]
@@ -115,6 +119,48 @@ fn popular_is_the_chart_and_recommended_needs_an_account() {
 }
 
 #[test]
+fn popular_is_read_from_the_api_with_a_key() {
+    let authority = Authority::new();
+    let api = Service::secure(&authority, &["www.googleapis.com"], |asked| {
+        let found = |number: usize| json!([{"id": id(number), "snippet": {"title": "A", "channelTitle": "B"}}]);
+        let has = |text: &str| asked.path.contains(text);
+        assert!(asked.path.starts_with("/youtube/v3/videos?") && has("key=a+key"), "{asked:?}");
+        match () {
+            () if has("pageToken=last_1") => service::json(200, &json!({"items": found(2)})),
+            () if has("pageToken=used-up") => service::json(403, &json!({"error": {"message": "No quota is left"}})),
+            () if has("pageToken=broken") => (500, None, vec![]),
+            () if has("regionCode=FR") => (200, None, vec![b' '; 5 << 20]),
+            () => service::json(200, &json!({"items": found(1), "nextPageToken": "last_1"})),
+        }
+    });
+    let (proxy, certificate) = (api.proxy(), api.certificate());
+    let env = [&ON[..], &[("HTTPS_PROXY", &proxy), ("ytdl_ca_cert", &certificate)]].concat();
+    let app = App::prepared(&env, |root| {
+        site::install(root);
+        site::set_listings(root, json!({CHART: {"title": "Chart", "entries": [video(3)]}}));
+    });
+    app.change("API", "youtube_API_key", json!(" a key "));
+    app.change("API", "use_youtube_API", json!(true));
+    let page = |cursor: Value| {
+        let page = browse(&app, json!({"feed": "popular", "cursor": cursor}));
+        (text(&page["source"]), each(&page["items"], "id"), page["next_cursor"].clone())
+    };
+    assert_eq!(app.post("/api/getDiscoverOptions").json(json!({})).ok()["popular_source"], "youtube_api");
+    assert_eq!(page(Value::Null), ("youtube_api".into(), vec![id(1)], json!("last_1")));
+    assert_eq!(page(json!("last_1")), ("youtube_api".into(), vec![id(2)], Value::Null));
+    refused(&app, json!({"feed": "popular", "cursor": "no such"}), 400);
+    for (cursor, reason) in [("used-up", "No quota is left"), ("broken", "status 500")] {
+        assert!(refused(&app, json!({"feed": "popular", "cursor": cursor}), 502).contains("stopped answering"));
+        app.logged(&format!("refused the most popular chart ({reason})"));
+    }
+
+    // The chart is there when it is the first page that cannot be had.
+    app.change("Discover", "region", json!(" fr "));
+    assert_eq!(page(Value::Null), ("chart".into(), vec![id(3)], Value::Null));
+    app.logged("Showing the music chart instead.");
+}
+
+#[test]
 fn a_page_that_cannot_be_read_is_asked_for_again_the_next_time() {
     let app = start(json!({}));
     let popular = json!({"feed": "popular"});
@@ -128,7 +174,9 @@ fn what_does_not_exist_is_refused() {
     let app = start(json!({}));
     assert!(refused(&app, json!({"feed": "new"}), 400).contains("Unknown feed"));
     assert!(refused(&app, json!({"feed": "search", "query": " "}), 400).contains("1 to 200"));
-    assert!(refused(&app, json!({"feed": "channel", "channel": "https://example.com/@a"}), 400).contains("channel"));
+    for channel in ["https://example.com/@a".into(), format!("https://www.youtube.com/@{}", "a".repeat(300))] {
+        assert!(refused(&app, json!({"feed": "channel", "channel": channel}), 400).contains("channel"));
+    }
     for cursor in [json!("7"), json!("504"), json!("x".repeat(101))] {
         assert!(refused(&app, json!({"feed": "popular", "cursor": cursor}), 400).contains("does not exist"));
     }

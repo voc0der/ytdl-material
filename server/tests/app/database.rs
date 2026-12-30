@@ -1,9 +1,13 @@
 //! The controls of the database page: checking a connection string, and moving the library from the
 //! local database to another and back while the server keeps answering.
 
-use crate::harness::{App, sorted, text};
+use crate::harness::{App, Folder, HERE, sorted, text};
+use crate::site::{self, watch};
 use mongodb::bson::{Document, doc};
 use serde_json::{Value, json};
+use std::fs;
+use std::os::unix::fs::PermissionsExt;
+use std::path::Path;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tokio::runtime::Runtime;
 
@@ -29,10 +33,15 @@ fn rename(app: &App, title: &str) {
 #[test]
 fn it_stays_with_the_database_it_has_when_there_is_no_other() {
     let nowhere = "mongodb://127.0.0.1:1/ytdl?serverSelectionTimeoutMS=200";
-    let env = [("ytdl_remote_db_type", "mongo"), ("ytdl_mongodb_connection_string", nowhere)];
+    let env = [
+        ("ytdl_remote_db_type", "mongo"),
+        ("ytdl_mongodb_connection_string", nowhere),
+        ("ytdl_db_migrate", "postgres"),
+    ];
     let app = App::prepared(&env, |root| {
         root.write_json("appdata/local_db.json", &files());
     });
+    app.logged("ytdl_db_migrate does nothing while the local DB is in use.");
     let current = || app.get("/api/getDBInfo").ok()["current_db_type"].take();
 
     let checked = app.post("/api/testConnectionString").json(json!({"connection_string": nowhere})).ok();
@@ -41,6 +50,11 @@ fn it_stays_with_the_database_it_has_when_there_is_no_other() {
     let error = "Failed to transfer DB as it cannot transition into its current status: Local DB";
     assert_eq!(to_itself, json!({"success": false, "error": error}));
     assert_eq!(app.post("/api/transferDB").json(json!({"local_to_remote": true})).ok()["success"], false);
+    app.post("/api/testConnectionString").json(json!({"connection_string": "mysql://a/b"})).ok();
+    // What is no backup is not restored.
+    app.root.write("appdata/db_backup/local_db.json.1700000000.bak", r#"{"other": []}"#);
+    let restored = app.post("/api/restoreDBBackup").json(json!({"file_name": "local_db.json.1700000000.bak"})).ok();
+    assert_eq!(restored["success"], false);
 
     assert_eq!(current(), "local");
     assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
@@ -101,6 +115,37 @@ impl Databases {
     fn clear(&self, address: &str) -> u64 {
         self.runtime.block_on(records(address, true))
     }
+
+    /// Runs statements on PostgreSQL, past the server.
+    fn execute(&self, address: &str, statements: &str) {
+        self.runtime.block_on(async {
+            let (client, connection) = tokio_postgres::connect(address, tokio_postgres::NoTls).await.unwrap();
+            tokio::spawn(connection);
+            client.batch_execute(statements).await.unwrap();
+        });
+    }
+
+    /// Has PostgreSQL refuse to change a table's records, all or some, until this is dropped.
+    fn refuse<'a>(&'a self, address: &'a str, table: &str, some: &str) -> Refusal<'a> {
+        let refusal = Refusal(self, address);
+        self.execute(
+            address,
+            &format!(
+                "CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS \
+                 $$ BEGIN RAISE EXCEPTION 'refused by the test'; END $$; \
+                 CREATE TRIGGER refuse BEFORE UPDATE ON {table} FOR EACH ROW {some} EXECUTE FUNCTION refuse()"
+            ),
+        );
+        refusal
+    }
+}
+
+struct Refusal<'a>(&'a Databases, &'a str);
+
+impl Drop for Refusal<'_> {
+    fn drop(&mut self) {
+        self.0.execute(self.1, "DROP FUNCTION IF EXISTS refuse() CASCADE");
+    }
 }
 
 impl Drop for Databases {
@@ -120,6 +165,25 @@ fn about(address: &str) -> (&'static str, &'static str, &'static str) {
         true => ("mongo", "ytdl_mongodb_connection_string", "MongoDB"),
         false => ("postgres", "ytdl_postgresdb_connection_string", "PostgreSQL"),
     }
+}
+
+/// A settings file in a folder of its own, with changes to what it says of the database.
+fn own_settings(change: impl FnOnce(&mut Value)) -> (Folder, String) {
+    let folder = Folder::new();
+    let settings = fs::read_to_string(Path::new(HERE).join("appdata/default.json")).unwrap();
+    let mut settings: Value = serde_json::from_str(&settings).unwrap();
+    change(&mut settings["YtdlMaterial"]["Database"]);
+    let path = folder.write_json("default.json", &settings);
+    (folder, path.to_str().unwrap().to_owned())
+}
+
+/// Keeps the settings in a folder from being changed, or lets them be again. Says whether it could:
+/// it does not keep the administrator of the system from anything.
+fn lock(folder: &Folder, on: bool) -> bool {
+    let mode = |name: &str, mode| fs::set_permissions(folder.at(name), PermissionsExt::from_mode(mode)).unwrap();
+    mode("default.json", if on { 0o444 } else { 0o644 });
+    mode("", if on { 0o555 } else { 0o755 });
+    !on || fs::File::options().append(true).open(folder.at("default.json")).is_err()
 }
 
 #[test]
@@ -142,11 +206,36 @@ fn the_library_moves_to_another_database_and_back() {
         assert_eq!(info["current_db_label"], label);
         assert_eq!(info["stats_by_table"]["files"]["records_count"], 2);
         assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+        for (search, found) in [("SECOND", 1), ("ir", usize::from(kind != "mongo"))] {
+            let listed = app.post("/api/getAllFiles").json(json!({"text_search": search})).ok();
+            assert_eq!(listed["file_count"], found, "{label}: {search}");
+        }
+
+        // A backup is one of the database in use, and goes back into it.
+        app.post("/api/runTask").json(json!({"task_key": "backup_local_db"})).expect(200);
+        rename(&app, "Renamed there");
+        let backups = app.post("/api/getDBBackups").json(json!({})).ok();
+        let restored = app.post("/api/restoreDBBackup").json(json!({"file_name": backups["db_backups"][0]["name"]}));
+        assert_eq!(restored.ok()["success"], true);
+        assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
 
         rename(&app, "Renamed there");
         assert_eq!(move_to(false)["current_db_type"], "local");
         assert_eq!(titles(&app), ["first-file:First", "second-file:Renamed there"]);
         assert!(databases.clear(address) >= 2);
+
+        // Which one to use has to be saved, or the next start would go back to the other.
+        drop(app);
+        let (folder, settings) = own_settings(|_| ());
+        let app = App::with(&[("ytdl_remote_db_type", kind), (setting, address), ("YTDL_CONFIG_PATH", &settings)]);
+        if lock(&folder, true) {
+            let moved = app.post("/api/transferDB").json(json!({"local_to_remote": true})).ok();
+            lock(&folder, false);
+            assert_eq!(moved["success"], false);
+            app.logged("which database to use could not be saved");
+        }
+        drop(app);
+        databases.clear(address);
     }
 }
 
@@ -185,11 +274,13 @@ fn everything_is_copied_from_one_kind_of_database_to_the_other() {
         root.write_json("appdata/local_db.json", &files());
     });
     let (_, root) = app.stop();
-    std::fs::remove_file(root.at("appdata/local_db.json")).unwrap();
+    fs::remove_file(root.at("appdata/local_db.json")).unwrap();
 
     let app = start(root, &[("ytdl_db_migrate", "MongoDB")]).unwrap_or_else(|error| panic!("{error}"));
     assert_eq!(app.get("/api/getDBInfo").ok()["current_db_label"], "MongoDB");
     assert_eq!(titles(&app), ["first-file:First", "second-file:Second"]);
+    let tested = app.post("/api/testConnectionString").json(json!({"connection_string": postgres})).ok();
+    assert_eq!(tested, json!({"success": true, "error": ""}));
     // The settings are of the new one, and the old one still has everything.
     let saved = app.root.read_json("appdata/default.json")["YtdlMaterial"]["Database"].take();
     assert_eq!((&saved["remote_db_type"], &saved["db_migrate"]), (&json!("mongo"), &json!("")));
@@ -203,8 +294,30 @@ fn everything_is_copied_from_one_kind_of_database_to_the_other() {
     fails(start(root, &[("ytdl_db_migrate", "postgres")]), "the PostgreSQL database already contains data");
     let without = [("ytdl_use_local_db", "false"), (about(mongo).1, mongo), ("ytdl_db_migrate", "postgres")];
     fails(App::try_start(&without, |_| ()), "requires both");
-    assert!(databases.clear(mongo) >= 2);
     assert!(databases.clear(postgres) >= 2);
+    // Settings that cannot be changed name the old one still.
+    let (folder, settings) = own_settings(|database| {
+        database["use_local_db"] = json!(false);
+        database["mongodb_connection_string"] = json!(mongo);
+        database["postgresdb_connection_string"] = json!(postgres);
+        database["db_migrate"] = json!("postgres");
+    });
+    if lock(&folder, true) {
+        let started = App::try_start(&[("YTDL_CONFIG_PATH", &settings)], |_| ());
+        lock(&folder, false);
+        fails(started, "is complete, but could not be saved in the settings");
+        assert!(databases.clear(postgres) >= 2);
+    }
+    // PostgreSQL has no text with this character in it.
+    databases.runtime.block_on(async {
+        let client = mongodb::Client::with_uri_str(mongo).await.unwrap();
+        let files = client.database("ytdl_material").collection::<Document>("files");
+        files.insert_one(doc! {"uid": "third-file", "title": "a\0b"}).await.unwrap();
+    });
+    let migrate = [&connections[..], &[("ytdl_db_migrate", "postgres")]].concat();
+    fails(App::try_start(&migrate, |_| ()), "failed, and left MongoDB as it was");
+    databases.clear(postgres);
+    assert!(databases.clear(mongo) >= 2);
 }
 
 #[test]
@@ -215,4 +328,73 @@ fn it_does_not_start_without_the_database_it_is_set_to() {
         root.write_json("appdata/local_db.json", &files());
     });
     assert!(error.err().unwrap().contains("Startup failed"));
+}
+
+#[test]
+fn changes_that_the_database_refuses_are_told_of() {
+    let Some(databases) = Databases::named() else { return };
+    let Some(address) = databases.addresses.iter().find(|address| about(address).0 == "postgres") else { return };
+    let (kind, setting, _) = about(address);
+    let env = [("ytdl_use_local_db", "false"), ("ytdl_remote_db_type", kind), (setting, address)];
+    let songs = |held: bool| json!({"one": {"held": held}, "aaaaaaaaaaa": {"held": held}});
+    let list = json!({"PLaaaaaaaaaa": ["aaaaaaaaaaa"]});
+    let app = App::prepared(&env, |root| {
+        site::install(root);
+        site::set(root, songs(true), list.clone());
+        let file = |uid: &str, of: Value| json!({"uid": uid, "title": uid, "path": format!("video/{uid}.mp4"), "isAudio": false, "sub_id": of});
+        let database = json!({
+            "files": [file("of-it", json!("s")), file("own", Value::Null)],
+            "subscriptions": [{"id": "s", "name": "Channel", "url": "https://example.com/c", "type": "video",
+                "paused": true}],
+            "playlists": [{"id": "p", "name": "Channel", "uids": ["of-it", "own"], "source_sub_id": "s"}],
+        });
+        root.write_json("appdata/local_db.json", &database);
+    });
+    let post = |route: &str, body: Value| app.post(&format!("/api/{route}")).json(body).ok();
+
+    // How far a download is may be lost.
+    let some = "WHEN (NEW.doc ->> 'finished' = 'false' AND NEW.doc -> 'percent_complete' IS DISTINCT FROM \
+                OLD.doc -> 'percent_complete')";
+    let refusal = databases.refuse(address, "download_queue", some);
+    let uid = post("downloadFile", json!({"url": watch("one")}))["download"]["uid"].take();
+    app.logged(&format!("Could not note how far download {} is: ", text(&uid)));
+    site::set(&app.root, songs(false), list.clone());
+    let download = || post("download", json!({"download_uid": uid}))["download"].take();
+    app.wait("it ends", || download()["finished"] == true);
+    assert_eq!(download()["error"], Value::Null);
+    drop(refusal);
+
+    // A synced playlist gets what it can the next time.
+    site::set(&app.root, songs(true), list.clone());
+    let link = "https://www.youtube.com/playlist?list=PLaaaaaaaaaa";
+    let task = post("syncYouTubePlaylist", json!({"url": link, "type": "video"}))["task_key"].take();
+    let state = || post("getTask", json!({"task_key": task}))["task"].take();
+    let is_fetched = |call: &Vec<String>| {
+        call.iter().any(|argument| argument.contains("aaaaaaaaaaa")) && !call.contains(&"--dump-json".into())
+    };
+    app.wait("its song is downloaded", || site::calls(&app.root).iter().any(is_fetched));
+    let refusal = databases.refuse(address, "youtube_playlists", "");
+    site::set(&app.root, songs(false), list);
+    app.logged("Could not give download ");
+    app.wait("the sync ends", || state()["running"] == false);
+    drop(refusal);
+    let run = |task: &Value| {
+        let before = state()["last_ran"].take();
+        assert_eq!(post("runTask", json!({"task_key": task}))["success"], true);
+        app.wait("the sync ends", || state()["running"] == false && state()["last_ran"] != before);
+        state()["error"].take()
+    };
+    assert_eq!(run(&task), Value::Null);
+    databases.execute(address, "TRUNCATE youtube_playlists");
+    assert!(text(&run(&task)).contains("playlist is no longer synced."));
+
+    // A subscription ends, whatever becomes of its playlist.
+    let refusal = databases.refuse(address, "playlists", "");
+    app.post("/api/unsubscribe").json(json!({"sub_id": "s", "deleteMode": false})).send();
+    app.logged("Could not release the playlists of subscription s: ");
+    assert_eq!(post("getSubscriptions", json!({}))["subscriptions"], json!([]));
+    drop(refusal);
+
+    drop(app);
+    databases.clear(address);
 }

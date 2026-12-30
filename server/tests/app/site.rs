@@ -6,9 +6,14 @@ use std::fs;
 
 /// What the program finds is in `site.json`, which is read at each call: `videos` by their id, and
 /// `playlists` by theirs, as lists of ids. A video can have `info` of its own, a `file` to be
-/// downloaded in place of the sample, `comments`, a `lookup_error` or a `download_error`, and be
-/// `listed` in another way than it is found. `listings` are whole answers for one address. A video
-/// that is `held` is not finished until it no longer is, or until the process is killed.
+/// downloaded in place of the sample, `comments`, which can be `withheld` for a while, a
+/// `lookup_error` or a `download_error`, and be
+/// `listed` in another way than it is found. `listings` are whole answers for one address, of which
+/// a list is one of videos by themselves. A video or a listing that is `held` is not finished until
+/// it no longer is, or until the process is killed.
+///
+/// Things can go wrong with one as well: fields can be other when it is `found` or `fetched`, and it
+/// can be `silent`, `lost`, so that no file is written, or have another `ending` or `sidecar`.
 const YT_DLP: &str = r#"#!/usr/bin/env python3
 import json, os, re, shutil, sys, time
 from urllib.parse import parse_qs, urlparse
@@ -42,15 +47,21 @@ def info_of(id):
 
 url = args[args.index('--') + 1]
 if '--flat-playlist' in args and (whole := site('listings', url)):
+    while 'held' in whole:
+        time.sleep(0.02)
+        whole = site('listings', url)
     if ':' in (option('--playlist-items') or ''):
         first, last = option('--playlist-items').split(':')
         whole['entries'] = whole['entries'][int(first) - 1:int(last)]
-    print(json.dumps(whole))
+    for item in whole if isinstance(whole, list) else [whole]:
+        print(json.dumps(item))
     sys.exit()
 query = parse_qs(urlparse(url).query)
 is_playlist = 'list' in query or '/playlist/' in url
 name = (query.get('list') or query.get('v') or [url.rsplit('/', 1)[1]])[0]
 if '--write-comments' in args:
+    while (site('videos', name) or {}).get('withheld'):
+        time.sleep(0.02)
     print(json.dumps({'id': name, 'comments': (site('videos', name) or {}).get('comments', [])}))
     sys.exit()
 listing = site('playlists', name) if is_playlist else None
@@ -101,6 +112,9 @@ for count, (at, id) in enumerate(ids, 1):
             'playlist_title': listing['title']})
     file = re.sub(r'%\((\w+)\)s', lambda field: str(info[field[1]]), option('-o') or '%(title)s').replace('%%', '%')
     info['_filename'] = file
+    info.update(video.get('fetched' if downloads else 'found', {}))
+    if downloads and video.get('silent'):
+        continue
     if not downloads or '-j' in args:
         print(json.dumps(info), flush=True)
     if not downloads:
@@ -111,10 +125,11 @@ for count, (at, id) in enumerate(ids, 1):
         time.sleep(0.02)
     base = os.path.splitext(file)[0]
     os.makedirs(os.path.dirname(file), exist_ok=True)
-    shutil.copyfile(source, base + '.mp3' if audio else file)
+    if not video.get('lost'):
+        shutil.copyfile(source, (base + '.mp3' if audio else file) + video.get('ending', ''))
     if '--write-info-json' in args:
         with open(base + '.info.json', 'w') as sidecar:
-            json.dump(info, sidecar)
+            sidecar.write(video.get('sidecar', json.dumps(info)))
 sys.exit(1 if failed else 0)
 "#;
 

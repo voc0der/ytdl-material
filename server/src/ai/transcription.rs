@@ -63,9 +63,7 @@ impl Ai {
     }
 
     fn note_percent(&self, uid: &str, percent: u32) {
-        if let Some(job) = self.jobs().get_mut(uid) {
-            job.percent = percent;
-        }
+        self.jobs().entry(uid.into()).and_modify(|job| job.percent = percent);
     }
 }
 
@@ -106,8 +104,11 @@ impl Plan {
 /// server is asked.
 async fn plan(app: &App) -> Result<Plan> {
     let settings = Settings::of(app.config);
-    settings.check()?;
     let refuse = |why: &str| Err(Error::refused(200, why));
+    if !settings.enabled {
+        return refuse("AI integration is disabled.");
+    }
+    settings.check()?;
     let options = tasks::options(app, TASK).await?;
     let limit = options.field("max_files").filter(|limit| !limit.is_null()).map_or(10.0, js::to_number);
     if limit.fract() != 0.0 || !(1.0..=1000.0).contains(&limit) {
@@ -411,9 +412,6 @@ impl Drop for Claim<'_> {
 
 /// The task: writes up the files that have no transcript of the kind that is asked for.
 pub async fn run(app: &App) -> Result<()> {
-    if !Settings::of(app.config).enabled {
-        return Ok(());
-    }
     tasks::note(app, TASK, json!({"result": null})).await?;
     let mut work = Work::begin(app);
     let plan = plan(app).await?;
@@ -474,9 +472,6 @@ pub async fn run(app: &App) -> Result<()> {
 /// many minutes, so nobody waits for its end.
 pub async fn start(app: &'static App, file: Value) -> Result<()> {
     let refuse = |why: &str| Err(Error::refused(200, why));
-    if !Settings::of(app.config).enabled {
-        return refuse("AI integration is disabled.");
-    }
     let uid = file.text("uid").unwrap_or("").to_string();
     {
         let mut jobs = app.ai.jobs();
@@ -509,10 +504,10 @@ pub async fn start(app: &'static App, file: Value) -> Result<()> {
             Ok(()) => log::info(format!("Transcribed file {uid}.")),
             Err(reason) => log::warn(format!("Could not transcribe file {uid}: {reason}")),
         }
-        if let Some(job) = app.ai.jobs().get_mut(&uid) {
+        app.ai.jobs().entry(uid).and_modify(|job| {
             job.percent = if result.is_ok() { 100 } else { job.percent };
             job.ended = Some((Instant::now(), result));
-        }
+        });
     });
     Ok(())
 }

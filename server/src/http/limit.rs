@@ -242,4 +242,17 @@ mod tests {
         assert_eq!(address_key("2001:0:0:1200:5::1"), "2001:0:0:1200::/56");
         assert_eq!(address_key("::1"), "::/56");
     }
+
+    #[test]
+    fn forgets_the_addresses_whose_window_is_over() {
+        let limiter = Limiter::new("test", 1, 1000, &Arc::new(Redis::default()));
+        for number in 0..SWEEP_AT {
+            limiter.hit_in_memory(&number.to_string());
+        }
+        limiter.windows.lock().unwrap().values_mut().for_each(|window| window.ends = 0);
+        assert!(!limiter.is_over(&limiter.hit_in_memory("1")) && limiter.is_over(&limiter.hit_in_memory("1")));
+        assert_eq!(limiter.windows.lock().unwrap().len(), 1);
+        assert_eq!((address_key("nobody"), address_key("::ffff:1.2.3.4")), ("nobody".into(), "1.2.3.4".into()));
+        assert_eq!(address_key("2001:db8:1:2ff::9"), "2001:db8:1:200::/56");
+    }
 }

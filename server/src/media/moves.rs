@@ -54,9 +54,8 @@ pub fn make(moves: &[Move]) -> Result<()> {
     for (done, step) in moves.iter().enumerate() {
         let Err(error) = move_file(&step.from, &step.to) else { continue };
         for step in moves[..done].iter().rev() {
-            if let Err(error) = move_file(&step.to, &step.from) {
-                log::error(format!("Could not move '{}' back: {error}", step.to.display()));
-            }
+            let back = move_file(&step.to, &step.from);
+            back.unwrap_or_else(|error| log::error(format!("Could not move '{}' back: {error}", step.to.display())));
         }
         return Err(Error::from(error).context(format!("Could not move '{}'", step.from.display())));
     }
@@ -79,8 +78,24 @@ mod tests {
         let moves = [Move { from: from.clone(), to: to.clone() }, Move { from: second.clone(), to: to.join("b") }];
         assert!(make(&moves).is_err());
         assert!(from.exists() && second.exists() && !to.exists());
-        assert!(obstacle(&[Move { from: from.clone(), to: second.clone() }]).is_some());
+        assert!(make(&[Move { from: from.clone(), to: second.clone() }]).is_err());
         let twice = [Move { from, to: to.clone() }, Move { from: second, to }];
         assert!(obstacle(&twice).is_some());
+    }
+
+    #[test]
+    fn moves_to_another_disk_and_back() {
+        let (here, there) = (TempDir::new(), TempDir::new_in(Path::new("/dev/shm")));
+        let (from, to) = (here.path().join("a"), there.path().join("new/a"));
+        fs::write(&from, "x").unwrap();
+        make(&[Move { from: from.clone(), to: to.clone() }]).unwrap();
+        assert!(!from.exists() && fs::read_to_string(&to).unwrap() == "x");
+        assert_eq!(fs::read_dir(to.parent().unwrap()).unwrap().count(), 1);
+        // What is no file cannot be copied, and leaves nothing half made.
+        let folder = here.path().join("folder");
+        fs::create_dir(&folder).unwrap();
+        assert!(make(&[Move { from: folder.clone(), to: there.path().join("folder") }]).is_err());
+        assert!(folder.exists() && fs::read_dir(there.path()).unwrap().count() == 1);
+        assert!(move_file(&folder, Path::new("")).is_err());
     }
 }

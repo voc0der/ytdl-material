@@ -122,15 +122,14 @@ pub async fn with_details(app: &App, mut tasks: Vec<Value>) -> Result<Vec<Value>
             continue;
         }
         let syncs = summaries(app, source).await?;
-        if names.is_none() {
-            let users = if app.config.multi_user() { app.db.find("users", &Filter::all()).await? } else { Vec::new() };
-            let name = |user: &Value| Some((user.text("uid")?.to_string(), user.text("name")?.to_string()));
-            names = Some(users.iter().filter_map(name).collect::<HashMap<_, _>>());
-        }
+        let has_accounts = names.is_none() && app.config.multi_user();
+        let users = if has_accounts { app.db.find("users", &Filter::all()).await? } else { Vec::new() };
+        let name = |user: &Value| Some((user.text("uid")?.to_string(), user.text("name")?.to_string()));
+        let names = names.get_or_insert_with(|| users.iter().filter_map(name).collect::<HashMap<_, _>>());
         for task in tasks.iter_mut().filter(|task| is_of_source(task)) {
             let uid = task.text("key").and_then(of_task).map(|(_, uid)| uid);
             let Some(sync) = syncs.iter().find(|sync| sync.text("uid") == uid) else { continue };
-            let owner = names.as_ref().and_then(|names| names.get(sync.text("user_uid")?)).map(String::as_str);
+            let owner = sync.text("user_uid").and_then(|uid| names.get(uid)).map(String::as_str);
             task[source.key()] = describe(sync, owner);
         }
     }

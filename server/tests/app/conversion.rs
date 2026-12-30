@@ -1,5 +1,6 @@
 //! The task that converts the library to the codec the settings prefer.
 
+use crate::gpu::Gpu;
 use crate::harness::{App, Folder, Sample, each, list, text};
 use crate::site::{self, watch};
 use serde_json::{Value, json};
@@ -31,15 +32,30 @@ fn probe(path: &str) -> (Vec<String>, Value) {
 
 struct Library(App);
 
+/// The record of a video in the folder of videos.
+fn record(root: &Folder, name: &str, codec: Value, url: &str) -> Value {
+    json!({"uid": name, "id": name, "title": name, "url": url, "path": root.at(&format!("video/{name}")),
+        "isAudio": false, "vcodec": codec})
+}
+
 impl Library {
     /// Starts with what `prepare` puts in the folders, and imports it.
     fn start(codec: &str, prepare: impl FnOnce(&Folder)) -> Self {
-        let app = App::prepared(&[("ytdl_preferred_codec", codec)], |root| {
-            site::install(root);
+        let library = Self::with(&[("ytdl_preferred_codec", codec)], |root| {
             prepare(root);
+            json!([])
         });
-        app.post("/api/runTask").json(json!({"task_key": "missing_db_records"})).expect(200);
-        Self(app)
+        library.0.post("/api/runTask").json(json!({"task_key": "missing_db_records"})).expect(200);
+        library
+    }
+
+    /// Starts with the records that `prepare` gives, once it has put what they are of in the folders.
+    fn with(env: &[(&str, &str)], prepare: impl FnOnce(&Folder) -> Value) -> Self {
+        Self(App::prepared(env, |root| {
+            site::install(root);
+            let files = prepare(root);
+            root.write_json("appdata/local_db.json", &json!({"files": files}));
+        }))
     }
 
     fn set(&self, options: Value) {
@@ -163,17 +179,13 @@ fn a_video_is_downloaded_again_when_its_source_has_the_codec() {
 
 #[test]
 fn a_video_moves_when_its_container_cannot_hold_the_codec() {
-    let library = Library::start("h264", |root| {
+    let library = Library::with(&[("ytdl_preferred_codec", "h264")], |root| {
         for name in ["free", "taken"] {
             film(root, &format!("video/{name}.webm"), &["-c:v", "libvpx-vp9", "-cpu-used", "8", "-c:a", "libopus"]);
         }
         film(root, "video/taken.mp4", &["-c:v", "libx264", "-c:a", "aac"]);
-        let record = |name: &str, extension: &str, codec: &str| {
-            json!({"uid": format!("{name}{extension}"), "id": name, "title": format!("{name}{extension}"), "url": "",
-                "path": root.at(&format!("video/{name}{extension}")), "isAudio": false, "vcodec": codec})
-        };
-        let files = [record("free", ".webm", "vp9"), record("taken", ".webm", "vp9"), record("taken", ".mp4", "h264")];
-        root.write_json("appdata/local_db.json", &json!({"files": files}));
+        let of = |name: &str, codec: &str| record(root, name, json!(codec), "");
+        json!([of("free.webm", "vp9"), of("taken.webm", "vp9"), of("taken.mp4", "h264")])
     });
     let (error, summary) = library.convert();
     assert_eq!(error, Value::Null, "{}", library.0.output());
@@ -230,6 +242,196 @@ fn hdr_and_what_is_no_video_are_left_alone() {
     assert_eq!(library.0.root.read("video/broken.mp4"), "not a video");
 }
 
+#[test]
+fn files_whose_codecs_are_not_known_are_looked_at() {
+    let library = Library::with(&[("ytdl_preferred_codec", "")], |root| {
+        root.add_sample("video", Sample::Video, "one", json!({}));
+        root.add_sample("audio", Sample::Audio, "song", json!({}));
+        json!([
+            {"uid": "one", "title": "one", "isAudio": false, "path": root.at("video/one.mp4")},
+            {"uid": "song", "title": "song", "isAudio": true, "path": root.at("audio/song.mp3")},
+            {"uid": "lost", "title": "lost", "isAudio": false},
+        ])
+    });
+    let (error, summary) = library.convert();
+    assert_eq!((error, summary.as_str()), (Value::Null, "the codecs of 2 files, 1 could not be read."));
+    assert_eq!((&library.file("one")["vcodec"], &library.file("song")["acodec"]), (&json!("h264"), &json!("mp3")));
+}
+
+/// A place in a video where nothing is, which takes no room on the disk.
+fn lengthen(path: &str, length: u64) {
+    fs::File::options().write(true).open(path).unwrap().set_len(length).unwrap();
+}
+
+#[test]
+fn what_cannot_be_converted_is_left_as_it_is() {
+    let library = Library::with(&[("ytdl_preferred_codec", "h265")], |root| {
+        root.add_sample("video", Sample::Video, "done", json!({}));
+        film(root, "video/done.mp4", &["-c:v", "libx265", "-x265-params", "log-level=error"]);
+        root.add_sample("elsewhere", Sample::Video, "outside", json!({}));
+        let song = root.add_sample("audio", Sample::Audio, "song", json!({}));
+        fs::copy(song, root.at("video/song.mp4")).unwrap();
+        let mut outside = record(root, "outside", json!("h264"), "");
+        outside["path"] = json!(root.at("elsewhere/outside.mp4"));
+        json!([record(root, "done.mp4", json!("h264"), ""), record(root, "song.mp4", json!("h264"), ""), outside])
+    });
+    let (error, summary) = library.convert();
+    assert_eq!(error, Value::Null);
+    assert!(summary.ends_with("1 already were HEVC, 2 skipped."), "{summary}");
+    assert_eq!(library.file("done.mp4")["vcodec"], "hevc");
+    let reason = &library.file("song.mp4")["codec_conversion_error"]["reason"];
+    assert_eq!(*reason, "ffprobe found no video stream in it");
+
+    // With no room for a copy of one there may be none for the others.
+    let library = Library::with(&[("ytdl_preferred_codec", "h265")], |root| {
+        lengthen(root.add_sample("video", Sample::Video, "large", json!({})).to_str().unwrap(), 15 << 40);
+        root.add_sample("video", Sample::Video, "small", json!({}));
+        json!([record(root, "large.mp4", json!("h264"), ""), record(root, "small.mp4", json!("h264"), "")])
+    });
+    let (error, summary) = library.convert();
+    assert!(!text(&error).is_empty());
+    assert!(summary.ends_with("2 left for the next run."), "{summary}");
+}
+
+#[test]
+fn a_conversion_that_did_not_work_out_leaves_the_original() {
+    // Of one nothing can be made, and of another something else is made than was asked for.
+    let rules = json!({"broken": [["libsvtav1", "one.mp4"]], "swapped": {"libsvtav1": "libx264"}});
+    let gpu = Gpu::new(rules);
+    let program = gpu.program();
+    let library = Library::with(&[("ytdl_preferred_codec", "av1"), ("FFMPEG_PATH", &program)], |root| {
+        for name in ["one", "two"] {
+            root.add_sample("video", Sample::Video, name, json!({}));
+        }
+        json!([record(root, "one.mp4", json!("h264"), ""), record(root, "two.mp4", json!("h264"), "")])
+    });
+    let (error, summary) = library.convert();
+    assert_eq!(error, "2 files could not be converted. The log says why.");
+    assert!(summary.ends_with("2 failed."), "{summary}");
+    let reason = |name: &str| text(&library.file(name)["codec_conversion_error"]["reason"]);
+    assert_eq!(reason("one.mp4"), "ffmpeg failed: No capable devices found");
+    assert_eq!(reason("two.mp4"), "the transcoded copy came out as H.264");
+    library.is_clean();
+}
+
+#[test]
+fn a_gpu_encodes_to_the_codecs_it_has() {
+    let convert = |codec: &str, rules: Value| {
+        let gpu = Gpu::new(rules);
+        let program = gpu.program();
+        let env = [("ytdl_preferred_codec", codec), ("ytdl_transcoding", "nvenc"), ("FFMPEG_PATH", &program)];
+        let library = Library::with(&env, |root| {
+            for name in ["one", "two"] {
+                film(root, &format!("video/{name}.mkv"), &["-c:v", "mpeg4", "-c:a", "aac"]);
+            }
+            json!([record(root, "one.mkv", json!("mpeg4"), ""), record(root, "two.mkv", json!("mpeg4"), "")])
+        });
+        library.0.logged("Decoding will use the GPU.");
+        let (error, summary) = library.convert();
+        assert_eq!(error, Value::Null, "{}", library.0.output());
+        assert!(summary.contains("2 transcoded"), "{summary}");
+        library.0.output()
+    };
+    let output = convert("h265", json!({}));
+    assert_eq!(output.matches("using Nvidia NVENC (hevc_nvenc) with hardware decoding.").count(), 4, "{output}");
+    assert_eq!(output.matches("Hardware flight test succeeded for hevc_nvenc.").count(), 1, "{output}");
+    let output = convert("av1", json!({"broken": [["av1_nvenc"]]}));
+    assert!(output.contains("Hardware flight test failed for av1_nvenc") && output.contains("(libsvtav1)"), "{output}");
+    // No GPU of the kind has this one.
+    let output = convert("vp9", json!({}));
+    assert!(!output.contains("vp9_nvenc") && output.contains("software encoding (libvpx-vp9)"), "{output}");
+}
+
+/// The source of the video has it with its sound, and sends it when it is not held.
+fn hold(root: &Folder, on: bool) {
+    let formats = json!([{"format_id": "all", "vcodec": "avc1.4d401e", "acodec": "mp4a.40.2", "height": 180}]);
+    let film = json!({"info": {"formats": formats}, "file": root.at("source/again.mp4"), "held": on});
+    site::set(root, json!({"film": film}), json!({}));
+}
+
+/// A library whose video is on its way from its source again, in H.264.
+fn on_its_way(name: &str, arguments: &[&str], info: &str) -> Library {
+    let library = Library::with(&[("ytdl_preferred_codec", "h264")], |root| {
+        film(root, &format!("video/{name}"), arguments);
+        root.write("video/film.info.json", info);
+        film(root, "source/again.mp4", &["-c:v", "libx264", "-c:a", "aac"]);
+        hold(root, true);
+        json!([record(root, name, json!("other"), &watch("film"))])
+    });
+    library.0.post("/api/runTask").json(json!({"task_key": TASK})).expect(200);
+    library.0.wait("it is on its way", || site::calls(&library.0.root).len() == 2);
+    // The format has sound already.
+    let call = site::calls(&library.0.root).remove(1);
+    assert!(call.contains(&"all".to_owned()), "{call:?}");
+    library
+}
+
+#[test]
+fn a_video_that_goes_while_it_is_converted_stays_gone() {
+    let library = on_its_way("film.mp4", &["-c:v", "mpeg4", "-c:a", "aac"], "{}");
+    library.0.post("/api/deleteFile").json(json!({"uid": "film.mp4"})).expect(200);
+    hold(&library.0.root, false);
+    library.0.logged("could not convert");
+    library.0.logged("it was moved or deleted while it was converted");
+    library.0.logged("1 failed");
+    assert!(!library.0.root.has("video/film.mp4"));
+}
+
+#[test]
+fn a_record_that_cannot_be_changed_is_right_afterwards() {
+    // One that stays in its place is there, in the codec.
+    let library = on_its_way("film.mp4", &["-c:v", "mpeg4", "-c:a", "aac"], "not a description");
+    library.0.break_database();
+    hold(&library.0.root, false);
+    library.0.logged("but its record could not be updated");
+    library.0.logged("Task 'codec_discovery' failed");
+    library.0.repair_database();
+    assert_eq!(probe(library.0.root.at("video/film.mp4").to_str().unwrap()).0, ["h264", "aac"]);
+
+    // The other has its old name, where its record says it is.
+    let library = on_its_way("film.webm", &["-c:v", "libvpx-vp9", "-cpu-used", "8", "-c:a", "libopus"], "{}");
+    library.0.break_database();
+    hold(&library.0.root, false);
+    library.0.logged("so the original was kept");
+    library.0.repair_database();
+    assert_eq!(library.0.root.list("video"), ["film.info.json", "film.webm"]);
+}
+
+#[test]
+fn a_transcript_that_cannot_be_kept_is_only_logged() {
+    let library = on_its_way("film.mp4", &["-c:v", "mpeg4", "-c:a", "aac"], "not a description");
+    hold(&library.0.root, false);
+    library.0.logged("Could not keep the transcript of");
+    library.0.wait("the record is changed", || library.file("film.mp4")["vcodec"] == "h264");
+}
+
+#[test]
+fn the_settings_say_how_it_is_downloaded_again() {
+    let formats = json!([{"format_id": "all", "vcodec": "av01.0.05M.08", "acodec": "none", "height": 180}]);
+    let convert = |env: &[(&str, &str)], video: Value| {
+        let library = Library::with(&[&[("ytdl_preferred_codec", "av1")], env].concat(), |root| {
+            film(root, "video/film.mkv", &["-c:v", "libx264"]);
+            let av1 = film(root, "source/av1.mp4", &["-c:v", "libsvtav1", "-preset", "12", "-c:a", "aac"]);
+            let mut found = json!({"info": {"formats": formats}, "file": av1});
+            crate::harness::merge(&mut found, video);
+            site::set(root, json!({"film": found}), json!({}));
+            json!([record(root, "film.mkv", json!("h264"), &watch("film"))])
+        });
+        let (error, summary) = library.convert();
+        assert_eq!(error, Value::Null, "{}", library.0.output());
+        (summary, site::calls(&library.0.root))
+    };
+    let agent = [("ytdl_use_default_downloading_agent", "false"), ("ytdl_custom_downloading_agent", "aria2c")];
+    let (summary, calls) = convert(&agent, json!({}));
+    assert!(summary.contains("1 downloaded again"), "{summary}");
+    assert!(calls[1].windows(2).any(|pair| pair == ["--external-downloader", "aria2c"]), "{calls:?}");
+    // youtube-dl cannot be asked for a codec.
+    let (summary, calls) = convert(&[("ytdl_default_downloader", "youtube-dl")], json!({}));
+    assert!(summary.contains("1 transcoded") && calls.is_empty(), "{summary}");
+    let (summary, _) = convert(&[], json!({"download_error": "HTTP Error 403"}));
+    assert!(summary.contains("1 transcoded"), "{summary}");
+}
+
 /// A server that starts after another was stopped in the middle of a conversion, whose record is
 /// of `path`.
 fn after_a_stop(path: &str) -> App {
@@ -263,4 +465,40 @@ fn a_conversion_that_a_stop_cut_off_is_finished_or_undone() {
     // It was not, so the original stays.
     let app = after_a_stop("video/film.webm");
     assert_eq!(app.root.list("video"), ["film.webm"]);
+}
+
+#[test]
+fn a_stop_is_only_cleaned_up_after_where_the_conversion_was() {
+    let app = App::prepared(&[], |root| {
+        for name in ["film.mp4", "other.mp4"] {
+            root.write(&format!("video/{name}"), "of somebody else");
+        }
+        let at = |name: &str| root.at(name).to_str().unwrap().to_owned();
+        // It names a part that is none, and its record is of a file that is not there.
+        let job = json!({"uid": "film", "codec": "h264", "source_path": at("video/film.mp4"), "started_at": 1,
+            "final_path": at("video/film.mp4"), "part_path": at("video/other.mp4")});
+        root.write_json("appdata/codec-work/job.json", &job);
+        let record = json!({"uid": "film", "path": at("video/gone.mp4"), "isAudio": false, "vcodec": "vp9"});
+        root.write_json("appdata/local_db.json", &json!({"files": [record]}));
+    });
+    app.logged("was cut off as the server stopped");
+    assert_eq!(app.root.list("video"), ["film.mp4", "other.mp4"]);
+    assert_eq!(app.database()["files"][0]["vcodec"], "vp9");
+    // The record can be gone too.
+    let (_, root) = app.stop();
+    let at = |name: &str| root.at(name).to_str().unwrap().to_owned();
+    let job = json!({"uid": "nobody", "codec": "h264", "source_path": at("video/film.webm"), "started_at": 32503680000000_i64,
+        "final_path": at("video/film.mp4"), "part_path": at("video/film.mp4.codec-part")});
+    root.write_json("appdata/codec-work/job.json", &job);
+    let app = App::start_in(root, &[]).unwrap();
+    app.wait("it is cleaned up after", || !app.root.has("appdata/codec-work/job.json"));
+    assert_eq!(app.root.list("video"), ["film.mp4", "other.mp4"]);
+
+    // It starts all the same when the part cannot be deleted, and tries again the next time.
+    let (_, root) = app.stop();
+    root.write("video/film.mp4.codec-part/a", "in the way");
+    root.write_json("appdata/codec-work/job.json", &job);
+    let app = App::start_in(root, &[]).unwrap();
+    app.logged("Could not clean up a codec conversion that was cut off: ");
+    assert!(app.root.has("appdata/codec-work/job.json"));
 }

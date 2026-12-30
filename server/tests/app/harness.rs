@@ -4,7 +4,8 @@ use reqwest::blocking::Client;
 use reqwest::header::{HeaderMap, HeaderName, HeaderValue};
 use serde_json::Value;
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
+use std::net::TcpStream;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
@@ -308,6 +309,77 @@ impl App {
     pub fn join(&self, name: &str) -> String {
         self.register(name);
         self.login(name)
+    }
+
+    /// A connection of its own, to send anything over.
+    pub fn connect(&self) -> TcpStream {
+        TcpStream::connect(self.url.split_once("://").unwrap().1).unwrap()
+    }
+
+    /// Sends exactly this, and gives all that comes back until the server closes the connection.
+    pub fn raw(&self, request: impl AsRef<[u8]>) -> String {
+        let mut stream = self.connect();
+        // It need not read all of a request to answer it.
+        let _ = stream.write_all(request.as_ref());
+        let mut answer = Vec::new();
+        let _ = stream.read_to_end(&mut answer);
+        String::from_utf8_lossy(&answer).into_owned()
+    }
+
+    /// Makes every change to the local database fail from now on. It is still read, from memory.
+    pub fn break_database(&self) {
+        let file = self.root.at("appdata/local_db.json");
+        // The server can write it again before there is a folder in its place.
+        self.wait("the database is out of the way", || {
+            fs::rename(&file, self.root.at("local_db.json")).unwrap();
+            fs::create_dir(&file).is_ok()
+        });
+    }
+
+    pub fn repair_database(&self) {
+        let file = self.root.at("appdata/local_db.json");
+        fs::remove_dir(&file).unwrap();
+        // One that the server has written meanwhile is newer, and stays.
+        let kept = self.root.at("local_db.json");
+        assert!(fs::hard_link(&kept, &file).is_ok() || file.is_file());
+        fs::remove_file(kept).unwrap();
+    }
+
+    /// Starts with what `prepare` gives in the database.
+    pub fn with_library(env: &[(&str, &str)], prepare: impl FnOnce(&Folder) -> Value) -> Self {
+        Self::prepared(env, |root| {
+            let database = prepare(root);
+            root.write_json("appdata/local_db.json", &database);
+        })
+    }
+
+    pub fn task(&self, key: &str) -> Value {
+        self.post("/api/getTask").json(serde_json::json!({"task_key": key})).ok()["task"].take()
+    }
+
+    pub fn start_task(&self, key: &str, options: Value) {
+        let options = serde_json::json!({"task_key": key, "new_options": options});
+        self.post("/api/updateTaskOptions").json(options).expect(200);
+        self.post("/api/runTask").json(serde_json::json!({"task_key": key})).expect(200);
+    }
+
+    /// Runs a task with these options to its end, and gives it as it is then.
+    pub fn run(&self, key: &str, options: Value) -> Value {
+        let before = self.task(key)["last_ran"].take();
+        self.start_task(key, options);
+        let mut task = Value::Null;
+        self.wait(&format!("{key} ends"), || {
+            task = self.task(key);
+            task["running"] == false && task["last_ran"] != before
+        });
+        task
+    }
+
+    /// Changes one setting of a server without accounts.
+    pub fn change(&self, group: &str, setting: &str, value: Value) {
+        let mut config = self.get("/api/config").ok()["config_file"].take();
+        config["YtdlMaterial"][group][setting] = value;
+        self.post("/api/setConfig").json(serde_json::json!({"new_config_file": config})).expect(200);
     }
 
     /// Waits until something is so.

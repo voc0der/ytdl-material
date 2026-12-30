@@ -46,7 +46,7 @@ services:
       # Reverse proxy settings (optional)
       # Restricts which proxy IPs are allowed to connect directly.
       # ytdl_reverse_proxy_whitelist: '172.28.0.100/32'
-      # Advanced Express trust proxy override.
+      # How many proxies are in front of the app, or their addresses.
       # ytdl_trust_proxy: '1'
 
       # Download and playlist behavior (optional)

@@ -107,12 +107,7 @@ async fn thumbnail(app: &'static App, request: Request) -> Result<Response> {
 
 /// One sheet of a video's trickplay images, for whoever may watch it.
 async fn trickplay(app: &'static App, request: Request) -> Result<Response> {
-    // A share link has no account, and names the owner beside the file.
-    let owner = if request.user.is_some() { request.library_uid() } else { request.query.filled("uuid") };
-    if app.config.multi_user() && owner.is_none() {
-        return Ok(Response::status(404));
-    }
-    let file = files::get(app, request.query.text("uid").unwrap_or(""), owner).await?;
+    let file = files::get(app, request.query.text("uid").unwrap_or(""), whose(&request)).await?;
     let path = file.and_then(|file| images::sheet(app, &file, request.query.text("sheet")?));
     picture(&request, path.as_deref()).await
 }

@@ -79,7 +79,7 @@ struct Live {
 }
 
 /// A variable of the install, in either of the cases it is written in.
-fn environment(name: &'static str) -> Option<(String, String)> {
+pub fn environment(name: &'static str) -> Option<(String, String)> {
     [name.to_string(), name.to_uppercase()].into_iter().find_map(|name| {
         let value = std::env::var(&name).ok()?;
         Some((name, value))
@@ -171,12 +171,12 @@ fn trust_proxy(whitelist: Option<&AddressList>) -> Result<TrustProxy> {
     if let Some((name, value)) = environment("ytdl_trust_proxy")
         && let Some(trusted) = TrustProxy::parse(&value)?
     {
-        log::info(format!("Express trust proxy configured from {name}: {}", log::quote(value.trim())));
+        log::info(format!("Trusted proxies configured from {name}: {}", log::quote(value.trim())));
         return Ok(trusted);
     }
     match whitelist.filter(|list| !list.entries.is_empty()).cloned() {
         Some(list) => {
-            log::info("Express trust proxy configured from reverse proxy whitelist.");
+            log::info("Trusted proxies configured from the reverse proxy whitelist.");
             Ok(TrustProxy::Listed(list))
         }
         None => Ok(TrustProxy::Nobody),

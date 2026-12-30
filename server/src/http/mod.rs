@@ -211,7 +211,7 @@ impl Response {
         self
     }
 
-    /// Leads to an address, with a line that says so in the form the client likes, as Express does.
+    /// Leads to an address, with a line that says so in the form the client likes.
     pub fn redirect(request: &Request, status: u16, location: &str) -> Self {
         let response = Self::empty(status);
         let name = response.status.canonical_reason().unwrap_or("");
@@ -279,7 +279,7 @@ pub fn escape(text: &str) -> String {
     escaped
 }
 
-/// The weak ETag Express gives a body.
+/// The weak ETag of a body.
 fn etag_of(body: &[u8]) -> String {
     let digest = base64::engine::general_purpose::STANDARD.encode(sha1::Sha1::digest(body));
     format!("W/\"{:x}-{}\"", body.len(), &digest[..27])
@@ -366,6 +366,7 @@ pub fn attachment(name: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::testing::request;
 
     #[test]
     fn names_a_download_for_every_browser() {
@@ -398,7 +399,7 @@ mod tests {
     }
 
     #[test]
-    fn tags_match_express() {
+    fn a_tag_is_made_of_the_length_and_the_hash() {
         assert_eq!(etag_of(b""), "W/\"0-2jmj7l5rSw0yVb/vlWAYkK/YBwk\"");
     }
 
@@ -407,5 +408,33 @@ mod tests {
         assert_eq!(encode_component("a b/é&(x)"), "a%20b%2F%C3%A9%26(x)");
         assert_eq!(decode_component("a%20b%2F%C3%A9").unwrap(), "a b/é");
         assert!(decode_component("100%").is_err() && decode_component("%ff").is_err());
+    }
+
+    #[test]
+    fn a_header_that_cannot_be_one_is_left_out() {
+        let response = Response::empty(200).with(header::LOCATION, "/a\nSet-Cookie: b").with(header::VARY, "Accept");
+        assert_eq!((response.headers.get(header::LOCATION), response.headers.len()), (None, 1));
+    }
+
+    #[test]
+    fn a_redirect_says_so_in_the_form_the_client_likes() {
+        let body = |headers| {
+            let response = Response::redirect(&request("/a", headers), 301, "/a?<b>");
+            assert_eq!(response.status.as_u16(), 301);
+            assert_eq!(response.headers[header::LOCATION], "/a?<b>");
+            let Body::Bytes(body) = response.body else { panic!("it is not a stream") };
+            String::from_utf8(body.to_vec()).unwrap()
+        };
+        assert_eq!(body(&[]), "Moved Permanently. Redirecting to /a?<b>");
+        assert!(body(&[("accept", "text/html")]).contains("<p>Moved Permanently. Redirecting to /a?&lt;b&gt;</p>"));
+        assert_eq!(body(&[("accept", "application/json")]), "");
+    }
+
+    #[test]
+    fn a_client_can_ask_for_a_new_copy() {
+        let known = [("if-none-match", "\"a\"")];
+        let answer = Response::empty(200).with(header::ETAG, "W/\"a\"").headers;
+        assert!(is_fresh(&request("/", &known).headers, &answer));
+        assert!(!is_fresh(&request("/", &[known[0], ("cache-control", "max-age=0, no-cache")]).headers, &answer));
     }
 }

@@ -299,10 +299,8 @@ fn untested() -> Value {
 }
 
 async fn attempt(arguments: &[&str]) -> Result<(), String> {
-    match tokio::time::timeout(TIMEOUT, probe::ffmpeg(arguments)).await {
-        Ok(result) => result,
-        Err(_) => Err(format!("Flight test timed out after {} seconds", TIMEOUT.as_secs())),
-    }
+    let too_long = |_| Err(format!("Flight test timed out after {} seconds", TIMEOUT.as_secs()));
+    tokio::time::timeout(TIMEOUT, probe::ffmpeg(arguments)).await.unwrap_or_else(too_long)
 }
 
 async fn encodes(mode: &Mode, codec: &str, source: &[&str]) -> Result<(), String> {
@@ -370,4 +368,16 @@ pub async fn run_flight_test(app: &App) {
              accelerated. Reason: {error}"
         ),
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The clock runs ahead for as long as there is nothing to do but wait.
+    #[tokio::test(start_paused = true)]
+    async fn a_flight_test_does_not_go_on_without_an_end() {
+        let endless = ["-v", "error", "-re", "-f", "lavfi", "-i", "anullsrc", "-f", "null", "-"];
+        assert_eq!(attempt(&endless).await.unwrap_err(), "Flight test timed out after 30 seconds");
+    }
 }

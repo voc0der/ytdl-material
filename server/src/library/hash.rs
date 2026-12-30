@@ -76,3 +76,15 @@ pub async fn compute(app: &App) -> Result<String> {
     }
     Ok(hash.finalize().iter().map(|byte| format!("{byte:02x}")).collect())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn puts_the_keys_of_an_object_in_one_order() {
+        let (one, other) = (json!([{"b": {"d": 1, "c": 2}, "a": 3}]), json!([{"a": 3, "b": {"c": 2, "d": 1}}]));
+        assert_eq!(js::stringify(&canonical(&one)), js::stringify(&canonical(&other)));
+    }
+}

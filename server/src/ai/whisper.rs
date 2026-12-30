@@ -9,6 +9,7 @@ use super::{QUESTION_LIMIT, WORK_LIMIT};
 use crate::error::Result;
 use crate::js::{self, Fields};
 use crate::log;
+use futures_util::FutureExt;
 use serde_json::{Map, Value, json};
 use std::io;
 use std::time::{Duration, Instant};
@@ -152,10 +153,7 @@ impl Whisper {
         let (from, mut to) = stream.split();
         // It can answer before it has heard everything, to say what is wrong. What that does to
         // the rest is of no interest.
-        let send = async {
-            let _ = to.write_all(events).await;
-            std::future::pending::<()>().await;
-        };
+        let send = to.write_all(events).then(|_| std::future::pending::<()>());
         let mut from = BufReader::new(from);
         tokio::select! {
             answer = read_answer(&mut from, wanted) => answer,
@@ -283,5 +281,43 @@ mod tests {
         assert_eq!(at("10.0.0.2").as_deref(), Some("10.0.0.2:10300"));
         assert_eq!(at("tcp://[::1]:1234/").as_deref(), Some("[::1]:1234"));
         assert_eq!(at("http://10.0.0.2"), None);
+    }
+
+    #[test]
+    fn says_what_became_of_a_question() {
+        let whisper = Whisper::at("10.0.0.2").unwrap();
+        let told = |problem| whisper.explain(problem);
+        assert!(told(Problem::Said("no model".into())).ends_with("answered with an error: no model"));
+        assert!(told(Problem::NotWyoming).starts_with("10.0.0.2:10300 did not answer in the Wyoming protocol."));
+        assert!(told(Problem::Closed).contains("closed the connection") && told(Problem::Late).contains("in time"));
+        assert!(told(Problem::Unresolved(network::Unresolved::Unknown)).starts_with("10.0.0.2 could not be found."));
+        let refused = io::Error::from(io::ErrorKind::ConnectionRefused);
+        assert!(told(Problem::Broken(refused)).contains("needs a port set under Network"));
+        let other = told(Problem::Broken(io::ErrorKind::InvalidData.into()));
+        assert!(other.starts_with("Could not reach the Whisper server at 10.0.0.2:10300:"));
+        assert!(told(Problem::Broken(io::ErrorKind::TimedOut.into())).contains("did not answer in time"));
+    }
+
+    /// One that answers the first question with these bytes.
+    async fn server(answer: &'static [u8]) -> Whisper {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            stream.write_all(answer).await.unwrap();
+        });
+        Whisper::at(&format!("127.0.0.1:{port}")).unwrap()
+    }
+
+    #[tokio::test]
+    async fn names_what_else_a_server_does() {
+        let piper = server(b"{\"type\":\"info\",\"data\":{\"tts\":[{\"name\":\"piper\"}]}}\n").await;
+        assert!(piper.name().await.unwrap_err().message.contains("does no speech-to-text; it runs piper."));
+        let nothing = server(b"{\"type\":\"info\",\"data\":{}}\n").await;
+        assert!(nothing.name().await.unwrap_err().message.contains("does no speech-to-text. Home"));
+        let broken = server(b"{\"type\":\"info\",\"data_length\":3}\n[1]").await;
+        assert!(broken.name().await.unwrap_err().message.contains("Wyoming protocol"));
+        let silent = server(b"{\"type\":\"transcript\",\"data\":{}}\n").await;
+        assert!(silent.listen(&[0; 4]).await.unwrap_err().message.contains("answered without any text"));
     }
 }

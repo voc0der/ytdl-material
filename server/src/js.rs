@@ -471,4 +471,19 @@ mod tests {
         assert_eq!(get_path(&value, "a.z"), Some(&json!(3)));
         assert_eq!(get_path(&json!({"a.z": 4, "a": {"z": 3}}), "a.z"), Some(&json!(4)));
     }
+
+    #[test]
+    fn converts_what_no_text_is_made_of() {
+        assert_eq!(
+            [json!(true), json!({}), json!([1, null, "a"])].map(|value| to_text(&value)),
+            ["true", "[object Object]", "1,,a"]
+        );
+        assert_eq!([json!(true), json!(["7"])].map(|value| to_number(&value)), [1.0, 7.0]);
+        assert!(to_number(&json!({})).is_nan() && text_to_number("0x").is_nan());
+        assert_eq!((text_to_number("0b11"), parse_int("-12px"), parse_int("+3")), (3.0, -12.0, 3.0));
+        assert!(!strict_equals(&json!([]), &json!([])) && strict_equals(&json!(1), &json!(1.0)));
+        assert_eq!(stringify(&json!([u64::MAX, i64::MIN])), "[18446744073709552000,-9223372036854776000]");
+        // An escape that is no surrogate is passed over on the way to one that is.
+        assert_eq!(parse(r#""\u0041\\\ud800""#).unwrap(), json!("A\\\u{fffd}"));
+    }
 }

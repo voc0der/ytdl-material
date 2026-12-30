@@ -26,9 +26,7 @@ pub async fn create_defaults(app: &App) -> Result<Vec<Value>> {
     let categories: Vec<Value> = templates
         .map(|template| {
             let mut rules = template.value("rules");
-            if let Some(first) = rules.get_mut(0) {
-                first["preceding_operator"] = Value::Null;
-            }
+            rules[0]["preceding_operator"] = Value::Null;
             json!({
                 "name": template["name"],
                 "uid": js::uuid(),
@@ -175,9 +173,7 @@ pub async fn apply_to_all(app: &App) -> Result<()> {
             let category = categories.iter().find(|category| applies(&metadata, category));
             categorized += usize::from(category.is_some());
             let category = category.map(|category| json!({"name": category["name"], "uid": category["uid"]}));
-            if let Some(uid) = file.filled("uid") {
-                changes.insert(uid.into(), json!({"category": category}));
-            }
+            changes.insert(file.text("uid").unwrap_or("").into(), json!({"category": category}));
         }
     });
     if !changes.is_empty() {
@@ -194,6 +190,16 @@ pub async fn apply_to_all(app: &App) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_missing_is_looked_for_under_its_other_name() {
+        let metadata = json!({"path": "video/a.mp4", "uid": "u", "url": "https://a.example", "heatmap": {"value": 1}});
+        assert_eq!(property(&metadata, "_filename"), Some(&json!("video/a.mp4")));
+        assert_eq!(property(&metadata, "id"), Some(&json!("u")));
+        assert_eq!(property(&metadata, "webpage_url"), Some(&json!("https://a.example")));
+        assert_eq!(texts(property(&metadata, "heatmap")), [r#"{"value":1}"#]);
+        assert!(texts(property(&metadata, "fulltitle")).is_empty());
+    }
 
     #[test]
     fn rules_are_read_in_order() {

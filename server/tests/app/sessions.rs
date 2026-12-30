@@ -191,3 +191,38 @@ fn renewing_a_session_does_not_make_it_last_longer() {
         renew(ended).expect(401);
     }
 }
+
+#[test]
+fn a_session_lasts_as_long_as_is_set_at_the_time() {
+    let server = Server::start(&["admin", "alice"], &[("ytdl_jwt_expiration", "soon")]);
+    let (admin, alice) = (server.login("admin", "admin-password"), server.login("alice", "alice-password"));
+    server.logged("JWT expiration value improperly set to soon, auto setting to 1 day.");
+    assert_eq!(server.app.output().matches("JWT expiration value").count(), 1);
+    let claims = decode(&alice);
+    assert_eq!(claims["exp"].as_u64().unwrap(), claims["auth_time"].as_u64().unwrap() + 86_400);
+    assert_eq!(server.library(&alice), 200);
+
+    // A shorter time counts for sessions that were begun before it, too.
+    let config = server.sent_elsewhere(server.app.get("/api/config"), Some(&admin)).ok()["config_file"].take();
+    let mut shorter = config;
+    shorter["YtdlMaterial"]["Advanced"]["jwt_expiration"] = json!(1);
+    server.post("/api/setConfig", Some(&admin), json!({"new_config_file": shorter})).expect(200);
+    sleep(Duration::from_millis(2100));
+    assert_eq!(server.library(&alice), 401);
+}
+
+/// An account that a directory or provider signs in has no password here to change.
+#[test]
+fn an_account_without_a_password_cannot_give_its_current_one() {
+    let env = [("ytdl_multi_user_mode", "true")];
+    let app = App::with(&env);
+    app.register("alice");
+    let session = app.login("alice");
+    let mut database = app.database();
+    let (_, root) = app.stop();
+    database["users"][0]["passhash"] = Value::Null;
+    root.write_json("appdata/local_db.json", &database);
+    let app = App::start_in(root, &env).unwrap_or_else(|error| panic!("{error}"));
+    let change = json!({"new_password": "new", "current_password": "alice-password"});
+    app.post("/api/auth/changePassword").jwt(&session).json(change).expect(403);
+}

@@ -55,8 +55,8 @@ fn milliseconds(settings: &Value, name: &str, fallback: Duration) -> Duration {
     configured.map_or(fallback, |time| Duration::from_millis(time as u64))
 }
 
-/// Reads the `tlsOptions` of the config, which are those of Node's `tls.connect`. One that is not
-/// known here could be asking for a stricter check, so it is refused rather than passed over.
+/// Reads the `tlsOptions` of the config. One that is not known here could be asking for a stricter
+/// check, so it is refused rather than passed over.
 fn tls_config(options: &Value) -> Result<rustls::ClientConfig> {
     let pem = |value: &Value| -> Vec<u8> {
         let parts = value.as_array().map_or(std::slice::from_ref(value), Vec::as_slice);
@@ -293,6 +293,23 @@ mod tests {
         assert!(error(&settings(json!({"searchScope": "near"}))).contains("near"));
         assert!(error(&settings(json!({"tlsOptions": {"minVersion": "TLSv1.3"}}))).contains("minVersion"));
         assert!(error(&settings(json!({"tlsOptions": {"servername": 5}}))).contains("servername"));
+    }
+
+    #[test]
+    fn certificates_are_given_as_they_are_in_the_files() {
+        let key = rcgen::KeyPair::generate().unwrap();
+        let certificate = rcgen::CertificateParams::new(vec!["a.test".into()]).unwrap().self_signed(&key).unwrap();
+        let (certificate, key) = (certificate.pem(), key.serialize_pem());
+        let with = |options: Value| Directory::from_settings(&settings(json!({"tlsOptions": options})));
+        let all = json!({"ca": [certificate, certificate], "cert": certificate, "key": key, "servername": "a.test"});
+        assert!(with(all).is_ok());
+        assert!(with(json!({"key": certificate})).is_err());
+    }
+
+    #[test]
+    fn a_search_goes_as_deep_as_the_settings_say() {
+        let scope = |name: &str| Directory::from_settings(&settings(json!({"searchScope": name}))).unwrap().scope;
+        assert!(matches!([scope("sub"), scope("one"), scope("base")], [Scope::Subtree, Scope::OneLevel, Scope::Base]));
     }
 
     #[test]

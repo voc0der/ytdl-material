@@ -21,7 +21,6 @@ ARG DEBIAN_FRONTEND=noninteractive
 ENV UID=1000
 ENV GID=1000
 ENV USER=youtube
-ENV ALLOW_CONFIG_MUTATIONS=true
 
 # The entrypoint runs the app as UID:GID, and the Ubuntu image already has an account at
 # 1000:1000, so one is only created when a base image lacks it. It is never created at other

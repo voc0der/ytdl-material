@@ -124,18 +124,14 @@ pub async fn rename(app: &App, uid: &str) -> Result<Option<bool>> {
     }
     if let Err(error) = app.db.update("files", &Filter::by("uid", uid), changes).await {
         let back: Vec<Move> = there.into_iter().rev().map(|step| Move { from: step.to, to: step.from }).collect();
-        if let Err(error) = moves::make(&back) {
-            log::error(error.to_string());
-        }
+        moves::make(&back).unwrap_or_else(|error| log::error(error.message));
         return refuse(format!("its record could not be updated: {error}"));
     }
     // Without this, it is taken for the video again when the database is rebuilt.
-    if let Err(error) = sidecar::rewrite_info(&stored, kind, |_| info) {
-        log::warn(format!("Renamed the clip '{uid}', but could not mark it as one in its metadata: {error}"));
-    }
-    if let Err(error) = unlist(app, &file, &video, kind).await {
-        log::warn(format!("Renamed the clip '{uid}', but could not check the archive for its video: {error}"));
-    }
+    let marked = sidecar::rewrite_info(&stored, kind, |_| info);
+    marked.unwrap_or_else(|error| log::warn(format!("Could not mark '{stored}' as a clip in its metadata: {error}")));
+    let unlisted = unlist(app, &file, &video, kind).await;
+    unlisted.unwrap_or_else(|error| log::warn(format!("Could not check the archive for '{path}': {error}")));
     log::info(format!("Renamed the clip '{path}' to '{stored}'."));
     Ok(Some(true))
 }

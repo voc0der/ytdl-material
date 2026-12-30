@@ -12,7 +12,6 @@ pub use serve::serve;
 use crate::app::App;
 use crate::downloads::args::with_impersonation;
 use crate::downloads::look_up;
-use crate::downloads::queue::Stop;
 use crate::error::{Error, Result};
 use crate::js::{self, Fields};
 use crate::log;
@@ -91,6 +90,18 @@ impl Remote {
         sessions.insert(session.id.clone(), session);
     }
 
+    /// The stream somebody opened. Somebody else's is answered as one that does not exist.
+    fn open(&self, id: &str, owner: Option<&str>) -> Result<Arc<Session>> {
+        let mut sessions = self.sessions();
+        let session = sessions.get(id).filter(|session| session.owner.as_deref() == owner).cloned();
+        let session = session.ok_or_else(|| Error::refused(404, "Stream not found. Open it again."))?;
+        if session.is_over() {
+            sessions.remove(id);
+            return Err(Error::refused(410, "The stream has expired. Open it again."));
+        }
+        Ok(session)
+    }
+
     /// Stops them all, as the server is stopping.
     pub fn close(&self) {
         self.sessions().clear();
@@ -145,15 +156,8 @@ pub async fn create(app: &'static App, request: &Value, owner: Option<&str>) -> 
         link(request.text("url")).ok_or_else(|| Error::refused(400, "Give one http or https link to stream."))?;
     let arguments = choice(request.text("type") == Some("audio"), height(request.field("maxHeight")));
     let arguments = with_impersonation(app.config, YT_DLP, arguments);
-    let videos = match look_up(app, &link, &arguments, &json!({"forceYtDlp": true})).await {
-        Ok(videos) => videos,
-        Err(Stop::Broken(error)) => return Err(error),
-        Err(Stop::Failed { message, .. }) => {
-            log::error(message);
-            Vec::new()
-        }
-        Err(Stop::Stopped) => Vec::new(),
-    };
+    let videos = look_up(app, &link, &arguments, &json!({"forceYtDlp": true})).await;
+    let videos = videos.inspect_err(|failure| log::error(&failure.message)).unwrap_or_default();
     let info = match &videos[..] {
         [info] => info,
         [] => return Err(Error::refused(422, "yt-dlp found nothing to play at that link.")),
@@ -230,5 +234,15 @@ mod tests {
         assert_eq!(sessions.len(), MOST_OF_ONE_OWNER + 1);
         assert!(sessions.contains_key("other") && !sessions.contains_key("over"));
         assert!(!sessions.contains_key("a2") && sessions.contains_key("a3"));
+    }
+
+    #[test]
+    fn one_is_open_to_its_owner_until_it_is_over() {
+        let (remote, now) = (Remote::default(), js::now_ms());
+        remote.keep(session("new", Some("a"), now));
+        remote.keep(session("old", None, now - LIFETIME_MS));
+        let status = |id: &str, owner: Option<&str>| remote.open(id, owner).map_err(|refusal| refusal.status).err();
+        assert_eq!([status("new", Some("a")), status("new", None), status("none", None)], [None, Some(404), Some(404)]);
+        assert_eq!([status("old", None), status("old", None)], [Some(410), Some(404)]);
     }
 }

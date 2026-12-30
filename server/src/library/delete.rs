@@ -123,12 +123,11 @@ async fn file(app: &App, file: &Value, keep_out: bool, refresh: bool) -> Result<
     if !remove_media(app, &path, paths::unique(sidecars), file.filled("user_uid")) {
         return Ok(false);
     }
-    if let Some(uid) = file.filled("uid") {
-        app.db.remove("files", &Filter::by("uid", uid)).await?;
-        trickplay::remove_for_file(uid)?;
-        if refresh {
-            playlists::refresh_audio_only(app, &[uid.into()]).await?;
-        }
+    let uid = file.text("uid").unwrap_or("");
+    app.db.remove("files", &Filter::by("uid", uid)).await?;
+    trickplay::remove_for_file(uid)?;
+    if refresh {
+        playlists::refresh_audio_only(app, &[uid.into()]).await?;
     }
     Ok(true)
 }
