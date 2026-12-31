@@ -10,9 +10,9 @@ On a YouTube playlist's page, the app asks whether to [sync the playlist](../usa
 
 ## Chromium
 
-1. Download the current [Chromium package](https://github.com/voc0der/ytdl-material/raw/main/chrome-extension/ytdl-material-chrome-extension.zip) and extract it, or clone the repository.
+1. Download the current [Chromium package](https://github.com/voc0der/ytdl-material/raw/main/browser-extension/ytdl-material-chrome-extension.zip) and extract it, or clone the repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
-3. Select **Load unpacked** and choose the extracted directory containing `manifest.json` (or the repository's `chrome-extension` directory).
+3. Select **Load unpacked** and choose the extracted directory containing `manifest.json` (or the repository's `browser-extension` directory).
 4. Open the extension's options, set **Frontend URL** to your instance, and save.
 5. Sign into the app if it uses accounts, then open a supported source page and use the extension.
 
@@ -20,7 +20,7 @@ The Chromium build uses Manifest V3 and a service worker.
 
 ## Firefox
 
-Use the [Firefox package](https://github.com/voc0der/ytdl-material/raw/main/chrome-extension/ytdl-material-firefox-extension.zip), which has its own Manifest V2 manifest and project-owned extension ID. The root `manifest.json` in the source tree is the Chromium version.
+Use the [Firefox package](https://github.com/voc0der/ytdl-material/raw/main/browser-extension/ytdl-material-firefox-extension.zip), which has its own Manifest V2 manifest and project-owned extension ID. The root `manifest.json` in the source tree is the Chromium version.
 
 For local development, extract the Firefox package and load its manifest through `about:debugging` → **This Firefox** → **Load Temporary Add-on**. Temporary installation lasts for the browser session. Normal persistent Firefox installation requires a signed package; the repository ZIP alone does not establish that it has been signed. See [Mozilla's temporary-installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
 
@@ -41,4 +41,4 @@ npm run package:extension
 npm run test:extension
 ```
 
-Packaging requires the `zip` command. `node chrome-extension/package.mjs --check` verifies the committed archives match the source.
+Packaging requires the `zip` command. `node browser-extension/package.mjs --check` verifies the committed archives match the source.

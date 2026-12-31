@@ -48,7 +48,7 @@ This site rewrites the retained material around the current implementation. The 
 | GPU encode/decode checks and fallback | [Transcoding](https://github.com/voc0der/ytdl-material/blob/b3291b8e/backend/transcoding.js), entrypoint | [Hardware acceleration](../deployment/hardware.md) |
 | Category rules and archive records | [Categories](https://github.com/voc0der/ytdl-material/blob/b3291b8e/backend/categories.js), [archive](https://github.com/voc0der/ytdl-material/blob/b3291b8e/backend/archive.js) | [Categories](../usage/categories.md), [Archive](../usage/archive.md) |
 | Webhook templates | [Notifications](https://github.com/voc0der/ytdl-material/blob/b3291b8e/backend/notifications.js) | [Notifications](../integrations/notifications.md) |
-| Separate browser manifests and packages | [Extension source](https://github.com/voc0der/ytdl-material/tree/main/chrome-extension) | [Browser integration](../integrations/browser.md) |
+| Separate browser manifests and packages | [Extension source](https://github.com/voc0der/ytdl-material/tree/main/browser-extension) | [Browser integration](../integrations/browser.md) |
 
 ## Limits kept visible
 
