@@ -28,6 +28,7 @@ import {
     FileType,
     GetAllDownloadsResponse,
     GetAllFilesResponse,
+    GetAccountChannelsResponse,
     GetAllSubscriptionsResponse,
     GetDownloadResponse,
     GetDownloadRequest,
@@ -1084,6 +1085,12 @@ export class PostsService {
 
     getAllSubscriptions() {
         return this.http.post<GetAllSubscriptionsResponse>(this.path + 'getSubscriptions', {}, this.httpOptions);
+    }
+
+    // The channels that the account behind the server's cookies is subscribed to. Only for an
+    // administrator, and empty without cookies.
+    getAccountChannels() {
+        return this.http.post<GetAccountChannelsResponse>(this.path + 'getAccountChannels', {}, this.httpOptions);
     }
 
     // The subscriptions being checked, then those waiting their turn, each with only what lists it.

@@ -118,6 +118,51 @@ fn popular_is_the_chart_and_recommended_needs_an_account() {
     assert_eq!(each(&browse(&app, json!({"feed": "recommended"}))["items"], "id"), [id(4)]);
 }
 
+/// The channels of the account with the cookies, which do not need Discover to be on.
+#[test]
+fn an_accounts_channels_are_for_the_administrator() {
+    let entry = |number: usize| {
+        let id = format!("UC{number:022}");
+        json!({"id": id, "ie_key": "YoutubeTab", "title": format!("Channel {number}"),
+            "url": format!("https://www.youtube.com/channel/{id}"), "uploader_id": format!("@channel{number}"),
+            "thumbnails": [{"url": "//example.com/avatar.jpg", "width": 88, "height": 88}]})
+    };
+    // More than a page of Discover, as they are listed whole.
+    let entries: Vec<Value> = (0..30).map(entry).chain([video(1)]).collect();
+    let app = App::prepared(&[("ytdl_multi_user_mode", "true")], |root| {
+        site::install(root);
+        site::set_listings(root, json!({"https://www.youtube.com/feed/channels": {"entries": entries}}));
+    });
+    let [admin, alice] = ["admin", "alice"].map(|name| app.join(name));
+    let ask = |token: &str| app.post("/api/getAccountChannels").jwt(token).json(json!({}));
+    let calls = || site::calls(&app.root).len();
+
+    assert_eq!((ask(&admin).ok(), calls()), (json!({"channels": []}), 0));
+    app.root.write("appdata/cookies.txt", "# Netscape HTTP Cookie File\n");
+    let channels = ask(&admin).ok()["channels"].take();
+    assert_eq!(list(&channels).len(), 30);
+    let id = format!("UC{:022}", 7);
+    let expected = json!({"id": id, "url": format!("https://www.youtube.com/channel/{id}"), "title": "Channel 7",
+        "handle": "@channel7", "thumbnail": "https://example.com/avatar.jpg"});
+    assert_eq!(channels[7], expected);
+    let [call] = &site::calls(&app.root)[..] else { panic!("it is listed once") };
+    assert!(call.contains(&"--cookies".into()) && !call.contains(&"--playlist-items".into()), "{call:?}");
+
+    // They are kept for a while.
+    assert_eq!((ask(&admin).ok()["channels"].take(), calls()), (channels, 1));
+    ask(&alice).expect(403);
+    app.post("/api/getAccountChannels").json(json!({})).expect(401);
+}
+
+#[test]
+fn an_account_that_is_signed_out_has_no_channels_to_show() {
+    let app = start(json!({}));
+    app.root.write("appdata/cookies.txt", "# Netscape HTTP Cookie File\n");
+    let refused = app.post("/api/getAccountChannels").json(json!({})).expect(502).json();
+    assert!(text(&refused["error"]).contains("did not answer"), "{refused}");
+    app.logged("Could not read the subscriptions of the account");
+}
+
 #[test]
 fn popular_is_read_from_the_api_with_a_key() {
     let authority = Authority::new();

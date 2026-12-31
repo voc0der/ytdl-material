@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatAutocomplete, MatAutocompleteOrigin, MatAutocompleteTrigger, MatOptgroup, MatOption } from '@angular/material/autocomplete';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatDivider } from '@angular/material/divider';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription } from 'api-types';
+import { AccountChannel, Subscription } from 'api-types';
 import { firstValueFrom, Subscription as RxSubscription } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { PostsService } from 'app/posts.services';
@@ -14,6 +15,7 @@ import {
   SubscriptionSettings, SubscriptionState, defaultSubscriptionSettings, formatRelativeTime, isSubscriptionBusy, isSubscriptionChecking,
   lastCheckedAt, subscriptionState
 } from 'app/components/subscription-settings/subscription-settings';
+import { channelsMatching, channelsToAdd } from './account-channels';
 import { SubscriptionActionsService } from './subscription-actions.service';
 
 type SubscriptionFilter = 'all' | 'channels' | 'playlists';
@@ -23,12 +25,16 @@ type SubscriptionFilter = 'all' | 'channels' | 'playlists';
 // the backend to count files and downloads for every subscription.
 const BUSY_POLL_INTERVAL_MS = 5000;
 
+// Without cookies the server answers at once that there are no channels to offer, and the field
+// should not look for a moment as if there were.
+const READING_NOTICE_DELAY_MS = 300;
+
 @Component({
   selector: 'app-subscriptions',
   templateUrl: './subscriptions.component.html',
   styleUrls: ['./subscriptions.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [FormsModule, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatDivider, MatProgressSpinner, RouterLink,
+  imports: [FormsModule, MatAutocomplete, MatAutocompleteOrigin, MatAutocompleteTrigger, MatOptgroup, MatOption, MatIcon, MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger, MatDivider, MatProgressSpinner, RouterLink,
     SubscriptionSettingsComponent]
 })
 export class SubscriptionsComponent implements OnInit, OnDestroy {
@@ -44,6 +50,16 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
   subscribing = false;
   subscribeError: string | null = null;
 
+  // What the link field offers: the channels that the account behind the server's cookies is
+  // subscribed to and this list is missing, and of those the ones that match what is typed.
+  missingChannels: AccountChannel[] = [];
+  channelOptions: AccountChannel[] = [];
+  readingChannels = false;
+  isFieldFocused = false;
+
+  @ViewChild(MatAutocompleteTrigger) channelsTrigger: MatAutocompleteTrigger;
+
+  readonly channelsLabel = $localize`From your YouTube account`;
   readonly urlLabel = $localize`Channel or playlist link`;
   readonly optionsLabel = $localize`More subscription options`;
   readonly moreActionsLabel = $localize`More actions`;
@@ -51,6 +67,9 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
   private initSubscription: RxSubscription | null = null;
   private destroyed = false;
+  private accountChannels: AccountChannel[] = [];
+  private channelsRequest: RxSubscription | null = null;
+  private readingTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     public postsService: PostsService,
@@ -67,6 +86,8 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroyed = true;
     this.initSubscription?.unsubscribe();
+    this.channelsRequest?.unsubscribe();
+    clearTimeout(this.readingTimer);
     this.clearPoll();
   }
 
@@ -81,6 +102,19 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
   // Read the way the backend reads it when subscribing.
   get urlIsPlaylist(): boolean {
     return this.url.includes('playlist');
+  }
+
+  get urlIsLink(): boolean {
+    return this.url.includes('/');
+  }
+
+  get offersChannels(): boolean {
+    return this.readingChannels || this.missingChannels.length > 0;
+  }
+
+  // Whether what is typed looks for one of the channels, and is no link to subscribe to.
+  get isChannelSearch(): boolean {
+    return this.missingChannels.length > 0 && !!this.url.trim() && !this.urlIsLink;
   }
 
   get visibleSubscriptions(): Subscription[] {
@@ -116,6 +150,7 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
       this.loadFailed = true;
       this.subscriptions = this.subscriptions ?? [];
     }
+    this.updateMissingChannels();
 
     // Loads can overlap, as when an action finishes during a poll; only the last one waits.
     this.clearPoll();
@@ -127,7 +162,7 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
   async subscribe(event?: Event): Promise<void> {
     event?.preventDefault();
     const url = this.url.trim();
-    if (!url || this.subscribing) return;
+    if (!url || this.subscribing || this.isChannelSearch) return;
 
     this.subscribing = true;
     this.subscribeError = null;
@@ -166,6 +201,37 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
 
   cancelSubscribe(): void {
     this.resetForm();
+  }
+
+  urlChanged(): void {
+    this.subscribeError = null;
+    this.updateChannelOptions();
+  }
+
+  // The channels are asked for when the field is first used, as reading them takes a few seconds
+  // and most visits to this page are not for subscribing to something.
+  fieldFocused(): void {
+    this.isFieldFocused = true;
+    const isForAdmin = !!this.postsService.config?.Advanced?.multi_user_mode;
+    if (this.channelsRequest || (isForAdmin && this.postsService.user?.role !== 'admin')) return;
+
+    this.readingTimer = setTimeout(() => {
+      this.readingChannels = true;
+      this.openChannels();
+    }, READING_NOTICE_DELAY_MS);
+    this.channelsRequest = this.postsService.getAccountChannels().subscribe({
+      next: res => this.channelsRead(res.channels),
+      // The field takes a link either way, and the server's log says what went wrong.
+      error: err => {
+        console.error(err);
+        this.channelsRead([]);
+      }
+    });
+  }
+
+  // The field shows the name of a channel that was picked, and holds its link.
+  linkText = (url: string): string => {
+    return this.accountChannels.find(channel => channel.url === url)?.title ?? url;
   }
 
   openSettings(sub: Subscription): void {
@@ -248,8 +314,32 @@ export class SubscriptionsComponent implements OnInit, OnDestroy {
     }
   }
 
+  private channelsRead(channels: AccountChannel[]): void {
+    clearTimeout(this.readingTimer);
+    const wasShown = this.readingChannels;
+    this.readingChannels = false;
+    this.accountChannels = channels;
+    this.updateMissingChannels();
+    // The list takes the place of the notice, unless that was closed.
+    if (!wasShown && this.offersChannels) this.openChannels();
+  }
+
+  private openChannels(): void {
+    if (this.isFieldFocused) this.channelsTrigger?.openPanel();
+  }
+
+  private updateMissingChannels(): void {
+    this.missingChannels = channelsToAdd(this.accountChannels, this.subscriptions ?? []);
+    this.updateChannelOptions();
+  }
+
+  private updateChannelOptions(): void {
+    this.channelOptions = this.urlIsLink ? [] : channelsMatching(this.missingChannels, this.url);
+  }
+
   private resetForm(): void {
     this.url = '';
+    this.updateChannelOptions();
     this.name = '';
     this.settings = defaultSubscriptionSettings();
     this.optionsOpen = false;

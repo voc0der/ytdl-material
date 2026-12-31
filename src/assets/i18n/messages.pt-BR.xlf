@@ -3412,6 +3412,10 @@
         <target state="translated">Ele terá a própria biblioteca e os próprios downloads.</target>
         <note priority="1" from="description">Register user dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <target state="translated">Da sua conta do YouTube</target>
+      </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>
         <target state="translated">Tipo de instalação</target>
@@ -5016,6 +5020,11 @@
         <source>No preference</source>
         <target state="translated">Sem preferência</target>
       </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <target state="translated">Nenhum canal corresponde a essa pesquisa.</target>
+        <note priority="1" from="description">No matching channels text</note>
+      </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html" xml:space="preserve">
         <source>Video only</source>
         <target state="translated">Apenas vídeo</target>
@@ -6607,6 +6616,11 @@
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <target state="translated">Melhor</target>
+      </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <target state="translated">Lendo seus canais…</target>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
       </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">
         <source>Uses your GPU to speed up video processing such as cropping. The GPU must be passed through to the container.</source>

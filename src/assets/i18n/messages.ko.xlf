@@ -105,6 +105,10 @@
         <target state="translated">자신만의 라이브러리와 다운로드를 갖게 됩니다.</target>
         <note priority="1" from="description">Register user dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <target state="translated">내 YouTube 계정에서</target>
+      </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>
         <target state="translated">설치 유형</target>
@@ -919,6 +923,11 @@
       <trans-unit id="7902480848174727416" datatype="html">
         <source>No preference</source>
         <target state="translated">선호 없음</target>
+      </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <target state="translated">검색과 일치하는 채널이 없습니다.</target>
+        <note priority="1" from="description">No matching channels text</note>
       </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html">
         <source>Video only</source>
@@ -5400,6 +5409,11 @@
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <target state="translated">최고</target>
+      </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <target state="translated">채널을 읽는 중…</target>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
       </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">
         <source>Uses your GPU to speed up video processing such as cropping. The GPU must be passed through to the container.</source>

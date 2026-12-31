@@ -6,6 +6,9 @@
 //! the videos, `channel` lists the uploads of one, and `live` is what is streaming now, for the
 //! Live page, which has a setting of its own.
 //!
+//! The channels that the account with the cookies is subscribed to are read here as well, for the
+//! Subscriptions page.
+//!
 //! All but the API is listed by yt-dlp, without looking into each video. Pages are kept for a
 //! while. Which of the videos somebody has already is looked up every time.
 
@@ -36,11 +39,13 @@ const LAST_OFFSET: usize = 480;
 const LONGEST_QUERY: usize = 200;
 const MOST_PAGES: usize = 200;
 const PAGE_LIFETIME_MS: i64 = 10 * 60 * 1000;
-/// Who is live, and how many watch, is out of date sooner.
-const LIVE_LIFETIME_MS: i64 = 2 * 60 * 1000;
+/// Who is live, and how many watch, is out of date sooner. So are the channels of an account, as
+/// somebody may come here right after subscribing to one.
+const SHORT_LIFETIME_MS: i64 = 2 * 60 * 1000;
 
 const CHART: &str = "https://www.youtube.com/playlist?list=PL4fGSI1pDJn5kI81J1fYWK5eZRl1zJ5kM";
 const RECOMMENDED: &str = ":ytrec";
+const SUBSCRIBED: &str = "https://www.youtube.com/feed/channels";
 /// A search for nothing in particular among what is live, by how many watch. yt-dlp finds nothing
 /// on the page YouTube has for that.
 const LIVE: &str = "https://www.youtube.com/results?search_query=+&sp=CAMSAkAB";
@@ -57,18 +62,8 @@ enum Feed {
     /// The address of its uploads.
     Channel(String),
     Live,
-}
-
-impl Feed {
-    fn name(&self) -> &'static str {
-        match self {
-            Self::Popular => "popular",
-            Self::Recommended => "recommended",
-            Self::Search(_) => "search",
-            Self::Channel(_) => "channel",
-            Self::Live => "live",
-        }
-    }
+    /// The channels the account is subscribed to, which no request can name.
+    Subscribed,
 }
 
 /// What tells one page from another. Where the settings make a difference, they are part of it.
@@ -127,7 +122,8 @@ impl Pages {
     }
 
     fn get(&self, key: &Key) -> Option<Arc<Page>> {
-        let lifetime = if key.feed == Feed::Live { LIVE_LIFETIME_MS } else { PAGE_LIFETIME_MS };
+        let is_short = matches!(key.feed, Feed::Live | Feed::Subscribed);
+        let lifetime = if is_short { SHORT_LIFETIME_MS } else { PAGE_LIFETIME_MS };
         let (_, page) = self.kept.get(key).filter(|(at, _)| js::now_ms() - at < lifetime)?;
         Some(page.clone())
     }
@@ -191,6 +187,10 @@ fn no_such_page() -> Error {
     Error::refused(400, "That page does not exist.")
 }
 
+fn no_answer() -> Error {
+    Error::refused(502, "YouTube did not answer. Try again in a moment.")
+}
+
 fn offset(cursor: Option<&str>) -> Result<usize> {
     let offset = js::text_to_number(cursor.unwrap_or(""));
     let is_page = (0.0..=LAST_OFFSET as f64).contains(&offset) && offset % PAGE as f64 == 0.0;
@@ -232,7 +232,7 @@ async fn listing(app: &'static App, address: &str, cursor: Option<&str>) -> Resu
     let listing = list_flat(app, address, Some(offset + 1..=offset + PAGE)).await.map_err(|reason| {
         let name = Url::parse(address).ok().filter(|url| url.has_host()).map(|url| url.path().to_string());
         log::error(format!("Discover could not read {}: {reason}", name.as_deref().unwrap_or(address)));
-        Error::refused(502, "YouTube did not answer. Try again in a moment.")
+        no_answer()
     })?;
     let entries = listing.list("entries");
     let next = offset + PAGE;
@@ -345,6 +345,14 @@ async fn fetch(app: &'static App, key: Key) -> Result<Page> {
             page.channel = Some(channel);
             Ok(page)
         }
+        Feed::Subscribed => {
+            let listing = list_flat(app, SUBSCRIBED, None).await.map_err(|reason| {
+                log::error(format!("Could not read the subscriptions of the account with the cookies: {reason}"));
+                no_answer()
+            })?;
+            let items = listing.list("entries").iter().filter_map(items::subscribed).collect();
+            Ok(Page { items, next: None, source: "yt-dlp", channel: None })
+        }
     }
 }
 
@@ -393,7 +401,6 @@ async fn in_library(app: &App, owner: Option<&str>) -> Result<HashSet<String>> {
 
 pub async fn discover(app: &'static App, body: &Value, owner: Option<&str>) -> Result<Value> {
     let key = read(app, body)?;
-    let feed = key.feed.name();
     let page = page(app, key).await?;
     let known = in_library(app, owner).await?;
     let mark = |item: &Value| {
@@ -403,7 +410,7 @@ pub async fn discover(app: &'static App, body: &Value, owner: Option<&str>) -> R
         item
     };
     let mut answer = json!({
-        "feed": feed,
+        "feed": body.value("feed"),
         "source": page.source,
         "items": page.items.iter().map(mark).collect::<Vec<_>>(),
         "next_cursor": page.next,
@@ -412,6 +419,15 @@ pub async fn discover(app: &'static App, body: &Value, owner: Option<&str>) -> R
         answer["channel"] = channel.clone();
     }
     Ok(answer)
+}
+
+/// The channels that the account whose cookies the server has is subscribed to. None without any.
+pub async fn subscribed(app: &'static App) -> Result<Vec<Value>> {
+    if !has_cookies() {
+        return Ok(Vec::new());
+    }
+    let key = Key { feed: Feed::Subscribed, cursor: None, has_api: false, region: None };
+    Ok(page(app, key).await?.items.clone())
 }
 
 #[cfg(test)]
@@ -457,10 +473,12 @@ mod tests {
         let key = |feed| Key { feed, cursor: None, has_api: false, region: None };
         let page = || Arc::new(Page { items: Vec::new(), next: None, source: "", channel: None });
         let mut pages = Pages::default();
-        let (old, live) = (js::now_ms() - LIVE_LIFETIME_MS, key(Feed::Live));
+        let (old, live) = (js::now_ms() - SHORT_LIFETIME_MS, key(Feed::Live));
         pages.kept.insert(live.clone(), (old, page()));
+        pages.kept.insert(key(Feed::Subscribed), (old, page()));
         pages.kept.insert(key(Feed::Popular), (old, page()));
-        assert!(pages.get(&live).is_none() && pages.get(&key(Feed::Popular)).is_some());
+        assert!(pages.get(&live).is_none() && pages.get(&key(Feed::Subscribed)).is_none());
+        assert!(pages.get(&key(Feed::Popular)).is_some());
         for number in 0..MOST_PAGES - 1 {
             pages.keep(key(Feed::Search(number.to_string())), page());
         }

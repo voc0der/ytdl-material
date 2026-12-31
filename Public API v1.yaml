@@ -1442,6 +1442,36 @@ paths:
       security:
         - JWT token parameter: []
         - API bearer token: []
+  /api/getAccountChannels:
+    post:
+      tags:
+        - subscriptions
+      summary: Get the channels of the account behind the cookies
+      description: >-
+        Lists the channels that the YouTube account of the server's cookies file is
+        subscribed to, whether or not there is a subscription for them here. Empty
+        when there is no cookies file. In multi-user mode only an administrator can
+        ask. The list is cached for two minutes.
+      operationId: post-api-getAccountChannels
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAccountChannelsResponse'
+        '403':
+          description: The caller is not an administrator.
+        '502':
+          description: The list could not be read, for example because the cookies have expired.
+      security:
+        - JWT token parameter: []
+        - API bearer token: []
   /api/subscriptionArtwork/{sub_id}:
     get:
       tags:
@@ -4291,6 +4321,38 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Subscription'
+    GetAccountChannelsResponse:
+      required:
+        - channels
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountChannel'
+    AccountChannel:
+      required:
+        - id
+        - url
+        - title
+        - handle
+        - thumbnail
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+          description: The channel's address by its id, which stays the same when its handle changes.
+        title:
+          type: string
+        handle:
+          type: string
+          nullable: true
+          description: The channel's handle, such as @name.
+        thumbnail:
+          type: string
+          nullable: true
     CreatePlaylistRequest:
       required:
         - uids

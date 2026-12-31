@@ -4299,6 +4299,11 @@
         <source>Best</source>
         <target state="translated">ఉత్తమం</target>
       </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <target state="translated">మీ ఛానెల్‌లను చదువుతోంది…</target>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
+      </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">
         <source>Uses your GPU to speed up video processing such as cropping. The GPU must be passed through to the container.</source>
         <target state="translated">కత్తిరించడం వంటి వీడియో ప్రాసెసింగ్‌ను వేగవంతం చేయడానికి మీ GPUను ఉపయోగిస్తుంది. GPUను కంటైనర్‌కు పాస్ చేయాలి.</target>
@@ -5777,6 +5782,11 @@
         <source>No preference</source>
         <target state="translated">ప్రాధాన్యత లేదు</target>
       </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <target state="translated">ఆ శోధనకు ఏ ఛానెల్ సరిపోలలేదు.</target>
+        <note priority="1" from="description">No matching channels text</note>
+      </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html">
         <source>Video only</source>
         <target state="translated">వీడియో మాత్రమే</target>
@@ -5987,6 +5997,10 @@
         <source>They get their own library and their own downloads.</source>
         <target state="translated">వారికి సొంత లైబ్రరీ, సొంత డౌన్‌లోడ్‌లు ఉంటాయి.</target>
         <note priority="1" from="description">Register user dialog subtitle</note>
+      </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <target state="translated">మీ YouTube ఖాతా నుండి</target>
       </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>

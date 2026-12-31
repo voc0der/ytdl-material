@@ -1773,6 +1773,10 @@
         <target state="translated">他们会拥有自己的媒体库和下载。</target>
         <note priority="1" from="description">Register user dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <target state="translated">来自你的 YouTube 账号</target>
+      </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>
         <target state="translated">安装类型</target>
@@ -5288,6 +5292,11 @@
         <source>No preference</source>
         <target state="translated">无偏好</target>
       </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <target state="translated">没有与搜索匹配的频道。</target>
+        <note priority="1" from="description">No matching channels text</note>
+      </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html">
         <source>Video only</source>
         <target state="translated">仅视频</target>
@@ -5643,6 +5652,11 @@
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <target state="translated">最佳</target>
+      </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <target state="translated">正在读取你的频道…</target>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
       </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">
         <source>Uses your GPU to speed up video processing such as cropping. The GPU must be passed through to the container.</source>
