@@ -1,5 +1,9 @@
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { BehaviorSubject, NEVER, Subject, of, throwError } from 'rxjs';
 
+import { PostsService } from 'app/posts.services';
+import { configureTestBed } from '../../testing/test-bed';
+import { SubscriptionActionsService } from './subscription-actions.service';
 import { SubscriptionsComponent } from './subscriptions.component';
 
 describe('SubscriptionsComponent', () => {
@@ -256,6 +260,197 @@ describe('SubscriptionsComponent', () => {
     await component.unsubscribe(channel() as any);
 
     expect(postsService.getAllSubscriptions.mock.calls.length).toBe(loads);
+  });
+
+  describe('the channels the link field offers', () => {
+    const offered = (number: number, title: string) => {
+      const id = `UC${String(number).padStart(22, '0')}`;
+      return { id, title, handle: `@channel${number}`, url: `https://www.youtube.com/channel/${id}`, thumbnail: 'https://example.com/a.jpg' };
+    };
+    const [quiet, alpine] = [offered(1, 'Quiet Kitchen'), offered(2, 'Alpine Woodworks')];
+    let answer: Subject<any>;
+    let openPanel: any;
+
+    beforeEach(() => {
+      answer = new Subject();
+      openPanel = vi.fn().mockName('openPanel');
+      postsService.getAccountChannels = vi.fn().mockName('getAccountChannels').mockReturnValue(answer);
+      component.channelsTrigger = { openPanel } as any;
+    });
+
+    it('are asked for once, when the field is first used', async () => {
+      await component.loadSubscriptions();
+      expect(postsService.getAccountChannels).not.toHaveBeenCalled();
+
+      component.fieldFocused();
+      answer.next({ channels: [quiet, alpine] });
+      component.fieldFocused();
+
+      expect(postsService.getAccountChannels).toHaveBeenCalledTimes(1);
+      expect(component.channelOptions).toEqual([alpine, quiet]);
+      expect(openPanel).toHaveBeenCalledTimes(1);
+    });
+
+    it('are only for an administrator when there are accounts', () => {
+      postsService.config = { Advanced: { multi_user_mode: true } };
+      postsService.user = { role: 'user' };
+      component.fieldFocused();
+      expect(postsService.getAccountChannels).not.toHaveBeenCalled();
+
+      postsService.user = { role: 'admin' };
+      component.fieldFocused();
+      expect(postsService.getAccountChannels).toHaveBeenCalledTimes(1);
+    });
+
+    it('say that they are being read when that takes a moment', () => {
+      component.fieldFocused();
+      vi.advanceTimersByTime(299);
+      expect(component.offersChannels).toBe(false);
+
+      vi.advanceTimersByTime(1);
+      expect(component.readingChannels).toBe(true);
+      expect(openPanel).toHaveBeenCalledTimes(1);
+
+      // Whoever closed the list meanwhile does not get it opened again.
+      answer.next({ channels: [quiet] });
+      expect(component.readingChannels).toBe(false);
+      expect(component.offersChannels).toBe(true);
+      expect(openPanel).toHaveBeenCalledTimes(1);
+    });
+
+    it('leave the field as it is when there are none, or they cannot be read', () => {
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      component.fieldFocused();
+      answer.error('YouTube did not answer. Try again in a moment.');
+      vi.advanceTimersByTime(1000);
+
+      expect(component.offersChannels).toBe(false);
+      expect(component.subscribeError).toBeNull();
+      expect(openPanel).not.toHaveBeenCalled();
+    });
+
+    it('do not open after the field was left', () => {
+      component.fieldFocused();
+      component.isFieldFocused = false;
+      answer.next({ channels: [quiet] });
+
+      expect(component.offersChannels).toBe(true);
+      expect(openPanel).not.toHaveBeenCalled();
+    });
+
+    it('stop being read once the page is closed', () => {
+      component.fieldFocused();
+      component.ngOnDestroy();
+      vi.advanceTimersByTime(1000);
+
+      expect(answer.observed).toBe(false);
+      expect(component.readingChannels).toBe(false);
+    });
+
+    it('are searched by what is typed, which is no link to subscribe to', async () => {
+      component.fieldFocused();
+      answer.next({ channels: [quiet, alpine] });
+      component.url = 'quiet';
+      component.urlChanged();
+
+      expect(component.channelOptions).toEqual([quiet]);
+      expect(component.isChannelSearch).toBe(true);
+      await component.subscribe();
+      expect(postsService.createSubscription).not.toHaveBeenCalled();
+
+      component.url = 'https://www.youtube.com/@quiet';
+      component.urlChanged();
+      expect(component.channelOptions).toEqual([]);
+      expect(component.isChannelSearch).toBe(false);
+    });
+
+    it('no longer have one that was subscribed to', async () => {
+      component.fieldFocused();
+      answer.next({ channels: [quiet, alpine] });
+      postsService.createSubscription.mockReturnValue(of({ new_sub: { id: 'sub-9', name: quiet.title } }));
+      listReturns(channel({ channel_id: quiet.id }));
+      component.url = quiet.url;
+
+      await component.subscribe();
+
+      expect(postsService.createSubscription.mock.calls[0][0]).toBe(quiet.url);
+      expect(component.channelOptions).toEqual([alpine]);
+    });
+
+    describe('on the page', () => {
+      let fixture: ComponentFixture<SubscriptionsComponent>;
+      const input = () => fixture.nativeElement.querySelector('input[name=url]') as HTMLInputElement;
+      const options = () => Array.from(document.querySelectorAll<HTMLElement>('mat-option'));
+      const button = () => fixture.nativeElement.querySelector('.subscribe-action') as HTMLButtonElement;
+      const settle = async () => {
+        fixture.detectChanges();
+        await vi.advanceTimersByTimeAsync(10);
+        fixture.detectChanges();
+      };
+      const type = async (text: string) => {
+        input().value = text;
+        input().dispatchEvent(new Event('input'));
+        await settle();
+      };
+
+      beforeEach(async () => {
+        postsService.service_initialized.next(true);
+        postsService.createSubscription.mockReturnValue(NEVER);
+        configureTestBed({
+          imports: [SubscriptionsComponent],
+          providers: [{ provide: PostsService, useValue: postsService }, { provide: SubscriptionActionsService, useValue: actions }]
+        });
+        fixture = TestBed.createComponent(SubscriptionsComponent);
+        document.body.appendChild(fixture.nativeElement);
+        await settle();
+        input().focus();
+        await settle();
+      });
+
+      afterEach(() => {
+        fixture.destroy();
+      });
+
+      it('show the name of the one picked, and subscribe with its link', async () => {
+        expect(input().getAttribute('role')).toBeNull();
+        answer.next({ channels: [quiet, alpine] });
+        await settle();
+        expect(input().getAttribute('role')).toBe('combobox');
+        expect(options().map(option => option.querySelector('.channel-title').textContent)).toEqual(['Alpine Woodworks', 'Quiet Kitchen']);
+
+        await type('kitch');
+        expect(options().length).toBe(1);
+        expect(button()).toBeNull();
+
+        options()[0].click();
+        await settle();
+        expect(input().value).toBe('Quiet Kitchen');
+        expect(options().length).toBe(0);
+
+        button().click();
+        expect(postsService.createSubscription.mock.calls[0][0]).toBe(quiet.url);
+      });
+
+      it('say when none matches, and leave a link alone', async () => {
+        answer.next({ channels: [quiet] });
+        await type('nobody');
+        expect(options().map(option => option.textContent.trim())).toEqual(['No channel matches that search.']);
+
+        await type('https://www.youtube.com/@nobody');
+        expect(options().length).toBe(0);
+        expect(input().value).toBe('https://www.youtube.com/@nobody');
+        expect(button()).not.toBeNull();
+      });
+
+      it('are not mentioned to somebody without any', async () => {
+        answer.next({ channels: [] });
+        await type('something');
+
+        expect(input().getAttribute('role')).toBeNull();
+        expect(options().length).toBe(0);
+        expect(button()).not.toBeNull();
+      });
+    });
   });
 
   describe('what a card says', () => {

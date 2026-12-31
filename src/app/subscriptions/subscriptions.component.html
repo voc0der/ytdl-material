@@ -6,12 +6,14 @@
 
   @if (!postsService.isShadowReadOnly) {
   <form class="subscribe-box" (submit)="subscribe($event)">
-    <div class="kit-field subscribe-field">
+    <div class="kit-field subscribe-field" matAutocompleteOrigin #subscribeField="matAutocompleteOrigin">
       <mat-icon>add_link</mat-icon>
-      <input type="url" name="url" [(ngModel)]="url" (ngModelChange)="subscribeError = null" [disabled]="subscribing"
+      <input type="url" name="url" [(ngModel)]="url" (ngModelChange)="urlChanged()" [disabled]="subscribing"
+        (focus)="fieldFocused()" (blur)="isFieldFocused = false"
+        [matAutocomplete]="channelList" [matAutocompleteConnectedTo]="subscribeField" [matAutocompleteDisabled]="!offersChannels"
         placeholder="Paste a channel or playlist link" i18n-placeholder="Subscription URL input placeholder" [attr.aria-label]="urlLabel"
         inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false">
-      @if (url.trim()) {
+      @if (url.trim() && !isChannelSearch) {
         <button type="submit" class="kit-chip kit-primary subscribe-action" [disabled]="subscribing">
           @if (subscribing) {
             <mat-spinner [diameter]="16"></mat-spinner>
@@ -20,6 +22,38 @@
         </button>
       }
     </div>
+
+    <mat-autocomplete #channelList="matAutocomplete" class="channel-list" [displayWith]="linkText" [autoActiveFirstOption]="isChannelSearch"
+      [aria-label]="channelsLabel">
+      @if (readingChannels) {
+        @if (!urlIsLink) {
+          <mat-option disabled>
+            <span class="channel-option">
+              <mat-spinner [diameter]="20"></mat-spinner>
+              <span i18n="Reading the account's channels">Reading your channels…</span>
+            </span>
+          </mat-option>
+        }
+      } @else if (channelOptions.length) {
+        <mat-optgroup [label]="channelsLabel">
+          @for (channel of channelOptions; track channel.id) {
+            <mat-option [value]="channel.url">
+              <span class="channel-option">
+                <span class="channel-picture">
+                  @if (channel.thumbnail) {
+                    <img [src]="channel.thumbnail" alt="" loading="lazy" referrerpolicy="no-referrer">
+                  }
+                </span>
+                <span class="channel-title">{{channel.title}}</span>
+                <span class="channel-handle">{{channel.handle}}</span>
+              </span>
+            </mat-option>
+          }
+        </mat-optgroup>
+      } @else if (isChannelSearch) {
+        <mat-option disabled><span i18n="No matching channels text">No channel matches that search.</span></mat-option>
+      }
+    </mat-autocomplete>
 
     <app-subscription-settings mode="create" [settings]="settings" [showRows]="false" [disabled]="subscribing">
       <button type="button" class="kit-chip" [class.options-set]="hasCustomOptions" [attr.aria-expanded]="optionsOpen"

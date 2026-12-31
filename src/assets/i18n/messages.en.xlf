@@ -2195,6 +2195,12 @@
           <context context-type="sourcefile">src/app/dialogs/add-user-dialog/add-user-dialog.component.html</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.ts</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>
         <note priority="1" from="description">Installation type</note>
@@ -6160,6 +6166,13 @@
           <context context-type="sourcefile">src/app/settings/settings.component.ts</context>
         </context-group>
       </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <note priority="1" from="description">No matching channels text</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
+        </context-group>
+      </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html">
         <source>Video only</source>
         <context-group purpose="location">
@@ -8733,6 +8746,13 @@
         </context-group>
         <context-group purpose="location">
           <context context-type="sourcefile">src/app/main/main.component.ts</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
+        <context-group purpose="location">
+          <context context-type="sourcefile">src/app/subscriptions/subscriptions.component.html</context>
         </context-group>
       </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">

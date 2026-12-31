@@ -6,6 +6,8 @@ A subscription checks a channel or playlist for eligible uploads and adds missin
 
 Open **Subscriptions**, paste the channel or playlist URL, and choose the download settings before subscribing. The app reads the source name and begins collecting eligible items. It also fetches the channel's avatar, or the playlist's cover, to show the subscription with, and refreshes it at most once a day as the subscription is checked.
 
+With a [cookies file](downloads.md#cookies-and-browser-impersonation) on the server, the link field also lists the channels that the cookies' YouTube account is subscribed to and that have no subscription here yet. Click into the field to see them, type to search them by name or handle, and pick one to put it in the field; the choices under it apply as they do to a link. Reading the list takes a few seconds the first time, and it is kept for two minutes. If the cookies have expired the field only takes links, and the reason is in the log. In multi-user mode only administrators see the list, since the cookies file belongs to the whole server.
+
 | Setting | Behavior |
 | --- | --- |
 | Audio only | Creates an audio subscription; existing subscriptions cannot switch between audio and video |

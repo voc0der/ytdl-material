@@ -1330,6 +1330,10 @@
         <target state="translated">उन्हें अपनी लाइब्रेरी और अपने डाउनलोड मिलते हैं।</target>
         <note priority="1" from="description">Register user dialog subtitle</note>
       </trans-unit>
+      <trans-unit id="3089154720357927481" datatype="html">
+        <source>From your YouTube account</source>
+        <target state="translated">आपके YouTube खाते से</target>
+      </trans-unit>
       <trans-unit id="3089548313256424208" datatype="html">
         <source>Installation type</source>
         <target state="translated">इंस्टॉलेशन का प्रकार</target>
@@ -3799,6 +3803,11 @@
         <source>No preference</source>
         <target state="translated">कोई पसंद नहीं</target>
       </trans-unit>
+      <trans-unit id="790249321645099509" datatype="html">
+        <source>No channel matches that search.</source>
+        <target state="translated">उस खोज से कोई चैनल मेल नहीं खाता।</target>
+        <note priority="1" from="description">No matching channels text</note>
+      </trans-unit>
       <trans-unit id="7911845622864460134" datatype="html" xml:space="preserve">
         <source>Video only</source>
         <target state="translated">केवल वीडियो</target>
@@ -5482,6 +5491,11 @@
       <trans-unit id="1649035832083209812" datatype="html">
         <source>Best</source>
         <target state="translated">सर्वश्रेष्ठ</target>
+      </trans-unit>
+      <trans-unit id="1651435687933219298" datatype="html">
+        <source>Reading your channels…</source>
+        <target state="translated">आपके चैनल पढ़े जा रहे हैं…</target>
+        <note priority="1" from="description">Reading the account&apos;s channels</note>
       </trans-unit>
       <trans-unit id="1653636785153226267" datatype="html">
         <source>Uses your GPU to speed up video processing such as cropping. The GPU must be passed through to the container.</source>

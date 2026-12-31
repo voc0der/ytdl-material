@@ -14,6 +14,79 @@
   border-radius: 26px;
 }
 
+// The channels the field offers.
+.channel-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.channel-picture {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--kit-tonal);
+}
+
+.channel-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.channel-title,
+.channel-handle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.channel-handle {
+  flex-shrink: 2;
+  margin-left: auto;
+  color: var(--kit-on-surface-variant);
+  font-size: 13px;
+}
+
+// Material squares the corners that face the field, which here is round and stands apart.
+:host ::ng-deep .channel-list.mat-mdc-autocomplete-panel.mat-mdc-autocomplete-panel {
+  max-height: min(400px, 50vh);
+  margin: 6px 0;
+  border: 1px solid var(--kit-divider);
+  border-radius: 16px;
+}
+
+:host ::ng-deep .channel-list.mat-mdc-autocomplete-panel {
+  .mat-mdc-option {
+    min-height: 46px;
+    padding: 0 16px;
+    letter-spacing: normal;
+  }
+
+  .mdc-list-item__primary-text {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mat-mdc-optgroup-label {
+    min-height: 32px;
+    color: var(--kit-on-surface-variant);
+    font-size: 13px;
+    letter-spacing: normal;
+  }
+
+  // What the list says in place of channels cannot be picked, and is there to be read.
+  .mdc-list-item--disabled .mdc-list-item__primary-text {
+    opacity: 1;
+    color: var(--kit-on-surface-variant);
+  }
+}
+
 .subscribe-action {
   height: 40px;
   padding: 0 18px;
