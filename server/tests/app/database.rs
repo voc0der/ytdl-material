@@ -239,7 +239,7 @@ fn the_library_moves_to_another_database_and_back() {
     }
 }
 
-/// Chinese and Japanese put no spaces between words, and Korean writes endings onto them.
+/// Many scripts have no spaces between words, and Korean writes endings onto them.
 #[test]
 fn a_word_is_found_inside_a_phrase() {
     let Some(databases) = Databases::named() else { return };
@@ -248,6 +248,12 @@ fn a_word_is_found_inside_a_phrase() {
         file("chinese", "天氣預報說明天下雨，記得帶傘：「真的嗎？」", "每日氣象台"),
         file("japanese", "今日のニュースまとめ (1)", "News"),
         file("korean", "오늘의 날씨는 맑음", "News"),
+        file("thai", "พยากรณ์อากาศวันพรุ่งนี้", "สถานีข่าวเช้า"),
+        file("lao", "ພະຍາກອນອາກາດມື້ອື່ນ", "News"),
+        file("khmer", "ការព្យាករណ៍អាកាសធាតុថ្ងៃស្អែក", "News"),
+        file("burmese", "မနက်ဖြန်မိုးလေဝသခန့်မှန်းချက်", "News"),
+        file("tibetan", "སང་ཉིན་གྱི་གནམ་གཤིས་སྔོན་བརྡ", "News"),
+        file("yi", "ꆈꌠꁱꂷ", "News"),
         file("english", "Weather - tomorrow", "News"),
     ]});
     for address in &databases.addresses {
@@ -265,12 +271,20 @@ fn a_word_is_found_inside_a_phrase() {
         finds("明天", &["chinese"]);
         finds("ニュースまとめ (1", &["japanese"]);
         finds("날씨", &["korean"]);
+        finds("อากาศ", &["thai"]);
+        finds("ອາກາດ", &["lao"]);
+        finds("អាកាសធាតុ", &["khmer"]);
+        finds("မိုးလေဝသ", &["burmese"]);
+        finds("གནམ་གཤིས", &["tibetan"]);
+        finds("ꁱꂷ", &["yi"]);
         finds("昨天", &[]);
         if kind == "mongo" {
             // Its search is for any of the words, and in the uploader too.
             finds("氣象", &["chinese"]);
+            finds("ข่าว", &["thai"]);
             finds("明天 - 날씨", &["chinese", "korean"]);
             finds("WEATHER 明天", &["chinese", "english"]);
+            finds("weather อากาศ ອາກາດ", &["english", "lao", "thai"]);
         }
         drop(app);
         databases.clear(address);

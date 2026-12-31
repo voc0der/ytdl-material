@@ -109,16 +109,20 @@ fn beginnings(text: &str) -> String {
 }
 
 /// Any of the words in a text, for MongoDB. Its index has what stands between spaces and
-/// punctuation, which in Chinese, Japanese and Korean is often more than a word. A search with any
-/// of those looks through the titles and uploaders instead.
+/// punctuation, which is often more than a word in Korean and in scripts without spaces, such as
+/// Chinese and Thai. A search with any of those looks through the titles and uploaders instead.
 fn any_word(text: &str) -> Test {
-    static CJK: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]").expect("a pattern"));
-    if !CJK.is_match(text) {
+    static UNSPACED: LazyLock<Regex> = LazyLock::new(|| {
+        // The full stops of the second group are of their script too, but are no words.
+        let pattern = r"(?x) [\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]
+            | [\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}\p{Tibetan}\p{Yi}&&\w]";
+        Regex::new(pattern).expect("a pattern")
+    });
+    if !UNSPACED.is_match(text) {
         return Test::Words(beginnings(text));
     }
     // A dash between two words is in many titles.
-    let words = text.split_whitespace().filter(|word| CJK.is_match(word) || word.contains(char::is_alphanumeric));
+    let words = text.split_whitespace().filter(|word| UNSPACED.is_match(word) || word.contains(char::is_alphanumeric));
     Test::Within(words.map(regex::escape).collect::<Vec<_>>().join("|"))
 }
 
@@ -226,10 +230,13 @@ mod tests {
             ("ニュース (1)", r"ニュース|\(1\)"),
             ("ｶﾅ - 날씨", "ｶﾅ|날씨"),
             ("BTS\u{3000}⺀", "BTS|⺀"),
+            ("อากาศ ວັນ", "อากาศ|ວັນ"),
+            ("ភាសា ។ မိုး ။", "ភាសា|မိုး"),
+            ("བོད་ཡིག ། ꁱꂷ", "བོད་ཡིག|ꁱꂷ"),
         ] {
             assert_eq!(within(text).as_deref(), Some(pattern));
         }
-        assert!(["cats - dogs", "été", "погода"].iter().all(|text| within(text).is_none()));
+        assert!(["cats - dogs", "été", "погода", "मौसम", "ሁኔታ", "។"].iter().all(|text| within(text).is_none()));
     }
 
     #[test]
