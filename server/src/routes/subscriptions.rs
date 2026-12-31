@@ -8,7 +8,7 @@ use crate::error::Result;
 use crate::http::{Request, Response};
 use crate::js::{self, Fields};
 use crate::library::{delete, files};
-use crate::subscriptions;
+use crate::{discover, subscriptions};
 use serde_json::{Value, json};
 
 routes! {
@@ -22,6 +22,7 @@ routes! {
     POST "/api/getSubscriptions" Guard::may("subscriptions") => all;
     POST "/api/getSubscription" Guard::may("subscriptions") => get;
     POST "/api/getSubscriptionChecks" Guard::may("subscriptions") => checks;
+    POST "/api/getAccountChannels" Guard::ADMIN => account_channels;
     POST "/api/deleteSubscriptionFile" Guard::may("subscriptions") => delete_file;
 }
 
@@ -124,6 +125,12 @@ async fn get(app: &'static App, request: Request) -> Result<Response> {
 
 async fn checks(app: &'static App, request: Request) -> Result<Response> {
     Ok(Response::json(json!({"subscriptions": subscriptions::checks(app, request.user_uid()).await?})))
+}
+
+/// Only for an administrator, as the cookies are the server's and this tells what their account
+/// is subscribed to.
+async fn account_channels(app: &'static App, _: Request) -> Result<Response> {
+    Ok(Response::json(json!({"channels": discover::subscribed(app).await?})))
 }
 
 async fn delete_file(app: &'static App, request: Request) -> Result<Response> {

@@ -104,6 +104,18 @@ pub fn listed(entry: &Value) -> Option<Value> {
     }))
 }
 
+/// A channel that an account is subscribed to, or None for anything else in that list.
+pub fn subscribed(entry: &Value) -> Option<Value> {
+    let channel = listed(entry).filter(|item| item.text("kind") == Some("channel"))?;
+    Some(json!({
+        "id": channel.value("id"),
+        "url": channel.value("url"),
+        "title": channel.value("title"),
+        "handle": entry.text("uploader_id").filter(|handle| handle.starts_with('@')),
+        "thumbnail": channel.value("thumbnail"),
+    }))
+}
+
 /// The picture that every video has.
 fn own_picture(id: &str) -> String {
     format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg")
@@ -194,6 +206,22 @@ mod tests {
         assert_eq!((&channel["kind"], &channel["uploader"]), (&json!("channel"), &json!("Name")));
         assert!(tab("PL123", "https://www.youtube.com/playlist?list=PL123").is_none());
         assert!(listed(&json!({"id": "short"})).is_none() && listed(&Value::Null).is_none());
+    }
+
+    #[test]
+    fn an_account_is_subscribed_to_channels() {
+        let entry = |handle: Value| {
+            json!({"ie_key": "YoutubeTab", "id": CHANNEL, "url": channel_address(CHANNEL), "title": "Name",
+                "uploader_id": handle, "thumbnails": [{"url": "//a/88", "width": 88}, {"url": "//a/176", "width": 176}]})
+        };
+        let expected = json!({"id": CHANNEL, "url": channel_address(CHANNEL), "title": "Name", "handle": "@name",
+            "thumbnail": "https://a/88"});
+        assert_eq!(subscribed(&entry("@name".into())), Some(expected));
+        for handle in [Value::Null, CHANNEL.into()] {
+            assert!(subscribed(&entry(handle)).unwrap()["handle"].is_null());
+        }
+        assert!(subscribed(&json!({"id": "abcdefghijk", "ie_key": "Youtube"})).is_none());
+        assert!(subscribed(&Value::Null).is_none());
     }
 
     #[test]
