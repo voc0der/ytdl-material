@@ -82,6 +82,10 @@ fn condition(field: &str, test: &Test) -> Result<Document> {
         Test::Matches(pattern) => doc! {"$regex": pattern, "$options": "i"},
         // The text index names the fields that are looked at.
         Test::Words(words) => return Ok(doc! {"$text": {"$search": words}}),
+        Test::Within(pattern) => {
+            let matches = doc! {"$regex": pattern, "$options": "i"};
+            return Ok(doc! {"$or": [{"title": matches.clone()}, {"uploader": matches}]});
+        }
         Test::Never => doc! {"$in": []},
     };
     Ok(doc! {path(field)?: test})
@@ -324,6 +328,10 @@ mod tests {
             conditions(&filter).unwrap().to_string(),
             r#"{ "$and": [{ "$text": { "$search": "cats dogs" } }] }"#
         );
+        let filter = Filter::all().when("title", Test::Within("a|b".into()));
+        let matches = doc! {"$regex": "a|b", "$options": "i"};
+        let either = doc! {"$or": [{"title": matches.clone()}, {"uploader": matches}]};
+        assert_eq!(conditions(&filter).unwrap(), doc! {"$and": [either]});
     }
 
     #[test]

@@ -20,6 +20,9 @@ pub enum Test {
     /// Any of these words, or one with the same stem, in what MongoDB has indexed of a record.
     /// Whichever field is named, and only there: see `Db::finds_words`.
     Words(String),
+    /// A title or an uploader in which the pattern occurs, whatever the case. Whichever field is
+    /// named, and only with MongoDB, for text its index does not split into words.
+    Within(String),
     /// What an object or a list in a request turns into. No field is stored that way, and a
     /// client must never get to write a test of its own.
     Never,
@@ -104,7 +107,7 @@ impl Compiled<'_> {
                 (Test::In(values), _) => {
                     value.is_some_and(|value| values.iter().any(|wanted| js::strict_equals(value, wanted)))
                 }
-                (Test::Matches(_) | Test::Words(_) | Test::Never, _) => false,
+                (Test::Matches(_) | Test::Words(_) | Test::Within(_) | Test::Never, _) => false,
             }
         })
     }
