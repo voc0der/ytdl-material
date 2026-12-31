@@ -7,8 +7,10 @@ use crate::error::Result;
 use crate::js::{self, Fields};
 use crate::media::paths;
 use crate::media::sidecar;
+use regex::Regex;
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
+use std::sync::LazyLock;
 
 /// The most files a page of the list may hold.
 const LARGEST_PAGE: usize = 250;
@@ -106,16 +108,26 @@ fn beginnings(text: &str) -> String {
     text.split(' ').flat_map(of_a_word).collect::<Vec<_>>().join(" ")
 }
 
+/// Any of the words in a text, for MongoDB. Its index has what stands between spaces and
+/// punctuation, which in Chinese, Japanese and Korean is often more than a word. A search with any
+/// of those looks through the titles and uploaders instead.
+fn any_word(text: &str) -> Test {
+    static CJK: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]").expect("a pattern"));
+    if !CJK.is_match(text) {
+        return Test::Words(beginnings(text));
+    }
+    // A dash between two words is in many titles.
+    let words = text.split_whitespace().filter(|word| CJK.is_match(word) || word.contains(char::is_alphanumeric));
+    Test::Within(words.map(regex::escape).collect::<Vec<_>>().join("|"))
+}
+
 /// A page of the caller's files, and how many there are in all.
 pub async fn list(app: &App, listing: &Listing, owner: Option<&str>) -> Result<(Vec<Value>, usize)> {
     let mut filter = scoped(app, Filter::all(), owner);
     let search = listing.search.as_deref().map(js::trim).filter(|text| !text.is_empty());
     if let Some(text) = search {
-        filter = if app.db.finds_words() {
-            filter.when("title", Test::Words(beginnings(text)))
-        } else {
-            titled(filter, text)
-        };
+        filter = if app.db.finds_words() { filter.when("title", any_word(text)) } else { titled(filter, text) };
     }
     if listing.favorites {
         filter = filter.and("favorite", true);
@@ -201,6 +213,23 @@ mod tests {
         assert_eq!(beginnings("cat"), "cat");
         assert_eq!(beginnings("a songs"), "a son song songs");
         assert_eq!(beginnings("été été2"), "été été été2");
+    }
+
+    #[test]
+    fn a_word_is_looked_for_in_the_text_where_none_are_apart() {
+        let within = |text: &str| match any_word(text) {
+            Test::Within(pattern) => Some(pattern),
+            _ => None,
+        };
+        for (text, pattern) in [
+            ("明天", "明天"),
+            ("ニュース (1)", r"ニュース|\(1\)"),
+            ("ｶﾅ - 날씨", "ｶﾅ|날씨"),
+            ("BTS\u{3000}⺀", "BTS|⺀"),
+        ] {
+            assert_eq!(within(text).as_deref(), Some(pattern));
+        }
+        assert!(["cats - dogs", "été", "погода"].iter().all(|text| within(text).is_none()));
     }
 
     #[test]

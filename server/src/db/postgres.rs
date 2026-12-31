@@ -144,7 +144,7 @@ impl Table {
     fn condition(&self, field: &str, test: &Test, params: &mut Params) -> Result<String> {
         let text = self.text(field)?;
         Ok(match test {
-            Test::Never | Test::Words(_) => "FALSE".into(),
+            Test::Never | Test::Words(_) | Test::Within(_) => "FALSE".into(),
             Test::Missing => format!("{text} IS NULL"),
             Test::Present => format!("{text} IS NOT NULL"),
             Test::Is(value) => self.equals(field, value, params)?,

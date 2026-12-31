@@ -239,6 +239,44 @@ fn the_library_moves_to_another_database_and_back() {
     }
 }
 
+/// Chinese and Japanese put no spaces between words, and Korean writes endings onto them.
+#[test]
+fn a_word_is_found_inside_a_phrase() {
+    let Some(databases) = Databases::named() else { return };
+    let file = |uid: &str, title: &str, uploader: &str| json!({"uid": uid, "title": title, "uploader": uploader});
+    let files = json!({"files": [
+        file("chinese", "天氣預報說明天下雨，記得帶傘：「真的嗎？」", "每日氣象台"),
+        file("japanese", "今日のニュースまとめ (1)", "News"),
+        file("korean", "오늘의 날씨는 맑음", "News"),
+        file("english", "Weather - tomorrow", "News"),
+    ]});
+    for address in &databases.addresses {
+        let (kind, setting, label) = about(address);
+        let env = [("ytdl_use_local_db", "false"), ("ytdl_remote_db_type", kind), (setting, address)];
+        let app = App::prepared(&env, |root| {
+            root.write_json("appdata/local_db.json", &files);
+        });
+        let finds = |search: &str, uids: &[&str]| {
+            let listed = app.post("/api/getAllFiles").json(json!({"text_search": search})).ok();
+            let found = listed["files"].as_array().unwrap().iter().map(|file| text(&file["uid"])).collect();
+            assert_eq!(sorted::<String>(found), uids, "{label}: {search}");
+            assert_eq!(listed["file_count"], uids.len(), "{label}: {search}");
+        };
+        finds("明天", &["chinese"]);
+        finds("ニュースまとめ (1", &["japanese"]);
+        finds("날씨", &["korean"]);
+        finds("昨天", &[]);
+        if kind == "mongo" {
+            // Its search is for any of the words, and in the uploader too.
+            finds("氣象", &["chinese"]);
+            finds("明天 - 날씨", &["chinese", "korean"]);
+            finds("WEATHER 明天", &["chinese", "english"]);
+        }
+        drop(app);
+        databases.clear(address);
+    }
+}
+
 /// Turned on in the settings of an install that had the local one, as with a new container.
 #[test]
 fn an_empty_database_is_filled_from_the_local_one_as_the_server_starts() {
